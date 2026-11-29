@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-11-29T18:42:45+08:00
-- 来源：`kongshan001/modelfw_demo` @ `523ed3fd62cb7ee6fffb936cb9a66154c5d1e814`（`feat/ai-slice`，短 SHA `523ed3f`）
-- 文件数：5693；工作树体积：1.5 GiB
+- 生成时间：2026-11-29T21:03:08+08:00
+- 来源：`kongshan001/modelfw_demo` @ `326f4c5de3d94f4d4f3fc405f0d4d21eb3f5220b`（`feat/ai-slice`，短 SHA `326f4c5`）
+- 文件数：5770；工作树体积：1.5 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -19,6 +19,7 @@
 | `craft-cloudride` | Three.js / Craft 复刻 | 40 | Cloudride — 用 Craft Anything 复刻 209 期 Top 14 云海骑行 |
 | `craft-island` | Three.js / Craft 复刻 | 40 | Craft Island — 用 Craft Anything 复刻 Water Pro 海岛 |
 | `foliage-forge` | 程序化植被工具 | 87 | 植造工坊 · Foliage Forge |
+| `game-assets` | 其他 | 77 | game-assets · 共享美术资产库 |
 | `godot-3d-pixel-water-fish` | Godot 4.6 demo | 50 | 像素水塘 · Pixel Pond |
 | `godot-ai-3d-game` | Godot 4.6 demo | 83 | 风车原野 · 青岚杯 |
 | `godot-ai-slice` | Godot 4.6 demo | 37 | AI Slice — Sky Circuit |
@@ -100,7 +101,7 @@
 
 | 规划文件 | 任务数 | 最近任务 ID |
 | --- | ---: | --- |
-| [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 11 | T-20261127-004、T-20261127-012、T-20261129-001 |
+| [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 12 | T-20261127-012、T-20261129-001、T-20261129-005 |
 | [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 114 | T-20261128-003、T-20261128-004、T-20261128-005 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 0 | — |
 | [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 7 | T-20261129-002、T-20261129-003、T-20261129-004 |

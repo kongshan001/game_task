@@ -14,9 +14,9 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `523ed3fd62cb7ee6fffb936cb9a66154c5d1e814`（`523ed3f`） |
-| 同步时间 | 2026-11-29T18:42:45+08:00 |
-| 文件数 | 5693 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 来源 commit | `326f4c5de3d94f4d4f3fc405f0d4d21eb3f5220b`（`326f4c5`） |
+| 同步时间 | 2026-11-29T21:03:08+08:00 |
+| 文件数 | 5770 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 1.5 GiB（工作树） |
 | 最大文件 | 19.3 MiB（`agent-probes/blender-anime-girl/qinghe.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
@@ -40,7 +40,7 @@
 - **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；
 - **文档**：`docs/` 共 356 个文件（工作流、任务规划、评审、经验）；
 - **Agent 与 Skill**：`.claude/agents` 6 个、`.claude/skills` 2 个；
-- **项目总数**：64 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
+- **项目总数**：65 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
 
 ## 快速开始
 
