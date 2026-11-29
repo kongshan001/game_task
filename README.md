@@ -14,8 +14,8 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `833f2fb45f6fded29c16d54315cb4a1402cbe367`（`833f2fb`） |
-| 同步时间 | 2026-11-29T13:38:58+08:00 |
+| 来源 commit | `2e3c48391d3324b1b4d9138a9971e2b2a1488a87`（`2e3c483`） |
+| 同步时间 | 2026-11-29T14:07:42+08:00 |
 | 文件数 | 5686 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 1.5 GiB（工作树） |
 | 最大文件 | 19.3 MiB（`agent-probes/blender-anime-girl/qinghe.blend`） |
@@ -84,6 +84,8 @@ python3 tools/sync_game_task.py --target ../game_task --dry-run
 # 同步 + 提交 + 推送（不 force）
 python3 tools/sync_game_task.py --target ../game_task --commit --push
 ```
+
+> 首次大推送建议 `http.postBuffer` ≥ 1 GiB（脚本已设置）；若网络在 500 MiB 附近断开，可绕过代理重试：`git -c http.proxy= -c https.proxy= push origin main`。
 
 ## 排除项
 
