@@ -14,10 +14,10 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `326f4c5de3d94f4d4f3fc405f0d4d21eb3f5220b`（`326f4c5`） |
-| 同步时间 | 2026-11-29T21:03:08+08:00 |
-| 文件数 | 5770 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
-| 归档体积 | 1.5 GiB（工作树） |
+| 来源 commit | `55527c80c1a7895712aa4c56af93230656f90556`（`55527c8`） |
+| 同步时间 | 2026-11-29T23:17:25+08:00 |
+| 文件数 | 6146 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 归档体积 | 1.6 GiB（工作树） |
 | 最大文件 | 19.3 MiB（`agent-probes/blender-anime-girl/qinghe.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
 | 同步脚本 | `tools/sync_game_task.py` |
@@ -38,9 +38,9 @@
 - **Blender 资产**：4 个目录，含 `.blend`、GLB、绑定与渲染脚本；
 - **Three.js / Web**：`threejs-*` 1 个、`craft-*` 2 个，以及 `web-html-tower-defense`；
 - **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；
-- **文档**：`docs/` 共 356 个文件（工作流、任务规划、评审、经验）；
-- **Agent 与 Skill**：`.claude/agents` 6 个、`.claude/skills` 2 个；
-- **项目总数**：65 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
+- **文档**：`docs/` 共 363 个文件（工作流、任务规划、评审、经验）；
+- **Agent 与 Skill**：`.claude/agents` 6 个、`.claude/skills` 26 个；
+- **项目总数**：66 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
 
 ## 快速开始
 

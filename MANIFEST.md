@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-11-29T21:03:08+08:00
-- 来源：`kongshan001/modelfw_demo` @ `326f4c5de3d94f4d4f3fc405f0d4d21eb3f5220b`（`feat/ai-slice`，短 SHA `326f4c5`）
-- 文件数：5770；工作树体积：1.5 GiB
+- 生成时间：2026-11-29T23:17:25+08:00
+- 来源：`kongshan001/modelfw_demo` @ `55527c80c1a7895712aa4c56af93230656f90556`（`feat/ai-slice`，短 SHA `55527c8`）
+- 文件数：6146；工作树体积：1.6 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -10,7 +10,7 @@
 | 目录 | 类型 | 文件数 | README 标题 |
 | --- | --- | ---: | --- |
 | `action-forge-test` | 动作工具实测 | 157 | Action Forge 实测 · T-20261126-009 |
-| `agent-probes` | Agent 能力探针 | 74 | — |
+| `agent-probes` | Agent 能力探针 | 108 | — |
 | `animation-retarget-kit` | 动画重定向工具 | 40 | Animation Retarget Kit |
 | `blender-hb7` | Blender 资产工程 | 10 | Blender HB-7 · 10s 程序化产品短片 |
 | `blender-mocap-plugin-test` | Blender 资产工程 | 83 | Blender Mocap Plugin Test · Pose_AI 能力拆解 + MediaPipe fast-mode 复现 |
@@ -72,12 +72,13 @@
 | `godot-wfc` | Godot 4.6 demo | 44 | 坍缩花园 · Wave Function Collapse |
 | `godot-wukong-ultimate` | Godot 4.6 demo | 58 | 齐天大圣 · 极意 — 极意试炼场 |
 | `portable-core` | 跨引擎核心层 | 11 | Portable Core — 跨引擎核心层 |
+| `third_party` | 其他 | 262 | — |
 | `threejs-water-clouds` | Three.js 场景 | 18 | Volumetric Shore |
 | `web-html-tower-defense` | Web HTML demo | 19 | 余烬堡 · Emberhold |
 
 ## 2. 文档、工作流与工具
 
-- `docs/`：356 个文件（art-review 68、qa-review 110、shots 74、experience 13、design 20）
+- `docs/`：363 个文件（art-review 68、qa-review 110、shots 79、experience 13、design 21）
 - 工作流：[`docs/workflows/agent-routing.md`](docs/workflows/agent-routing.md)
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
 - `docs/task-plans/`：5 个规划文件（任务索引见第 4 节）
@@ -94,17 +95,41 @@
   - `.claude/agents/game-qa-lead.md`
   - `.claude/agents/game-red-team.md`
 - Skills：
+  - `.claude/skills/camera-systems/SKILL.md`
+  - `.claude/skills/create-game-assets/SKILL.md`
+  - `.claude/skills/game-docs/SKILL.md`
+  - `.claude/skills/game-feel/SKILL.md`
+  - `.claude/skills/game-ui-ux/SKILL.md`
+  - `.claude/skills/gamedev-router/SKILL.md`
   - `.claude/skills/gameplay-innovation/SKILL.md`
+  - `.claude/skills/godot-2d-movement/SKILL.md`
+  - `.claude/skills/godot-3d-essentials/SKILL.md`
+  - `.claude/skills/godot-gdscript/SKILL.md`
+  - `.claude/skills/godot-gdscript-headless-testing/SKILL.md`
+  - `.claude/skills/godot-nodes-scenes/SKILL.md`
+  - `.claude/skills/godot-shaders/SKILL.md`
+  - `.claude/skills/godot-ui-control/SKILL.md`
+  - `.claude/skills/input-systems/SKILL.md`
+  - `.claude/skills/performance-optimization/SKILL.md`
+  - `.claude/skills/platformer/SKILL.md`
+  - `.claude/skills/prototype-fast/SKILL.md`
+  - `.claude/skills/roguelike/SKILL.md`
+  - `.claude/skills/save-systems/SKILL.md`
+  - `.claude/skills/shader-programming/SKILL.md`
   - `.claude/skills/team-task-routing/SKILL.md`
+  - `.claude/skills/threejs-gltf-loading/SKILL.md`
+  - `.claude/skills/threejs-materials-lighting/SKILL.md`
+  - `.claude/skills/threejs-scene-setup/SKILL.md`
+  - `.claude/skills/tower-defense/SKILL.md`
 
 ## 4. 任务规划索引
 
 | 规划文件 | 任务数 | 最近任务 ID |
 | --- | ---: | --- |
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 12 | T-20261127-012、T-20261129-001、T-20261129-005 |
-| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 114 | T-20261128-003、T-20261128-004、T-20261128-005 |
+| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 119 | T-20261129-009、T-20261129-010、T-20261129-011 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 0 | — |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 7 | T-20261129-002、T-20261129-003、T-20261129-004 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 8 | T-20261129-003、T-20261129-004、T-20261129-006 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 19 | T-20261127-013、T-20261127-014、T-20261127-015 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。
