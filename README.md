@@ -14,8 +14,8 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `edce37415436a590a587c103cf7ebe5c534a767d`（`edce374`） |
-| 同步时间 | 2026-11-29T18:28:45+08:00 |
+| 来源 commit | `523ed3fd62cb7ee6fffb936cb9a66154c5d1e814`（`523ed3f`） |
+| 同步时间 | 2026-11-29T18:42:45+08:00 |
 | 文件数 | 5693 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 1.5 GiB（工作树） |
 | 最大文件 | 19.3 MiB（`agent-probes/blender-anime-girl/qinghe.blend`） |

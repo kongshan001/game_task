@@ -1,7 +1,7 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-11-29T18:28:45+08:00
-- 来源：`kongshan001/modelfw_demo` @ `edce37415436a590a587c103cf7ebe5c534a767d`（`feat/ai-slice`，短 SHA `edce374`）
+- 生成时间：2026-11-29T18:42:45+08:00
+- 来源：`kongshan001/modelfw_demo` @ `523ed3fd62cb7ee6fffb936cb9a66154c5d1e814`（`feat/ai-slice`，短 SHA `523ed3f`）
 - 文件数：5693；工作树体积：1.5 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
