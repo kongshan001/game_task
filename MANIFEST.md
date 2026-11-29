@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-11-29T14:07:42+08:00
-- 来源：`kongshan001/modelfw_demo` @ `2e3c48391d3324b1b4d9138a9971e2b2a1488a87`（`feat/ai-slice`，短 SHA `2e3c483`）
-- 文件数：5686；工作树体积：1.5 GiB
+- 生成时间：2026-11-29T18:28:45+08:00
+- 来源：`kongshan001/modelfw_demo` @ `edce37415436a590a587c103cf7ebe5c534a767d`（`feat/ai-slice`，短 SHA `edce374`）
+- 文件数：5693；工作树体积：1.5 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -76,7 +76,7 @@
 
 ## 2. 文档、工作流与工具
 
-- `docs/`：349 个文件（art-review 68、qa-review 110、shots 69、experience 13、design 20）
+- `docs/`：356 个文件（art-review 68、qa-review 110、shots 74、experience 13、design 20）
 - 工作流：[`docs/workflows/agent-routing.md`](docs/workflows/agent-routing.md)
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
 - `docs/task-plans/`：5 个规划文件（任务索引见第 4 节）
@@ -103,7 +103,7 @@
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 11 | T-20261127-004、T-20261127-012、T-20261129-001 |
 | [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 114 | T-20261128-003、T-20261128-004、T-20261128-005 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 0 | — |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 5 | T-20261126-003、T-20261127-006、T-20261129-002 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 7 | T-20261129-002、T-20261129-003、T-20261129-004 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 19 | T-20261127-013、T-20261127-014、T-20261127-015 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。

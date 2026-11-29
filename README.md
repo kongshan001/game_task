@@ -14,9 +14,9 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `2e3c48391d3324b1b4d9138a9971e2b2a1488a87`（`2e3c483`） |
-| 同步时间 | 2026-11-29T14:07:42+08:00 |
-| 文件数 | 5686 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 来源 commit | `edce37415436a590a587c103cf7ebe5c534a767d`（`edce374`） |
+| 同步时间 | 2026-11-29T18:28:45+08:00 |
+| 文件数 | 5693 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 1.5 GiB（工作树） |
 | 最大文件 | 19.3 MiB（`agent-probes/blender-anime-girl/qinghe.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
@@ -38,7 +38,7 @@
 - **Blender 资产**：4 个目录，含 `.blend`、GLB、绑定与渲染脚本；
 - **Three.js / Web**：`threejs-*` 1 个、`craft-*` 2 个，以及 `web-html-tower-defense`；
 - **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；
-- **文档**：`docs/` 共 349 个文件（工作流、任务规划、评审、经验）；
+- **文档**：`docs/` 共 356 个文件（工作流、任务规划、评审、经验）；
 - **Agent 与 Skill**：`.claude/agents` 6 个、`.claude/skills` 2 个；
 - **项目总数**：64 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
 
