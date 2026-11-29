@@ -1,0 +1,64 @@
+{
+  "bodies": [
+    {
+      "avg_width": 19.7333333333333,
+      "cells": 888,
+      "center": [
+        176.0,
+        360.0
+      ],
+      "enclosed": false,
+      "label": "海域",
+      "max_depth": 22.0,
+      "pct": 24.6666666666667,
+      "type": "sea"
+    },
+    {
+      "avg_width": 7.37142857142857,
+      "cells": 210,
+      "center": [
+        1000.0,
+        160.0
+      ],
+      "enclosed": false,
+      "label": "河流",
+      "max_depth": 4.0,
+      "pct": 5.83333333333333,
+      "type": "river"
+    },
+    {
+      "avg_width": 10.8,
+      "cells": 216,
+      "center": [
+        1040.0,
+        552.0
+      ],
+      "enclosed": true,
+      "label": "内陆湖",
+      "max_depth": 7.8284273147583,
+      "pct": 6.0,
+      "type": "lake"
+    }
+  ],
+  "body_count": 3,
+  "bridge_cells": 57,
+  "cell": 16,
+  "cols": 80,
+  "hashes": {
+    "category": "a061280ecc63ded9b6ae6f206137e3c50e1c6191cd5e6eb1bafd12c6ccffcbd3",
+    "depth": "e189e97717ea36c03e4b20dc2d8d82558d8819f3b82a36bb5d62dba382972718",
+    "flow": "6c854677419c582caedf515bebba740e31296728fc4c84cf0cd94d8994cc9b9e",
+    "mask": "a2cd965582b94761a66eb5d03ef484624c7cde71d05864d91e946f1fdca3ea3d",
+    "puddle_depth": "13721e7de344167c45ec48dc726411f266e53188552cd80a8e8f954ef6194a82",
+    "puddle_mask": "e6dcf2c6bb1d584ac94de221542b658b2d91329bb4dd6ccae030abd5e3849dc0"
+  },
+  "lake_caustic_off": true,
+  "lake_count": 1,
+  "puddle_cells": 88,
+  "rows": 45,
+  "source": [
+    1280,
+    720
+  ],
+  "water_cells": 1314
+}

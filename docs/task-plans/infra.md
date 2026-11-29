@@ -2,7 +2,33 @@
 
 ## 进行中
 
-（空）
+## T-20261129-002 · 补齐所有任务 README 效果展示（图/GIF）
+- 来源: 飞书消息（2026-11-29，“每个任务目录下的README.md中应该补充gif和图的展示效果”）
+- 类型: infra（文档/展示规范）
+- 目标: 扫描所有任务项目 README，补/规范「效果展示」区：1–3 张关键截图 + 1 个 GIF（无 GIF 从 MP4 转），相对路径；生成媒体索引；无媒体列出不伪造
+- 交付: 各项目 README + `docs/readme-media-index.md` + 预览 GIF；提交推送
+- 约束: 只改 README/索引/预览 GIF；不改代码/玩法；不外链 CDN；WIP/failed 项目标注
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261129-002/result.md
+
+## T-20261127-006 · 实测腾讯 TencentDB Agent Memory（跨会话长期记忆）
+- 来源: 飞书消息（B 站《给 AI 装上长期记忆，腾讯这个框架开源了》，https://b23.tv/mIvaqZU，2026-11-27，37s，UP 你也太不小心了_；简介：腾讯云数据库团队开源 Agent Memory 框架，让 AI 记住跨会话上下文）
+- 类型: infra（AI 框架实测 / 长期记忆）
+- 目标: 核实并本地试跑 `TencentCloud/TencentDB-Agent-Memory`：L0–L3 记忆层级、Chat Memory/Skill/LLM-Wiki/Code-Graph、Memory Hub、跨会话召回与 Token 节省；给出安装/许可/依赖/可用性结论
+- 交付: `agent-memory-test/`（隔离安装/复现脚本、两会话演示、日志/截图、docs 报告）；如有 UI 发截图
+- 约束: 不申请/不写死腾讯云付费资源或凭证；密钥只走 env/本地，不入库；官方 vs 社区本地 fork 明确标注；不改现有 memory/路由；真实可复现，失败给阻塞报告
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+
+## T-20261126-003 · 新建 game_task 仓库归档游戏代码与资产
+- 来源: 飞书消息（2026-11-26，“代码产物、游戏资产都要进 git repo，弄一个新 repo，例如叫 game_task”）
+- 类型: infra（Git 归档 / 资产快照）
+- 目标: 新建公开仓库 `kongshan001/game_task`，把 modelfw_demo 中已跟踪的游戏代码/资产/文档做一次快照归档，并生成 README/MANIFEST 与增量同步说明
+- 交付: `https://github.com/kongshan001/game_task`；快照 commit；README、MANIFEST（任务→目录/commit）、.gitignore；文件数/大小/最大文件/密钥扫描报告
+- 约束: 只导出 `git archive HEAD` 的已跟踪文件；不复制未跟踪/忽略内容（`tripo-out/`、`.tripo/`、`.godot/`、`*.blend1`、缓存）；排除 benchmark/harness/cpp/product-scout 等非游戏工程与 T-20261123-002 的第三方 IP；不改 modelfw_demo；公开（内容均已公开）
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
 
 ## 队列
 

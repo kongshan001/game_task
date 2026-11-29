@@ -1,5 +1,7 @@
 # 飞书消息任务路由协议
 
+> 架构 / 文件地图 / 命令总览：[docs/workflows/agent-routing.md](workflows/agent-routing.md)
+
 > 主 Agent 只做「分类 → 建单 → 派 subagent → 汇总」；具体实现由 subagent 完成。
 
 ## 0. 路由 turn 预算（硬约束）
@@ -179,6 +181,7 @@ dispatcher 会以 `claude -p --agent <agent>` 启动，worker 的系统提示就
 - 做了什么
 - 改了哪些文件
 - 跑了什么命令/结果
+- 关键 skills / 工具（实际 Skill、agent 角色、关键验证工具）
 - 未解决/风险
 请端到端完成并自测；不要只给计划；不要再派 subagent。
 ```
@@ -191,6 +194,11 @@ dispatcher 会以 `claude -p --agent <agent>` 启动，worker 的系统提示就
 - **视觉类任务必须发媒体**：游戏/3D/模型/界面/特效完成后，worker 用
   `cc-connect send --image/--video <绝对路径>` 发 1–3 个代表性附件（截图/GIF/视频），
   不要只发代码路径。纯代码/调研任务若生成了截图，也应发送。
+- **结果必须带 skills**：worker 在 result 文本末尾写一行
+  `关键 skills / 工具：<Claude Skill 名称 | agent 角色 | 关键工具/验证手段>`；
+  dispatcher 会提取并在飞书摘要末尾保留（即使正文被截断）。只列实际用到的 1–5 条，禁止编造。
+- **README 必须有「效果展示」**：每个任务项目 README 放 1–3 张关键截图 + 1 个 GIF（或视频链接），
+  用相对路径嵌入；没有 GIF 时从 MP4 转 GIF；不要只列文件路径或外链 CDN；QA/验收检查链接可打开。
 - 失败/阻塞：说明原因、已完成部分、下一步；任务标记 `blocked`。
 
 ## 6. 并发、生命周期与限制
@@ -207,6 +215,7 @@ dispatcher 会以 `claude -p --agent <agent>` 启动，worker 的系统提示就
   `tools/git_publisher.py` daemon 在任务 done 后串行执行：
   `git add --ignore-errors -- <commit_paths>` → commit → `git push origin <current-branch>`。
   只提交声明路径；不 force；不碰无关工作区。远端 `origin`，当前分支 `feat/ai-slice`。
+  **最终归档**：`game_task`（PUBLIC）——代码/资产/工作流/任务文档统一同步；`modelfw-tasks` 已废弃/归档。
   状态：`python3 tools/git_publisher.py status`；手动补发：`publish-all`。
 - **多个 worker 并发**：git 操作用 `~/.cc-connect/tasks/git.lock` 串行；push 失败会写
   `git.json` 并通知飞书，需人工处理冲突；不要自动 force push。

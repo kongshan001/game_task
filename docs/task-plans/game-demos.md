@@ -2,6 +2,571 @@
 
 ## 进行中
 
+## T-20261128-005 · 原创修仙 auto-battler 独立美术复评
+- 线程: T-20261128-001（原创修仙竖屏自动战斗）
+- 父任务: T-20261128-004（QA）
+- 类型: game-demo（美术复评）
+- 目标: 对照 T-20261128-001 brief 与参考图的抽象语言，判断原创 chibi 角色/UI/场景/VFX 是否达标；PASS/REJECT
+- 交付: `godot-cultivation-autobattler/docs/art-review-final-T-20261128-005.md`；证据
+- 约束: 不改代码/资产；竖屏目标尺寸审查
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 结论: **REJECT（不可外放）· 6.8/10**；P0 `QA-P1-VFX-01` 未修（每次开局 VFX 冻结/永不过期，本轮独立复现）；P1 单位叠压/名牌碰撞、沈/Boss/熔壳蜥/炭傀明度分离、hit_spark 172×104px 非余烬语言、标题 Logo 硬矩形底。原创余烬/墨/印方向与三主角/Boss 造型成立。
+- 验证: 1080×2400/720×1600/25%/4× 审查；L* Δ（沈 +10.7/Boss +7.8/炭傀 +0.7）；剪影 IoU 0.630–0.742；文本对比 5.1–16.6:1；12+9 帧抽帧；`qa_probe_vfx.gd` 复跑 `after_title_enter_vfx_active=0`；两张复评对照图已发飞书。
+- 备注: 报告 `godot-cultivation-autobattler/docs/art-review-final-T-20261128-005.md`；证据 `docs/art_review_T-20261128-005/`；P0 修复+4 项 P1 后复审，预计 7.5–7.8。参考图附件缺失，像素级 IP 近似 NOT ASSESSED。
+
+## T-20261128-004 · 原创修仙 auto-battler QA 验收
+- 线程: T-20261128-001（原创修仙竖屏自动战斗）
+- 父任务: T-20261128-003（实现）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收核心循环/托管/自动/倍速/三卡/关卡/境界/战力/计时/胜负、竖屏 UI、性能/console/smoke；PASS/REJECT
+- 交付: `godot-cultivation-autobattler/docs/qa-T-20261128-004.md`；`tools/qa_acceptance.gd`、`tools/qa_probe_vfx.gd`；日志/截图 `docs/qa_T-20261128-004/`
+- 约束: 不改美术/实现；真实 GPU
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: done
+- 结论: **REJECT（不可放行）**；P1 `QA-P1-VFX-01` VFX 池生命周期（开局后 `vfx_active` 清空不回填，VFX 冻结首帧/永不过期），需 engineer 修复后复测
+- 验证: `QA_ACCEPTANCE_OK` 122 checks（真实 GUI/实时托管/暂停/重开）；`CULTIVATION_SMOKE_OK` 111；自动 5/5 胜 77.87–78.53s；720 avg 112.0 / P95 14.15ms，1080 avg 77.0 / P95 19.41ms（稳定轮）；0 console ERROR；1080/720/9:19.5 布局通过
+- 备注: 其余 P2：飘字 34/40 低于 A8 总阈值（与 §4.4 冲突）；1080 高负载单帧 8.9 / draw calls ~188；T-005 待 P1 修复后复评
+
+## T-20261128-003 · 原创修仙 auto-battler 可玩 vertical slice
+- 线程: T-20261128-001（原创修仙竖屏自动战斗）
+- 父任务: T-20261128-002（美术/UI）
+- 类型: game-demo（竖屏自动战斗实现）
+- 目标: 用 T-002 美术资产实现竖屏 3 人小队自动战斗：自动索敌/技能/受击/飘字/血条、敌人波次+Boss、关卡/境界/战力/计时、托管/自动/倍速、底部三卡、胜负/重开；Godot 4.6
+- 交付: `godot-cultivation-autobattler/` 可玩项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 按 brief 核心循环；原创；竖屏 1080×2400/720×1600；Intel 30fps+；不改其他项目
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261128-003/result.md
+- 验证: `CULTIVATION_SMOKE_OK` 111 checks（真实 GPU Intel HD 6000）；自动 5/5 胜 77.87–78.53s；720×1600 avg 113.5 FPS / P95 13.52ms，1080×2400 avg 75.6 / P95 20.39ms；0 console ERROR；11 张截图 + 2 MP4 + GIF
+- 备注: 相对 brief 调整 ATK 150/260/115、Boss HP 8500（已记录，未按单变量）；draw calls ~188；1080 单帧 28.4；T-004 QA 已完成（REJECT：P1 VFX 池生命周期）；T-005 待复评
+
+## T-20261128-002 · 原创修仙 auto-battler 美术/UI pass
+- 线程: T-20261128-001（原创修仙竖屏自动战斗）
+- 父任务: T-20261128-001（brief）
+- 类型: game-demo（美术实现）
+- 目标: 按 brief 产出原创 chibi 角色（3）、敌人/Boss、竖屏 UI/HUD/三卡、场景/VFX；Godot 可导入；1080×2400/720×1600
+- 交付: `godot-cultivation-autobattler/` 美术资产/预览；截图/GIF；docs/CREDITS
+- 约束: 原创 chibi/UI/场景；不复制参考游戏角色/UI/素材/品牌；Godot 4.6
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261128-002/result.md
+- 验证: `ART_ASSETS_OK checks=120`；真实 GPU Intel HD 6000（OpenGL 4.1）1080×2400 截图；GIF 8s/12fps
+- 备注: 720 真机锚点与性能属 T-003/T-004；风格待 T-005 独立复评；T-20261128-003 以本 pass 资产为输入
+
+## T-20261128-001 · 原创修仙竖屏自动战斗 · 玩法/界面 brief
+- 来源: 飞书消息（用户附图：竖屏修仙 auto-battle RPG；回复“需要”做原创类似 demo）
+- 类型: game-demo（策划 brief / 竖屏自动战斗）
+- 目标: 基于参考图拆解，产出原创修仙题材竖屏 3 人小队自动战斗 vertical slice 规格：核心循环、屏幕流、3 角色+敌人/Boss、托管/自动/倍速、关卡/境界/战力/计时、底部卡牌、MVP 范围、验收、原创/IP 边界
+- 交付: `docs/design/cultivation-autobattler-brief.md`；不改代码/资产
+- 约束: 不复制参考游戏角色/UI/素材/品牌；只做抽象机制；竖屏 9:19.5；MVP 可落地
+- 指派: game-designer worker（dispatcher）
+- 状态: done
+
+## T-20261127-023 · Legionfall 性能压力测试（T-018 follow-up）
+- 线程: T-20261127-018（Legionfall）
+- 父任务: T-20261127-020（美术 pass）
+- 类型: game-demo（性能压测 / 3D RTS+TD）
+- 目标: 在美术 pass 后做压力测试：单位/敌人/塔/VFX/波次/传送门规模递增；720p/1080p 的 FPS/帧时间/draw calls/CPU/内存；找 30fps 最大稳定规模与瓶颈；对比 T-018 基线
+- 交付: `godot-legion-td/tools/stress_legion_td.gd` + `docs/stress_T-20261127-023.md` + JSON/CSV/图表/截图；媒体
+- 约束: 不改玩法/数值/美术方向；只加压测工具/场景；真实 GPU；Intel HD 6000；如实报告低帧/瓶颈
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 结论: **720p 只有基线 ~36.5–45.7fps；压力场景全部跌破 30**。100 单位 10.7 / 500 单位 2.0；8 塔+20 敌人+10 单位 20.4；max build 16.8；VFX 6.7；UI 5.2（HUD off 13.8）。瓶颈：~7.8 dc/单位、O(n²) 分离 500 单位 262ms、UI 全量重绘；物理 0。短测上限 20 单位/3 塔可到 31.9/36.4，但 8s 持续跌破；热漂移致 1080 基线从 39→22.4，发表数据用两个 fresh 进程。
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-023/result.md
+- 产出记录: /Users/ks_128/.cc-connect/tasks/done/T-20261127-023/result.md
+
+## T-20261127-022 · Legionfall 美术升级独立复评（T-018 follow-up）
+- 线程: T-20261127-018（Legionfall）
+- 父任务: T-20261127-021（QA）
+- 类型: game-demo（美术复评）
+- 目标: 对照 T-20261127-019 brief 判断升级后是否达到生产级 3D RTS+TD 美术；单位/敌人/塔/地形/VFX/UI/动画/性能；PASS/REJECT
+- 交付: `godot-legion-td/docs/art-review-final-T-20261127-022.md`；证据
+- 约束: 不改代码/资产；1920×1080 目标尺寸
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 结论: **REJECT（外放）**；加权 **6.4/10**（T-019 3.0 → 6.4；外放门槛 7.0）。内部 demo 可继续，外放/商店页/媒体素材禁止。
+- 关闭: 剪影/阵营色/塔型/HUD 版式/环境为真实提升；基线性能未被美术破坏（1080 41.1 / 720 53.1 / 294 dc）。
+- 未闭环: P0-A 峰值 22.4FPS/642dc/per-unit Node；P0-B 47 处 12–15px + 2 个 <32px + 非原生 1920；P0-C 前摇 3 帧/无支撑脚/Q 无有效证据；P0-D 出生三段/beacon；P0-E 96m 28/26/32/31 与 25% 5–8px；P1 车道灰度/默认无门/核心裂纹。
+- 独有发现: `03_hero_skill` 实为 Q 冷却 20s、无 9m 三环，Q 近白读数不能作为通过证据；石道 L*38.2 vs 敌人紫体 40.4（车道 Δ2.2），建议不追 brief 的 L*49；东门亮弧 L*55.8（白环已修）。
+- 证据: `godot-legion-td/docs/art-review-final-T-20261127-022.md`；`docs/shots/art-review/T022_before_after.png`、`T022_evidence_board.png`；本机独立 perf 1080/720/peak。
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-022/result.md
+- 后续: game-engineer（P0-A MultiMesh/峰值/LOD/UI 合批）；game-artist（P0-B/C/D/E + P1）；game-qa-lead 复测；Art Director 再复评，全绿后最多 APPROVE WITH CONCERNS
+- 前置: T-20261127-021 QA 结论 **REJECT**；T-022 独立复评，按 T-019 矩阵 fail-closed
+
+## T-20261127-021 · Legionfall 美术升级 QA 验收（T-018 follow-up）
+- 线程: T-20261127-018（Legionfall）
+- 父任务: T-20261127-020（美术 pass）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收 P0/P1 关闭情况；框选/指挥/造兵/建塔/波次/三选一/胜负回归；1080p/720p FPS/console/smoke/draw calls；PASS/REJECT
+- 交付: `godot-legion-td/docs/qa-T-20261127-021.md`；QA 工具 `godot-legion-td/tools/qa_t021_input.gd`、`qa_t021_anim_ui.gd`；可复现证据
+- 约束: 不改美术/实现；真实 GPU
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: done
+- 结论: **REJECT（不可放行）**——玩法回归全绿（smoke 80/80、输入+HUD 16/16、probe 6 波 WIN 131 kills），基线 dc 727→292；但 P0-5 仍有 per-unit Node（guard 13 nodes/8 meshes）、峰值 640dc/21.7FPS/P95 51.33ms、P0-4 47 处 12–15px 字号与 2 个 <32 按钮、P1-2 无持续支撑脚相位、P0-2 缺 1.2s 出生三段/beacon、96m 剪影与 25% 盲测未闭环。
+- 证据: `/tmp/qa_t021_*` 独立重跑日志；`docs/shots/after/` 18 张；`LEGION_TD_SMOKE_OK` / `LEGION_TD_RUN_OK`
+- 后续: 阻塞项交 game-engineer（per-unit MultiMesh/峰值/UI 合批）与 game-artist（96m/56m/4向剪影、25% 盲测、脚 IK、门三段、石道 L*）；T-022 可独立复评但不得放行
+
+## T-20261127-020 · Legionfall 3D 美术生产 pass（T-018 follow-up）
+- 线程: T-20261127-018（Legionfall）
+- 父任务: T-20261127-019（brief）
+- 类型: game-demo（美术实现）
+- 目标: 按 brief 落地 P0/P1：3 兵种+英雄、2–4 敌人、3 塔+等级、地形/熔岩/遗迹/传送门/核心、VFX、UI；加简单 idle/walk/attack/death 动画；保持玩法/性能
+- 交付: 更新 `godot-legion-td/`；before/after 截图/GIF/MP4；docs；性能数据
+- 约束: 原创低模/材质/UI；不复制 Warcraft/军团塔防；不改玩法/数值；1080p/720p 30fps+；Godot 4.6 GL Compatibility
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-020/result.md
+- 关键结果: 单位/敌人/塔/门/核心/UI/VFX 重做；draw calls 727→292；1080p 41.1 FPS/P95 29.70ms，720p 55.6/P95 22.05ms；玩家剪影 max IoU 0.586，敌人 vs 地表 ΔL* 22.4，HUD 24.8%，Q 近白 0.011%；峰值 639dc/25.2FPS 未过 → engineer 继续
+- 证据: `godot-legion-td/docs/shots/before/` vs `after/`；smoke 80/80；probe 6 波 WIN 131 kills；截图 16/16；视频 150 帧/10.000s
+- 后续: T-20261127-021 QA → T-20261127-022 美术总监复评（保持 queued，不另起任务）
+
+## T-20261127-019 · Legionfall 生产级美术 brief（T-018 follow-up）
+- 线程: T-20261127-018（Legionfall）
+- 父任务: T-20261127-018（done）
+- 类型: game-demo（美术总监 brief）
+- 目标: 在 1920×1080 审查当前程序化低模，定义生产级 3D RTS+TD 美术标准：单位/英雄/敌人剪影与阵营色、动画、塔/等级、熔岩战场/传送门/核心、VFX、UI/HUD；给 P0–P2、参数、资产清单、性能预算
+- 交付: `godot-legion-td/docs/art-review-T-20261127-019.md` + 标注图；不改代码/资产
+- 约束: 不复制 Warcraft/军团塔防；原创；1080p 30fps/714 draw calls 现状是硬约束；fail-closed
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-019/result.md
+- 关键结果: 加权 3.0/10（外放门槛 7.0）→ REJECT 外放；8 条 P0/P1/P2（单位剪影/敌人图底/塔等级/UI/渲染结构/环境/VFX+动画）；fail-closed 验收表；真实重跑 9/9 截图、smoke 80/80、720p 41.2fps/P95 34.17ms/727dc
+- 后续: T-20261127-020 美术 pass → T-021 QA → T-022 独立复评
+
+## T-20261127-018 · 军团塔防续跑（T-017 retry）
+- 线程: T-20261127-017（军团塔防）
+- 父任务: T-20261127-017（failed：API Error: Connection closed mid-response）
+- 类型: game-demo（3D RTS + 塔防 + 肉鸽 / 续跑）
+- 目标: 基于 `godot-legion-td/` 残留续跑：先可运行，再补框选/指挥、造兵、建塔、波次、肉鸽三选一、胜负；原创低模/UI
+- 交付: 同 T-017；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 不重写可用部分；不复制 Warcraft/军团塔防 素材/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；再次失败写清最后状态/可复现命令
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-018/result.md
+- 证据: `godot-legion-td/docs/shots/`、`godot-legion-td/docs/legionfall_10s.mp4`、`godot-legion-td/docs/perf_legion_td.json`
+- 关键结果: headless 0 error；smoke 80/80；6 波核心 100 通关；Intel HD 6000 38.2fps@720p / 36.8fps@1080p；修复父任务 parse/runtime/强化链/重开等缺陷
+- 后续: T-20261127-019 美术 brief → T-020 美术 pass → T-021 QA → T-022 独立复评
+
+## T-20261127-017 · 复刻《军团塔防》式塔防+RTS+肉鸽 Vertical Slice
+- 来源: 飞书消息（B 站《肉鸽版魔兽争霸？塔防+RTS让人手忙脚乱！》，https://b23.tv/Aa3PdUh，2026-11-27，2181s，UP 以子OvO；游戏《军团塔防》，塔防+RTS+roguelike，3D 俯视 Warcraft 风）
+- 类型: game-demo（3D RTS + 塔防 + 肉鸽）
+- 目标: 复刻抽象核心：3D 俯视战场、框选/指挥单位、建塔/升级、波次防守、核心血量、每波肉鸽三选一、run/重开；原创低模/UI
+- 交付: `godot-legion-td/` 可玩 vertical slice；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 只复刻机制；不复制 Warcraft/军团塔防 角色/UI/素材/品牌；原创低模；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；MVP 优先
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed（API Error: Connection closed mid-response）
+- 后续: T-20261127-018 基于残留工程续跑
+
+## T-20261127-016 · 复刻“池底光斑”Voronoi F1/F2 Shader
+- 来源: 飞书消息（B 站《Shader 解析 11｜池底光斑》，https://b23.tv/hT1L003，2026-11-27，513s，2560×1440，UP Hankz__；简介：Voronoi · F1/F2 · 3×3 邻域搜索 · GLSL；池底/圆石青白光网、单格切缝、F2−F1 边界归零、指数衰减、坐标扭曲、交点鼓结、明暗聚散、宽柔光；同套距离差做熔岩裂缝）
+- 类型: game-demo（Shader / Voronoi 焦散 / 程序化纹理）
+- 目标: 复刻池底与圆石上的青白光网：Voronoi 3×3 邻域 F1/F2 → F2−F1 亮纹 → 指数衰减/软光 → 池底场景 + 熔岩裂缝变体；可调/可调试
+- 交付: `godot-pool-caustics/` 可运行项目；池底/圆石/调试/熔岩截图 + GIF/MP4；README/TECH/迭代记录/CREDITS；smoke/真实 GPU
+- 约束: 原创场景/材质/代码；不复制视频作者场景/素材/代码；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-016/result.md
+
+## T-20261127-011 · 废墟花园场景续跑（T-007 retry）
+- 线程: T-20261127-007（废墟花园）
+- 父任务: T-20261127-007（failed；worker 被 SIGTERM，rc=143）
+- 类型: game-demo（3D 像素场景 / 续跑）
+- 目标: 基于 `godot-dusk-garden/` 残留续跑，先可运行再效果：原创废墟花园/角色、黄昏→深夜、路灯/萤火、水/云影/光束
+- 交付: 同 T-007；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 不重写可用部分；原创；Godot 4.6 GL Compatibility；Intel 30fps+；再次失败写清最后状态/可复现命令
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-011/result.md
+- 证据: `docs/shots/00_contact_sheet_1920.png`、`01..12`；`docs/media/`；`docs/迭代记录.md` §5
+- 交接: T-20261127-008 可开始——像素吸附/丁达尔/水面/MultiMesh 已有第一版，请做技术复核与加强，不要重做美术；T-009/010 随后
+
+## T-20261127-010 · 废墟花园场景独立美术复评（T-007 follow-up）
+- 线程: T-20261127-007（废墟花园）
+- 父任务: T-20261127-009（QA）
+- 类型: game-demo（美术复评）
+- 目标: 独立复评傍晚废墟花园 3D 像素场景是否达到参考的构图/光照/氛围/技术卖点；PASS/REJECT
+- 交付: `godot-dusk-garden/docs/art-review-final-T-20261127-010.md`；1280×720/1920×1080 证据
+- 约束: 不改代码/资产；对照参考视频帧
+- 指派: game-art-director worker（dispatcher）
+- 状态: queued
+
+## T-20261127-009 · 废墟花园场景 QA 验收（T-007 follow-up）
+- 线程: T-20261127-007（废墟花园）
+- 父任务: T-20261127-008（技术 pass）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收场景/角色/黄昏→夜/路灯萤火/水/云影/光束/像素稳定/性能/console/smoke；对照参考
+- 交付: `godot-dusk-garden/docs/qa-T-20261127-009.md`；PASS/REJECT + 证据
+- 约束: 不改美术/实现；1920×1080 真实 GPU
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: queued
+
+## T-20261127-008 · 废墟花园技术渲染 pass（T-007 follow-up）
+- 线程: T-20261127-007（废墟花园）
+- 父任务: T-20261127-011（续跑）
+- 类型: game-demo（3D 像素渲染 / 技术 pass）
+- 目标: 像素偏移补偿/像素稳定、风格化草叶、体积光/丁达尔、水面/云影、萤火/路灯辉光、性能；保留 T-007 美术
+- 交付: 更新 `godot-dusk-garden/`；1920×1080 截图/GIF/MP4；TECH/迭代记录；smoke + 真实 GPU
+- 约束: 不改场景/角色/玩法；Godot 4.6 GL Compatibility，Intel 30fps+；技术近似写清
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+
+## T-20261127-007 · 复刻傍晚废墟花园 3D 像素场景
+- 来源: 飞书消息（B 站《【Godot场景展示】傍晚的废墟花园，路灯和萤火是怎么一点点亮起来的？》，https://b23.tv/zM5iPk4，2026-11-27，346s，UP timbercyke；简介：Godot 实时像素风花园，小女孩行走，黄昏→深夜，路灯/萤火渐亮，水面/云影/光束；技术：像素偏移补偿、风格化草叶、体积光、丁达尔）
+- 类型: game-demo（3D 低模 + 像素化场景 / 光照）
+- 目标: 复刻 3D 低模+像素化废墟花园 vertical slice：小女孩行走、黄昏→深夜、路灯/萤火渐亮、水面/云影/光束；原创场景/角色/素材
+- 交付: `godot-dusk-garden/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 原创低模/像素美术/角色/关卡；不复制作者场景/角色/素材/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-artist worker（dispatcher）
+- 状态: failed（worker SIGTERM rc=143）
+- 后续: T-20261127-011 基于残留工程续跑
+
+## T-20261127-005 · 复刻 Godot 角色遮挡 4 种处理
+- 来源: 飞书消息（B 站《Godot里处理角色遮挡的4种方式》，https://b23.tv/z2AF0Ad，2026-11-27，245s，UP 我胡一统YiTongHu；简介：看清人物和脚下地面，还是只认出位置与动作）
+- 类型: game-demo（2D 遮挡处理 / 剪影 / 透明 / 挖洞 / 镜头）
+- 目标: 在同一 2D 像素场景复刻视频的 4 种遮挡处理并可切换对比（以抽帧为准；至少包含封面的遮挡剪影），给出适用场景/代价
+- 交付: `godot-occlusion-lab/` 可运行项目；4 方式对比截图 + GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 原创像素场景/角色；不复制视频作者素材/场景/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: queued
+
+## T-20261127-003 · 复刻“昼夜切换”窗户灯光/乘色/控亮度（T-001 follow-up）
+- 来源: 飞书消息（B 站《独立游戏 | 昼夜切换》，https://b23.tv/mlqpONz，2026-11-27，61s，UP 零号su；简介：天黑了，窗户怎么亮，乘颜色、加灯光、控亮度）
+- 线程: T-20261127-001（2D 像素雨镇）
+- 父任务: T-20261127-001（running）
+- 类型: game-demo（2D 像素光照 / 昼夜）
+- 目标: 在同一原创像素小镇上加昼夜切换：环境乘色、窗户/路灯发光与地面光池、亮度/曝光控制；保留相机限定雨
+- 交付: 更新 `godot-camera-rain-town/`；day/dusk/night/dawn + 窗户特写 + 调试层截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 原创像素美术；不复制作者游戏/场景/UI/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: queued
+
+## T-20261127-002 · 复刻“连锁闪电”VFX（5 步搭高压雷暴）
+- 来源: 飞书消息（B 站《游戏里的[连锁闪电]是怎么做出来的》，https://b23.tv/6m6vYhP，2026-11-27，82s，UP 一只屑瓶子；封面：VFX 从零搭建教程，5 步从直线到高压雷暴）
+- 类型: game-demo（2D/3D VFX / 连锁闪电 / 打击感）
+- 目标: 复刻“爽”的连锁闪电：直线→锯齿→分叉→辉光→连锁 5 步可视化；多目标跳跃/伤害衰减/不重复；命中闪光/屏幕震动/hitstop/粒子/伤害数字；参数可调
+- 交付: `godot-chain-lightning-vfx/` 可运行项目；5 步对比 + 连锁实战截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 原创 VFX/场景/数值；不复制视频作者的效果/素材/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: queued
+
+## T-20261127-001 · 复刻“雨只下在镜头里”2D 像素雨镇
+- 来源: 飞书消息（B 站《独立游戏 | 雨是怎么下的》，https://b23.tv/hwcAlDJ，2026-11-27，61s，UP 零号su；简介：雨只下在镜头里、雨跟镜头走、石板压暗积水、6 秒湿 40 秒干）
+- 类型: game-demo（2D 像素 VFX / 湿滑材质 / 相机雨）
+- 目标: 复刻相机限定雨 + 湿滑石板/积水：只渲染视口内雨、相机移动雨跟随、石板湿暗/镜面/积水、约 6s 湿透 / 40s 干燥；俯视像素小镇场景
+- 交付: `godot-camera-rain-town/` 可运行项目；normal + debug 全景（相机框内雨/框外干）；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 原创像素小镇/素材，不复制视频作者的游戏/场景/UI/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+- 后续: T-20261127-003 昼夜切换 / 窗户灯光 / 乘色控亮度（依赖 T-001）
+
+## T-20261126-033 · Swarmforge 3D 场景/模型性能压测（T-017 follow-up）
+- 线程: T-20261126-017（百倍单位自走棋）
+- 父任务: T-20261126-026（美术资产）
+- 类型: game-demo（3D 渲染 / 性能压测）
+- 目标: 把 Swarmforge 战斗视图增加 Godot 4.6 3D 场景 + 3D 模型，保留 2D 回退；用 MultiMeshInstance3D 压测 100/1000/3000 单位 FPS/draw calls/CPU，对比 2D，给出 3D 是否可行
+- 交付: 更新 `godot-swarm-autobattler/`（3D 模式）；3D 截图/GIF/MP4；性能表；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 保持玩法/AI/UI/2D 模式不回归；真 3D 低模（禁止 billboard 冒充）；原创资产；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+ 目标
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+
+## T-20261126-032 · Emberhold 3D 版独立美术复评（T-022 follow-up）
+- 线程: T-20261126-022（Emberhold 单文件塔防）
+- 父任务: T-20261126-031（QA）
+- 类型: game-demo（美术复评）
+- 目标: 独立复评 Godot 3D 版是否达到“3D 场景/模型迭代”的目标；塔/敌人/地形/光照/VFX/UI 与性能；PASS/REJECT
+- 交付: `godot-emberhold-3d/docs/art-review-final-T-20261126-032.md`；证据
+- 约束: 不改代码/资产；1920×1080 目标尺寸
+- 指派: game-art-director worker（dispatcher）
+- 状态: canceled（目标误判：用户指的是 Swarmforge；T-029 额外产物保留，不做后续）
+
+## T-20261126-031 · Emberhold 3D 版 QA 验收（T-022 follow-up）
+- 线程: T-20261126-022（Emberhold）
+- 父任务: T-20261126-030（3D 美术）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收 Godot 3D 版：HTML→Godot 玩法/AI 一致性、2 地图、4 塔/敌人、12 波、AI 托管、性能/console/smoke；PASS/REJECT
+- 交付: `godot-emberhold-3d/docs/qa-T-20261126-031.md`；可复现证据
+- 约束: 不改美术/实现；1920×1080 真实 GPU
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: canceled（目标误判：用户指的是 Swarmforge；T-029 额外产物保留，不做后续）
+
+## T-20261126-030 · Emberhold 3D 场景/模型美术升级（T-022 follow-up）
+- 线程: T-20261126-022（Emberhold）
+- 父任务: T-20261126-029（Godot 3D 移植）
+- 类型: game-demo（美术实现）
+- 目标: 在 Godot 3D 版上做 3D 美术 pass：塔/敌人/地形/路径/道具/出生门/光照/阴影/雾/VFX/UI skin；保持玩法/AI 不变，Intel 30fps+
+- 交付: 更新 `godot-emberhold-3d/`；before/after 截图/GIF/MP4；docs；性能数据
+- 约束: 原创低模/材质；不复制 Cinderwatch/第三方资产；不改玩法/数值/AI；Godot 4.6 GL Compatibility
+- 指派: game-artist worker（dispatcher）
+- 状态: canceled（目标误判：用户指的是 Swarmforge；T-029 额外产物保留，不做后续）
+
+## T-20261126-029 · Emberhold 移植 Godot 4.6 3D（T-022 follow-up）
+- 线程: T-20261126-022（Emberhold 单文件塔防）
+- 父任务: T-20261126-022（done）
+- 类型: game-demo（Godot 3D 移植）
+- 目标: 把 `web-html-tower-defense/` 的完整玩法/AI 移植到 Godot 4.6 3D：2 地图、4 塔、敌人/12 波、金币/生命、升级/出售、暂停/倍速、AI 指挥官、地图过渡、UI；3D 场景/相机/低模/光照
+- 交付: `godot-emberhold-3d/` 可玩项目；HTML→Godot parity 表；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 不改 HTML 版；原创低模/程序化；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；保留原 AI 行为/参数
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-029/result.md
+- 说明: HTML 版未改动；实时方向光阴影默认关（Intel HD 30fps+），接触阴影/光照/雾保留，`-- --shadows` 可开
+
+## T-20261126-028 · Swarmforge 美术升级独立复评（T-017 follow-up）
+- 线程: T-20261126-017（百倍单位自走棋）
+- 父任务: T-20261126-027（QA）
+- 类型: game-demo（美术复评）
+- 目标: 对照 T-20261126-025 brief 判断升级后是否达到生产级；检查单位剪影/卡牌/棋盘/VFX/UI 与 3000 单位性能；PASS/REJECT
+- 交付: `godot-swarm-autobattler/docs/art-review-final-T-20261126-028.md`；证据
+- 约束: 不改代码/资产；1920×1080 目标尺寸审查
+- 指派: game-art-director worker（dispatcher）
+- 状态: canceled（2D 美术复评取消；改为 T-033 Swarmforge 3D 性能压测）
+
+## T-20261126-027 · Swarmforge 美术升级 QA 验收（T-017 follow-up）
+- 线程: T-20261126-017（百倍单位自走棋）
+- 父任务: T-20261126-026（美术升级）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收 P0/P1 关闭情况、3000 单位 FPS/draw calls、商店/战斗/阵容码回归、console/smoke；PASS/REJECT
+- 交付: `godot-swarm-autobattler/docs/qa-T-20261126-027.md`；可复现证据
+- 约束: 不改美术/实现；1920×1080 真实 GPU
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: canceled（2D 美术 QA 取消；改为 T-033 Swarmforge 3D 性能压测）
+
+## T-20261126-026 · Swarmforge 生产级美术资产升级（T-017 follow-up）
+- 线程: T-20261126-017（百倍单位自走棋）
+- 父任务: T-20261126-025（brief）
+- 类型: game-demo（美术实现）
+- 目标: 按 brief 落地 P0/P1：6–8 种可读单位剪影/阵营色/攻击帧、卡牌插画+稀有度框、棋盘环境/光照、VFX/伤害数字、UI/字体/图标；保持 MultiMesh/3000 单位 30fps
+- 交付: 更新 `godot-swarm-autobattler/`；before/after 截图/GIF/MP4；docs；性能数据；smoke
+- 约束: 原创资产；不复制 TFT/Hearthstone/全军出鸡 IP；不改玩法/数值；Godot 4.6 GL Compatibility，Intel 30fps+
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-026/result.md
+- 备注: 5 个 P0 + P1-2 已落地；P1-1 冠军/伤害数字与 3 人盲测、125%/reduced-motion 未做；2D QA/复评按项目计划取消，后续 T-033 3D 压测
+
+## T-20261126-025 · Swarmforge 生产级美术 brief（T-017 follow-up）
+- 线程: T-20261126-017（百倍单位自走棋）
+- 父任务: T-20261126-017（done）
+- 类型: game-demo（美术总监 brief）
+- 目标: 在 1920×1080 审查当前美术，定义“生产级”可执行标准：单位剪影/阵营色、卡牌插画/稀有度框、棋盘环境、VFX、UI/字体/图标；给出 P0–P2 + 参数 + 3000 单位性能预算
+- 交付: `godot-swarm-autobattler/docs/art-review-T-20261126-025.md` + 标注图；不改代码/资产
+- 约束: 不复制 TFT/Hearthstone/全军出鸡 角色/UI/卡牌/品牌；MultiMesh/3000 单位 30fps 是硬约束；fail-closed 验收
+- 指派: game-art-director worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-025/result.md
+- 状态: done
+
+## T-20261126-024 · 复刻 Claude+Codex+Godot 3D 动作游戏（3h25m）
+- 来源: 飞书消息（B 站《Claude + Codex + Godot，3小时25分钟做出一款3D游戏！》，https://b23.tv/huVtu9e，2026-11-26，7:26，UP AI前沿君；封面为低多边形芽苗勇者 vs 蘑菇怪）
+- 类型: game-demo（3D 低多边形动作 / AI 开发复刻）
+- 目标: 识别视频最终 3D 游戏的核心循环与表现，在 Godot 4.6 复刻成可玩 vertical slice：第三人称芽苗勇者、蘑菇敌人、近战/闪避、血量/击退、目标/胜负；原创名称/低模/关卡
+- 交付: `godot-sproutbound/` 可玩项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 复刻游戏不复制视频流程/素材/角色设计/品牌；原创低模/程序化资产；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；视频不明确处写假设
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-024/result.md
+
+## T-20261126-022 · 复刻单文件 HTML 塔防 + AI 指挥官
+- 来源: 飞书消息（B 站《Fable 5.2 把一个完整塔防塞进单个 HTML：零后端零美术资源，AI 指挥官能自己守塔（带试玩地址）》，https://b23.tv/ech1X6H，2026-11-26，27s，UP eddieliugd；原 Demo Cinderwatch，MIT）
+- 类型: game-demo（Web 单文件塔防 / AI 托管）
+- 目标: 复刻“单 HTML + 零后端 + 零外部美术 + AI 指挥官自动守塔”的体验；原创名称/美术/代码，不照搬 Cinderwatch
+- 交付: `web-html-tower-defense/index.html`（HTML+CSS+原生 JS 全内联，无外部依赖/素材）；AI 托管/手动切换；2–3 地图过渡；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；Playwright 验证
+- 约束: 单文件、零后端、零外部美术/字体/音频/CDN；原创程序化抖动像素；不复制 Cinderwatch 代码/素材/名称（MIT 仅作参考，若复用必须署名）；浏览器 1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-022/result.md
+- 状态: done
+- 后续: T-20261126-029 Godot 3D 移植（done，额外产物保留）；T-030~T-032 取消（目标误判，用户指的是 Swarmforge）
+
+## T-20261126-021 · 优化风格化海洋海岛-水交接（T-010 follow-up）
+- 线程: T-20261126-010（风格化海洋）
+- 父任务: T-20261126-010（done）
+- 类型: game-demo（美术优化 / 岸线）
+- 目标: 结合参考视频分析并优化海岛与水的交接：湿沙带、浅水透明/深度色阶、岸线泡沫多带+噪声、礁石湿基/泡沫环、接触阴影/水线；去掉硬切色块与平板光晕
+- 交付: 更新 `godot-stylized-ocean-v2/`；同机位 before/after 截图 ≥6；10s GIF/MP4；docs 更新；smoke + 真实 GPU
+- 约束: 只改岸线/浅水/泡沫/湿沙/接触阴影；保留现有波浪/交互/UI/性能；原创素材，不复制参考视频/作者素材；Godot 4.6 GL Compatibility，Intel 30fps+
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 备注: T-011 QA 验收 = REJECT（视觉）：岸线硬切/旧青色光晕已修好（湿沙/透明浅水/三条泡沫带 PASS），但太阳高光不可见（P0-1）、礁石泡沫环呈白色甜甜圈（P0-2）；报告 `godot-stylized-ocean-v2/docs/qa-T-20261126-011.md`
+
+## T-20261126-020 · 3D 像素水景修复独立复评（T-008 follow-up）
+- 线程: T-20261126-008（3D 像素水面与鱼）
+- 父任务: T-20261126-019（鱼/场景美术修复）
+- 类型: game-demo（美术复评）
+- 目标: 独立复评修复后的 3D 像素水景：黑点/脏噪、鱼轮廓/鱼群、水色/焦散/泡沫、构图与像素稳定；对照参考视频，PASS/REJECT
+- 交付: `godot-3d-pixel-water-fish/docs/art-review-final-T-20261126-020.md`；1280×720/1920×1080 证据
+- 约束: 不改代码/资产；只审查与结论
+- 指派: game-art-director worker（dispatcher）
+- 状态: queued
+
+## T-20261126-019 · 3D 像素水景鱼/场景美术修复（T-008 follow-up）
+- 线程: T-20261126-008（3D 像素水面与鱼）
+- 父任务: T-20261126-018（渲染修复）
+- 类型: game-demo（美术实现）
+- 目标: 重做可读的低模鱼（身体/眼/鳍/尾）、鱼群间距/游动，以及水色/岸线/岛/水草/睡莲/光感；保持 3D 像素量化风格
+- 交付: 更新 `godot-3d-pixel-water-fish/`；before/after 截图/GIF/MP4；docs 更新；smoke + 真实 GPU
+- 约束: 原创素材；不复制参考视频/作者素材；只改视觉/资产，不改交互/玩法；1280×720/1920×1080，Intel 30fps+
+- 指派: game-artist worker（dispatcher）
+- 状态: queued
+
+## T-20261126-018 · 3D 像素水景渲染异常修复（T-008 follow-up）
+- 线程: T-20261126-008（3D 像素水面与鱼）
+- 父任务: T-20261126-008（done）
+- 类型: game-demo（渲染修复）
+- 目标: 修掉水面/草地/岛上的黑色碎点（dither/hash/outline 过强）、水下黑线与折射越界、水体浑浊/焦散泡沫不可读；保留像素管线与性能
+- 交付: 更新 `godot-3d-pixel-water-fish/`；同机位 before/after 截图 ≥6 组；TECH/迭代记录；GIF/MP4；smoke + 真实 GPU
+- 约束: 不改鱼模型/关卡/交互/整体美术方向；不复制参考素材；真实 GPU；Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+
+## T-20261126-017 · 复刻《全军出鸡》式百倍单位自走棋
+- 来源: 飞书消息（B 站《酒馆战旗，但场上单位数量×100倍……》，https://b23.tv/2vtJIfx，2026-11-26，27:06，UP 独立游戏蜥蜴君；游戏《全军出鸡：鸡械绿洲自走棋》demo）
+- 类型: game-demo（自走棋 / 大规模单位）
+- 目标: 复刻抽象循环：商店/升本/三合一金卡/高星核心卡 → 每张卡生成数百单位 → 同屏上千单位自动战斗；加入原创“贪婪潮”风险收益与阵容码镜像对战
+- 交付: `godot-swarm-autobattler/` 可玩 vertical slice；100/1000/3000 单位性能数据；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 只复刻抽象机制；不复制 Hearthstone Battlegrounds / 全军出鸡 / 鸡械绿洲 的角色/UI/卡牌/美术/品牌；原创单位/卡牌/主题；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；用实例化渲染，禁止每单位 Node
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-017/result.md
+- 后续: T-20261126-025 美术 brief（done）→ T-20261126-026 美术资产（done，2D 生产级实现 + 证据）→ T-20261126-033 Swarmforge 3D 性能压测；2D QA/复评 T-027/T-028 取消
+
+## T-20261126-016 · 复刻 Monument Valley 式等轴不可能几何解谜
+- 来源: 飞书消息（B 站《这是解谜游戏史上最富有想象力的关卡之一》，https://b23.tv/dM7vHb6，2026-11-26，4:47，UP A宝OVO_；游戏 Monument Valley）
+- 类型: game-demo（等轴不可能几何 / 解谜）
+- 目标: 复刻视频展示的核心不可能几何体验：固定等轴相机、旋转建筑/路径、屏幕空间对齐后连接不同深度的路径；原创几何/角色/关卡，不复制 Monument Valley 的具体关卡/美术/品牌
+- 交付: `godot-foldpath-puzzle/` 可玩 vertical slice（3 关）；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 只复刻抽象机制；不复制 Monument Valley/ustwo 的关卡/角色/美术/音乐/品牌；原创低模/色板/关卡；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-016/result.md
+
+## T-20261126-015 · 复刻《Trifolium》3D 一笔画打结解谜
+- 来源: 飞书消息（B 站《【解谜游戏】可以打结的一笔画〈Trifolium〉Demo试玩》，https://b23.tv/PGfHEPL，2026-11-26，23:58，UP GT阿某；Trifolium / EmptyMatter，Steam demo）
+- 类型: game-demo（3D 一笔画 / 打结解谜）
+- 目标: 复刻 3D 一笔画+打结核心：画连续线绕柱/套圈/打结，满足结条件而非只数圈；友好 undo；小开放区域与目标判定
+- 交付: `godot-knotline-puzzle/` 可玩 vertical slice；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 只复刻抽象机制，不复制 Trifolium/EmptyMatter 素材/品牌/关卡；原创低模/关卡；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；结检测可近似但须在 TECH 说明
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-015/result.md
+
+## T-20261126-014 · 复刻《SideStamp》滚块涂色解谜
+- 来源: 飞书消息（B 站《〈SideStamp〉官方预告片 | 一款关于色彩与旋转的解谜游戏》，https://b23.tv/CKwXd38，2026-11-26，80s，1920×1080，GoodHeartGames；简介：roll blocks into pools of paint to color the proper tiles）
+- 类型: game-demo（3D 等轴解谜 / 滚块涂色）
+- 目标: 复刻核心循环：滚动方块 → 漆池给接触面染色 → 滚到目标砖盖章 → 旋转改变朝下面 → 完成目标图案/关卡；原创名称/美术/关卡
+- 交付: `godot-hueroll-puzzle/` 可玩 Godot 4.6 vertical slice；≥6 关；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU 验证
+- 约束: 只复刻抽象机制，不复制 SideStamp/GoodHeartGames 角色/UI/关卡/品牌/素材；原创低模/关卡；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-014/result.md
+
+## T-20261126-012 · 风格化海洋第二版 独立美术复评
+- 线程: T-20261126-010（风格化海洋）
+- 父任务: T-20261126-011（QA）
+- 类型: game-demo（美术复评）
+- 目标: 独立复评 `godot-stylized-ocean-v2/` 是否达到参考视频的视觉语言与交互效果，给出 PASS/REJECT
+- 交付: `godot-stylized-ocean-v2/docs/art-review-final-T-20261126-012.md`；1280×720/1920×1080 证据
+- 约束: 不改代码/资产；只审查与结论
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-012/result.md
+- 结论: **REJECT，6.2/10（外放门槛 7.0）**。P0-1 俯视太阳闪点 0 个 >0.65 亮像素（参考同区 2274；低机位 20° 有宽光路 17287 px >0.80）；P0-2 水中礁石白环 72 角分箱 50% 有 >0.93 白核（参考 1%），25% 缩略图成白点。P1：浅水 5–10 m 灰/橄榄（`#78aca2` vs 参考 `#1985ab`，焦散对比 0.049 vs 0.084）、主泡沫带偏细偏匀、拖尾叠成白弹簧/点击环实心 torus、“岸线编辑可视化”橙色样条被背面剔除不可见（运行时 cull_disabled 即可见）。岸线整改有效部分（湿沙/透明浅水/三带泡沫/陆地接触阴影）实测存在。
+- 备注: 独立自拍+量化判定，QA 报告仅引用性能/输入仿真；参考帧只存 `/tmp/ocean_v2_ref/`，未入库。修复清单、参数与验收阈值见报告。
+
+## T-20261126-011 · 风格化海洋第二版 QA 验收
+- 线程: T-20261126-010（风格化海洋）
+- 父任务: T-20261126-010（实现）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收风格化海洋：波浪/色阶/泡沫/高光、鼠标涟漪/点击交互、相机、性能、console、smoke；对照参考视频
+- 交付: `godot-stylized-ocean-v2/docs/qa-T-20261126-011.md`；PASS/REJECT + 可复现证据
+- 约束: 不改美术/实现；1280×720/1920×1080 真实 GPU
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-011/result.md
+- 结论: **REJECT（视觉）**；功能/交互/性能/回归/资产 PASS。P0-1 太阳高光在 720/1080 不可见（水面 0 个 >0.8 亮斑）；P0-2 礁石泡沫环过亮过完整（白色甜甜圈/平板光晕）；P1 泡沫蕾丝/焦散/帆船；P2 文档默认值漂移。证据与复现命令见报告。
+- 后续: T-20261126-012 独立美术复评 → **REJECT 6.2/10**（同两项 P0；新增 P1 浅水色/泡沫带/拖尾/岸线样条不可见）；见 `godot-stylized-ocean-v2/docs/art-review-final-T-20261126-012.md`
+
+## T-20261126-010 · 复刻《风格化海洋第二版》交互水景
+- 来源: 飞书消息（B 站《风格化海洋第二版》，https://b23.tv/WCH7Sow，2026-11-26，31s，1920×1080，UP TechFusion；简介：改版了之前的风格化海洋交互）
+- 类型: game-demo（3D 风格化海洋 / 交互水景）
+- 目标: 复刻视频的风格化海洋与交互：Gerstner/多层波浪、深度色阶、浪尖/岸边泡沫、卡通高光/菲涅尔、天空/岛屿/小船，以及鼠标涟漪/点击落石/扰动交互
+- 交付: `godot-stylized-ocean-v2/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU 验证
+- 约束: 原创低模/贴图/代码，不复制视频/原作者素材；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；不做重型流体模拟
+- 指派: game-artist worker（dispatcher；视觉主导，QA/复评独立）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-010/result.md
+- 备注: 视觉主导；水面/岛屿/道具/涟漪/落石/雨/昼夜/中文 UI 全部实现；真实阴影关闭（GL Compat 下方向光不稳定），使用手绘方向光 + 软接触阴影；夜/雨/调试视图齐全。交接 T-20261126-011（QA）、T-20261126-012（美术独立复评）
+- 后续: T-20261126-021 海岛-水交接优化 → T-20261126-011 QA → T-20261126-012 美术复评
+
+## T-20261126-008 · 复刻 3D 像素水面与鱼（t3ssel8r 风格）
+- 来源: 飞书消息（B 站《做了水和鱼》，https://b23.tv/fnj2fKz，2026-11-26，49s，UP 迷茫Mmang_；简介：3D 像素渲染，借鉴 t3ssel8r，主要使用 GPT-6 编程）
+- 类型: game-demo（3D 像素渲染 / 水面 / 鱼群）
+- 目标: 复刻视频的 3D 像素水景：低分辨率 RT + 最近邻放大、色彩量化/抖动/描边、风格化水面（深浅色阶/折射/泡沫/焦散/波纹）与原创低多边形鱼群游动
+- 交付: `godot-3d-pixel-water-fish/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU 验证
+- 约束: 原创低模/贴图/代码，不复制 t3ssel8r/原作者素材或代码；Godot 4.6 GL Compatibility（若需换渲染器须说明），1280×720/1920×1080 显示，Intel 30fps+；不用付费资产
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-008/result.md
+- 后续: T-20261126-018 渲染异常修复 → T-20261126-019 鱼/场景美术 → T-20261126-020 独立复评
+
+## T-20261126-007 · 水面视觉整改独立复评（T-001 follow-up）
+- 线程: T-20261126-001（水面 Shader）
+- 父任务: T-20261126-006（QA）
+- 类型: game-demo（美术复评）
+- 目标: 对整改后的水面 demo 做独立复评：P0/P1 是否关闭、是否达到参考视频的视觉语言、是否可外放
+- 交付: `godot-water-shader/docs/art-review-final-T-20261126-007.md`；pass/reject + 证据
+- 约束: 不改代码/资产；在 1280×720 与 1920×1080 目标尺寸审查；对照 T-20261126-004 brief
+- 指派: game-art-director worker（dispatcher）
+- 状态: queued
+
+## T-20261126-006 · 水面视觉整改 QA 验收（T-001 follow-up）
+- 线程: T-20261126-001（水面 Shader）
+- 父任务: T-20261126-005（整改）
+- 类型: game-demo（QA 验收）
+- 目标: 独立验收整改后水面 demo：P0/P1 关闭情况、海/河/湖/桥/雨积水回归、真实 GPU FPS/console、smoke
+- 交付: `godot-water-shader/docs/qa-T-20261126-006.md`；放行/打回 + 可复现证据
+- 约束: 不改美术方向/实现；only 验收；1280×720/1920×1080
+- 指派: game-qa-lead worker（dispatcher）
+- 状态: failed
+
+## T-20261126-005 · 按 brief 整改水面 Demo 视觉（T-001 follow-up）
+- 线程: T-20261126-001（水面 Shader）
+- 父任务: T-20261126-004（视觉诊断 brief）
+- 类型: game-demo（美术实现 / 水面视觉）
+- 目标: 按 art-review 的 P0/P1 整改 `godot-water-shader/`：水深色阶/透明沙底、焦散、双波前白沫、湿沙岸线、反射/高光、场景美术与光感，去掉“调试线”观感；保留 16px mask/8 邻域/BFS/单 shader 管线
+- 交付: 更新项目；before/after 截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU；commit_paths `godot-water-shader/` + 计划文件
+- 约束: 原创素材；不复制视频/Unity 素材；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；不新增额外相机/Viewport
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-005/result.md
+
+## T-20261126-004 · 水面 Demo 视觉诊断与 P0–P2 整改 brief（T-001 follow-up）
+- 线程: T-20261126-001（水面 Shader）
+- 父任务: T-20261126-001（done）
+- 类型: game-demo（美术评审）
+- 目标: 在目标显示尺寸审查当前水面 demo（截图/GIF/实机），量化“效果差”的维度，产出带证据与参数的 P0–P2 整改 brief
+- 交付: `godot-water-shader/docs/art-review-T-20261126-004.md` + 标注图；不改代码/资产
+- 约束: 对照参考视频帧只提取视觉语言，不复制素材；fail-closed 验收口径
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+
+## T-20261126-002 · 复刻 2D 太阳/月亮动态影子（零额外灯光）
+- 来源: 飞书消息（B 站《2D游戏太阳和月亮影子怎么做？零额外灯光源码拆解》，https://b23.tv/2btzuwT，2026-11-26，3:28，UP 小武同学贼下饭）
+- 类型: game-demo（2D 像素光照 / 动态影子）
+- 目标: 复刻零额外灯光的日月接力影子：太阳/月亮沿同一南侧天空东升西落 → 3 个全局 Shader 向量 → 顶点坍缩零叠黑地面影 + 单通道 RHalf 2.5D 高度遮挡图 + 60% 软膝限长；夜景暖黄路灯与冷蓝月影共存
+- 交付: `godot-sun-moon-shadows/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU 验证
+- 约束: 原创像素场景/素材，不复制 Unity/C# 源码或视频素材；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；不依赖逐物 Light2D/内置 2D 阴影组件
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+
+## T-20261126-001 · 复刻 2D 海/河/湖共用 1 个水面 Shader（零额外网格）
+- 来源: 飞书消息（B 站《2D游戏海河湖共用1个水面Shader？零额外网格源码拆解》，https://b23.tv/KYEA6ng，2026-11-26，3:54）
+- 类型: game-demo（2D 水面 Shader / 程序化水深场）
+- 目标: 复刻一套水面方案：手绘岸线 16px 抠图 → 2-Pass 8 邻域水深 → 零分配 BFS 区分海/河/湖 → 单一 Shader 表现浅滩/焦散/双波前白沫/桥面裁切/雨积水
+- 交付: `godot-water-shader/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU 验证
+- 约束: 原创像素场景/素材，不复制 Unity/C# 源码或视频素材；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；不额外建水面网格
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 后续: T-20261126-004 视觉诊断 → T-20261126-005 整改 → T-20261126-006 QA → T-20261126-007 独立复评
+
 ## T-20261125-013 · 复刻 Godot 法线贴图精灵光照教程
 - 来源: 飞书消息（B 站《Godot 法线贴图：实现精灵光照效果》，https://b23.tv/3eSeHcH，2026-11-25，4:16）
 - 类型: game-demo（2D 精灵光照 / 法线贴图）

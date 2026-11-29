@@ -2,6 +2,89 @@
 
 ## 进行中
 
+## T-20261129-001 · 原创“一键风格化植物”生成器（净室复刻）
+- 来源: 飞书消息（B 站《一键生成风格化植物——Ai游戏的好伙伴V2.0》，https://b23.tv/QRF0D5e，2026-11-29，274s，UP 地编A_YYe阿业；参考 repo `koerye/foliage-mass-prototype`，**非商业许可**）
+- 类型: 3d-asset（程序化植被生成 / 工具）
+- 目标: 净室复刻抽象体验：一键生成/参数/预设/随机/实时 3D 预览/GLB 导出/LOD；树/竹/灌木/草/花/岩石至少 4 类；**不复制参考代码/资产/预设**
+- 交付: `foliage-forge/` 单页 Web（Three.js 本地依赖，无外部 CDN）+ GLB + Godot 导入预览 + 截图/GIF/MP4 + README/TECH/CREDITS
+- 约束: 原创代码/资产；参考仅抽象功能；非商业工具不可复用；three.js MIT 署名；Godot 4.6 GL Compatibility；30fps
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261129-001/result.md
+
+## T-20261127-012 · 修动捕走路穿模（T-004 follow-up）
+- 线程: T-20261127-004（Blender 动捕实测）
+- 父任务: T-20261127-004（done）
+- 类型: 3d-asset（动画修复 / IK / 碰撞）
+- 目标: 修 MediaPipe→KayKit Rogue 走路预览的穿模：护腕/拳头/前臂穿躯干/腰带/披风、披风/武器穿插、脚底穿地/滑步；碰撞感知 IK/偏移 + 量化验证
+- 交付: 更新 `blender-mocap-plugin-test/`；修复 GLB/FBX、Godot 预览、前后截图/GIF/MP4、docs；媒体
+- 约束: 保留原动捕风格/输入；原创/CC0 资产；Godot 4.6；真实可复现；穿模帧有量化数据
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-012/result.md
+  - 关键数字: 可见手区（hand.* + 腕 0.16 m 内 lowerarm.*）最大穿模 **L 253.3 mm (f111) / R 291.7 mm (f131) → L 11.8 / R 11.8 mm**；>4 mm 帧 L 36/R 34，每帧最多 6 顶点；骨净距最小 **-146.7 → +123.3 mm**；角色自带 Walking_A 参考 30 mm。脚 evaluated **mesh** 最低 **-174.36/-159.43 mm，148/145 帧 <0 → +1.0/+1.0 mm，0 帧 <0**；接触 **L64/R96、最长 17/29**；支撑滑 **0.2315 → 0.1696 m**（HUD 0.213；未脚锁）；髋 5.01→**6.35 cm**；root XZ 1.7 mm 不变；披风重绑帧 1 误差 0.000 mm；clean GLB **321 KB / 7 mesh / 41 骨 / 4.9333 s / 24 轨**，FBX 798 KB；Godot `MOCAP_SMOKE_OK`。
+  - 方法: `scripts/fix_clipping.py` 2-bone arm IK + |wrist.x|≥0.55 corridor（保留源 y/z 摆动/肘极向）；foot/toes pitch cap 20° + hips 残留 lift（max 65.5 mm，mean 23.8 mm）；cape 由 bone-parent/object action 改为 chest 蒙皮（规避 glTF `matrix_parent_inverse` 90°/1.388 m 再导出坑）；5 件 handslot 武器从 locomotion clean 版移除（raw 保留 12 mesh）；`scripts/diagnose_clipping.py` 3-ray 多数内外测试 + 148 帧 + 8 帧表 + 体积代理/骨净距。
+  - 交付: `exports/Rogue_MediaPipe_walk_fixed.glb/.fbx`、`godot/assets/`、`godot/scripts/preview.gd`（默认 fixed、`--flat`、`--phase` 修复）、`godot/tools/smoke.gd`（fixed=7 mesh）、`scripts/fix_clipping.py/.sh`、`scripts/diagnose_clipping.py`、`docs/blender-mocap-plugin-test.md §11`、`docs/迭代记录.md §T-012`、`docs/OPERATIONS.md`、`README.md`、`godot/README.md`、`screenshots/clip_*`、`recordings/clip_before_after_phases.mp4/.gif`。
+  - 限制: 残余 11.8 mm；手臂比 raw 更外张；支撑滑 0.1696 m（HUD 0.213）未脚锁；脚 roll 被 20° cap 压平、hips lift 最高 65.5 mm、接触下压最多 26.1 mm、髋 6.35 cm；披风独立摆动丢失；无手指骨；武器在 clean 版不可见；HUD 骨 head +9.3 cm 与 mesh +0.1 cm 口径差异已注明。
+
+## T-20261127-004 · 实测自制 Blender 动捕插件（视频→动作）
+- 来源: 飞书消息（B 站《自制Blender动捕插件，免费分享》，https://b23.tv/JBFZB7h，2026-11-27，583s，UP 黑黑猴blender；简介：AI 整合开源动作识别模型，图片/视频生成动作，最快 1 秒识别，手脚预设/重定向/关键帧精简；模型自行下载，许可自理）
+- 类型: 3d-asset（Blender 插件 / 视频动捕实测）
+- 目标: 找到并安装插件，跑通“短视频/图片 → 动捕 → 重定向到原创/CC0 角色 → GLB/FBX → Godot 预览”，评估速度/质量/脚滑/抖动/许可/Blender 版本限制
+- 交付: `blender-mocap-plugin-test/`（安装/测试脚本、导出动画、截图/录屏、Godot 预览、docs）；媒体
+- 约束: 只测试，不提交插件/模型权重/源视频（许可/体积）；原创/CC0 角色；第三方 addon 先审代码；不登录/不绕过；真实可复现
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261127-004/result.md
+- 后续: T-20261127-012 修走路穿模（手臂/护腕穿躯干、披风/武器、脚底）
+  - 插件摸底: 视频中插件为 **Pose_AI**（Blender 3.3.2，中文；安装目录 `Blender_Addons/Pose_AI`）；**无公开下载**（简介/评论区无链接，私信/群分发；评论反馈未发），不登录/不绕过。准确模式包 `RGBMocap_CN`（上游 toyxyz_RGBMocap，MIT 代码 + ExMR/SAM2/SMPL-X/MANO，11G 显存，模型需注册，SMPL-X/MANO 不可再分发）；macOS 仅 Apple Silicon，Intel Mac 被 installer 明确拒绝 → 本机无法跑插件本体，出具可复现阻塞证据。
+  - 替代验证（同款 fast-mode）: MediaPipe PoseLandmarker Heavy + HandLandmarker（与 Pose_AI 快速模式同模型）处理上游示例 148 帧/4.93s；**148/148 检测**，CPU 0.104 s/帧（p95 0.121），单图 0.166 s（init 0.83 s），手 0.079 s（10/15 帧双手）；18 骨 Mixamo 源骨架 → animation-retarget-kit → KayKit Rogue（41 骨/12 mesh/26 轨，4.9333 s，root XZ 1.7 mm，脚底 -0.84 cm，支撑滑 0.17–0.24 m（不同采样），髋起伏 4.8–5.0 cm，骨长偏差 ~1e-7）；关键帧精简 60,680→5,346（**-91.19%**，最大通道误差 0.002；导出 GLB 644→413 KB，Godot 轨 26→24）；Godot 4.6 headless 600 帧 0 SCRIPT ERROR，`MOCAP_SMOKE_OK`；Godot Movie Maker 1280×720 10 s 预览/5 s 骨骼预览/GIF/截图。
+  - 结论: fast mode 可做原型/previs，不能当生产级；准确模式未测（插件不可得 + 平台/许可阻塞）；商业使用看模型许可（ExMR/GVHMR 非商用、SMPL-X/MANO 受限；MediaPipe Apache-2.0）。
+  - 交付: `exports/Rogue_MediaPipe_walk_raw.glb`、`..._simplified.glb`、`...fbx`（Godot 导入 4.9000 s/24 轨）、`source/source_full.glb` + `map_mediapipe_rogue.json`、`godot/`（preview + smoke）、`scripts/`（setup/run/validate）、`docs/blender-mocap-plugin-test.md`、`docs/PLUGIN_AVAILABILITY.md`、`docs/迭代记录.md`、`CREDITS.md`、`recordings/`（10 s MP4/GIF/骨骼 MP4/骨架 GIF）、`screenshots/`（HUD/3/4/侧/正/相位/骨骼/骨架）。
+
+## T-20261126-023 · 修走路朝向 + 追加原创偶像鸡舞（T-013 follow-up）
+- 线程: T-20261126-009（Action Forge）
+- 父任务: T-20261126-013（深度复测）
+- 类型: 3d-asset（动画修复 / 创作）
+- 目标: 修 `action-forge-test/` 走路动作与移动方向不一致；追加 6–8s 原创“偶像鸡舞”（偶像舞台/小鸡梗的通用氛围，有 IP 边界），Godot 预览可切换播放
+- 交付: 更新 `action-forge-test/`（GLB、预览、录屏、截图、docs）；走路前后对比 + 舞蹈视频/GIF；媒体
+- 约束: 原创舞蹈/动作；不使用任何艺人姓名/肖像/原曲/歌词/原编舞；只用 CC0/仓库资产；Godot 4.6；真实可复现
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-023/result.md
+  - 关键数字: 模型 rest forward **+Z**；Quat Walk hips yaw **0.1°**、root 旋转 identity、root-motion **+Z 0.3371 m**；Michelle raw hips yaw **178°**（身体/靴 −Z）→ `glb_yaw_fix.py` 烘焙 **hips +180°** 输出 `Rogue_MichelleWalk_AF_inplace_yawfix.glb`；8 方向 smoke：FIXED body **1.2–6.4°**/boot 0.5–9.5°，RAW **173.3–179.2°/172.4–178.6°**，QUAT 0.1–2.0°/0.0–0.1°，位移点积 1.000；原创偶像鸡舞 **8.000 s / 30 fps**、4 小节、41 骨/12 mesh、Godot 27 轨、循环 seam **0.0010 rad**（最终；早期采样 0.0164）、scale dev 0、Blender 骨长偏差 **1e-06**；1280×720 真实 GPU **78.3 FPS**（min 77/max 80，Intel HD 6000）；walk/dance 各 600 帧 headless **0 ERROR**；`SMOKE_WALKMOVE_OK`。
+  - 交付: `action-forge-test/exports/Rogue_MichelleWalk_AF_inplace_yawfix.glb`、`Rogue_IdolChickenDance_original.glb`、`source/*.blend`、`godot/walkmove.tscn` + `scripts/walkmove.gd`、诊断/smoke 工具、`scripts/glb_yaw_fix.py`、`scripts/blender_idol_dance.py`、`docs/WALK_FORWARD_CALIBRATION.md`、T-023 报告/README/CREDITS、`recordings/t023_walk_direction.mp4`（12 s）+ `t023_idol_dance.mp4`（10 s）+ GIF、`screenshots/t023_*`（1280/1920/contact）。
+  - 结论: 走路方向错在 **Michelle clip 的 180° hips yaw**，不是模型/预览移动代码/导出根旋转；修正层为 hips，8 向验证通过。舞蹈为原创偶像鸡舞（展翅/摆胯/抖肩/按胸比心/360° 转圈/膝盖弹跳），不使用任何艺人姓名/肖像/原曲/歌词/原编舞、无音乐；舞蹈 GLB/Blend/脚本可复现。
+
+## T-20261126-013 · Action Forge 深度复测：250+ 动画/分层/姿势/导出（T-009 follow-up）
+- 来源: 飞书消息（B 站《终于有一款真正好用的免费3D动画工具了！》，https://b23.tv/X1qGE6U，2026-11-26，24:16，UP 海盗CG；ActionForge 250+ 动画、layering/posing/retargeting/export）
+- 线程: T-20261126-009（Action Forge 实测）
+- 父任务: T-20261126-009
+- 类型: 3d-asset（动画工具深度实测）
+- 目标: 在 T-009 基础上验证 250+ 动画库、分层/姿势、重定向与导出 Blender/Godot 的实际可用性；做一条分层合成（如走路 + 上半身姿势）的演示动画，给出是否替代 Mixamo 的结论
+- 交付: 更新 `action-forge-test/`（导出 GLB、Godot 预览、Action Forge 录屏、截图、docs 追加）；媒体
+- 约束: 只用 CC0/仓库样例；不登录/不绕过付费；真实可复现；不复制视频/软件素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-013/result.md
+  - 关键数字: 库 UI 85 / manifest 89（250+ 不成立）；分层 upper-body mask 上半身差 0.40–1.26 rad、腿 ≤0.0008 rad；base Walk→Rogue root 0.3371 m（标称 1.30 m 的 26%）、脚底 +3.03 cm、支撑滑 0.417 m；Michelle 目标识别 Mixamo、52/62 骨映射全对，但 raw 导出 AABB 2.692 m（源 1.664 m 的 1.618×），0.618× 修正后 in-place 脚底 +1.1 cm/支撑滑 0.663 m，rootmotion 异常；GLB 41 骨/21 轨，FBX Godot 28 轨、Unity 2022.3.49f1 导入 1.3333 s/30 fps/Generic；Blender 骨长偏差 1e-06；`SMOKE_LAYERED_OK`、`BASE_SMOKE_OK`、600 帧 headless 0 ERROR。
+  - 结论: 分层/导出可用但 composite root-motion 不烘焙；自动 17 骨映射仍限制 Rogue 步态；Michelle 有 1.618× 尺度 bug/rootmotion 异常；FBX 进 Blender/Godot/Unity、GLB 进 Blender/Godot 均已验证（Unity 仅 FBX 结构导入，未配 Humanoid）。
+- 后续: T-20261126-023 走路朝向修复 + 原创偶像鸡舞（依赖 T-013 完成）
+
+## T-20261126-009 · 实测 Action Forge（Mixamo 免费替代）动画效果
+- 来源: 飞书消息（B 站《这款免费软件，可能要让Mixamo失业了》，https://b23.tv/6hQ7yHY，2026-11-26，16:29，UP 海盗CG；介绍 Action Forge https://actionforge.app/）
+- 类型: 3d-asset（动画工具实测 / 重定向）
+- 目标: 实测 Action Forge 的动画编辑/重定向效果：本地 CC0 角色 + 现有 Mixamo 样例动画，走通导入→调整→导出 GLB→Godot 预览；与 Mixamo 做同条件对比，给出可用性/质量/限制结论
+- 交付: `action-forge-test/`（脚本、导出 GLB、Action Forge 录屏、Godot 预览工程、截图/GIF/MP4）+ 项目 docs（结论先行、步骤、参数、许可/账号限制、对比表）；媒体
+- 约束: 只用原创/CC0 资产（KayKit/Mixamo 样例）；不把敏感/私有数据上传；遵守 Action Forge 条款，不绕过登录/付费；若需登录则记录阻塞并给可验证的替代；Godot 4.6 GL Compatibility，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261126-009/result.md
+  - 关键数字: Rogue 41 骨/12 mesh/5901 verts；动画 `Michelle Walk_fit` 1.0333s；in-place root XZ 0 / root-motion 0.0197m；Blender 骨长偏差 1e-06；Godot 720p 平均 52.4 FPS（Intel HD 6000）；headless 600 帧 0 ERROR；smoke `SMOKE_OK`
+  - 结论: 可完成重定向/编辑/GLB 导出，免登录免上传；自动映射 KayKit Rogue 仅 17 骨且行走屈膝/前倾，需手工修正；Speed 1.5× 不烘焙；仅动画 GLB 的 Godot 骨名坑；不替代 Mixamo 的自动绑定/库质量
+  - 媒体: `recordings/af_operation.mp4`（14s）、`recordings/godot_preview.mp4`（12s）、`screenshots/godot_clean_pair.png`、`godot_clean_bones.png`、`rogue_retarget_ui.png`
+- 后续: T-20261126-013 深度复测 250+ 动画/分层/姿势/导出（依赖 T-009 完成）
+
 ## T-20261125-011 · 原创角色眨眼动画能力测试（Blender 形态键）
 - 来源: 飞书消息（2026-11-25，“一般模型做眨眼动画需要注意什么”→“可以试试”）
 - 类型: 3d-asset（面部动画 / 形态键）
