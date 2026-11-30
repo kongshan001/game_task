@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-11-29T23:17:25+08:00
-- 来源：`kongshan001/modelfw_demo` @ `55527c80c1a7895712aa4c56af93230656f90556`（`feat/ai-slice`，短 SHA `55527c8`）
-- 文件数：6146；工作树体积：1.6 GiB
+- 生成时间：2026-11-30T12:59:12+08:00
+- 来源：`kongshan001/modelfw_demo` @ `e5eb3ff6b5f2e934487777902444ab558fcc65ae`（`feat/ai-slice`，短 SHA `e5eb3ff`）
+- 文件数：6258；工作树体积：1.6 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -20,6 +20,7 @@
 | `craft-island` | Three.js / Craft 复刻 | 40 | Craft Island — 用 Craft Anything 复刻 Water Pro 海岛 |
 | `foliage-forge` | 程序化植被工具 | 87 | 植造工坊 · Foliage Forge |
 | `game-assets` | 其他 | 77 | game-assets · 共享美术资产库 |
+| `game-tech` | 通用游戏技术方案库 | 29 | game-tech · 通用游戏技术方案库 |
 | `godot-3d-pixel-water-fish` | Godot 4.6 demo | 50 | 像素水塘 · Pixel Pond |
 | `godot-ai-3d-game` | Godot 4.6 demo | 83 | 风车原野 · 青岚杯 |
 | `godot-ai-slice` | Godot 4.6 demo | 37 | AI Slice — Sky Circuit |
@@ -37,6 +38,7 @@
 | `godot-fog-atmosphere` | Godot 4.6 demo | 75 | 雾林微光 · Fogwood |
 | `godot-fog-harbor` | Godot 4.6 demo | 67 | 雾港余烬 · Fogfall Extraction |
 | `godot-foldpath-puzzle` | Godot 4.6 demo | 52 | Foldpath · 折径 |
+| `godot-forest-stream-render` | Godot 4.6 demo | 49 | 溪湾 · 渲染对照 · Forest Stream |
 | `godot-garden` | Godot 4.6 demo | 194 | 废墟花园 · 黄昏 |
 | `godot-hd2d` | Godot 4.6 demo | 59 | 晨光农田 · 微缩沙盘（HD-2D） |
 | `godot-hueroll-puzzle` | Godot 4.6 demo | 51 | HueRoll · 滚彩方庭 |
@@ -55,6 +57,7 @@
 | `godot-pixel-vfx` | Godot 4.6 demo | 75 | Pixel VFX Lab · 像素特效试验场 |
 | `godot-pool-caustics` | Godot 4.6 demo | 54 | 池底光网 · Pool Caustics |
 | `godot-proc-map` | Godot 4.6 demo | 29 | 边境制图台 · 程序化地图实验 |
+| `godot-radar-scan-afterglow` | Godot 4.6 demo | 34 | 扫描与余辉 · Radar Scan Afterglow |
 | `godot-raft-fishing` | Godot 4.6 demo | 46 | 浮木湾 · Driftwood Cove |
 | `godot-rain-puddles` | Godot 4.6 demo | 55 | 雨落青苔 · Rain Puddles |
 | `godot-sakura-sunlight` | Godot 4.6 demo | 58 | 樱庭日照 · Sakura Sunlight |
@@ -83,6 +86,7 @@
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
 - `docs/task-plans/`：5 个规划文件（任务索引见第 4 节）
 - `tools/`：24 个脚本（含 `tools/sync_game_task.py`）
+- `game-tech/`：29 个文件（通用技术方案库，见 [`game-tech/INDEX.md`](game-tech/INDEX.md)）
 - `CLAUDE.md`：项目工作规则
 
 ## 3. Agent 与 Skills
@@ -127,7 +131,7 @@
 | 规划文件 | 任务数 | 最近任务 ID |
 | --- | ---: | --- |
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 12 | T-20261127-012、T-20261129-001、T-20261129-005 |
-| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 119 | T-20261129-009、T-20261129-010、T-20261129-011 |
+| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 123 | T-20261130-002、T-20261130-003、T-20261130-004 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 0 | — |
 | [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 8 | T-20261129-003、T-20261129-004、T-20261129-006 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 19 | T-20261127-013、T-20261127-014、T-20261127-015 |

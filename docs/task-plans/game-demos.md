@@ -2,6 +2,54 @@
 
 ## 进行中
 
+## T-20261130-004 · AI 3D 溪湾完整渲染 · 续跑（T-001 retry）
+- 线程: T-20261130-001（AI 3D 溪湾完整渲染）
+- 父任务: T-20261130-001（failed：API Error: The operation timed out）
+- 类型: game-demo（3D 场景渲染 / 续跑）
+- 目标: 基于 `godot-forest-stream-render/` 残留续跑：先可运行 + smoke + before/after 截图，再补材质/日光/树影/雾/光束/DOF/水/火/风尘；保留已记录的 Mobile/Vulkan 取舍
+- 交付: 同 T-001；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke/真实 GPU
+- 约束: 不重写可用部分；不复制视频/AI 资产/品牌；性能 30fps+；再次 API/超时写清最后状态
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-004/result.md
+- 备注: 父残留无损坏；Mobile/Vulkan 取舍保留；10s MP4/GIF 与 1920 before/after 已更新
+
+## T-20261130-003 · 复刻“扫描与余辉”雷达 Shader
+- 来源: 飞书消息（B 站《Shader 解析 03｜扫描与余辉》，https://b23.tv/R8XYNJ5，2026-11-30，558s，UP Hankz__；雷达扫描 UV Rotation + Temporal Decay；局部坐标/时间旋转/命中时间/指数衰减/扫光拖尾/固定目标组；速度与余辉寿命独立）
+- 类型: game-demo（2D Shader / 雷达扫描 / 余辉）
+- 目标: Godot 4.6 2D 雷达扫描 demo：旋转扫描束、扫光拖尾、目标命中时间+指数余辉、固定目标组；速度/寿命/宽度/颜色可调；步骤/调试视图
+- 交付: `godot-radar-scan-afterglow/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 原创雷达/目标/代码；不复制视频作者素材/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-003/result.md
+- 验收: smoke 88/88 `RADAR_SCAN_SMOKE_OK`；headless/真实 GPU 600 帧 0 ERROR；Intel HD 6000 1280×720 探针 151.6 FPS / 6.60 ms / DC 140；`RADAR_SCAN_VERIFY_OK`
+- 备注: 扫描方向（逆/顺）与拖尾翻转已覆盖；UI 隐藏时雷达居中；参考仅 /tmp 抽帧，无素材/品牌复制
+
+## T-20261130-002 · AI 3D 溪湾完整渲染 · 独立美术复评
+- 线程: T-20261130-001（AI 3D 溪湾完整渲染）
+- 父任务: T-20261130-004（续跑）
+- 类型: game-demo（美术复评）
+- 目标: 对照“纯模型 vs 完整渲染”，判断材质/日光/投影/雾/光束/DOF/水火/风尘是否形成明显且统一的画面提升；PASS/REJECT
+- 交付: `godot-forest-stream-render/docs/art-review-final-T-20261130-002.md`；证据图 `docs/review/T-20261130-002_before_after_metrics.png`、`..._defects.png`、`..._railing4x.png`
+- 约束: 不改代码/资产；1920×1080 目标尺寸
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 结论: 5.6/10 · REJECT（外放）/ APPROVE WITH CONCERNS（内部）· P0 水面云斑/不接树影、树冠 1–2px 屏幕门纹；P1 影调压缩/过饱和、光束面片、1080p p95 27fps、1080p 无 AA；720p 54.7 avg/26.5ms 达标；效果近似已如实标注
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-002/result.md
+
+## T-20261130-001 · 复刻 AI 3D 溪湾完整渲染（纯模型→完整渲染）
+- 来源: 飞书消息（B 站《AI生成好看的3D场景》，https://b23.tv/nkv759u，2026-11-30，44s，UP 我胡一统YiTongHu；简介：AI 直接生成纯模型不够精致，但打开材质/日光/林间投影/雾和光束/景深/水火/风动光尘就不一样了）
+- 类型: game-demo（3D 场景渲染 / 光照与氛围）
+- 目标: 复刻“同一片溪湾，纯模型 vs 完整渲染”的差异：原创低模溪湾场景 + 材质/暖阳/软阴影/树冠投影/雾/体积光束/DOF/水/火/风动光尘/调色；提供 before/after 切换
+- 交付: `godot-forest-stream-render/` 可运行项目；before/after + 效果分层截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke/真实 GPU
+- 约束: 原创场景/材质/代码；不复制视频作者/AI 资产/品牌；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+；GL 不支持的效果可近似并写清
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed（API Error: The operation timed out）
+- 产出: /Users/ks_128/.cc-connect/tasks/failed/T-20261130-001/result.md
+- 备注: 本机 GL Compatibility 直射光/阴影异常（最小复现），已改用 Mobile/Vulkan 并在 `docs/TECH.md` 记录；体积雾/DOF/反射等近似方案与限制均已写清。
+- 后续: T-20261130-004 基于残留续跑并交付（见 T-004 产出）
+
 ## T-20261129-011 · 修仙宗门 Hub 独立美术复评
 - 线程: T-20261129-007（修仙宗门 Hub）
 - 父任务: T-20261129-010（QA）
@@ -40,7 +88,7 @@
 - 交付: `godot-cultivation-sect-hub/` 美术资产/`preview.tscn`；截图/GIF；docs/CREDITS
 - 约束: 原创 chibi/场景/UI；不复制参考游戏角色/UI/素材/品牌；竖屏 1080×2400/720×1600；不写玩法逻辑
 - 指派: game-artist worker（dispatcher）
-- 状态: queued
+- 状态: failed
 
 ## T-20261129-007 · 原创修仙宗门 Hub · 玩法/界面 brief
 - 来源: 飞书消息（2026-11-29，用户附图：2.5D 修仙宗门经营/放置 RPG 主城 Hub；回复“need”确认做原创类似 demo）
