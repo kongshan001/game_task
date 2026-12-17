@@ -14,11 +14,11 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `e5eb3ff6b5f2e934487777902444ab558fcc65ae`（`e5eb3ff`） |
-| 同步时间 | 2026-11-30T12:59:12+08:00 |
-| 文件数 | 6258 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
-| 归档体积 | 1.6 GiB（工作树） |
-| 最大文件 | 19.3 MiB（`agent-probes/blender-anime-girl/qinghe.blend`） |
+| 来源 commit | `c3678a7da36c9690859892c8c8ffe1170b245025`（`c3678a7`） |
+| 同步时间 | 2026-12-17T17:58:26+08:00 |
+| 文件数 | 9749 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 归档体积 | 2.6 GiB（工作树） |
+| 最大文件 | 20.5 MiB（`blender-anime-sister/xiaoling.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
 | 同步脚本 | `tools/sync_game_task.py` |
 
@@ -34,13 +34,13 @@
 
 ## 归档内容
 
-- **Godot demo**：53 个目录，打开 `project.godot` 即可运行；
-- **Blender 资产**：4 个目录，含 `.blend`、GLB、绑定与渲染脚本；
-- **Three.js / Web**：`threejs-*` 1 个、`craft-*` 2 个，以及 `web-html-tower-defense`；
+- **Godot demo**：78 个目录，打开 `project.godot` 即可运行；
+- **Blender 资产**：7 个目录，含 `.blend`、GLB、绑定与渲染脚本；
+- **Three.js / Web**：`threejs-*` 6 个、`craft-*` 2 个，以及 `web-html-tower-defense`；
 - **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；
-- **文档**：`docs/` 共 363 个文件（工作流、任务规划、评审、经验）；
+- **文档**：`docs/` 共 505 个文件（工作流、任务规划、评审、经验）；
 - **Agent 与 Skill**：`.claude/agents` 6 个、`.claude/skills` 26 个；
-- **项目总数**：69 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
+- **项目总数**：102 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
 
 ## 快速开始
 

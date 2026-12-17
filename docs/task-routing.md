@@ -123,6 +123,8 @@ python3 tools/task_dispatcher.py status <id>
 | `infra` | `docs/task-plans/infra.md` | `general-purpose` | 装工具、MCP、环境、部署、脚本 |
 | `inbox` | `docs/task-plans/inbox.md` | `general-purpose` | 意图不明；先问一条纯文本澄清 |
 
+**引擎默认**：复刻 / 游戏 Demo 默认 **Godot 4.6 + GL Compatibility**。Three.js/Unity/Unreal 等仅当用户明确指定、或参考/交付必须是 Web/其他引擎时使用，并在 task/TECH 记录例外理由；默认复用 `game-tech/` 的 Godot 方案，不另起同玩法的其他引擎版本。
+
 选择 worker 时优先用项目已有的角色：
 `game-engineer`、`game-designer`、`game-art-director`、`game-qa-lead`、`game-red-team`；
 非游戏任务省略 `agent`（默认 Claude Code）或用 `general-purpose`。**一个任务只选一个主 worker**。
@@ -199,6 +201,9 @@ dispatcher 会以 `claude -p --agent <agent>` 启动，worker 的系统提示就
   dispatcher 会提取并在飞书摘要末尾保留（即使正文被截断）。只列实际用到的 1–5 条，禁止编造。
 - **README 必须有「效果展示」**：每个任务项目 README 放 1–3 张关键截图 + 1 个 GIF（或视频链接），
   用相对路径嵌入；没有 GIF 时从 MP4 转 GIF；不要只列文件路径或外链 CDN；QA/验收检查链接可打开。
+- **复用过往经验**：复刻/3D/游戏任务先读 `game-replication-playbook.md`、`game-tech/INDEX.md`（若有）、
+  `game-assets/MANIFEST.json`、相关项目 TECH；task 写 `tech_refs`/`asset_ids`/active skills，
+  result/TECH 记录复用清单与偏离原因；QA/复评检查是否重复造轮子或绕过共享资产库。
 - 失败/阻塞：说明原因、已完成部分、下一步；任务标记 `blocked`。
 
 ## 6. 并发、生命周期与限制

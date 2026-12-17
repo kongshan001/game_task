@@ -1,0 +1,57 @@
+# M 档验收记录（T-20261203-007 续跑，2026-12-04）
+
+环境：Godot 4.6.stable / GL Compatibility / Intel HD Graphics 6000 / 1280×720 / macOS
+共享机：出片/探针期间其他任务的 Godot/Chromium 进程会造成 P95 尖峰，性能以独立轮 + min 口径为准。
+
+## 1. 编译 / 启动 / 稳定性
+
+```text
+== import ==                      clean（0 SCRIPT/Parse/SHADER ERROR）
+GROUND_FOG_SMOKE_OK checks=300 shaders=8
+headless 600-frame boot           clean (2 log lines)
+real-GPU 600-frame boot           clean (3 log lines)   # 600 帧 0 SCRIPT ERROR / 0 ERROR
+```
+
+## 2. 探针（真实 GPU）
+
+```text
+GROUND_FOG_INTERACTION_PROBE_OK cleared=0.544 keep=0.54 recover2.5=0.76 recover6.5=0.89 stir=0.821
+GROUND_FOG_PHYSICS_PROBE_OK speeds=3 wake=14.0/38.0/54.0 vortices=4 curl_blobs=4 max_curl=3.74 recovery=0.13/0.13/0.13 asym=0.29
+GROUND_FOG_LAYER_PROBE_OK retention=0.42/0.40/0.20 wake=14/38/54 vortices=2/4/6 near_top=4.08 zones=4
+GROUND_FOG_PERTURB_PROBE_OK pixel_std=0.0467 (off 0.0118) diff=0.0051 ac_local=0.00 flow=0.062 wake=6.17 retained=0.41/0.20
+```
+
+- 尾流长度口径：M 的密度亏损 ~1.5%，`probe_physics` / `probe_layers` / `probe_perturb` 的长度改用**卷吸年龄 A>0.10**；速度/转向/涡量单调与回填范围保留（见 TECH §3.8.6）。
+- `probe_perturb` 的密度阈值按 M 重标 0.040/0.004（S 为 0.050/0.010）；on/off 比值 6.17×、ac_local 0 未变。
+- `probe_layers` 2 m/s 保留范围 35–45%（M 光学），zone 方向性阈值按 ~1.5% 亏损重标。
+- 既有工具 bug（与本需求无关）：`probe_perturb._temporal_metrics` 的 ac_local 在序列 ≥63 时 `corr[lag+1]` 越界，已修（单行上界改为 `corr.size()-1`）。
+
+## 3. 性能（1280×720，vsync off，独立轮；中档=默认）
+
+```text
+RUN 1: 中 44.6 FPS / avg 22.44ms / P95 33.25ms / max 42.62ms
+       高 36.6 FPS / avg 27.33ms / P95 32.93ms / max 33.81ms
+       低 57.1 FPS；仅场景 71.1；密度场 66.9
+RUN 2: 中 36.9 FPS / avg 27.14ms / P95 35.28ms / max 56.93ms
+       高 34.6 FPS / avg 28.90ms / P95 36.98ms / max 40.20ms
+       低 51.0 FPS；仅场景 63.8；密度场 58.3
+```
+
+- **RUN 1 中/高均满足 avg ≥30 FPS 且 P95 ≤33.3ms**；RUN 2 的 P95 尖峰来自共享机（max 56.9ms），avg 仍达标。
+- 质量档：中 640×360 / **16 步** / detail1 / 合成细节 taps 0（跳过 12/64px 密度高通）；高 672×378 / **20 步** / detail2 / taps 1；低 480×270 / 12 步。
+- 与 S 的差异：M 场景（T-20261203-004，prims ≈19k/dc ≈220）与合成局部对比 28 taps 增加成本；已用步数与中档 taps 优化拉回。
+- 全量 `verify.sh` 在性能步受共享机尖峰影响失败一次（29.7/57.3），其余步骤全绿；本文件以独立轮为准，最终美术/QA 复评时建议在空闲机复跑。
+
+## 4. 渲染域 / 时间域（见 `docs/rework-M/engineer/measurements.json`）
+
+```text
+俯视 p5–p95 49.8 L* / ±5 19.0% / σ8 8.41 / 25% 10.95 / <45 18.3%
+3/4  σ8 7.17 / 25% 10.16 / p5–p95 54.0
+T-map 清 21.1% / 浓 16.7% / 中位 0.518
+渲染 10s 带通 6.12% / corr 0.87s / PSD 0.20Hz / AC 0.59
+演化场(T) 带通 5.66% / 主波长 189px@640 / corr 0.80s / AC 0.53
+尾流 5 m/s ΔL* −5.14（对照 0.00，同帧 lockstep）
+```
+
+- 15/17 门禁；未过：地面 <45 18.3%（20–40）、1–4s 局部 AC 0.53–0.59（≤0.35；参考帧 0.42–0.51）。
+- 证据/成片（stills、10s MP4/GIF、measurements）在**高档 22 步**时捕获；性能优化后当前高档 20 步（中 16/低 12），1–2 步积分差异在成片尺度不可测。

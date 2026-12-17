@@ -60,6 +60,7 @@
 - **参考帧只放 `/tmp`**：T-20261126-001/010/016、T-20261127-016 等都把抽帧放 `/tmp`，项目内只保留分析结论与原创资产。【事实】
 - **CC0 也有边界**：Duelyst 式卡牌项目 T-20261121-013 使用 open-duelyst CC0 资产，但**不使用 Duelyst 名称/Logo 做品牌**（商标不在 CC0 内）。【事实】
 - **可商用 ≠ 可复制**：T-20261129-001 参考工具是 Non-Commercial，只允许研究功能；不能下载/改写/再分发其代码或资产。【事实】
+- **引擎默认 Godot 4.6**：复刻/游戏 Demo 默认 Godot 4.6 + GL Compatibility；Three.js/Unity/Unreal 仅在用户明确指定或参考/交付必须是 Web/其他引擎时使用，并在 task/TECH 记录例外。默认复用 `game-tech/` 的 Godot 方案，不另起同玩法其他引擎版本。【建议】
 
 ### 1.2 先 MVP 后保真
 
@@ -109,6 +110,19 @@
 - **【事实】**：仓库文件、命令输出、QA/评审报告可直接复核。
 - **【推断】**：经验外推、跨项目建议、未实测的阈值；必须写“待实测”或给实验计划。
 - **【提案】**：brief 中的目标值，不是已达成值；例如 T-20261128-001 的 Intel 30fps 是【提案，待实测】。
+
+### 1.7 来源与效果对照文档（强制）
+
+每个复刻工程必须在项目下维护 `docs/复刻来源与效果对照.md`，作为「来源 → 原游戏/原效果 → 我们的实现 → 差异」的唯一入口：
+
+- **来源**：平台/标题/URL（短链解析后的 BV/Steam/官网）/UP 主/发布时间/时长/用户请求日期/任务 ID/线程。
+- **原游戏/原效果**：游戏名、类型、核心玩法/效果、关键画面与时间码、可公开查证的信息；区分【事实】【推断】。
+- **我们的复刻**：项目目录、运行方式、操作、复刻/改编/未实现清单、我们的截图/GIF/MP4（相对链接，需可打开）。
+- **对照表**：维度 | 原效果（参数/时间码） | 我们的实现（参数/截图） | 差距 | 下一步；没有数据写 NOT ASSESSED，不编造。
+- **边界**：参考帧只存本地（`/tmp` 或 gitignored），仓库不提交受版权保护的参考帧；原创/CC0 资产与许可见 `CREDITS.md`。
+- **关联文档**：参考拆解、TECH、迭代记录、QA/美术复评链接。
+
+新复刻任务的 result/TECH 必须链接该文档；没有该文档的复刻工程视为交付不完整。
 
 ---
 
@@ -713,6 +727,8 @@ node foliage-forge/tests/web-check.js
 - worker prompt 模板：[`docs/task-routing.md`](../task-routing.md) §4
 - 玩法创新模板：[`docs/templates/gameplay-idea-brief.md`](../templates/gameplay-idea-brief.md)、[`docs/templates/gameplay-innovation-scorecard.md`](../templates/gameplay-innovation-scorecard.md)
 - 打击感审计模板：[`docs/templates/hit-feel-audit.md`](../templates/hit-feel-audit.md)
+- 单日 3D 美术原型工作流（GPT-6.3 Astra 四步法，2026-12-16）：[`gpt63-astra-game-day.md`](gpt63-astra-game-day.md)
+- Token 管够 × AI 办公室工作流（视频拆解 + 7 环工作流 + T-20261216-006 最小试验方案，2026-12-16）：[`token-abound-office.md`](token-abound-office.md)
 
 ---
 

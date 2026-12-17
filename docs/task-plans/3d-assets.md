@@ -2,6 +2,65 @@
 
 ## 进行中
 
+## T-20261216-002 · 复刻「GPT6.3 Astra 建模复刻《流浪地球3》」（B 站 BV1HRC9z7ERo）Blender 3D 场景
+- 来源: 飞书消息（2026-12-16，https://b23.tv/NmiV6Ln → https://www.bilibili.com/video/BV1HRC9z7ERo，180s，UP CG快报；简介：UP 把《流浪地球3》预告片剪一段作参考，让 ChatGPT（GPT6.3）生成了一段 Blender 建模复刻版；含开头+渲染约 4 小时，消耗 Pro 100X 13% 周额度；预告片版权归原作者，学习目的非商用）
+- 类型: 3d-asset（Blender 程序化建模 / 场景复刻 / 渲染）
+- 目标: 拆解视频里被复刻的《流浪地球3》预告片镜头与 Blender 复刻版（资产/场景/构图/灯光/相机/镜头运动/时长），用 Blender 3.4.1 程序化复刻该镜头的 3D 场景与动画：可辨识的原创重建模型 + 材质/灯光/渲染，尽量还原镜头观感
+- 交付: `blender-wandering-earth3/`（.blend / 构建脚本 / 程序化材质 / 渲染帧 / MP4/GIF / 对比图 / 断言）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；自动断言 + 渲染耗时；媒体
+- 约束: 参考预告片帧只存本地不入库；不复制/下载原片素材/模型；模型/场景全部自建原创；学习非商用，CREDITS 写清来源与版权边界；Blender 3.4.1（本机 Intel；4.2 会崩）；不改其他项目；不引入付费素材
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261216-002/result.md
+- 验证: 参考拆解（scene cut 7.10/64.70/122.10 s；原片 S1–S3 开场 0–11.9 s → 主镜头 12.0 s 两段式）；62 objects / 155,023 tris / 33 materials / 0 images；`WE3_REPLICA_OK checks=22 failures=0` + `WE3_VALIDATE_OK checks=102 failures=0`（GLB 复导入 17 mesh / 143,721 tris）；静帧 3.28–4.62 s/张（首帧 15.99 s）、动画 144 帧 342.6 s（均 2.38 s/帧）；MP4 5.60 MB / 12.0 s、GIF 6.51 MB（480px/10fps/96c）
+- 关键结论: 纯 `bpy` 程序化（无贴图/无第三方资产，唯一内置 Bfont 生 `03` 字）；EEVEE Legacy 无距离雾 → 用 `CameraData.View Z Depth` 在材质里混雾色（Mist pass 会被 BLEND 透明物体破坏）；雾片须抬高 ≥13 m 且径向渐变 0.22→0.88 才可见；时间线标记绑相机会覆盖 `scene.camera`（额外机位渲染需临时解绑）；环外壁做竖直带肋 + 齿冠齿肋高出环沿 + 内 6 排/外 4 排灯点（2080 quad）；Shot A 环外看壁 + f84 硬切 Shot B 环内（相机不低空越齿肋）；Depth fog、曝光斜坡 0→−0.60 EV 对齐原片压暗；未做 S4–S6 下坠动画与 S7–S10（地球/青球/标题）；独立 QA/美术复评待另派
+
+## T-20261215-002 · Blender 原创「和风妹妹系」二次元少女建模（参考妹妹系气质，原创不复制 IP）
+- 来源: 飞书消息（2026-12-15，“再弄一个新的一个任务，帮我用 Blender 去建模，然后你的建什么模型？可以考虑一下，参考一下那个鬼灭之刃的那个男主角的那个妹妹”）
+- 类型: 3d-asset（Blender 角色建模 / 二次元 toon / 绑定 / 渲染）
+- 目标: 用 Blender 3.4.1 从零建一个原创「和风妹妹系」二次元少女角色（原创名）：参考“男主角妹妹”的妹妹系气质/娇小身形/和风服饰方向，**不复制灶门祢豆子专有造型**（竹筒、标志耳饰、市松羽织等）；完整全身模型 + UV/贴图 + toon 材质/描边 + 16–24 骨骨架 + 可选眨眼 morph/idle；GLB 导出 + turnaround/脸部/线框渲染 + turntable GIF
+- 交付: `blender-anime-sister/`（.blend / GLB / 贴图 / 渲染 / turntable GIF / 构建与断言脚本）；README（效果展示 + 规格表 + 复跑）、docs/TECH.md、CREDITS.md、docs/复刻来源与效果对照.md；自动断言 `SISTER_BUILD_OK`；媒体
+- 约束: 纯原创资产与设计，不下载/使用任何第三方 IP 图片或素材，不把「鬼灭之刃」「祢豆子」用作产品名；Blender 3.4.1（本机 Intel；4.2 EEVEE 会崩）；不改其他项目；不引入付费素材
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-002/result.md
+- 验证: 原创角色「小铃 / Xiaoling」5.4 头身（发顶 1.37 m，含呆毛 1.43 m）；107,752 tris 角色 + 106,056 描边壳（95.84% quads，0 退化面）；22 骨、权重 100% 覆盖（≤2 影响）；GLB 5 张嵌入贴图 + `Idle` 2.000 s 动画（66 通道，复导入骨位移 0.0369 m）；`SISTER_BUILD_OK` + `SISTER_VALIDATE_OK checks=41 failures=0`（Blender 3.4.1 复导入 + GLB JSON 契约）；渲染首帧 95.6 s（含 shader 编译）其余 6–12 s，turntable 24 帧 45.8 s；GIF 1.33 MB / MP4 2.0 s；全原创无 IP 专有元素、无第三方素材入库
+- 关键结论: 面部 decal 改用 ray_cast 贴真实头部表面（修掉青禾侧视悬浮）；自写 panel/pleated_skirt/cloth_bag/star_leaf 四边面生成器（向下推进的环面序需 (a_i,b_i,b_j,a_j)）；球面头发 UV 需交换 u/v 才竖向；刘海须贴额前不能贴发帽；袖口用短管衬里替代 torus；导出仍用 `export_nla_strips=False` + `frame_start=0`；线框用 Wireframe 修改器（不用 Freestyle）；Emission toon 材质导出 GLB 须换 Principled 变体。复用青禾探针骨架 + 截图/导出工具链（tech_refs GT-S01/GT-T01），新做全部设计/几何/贴图/动画/文档
+
+## T-20261213-001 · Blender FX 模型 → Godot 高质量特效管线测试（鲤鱼/飘带/拖尾）
+- 来源: 飞书消息（2026-12-13，用户要求测试用 Blender 制作特效模型，在 Godot 生成高质量特效；例子自选：鲤鱼、飘带、拖尾等）
+- 类型: 3d-asset / VFX 管线测试
+- 目标: 用 Blender 3.4.1 做原创 FX 网格（鲤鱼、飘带/拖尾、刀光/法阵）→ GLB → Godot 4.6 GL Compatibility 特效场景：UV 滚动/渐变/溶解/叠加/粒子/骨骼或顶点动画；对比 Blender 网格 vs 纯程序化；参数 UI；性能
+- 交付: `godot-blender-fx-lab/` 可运行 demo；`docs/Blender-Godot-FX-pipeline.md`（导出设置/坑/参数/对比）；README/TECH/迭代/CREDITS；截图 ≥6 + GIF/MP4；smoke + 30fps+
+- 约束: 原创资产；不复制；Blender 3.4.1（Intel）；Godot 4.6 GL；1280×720；Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261213-001/result.md
+- 验证: GLB 断言 61/61；smoke 35/35（`FX_LAB_SMOKE_OK`）；headless/GPU 600 帧 0 ERROR；1280×720 真实 GPU Blender 68.2 FPS / P95 18.74ms、程序化 105.3 FPS / P95 12.78ms、DC 136；`FX_LAB_VERIFY_OK`
+- 关键结论: Blender 负责形状/UV/顶点色/骨骼动画，Godot 用 unshaded/加色 shader + 粒子完成特效；GL Compatibility 灯光节点无效，全部用 additive/Sprite fallback；动画名统一为 `Animation` 且需手动 `LOOP_LINEAR`；程序化鱼 MultiMesh 3 dc vs Blender 鱼 12 dc，A/B 同轨道/冻结时钟对照
+- 技术复用: GT-S01（GLB 导出契约）、GT-R11（UV/极坐标/拖尾/衰减组织）、GT-R12（3D 拖尾分层）；`blender-godot-pipeline-test`（apply/Y-up/导入断言/GL 灯光）、`blender-hb7`（3.4.1）；真新做全部网格/动画/shader/场景/工具；新坑见项目 TECH §8，导出/导入契约见 `docs/Blender-Godot-FX-pipeline.md` §7（建议后续抽到 game-tech）
+
+## T-20261210-001 · 拆解并验证 Blender→Godot 零成本 3D 资产管线（今日头条文章）
+- 来源: 飞书消息（2026-12-10，https://m.toutiao.com/is/aDjoaiPJxIw/ → 文章 7684841589188903464，作者 伯衡君）
+- 类型: 3d-asset（管线拆解 / 小样验证）
+- 目标: 提取文章 Blender→Godot 资产工作流（建模/材质/GLB 导出/导入/缩放/碰撞/LOD/优化/许可），对照 GT-S01/Tripo→Blender→GLB、BlenderMCP/game-assets；用 Blender 3.4.1 + Godot 4.6 做原创低模道具 round-trip 并截图验证；给可落地建议
+- 交付: `docs/asset-pipeline/blender-godot-zero-cost.md` + `blender-godot-pipeline-test/` 小样资产/Godot 场景 + 截图 + 清单；媒体
+- 约束: 零成本/开源；不复制文章/他人资产；原创小样；记录许可/版本；Blender 3.4.1（Intel），Godot 4.6 GL；不改其他项目
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261210-001/result.md
+- 验证: headless 23/23 + 场景 11/11；AABB 0.36×1.052×0.36 m、原点 min.y=0；未 apply 变换对照 Δ中心 0.620 m；trimesh 射线命中 y=1.052；本机 GL 灯光失效复现（MD5 相同），灯光/阴影用 Forward Mobile 验证
+- 关键结论: 文章工作流可用但缺 apply transforms/单位/原点/Y-up/导入参数/碰撞/LOD 验收；Godot 4.6 默认 `generate_lods=true`、内嵌贴图抽取（`embedded_image_handling=1`）、碰撞需 `generate/physics`；调色板贴图有 sRGB 二次转换与 mipmap 串色两坑
+- 技术复用: GT-S01（GLB/Blender 3.4.1）、GT-S02（朝向）、GT-S03（LOD）、GT-R13（GL/Mobile 灯光限制）、blender-hb7（3.4.1 渲染）；未新增 game-tech 条目（commit_paths 未含，建议 follow-up 沉淀 GT-S04）
+
+## T-20261130-012 · Mesh2Motion 对接验证（鬼灭私有模型 + CC0 fallback）
+- 来源: 飞书消息（B 站《Mesh2Motion免费开源Mixamo替代品大更新：道具、权重绘制与动画混剪》，https://b23.tv/T7Yl52r，2026-11-30，824s，UP 极客异想家；用户要求用上次生成的鬼灭模型对接验证）
+- 类型: 3d-asset（动画工具实测 / 绑定 / 权重 / 道具 / 混剪）
+- 目标: 本地自托管 Mesh2Motion（MIT/CC0），验证 GLB 导入、骨架/权重绘制、道具挂载、动画混剪、GLB 导出、Blender/Godot 播放；鬼灭模型仅本地私有；模型缺失时用 KayKit CC0 验证并给私有阻塞
+- 交付: `mesh2motion-test/`（setup/报告/CC0 导出/Godot 预览/截图/GIF/MP4；不含 app 代码/鬼灭资产）；媒体
+- 约束: 鬼灭模型不提交/不上传第三方/不再分发；只用 /tmp/本地；公开 media 只用 CC0/原创；MIT/CC0 署名；不登录/绕过
+- 指派: game-engineer worker（dispatcher）
+- 状态: queued
+
 ## T-20261129-005 · 建立 game-assets 共享美术资产库
 - 来源: 飞书消息（2026-11-29，“通用美术资产放到跟游戏项目平级的目录，例如 game-assets 管理”）
 - 类型: 3d-asset（共享资产库 / 许可与复用）

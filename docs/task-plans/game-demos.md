@@ -2,6 +2,828 @@
 
 ## 进行中
 
+## T-20261217-001 · 复刻「GPT 6.3 astra 以后想玩什么游戏自己做就行了」视频里的游戏（今日头条 7719951555369157156）
+- 来源: 飞书消息（2026-12-17，https://m.toutiao.com/is/1bqWHsMXQAY/ → https://m.toutiao.com/video/7719951555369157156/，82s，UP 越野狂飙模拟营；描述：“GPT 重回王座 6.3 astra…以后想玩什么游戏自己做就行了，游戏行业迎来了自己的红果时代。连这个视频也是我一句话让他剪辑的，配音和音乐也是他自己用 browser use 用 tts 和 google flow music 做的”；用户要求“复刻游戏”）
+- 类型: game-demo（视频→Godot 游戏复刻 / 视频拆解）
+- 目标: 拆解视频里展示的游戏（类型/玩法/画面/操作/UI/机制/美术/音乐线索），用 Godot 4.6 复刻一个原创可玩的同款玩法 vertical slice（原创名称/美术/素材，不复制原游戏素材/品牌）
+- 交付: `godot-astra-game-replica/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（时间码/玩法/画面，参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 12–15s MP4/GIF + perf
+- 约束: 原创资产与名称（不复制视频/游戏素材/角色/品牌）；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；参考帧不入库；不引入外部 CDN/付费素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261217-001/result.md
+- 验证: headless 600 帧 0 ERROR；smoke `ASTRA_GAME_SMOKE_OK checks=166 failures=0`；`ASTRA_GAME_SHOTS_OK count=12`（真实 GPU 1280×720）；perf `PERF_ASTRA_GAME_OK`（Intel HD 6000 1280×720 GL：title 152.4 / overworld 138.9 / fire_blow 135.7 / fishing 127.8 / build_mid 96.8 / win 106.2 FPS，P95 9.90–13.89ms，dc 92–209；真实窗口 36.4–39.4 FPS）；14.73s MP4 4.6MB + GIF 5.7MB；`bash godot-astra-game-replica/tools/verify.sh` → ALL_PASS
+- 结论: 视频里是「ASTRA / 荒岛求生」Q 版 3D 荒岛生存沙盒（无敌人）：5 步钻木取火+吹火风力/火候（37%→6%）、…→! 试探/咬钩钓鱼+张力收线、81 件 6 阶段搭屋+4 色屋顶+烟囱烟、室内壁炉（未覆盖）；原创新名《星火暖屿》+ 原创程序化 low-poly 3D（无外部素材，asset_ids=[]）+ 代码合成 18 条音效；覆盖 5 步取火（含吹散 37%→6%）、钓鱼三段、81 件搭屋、采集、计分/胜利/失败/重开/暂停参数面板；未覆盖室内剖面/家具/壁炉、拖拽手势、BGM/旁白；单 worker 无独立美术/QA 签字（已记迭代记录）；相对父任务新增可玩工程 + 12 图 + 14.73s 录屏 + 166 项 smoke + perf + 5 份文档
+- 关键 skills / 工具: gamedev-router、godot-shaders、godot-3d-essentials；agent=game-engineer；yt-dlp/ffmpeg 抽帧、Godot 4.6 headless/真实 GPU/Movie Maker、ffmpeg、PIL 取色
+
+## T-20261216-004 · 按新沉淀工作流做最小试验：Godot 3D 美术原型（T-20261216-003 依赖）
+- 来源: 飞书消息（2026-12-16，“沉淀工作流，并试验一下效果”）；依赖: T-20261216-003（工作流文档）
+- 类型: game-demo（3D 美术原型 / 工作流试验 / Godot）
+- 目标: 按 `docs/workflows/gpt63-astra-game-day.md` 做一次最小端到端试验（原创“巨神背上/星髓峡谷”方向 3D 美术原型）：概念→1–2 个模型（Tripo CLI 小额度或复用 game-assets/程序化）→ Godot 4.6 GL Compatibility 可跑图 3D 场景（篝火起点、可移动角色、巨神体表峡谷/山/树/水）→ 贴图/材质对照概念改 ≥2 轮 → 真实 GPU 出图/视频；写试验报告（时间、成本、效果、与视频差距、工作流可复用结论）
+- 交付: `godot-giant-back-trial/` 可运行项目；`docs/TRIAL_REPORT.md`（步骤/耗时/成本/迭代前后对照/结论）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥6 + 10–12s MP4/GIF + perf
+- 约束: 原创名称/美术（不直接用《巨神星髓》名称/素材）；Godot 4.6 GL Compatibility（本机）；1280×720；Intel 30fps+；Tripo 调用需节制（记录实际 credits，≤小额；不可用则用 game-assets/程序化替代并说明）；参考帧不入库；不改其他项目
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261216-004/result.md
+- 验证: headless 600 帧 0 ERROR；smoke `GIANT_BACK_SMOKE_OK checks=125 failures=0`；`GIANT_BACK_SHOTS_OK count=12`；perf `PERF_GIANT_BACK_OK`（Intel HD 6000 1280×720 GL：r02_follow 67.0 / fire 64.3 / ribs 70.5 / ledge 72.6 FPS，P95 17.57–18.73ms，dc 58–212）；12.0s MP4 15.8MB + GIF 5.7MB；`bash tools/verify.sh` → ALL_PASS
+- 结论: 方法层可复用且单 worker ~35–40 分钟跑通；成本 ¥0（Tripo 余额 25 credits ¥1.75 < 单次 40 → 0 调用；复用 kaykit-rogue-hooded CC0 + foliage-tree/rock/bush + PIL/NumPy 程序化贴图 v1/v2 + 程序化几何）；概念三选一选 B，r01→r02 两轮对照概念整改（贴图 v2、骨廊提亮、雾/光比、叶卡 44/34→64/56、星点 110→150）；自评 6/10 原型级（无 Blender 雕刻/6 轮/独立美术复评/2D 出图/Tripo 资产，已知风险与既有问题已记）；相对父任务新增可运行工程+实测证据+可复现工具链
+- 关键 skills / 工具: gamedev-router、godot-3d-essentials、godot-shaders、performance-optimization；agent=game-engineer；Godot 4.6 headless/真实 GPU、PIL/NumPy、ffmpeg、Tripo CLI 余额查询
+
+## T-20261215-014 · 独立美术复评 + 整改 brief：2D 水面 Lab（T-20261215-010 重试，T-20261215-008 follow-up）
+- 线程: T-20261215-008；父任务: T-20261215-008（done）；重试: T-20261215-010（failed：worker API ECONNRESET，无产出）
+- 类型: game-demo（独立美术复评 / 参考对比 / 整改 brief）
+- 目标: 同 T-20261215-010——对照原视频（B 站 BV16zCRzjEaP）参考帧与 `godot-creek-water-lab/` 当前截图/GIF，量化诊断视觉差距，输出 P0–P2 整改 brief + fail-closed 验收阈值；不改代码/资产
+- 交付: `godot-creek-water-lab/docs/art-review/T-20261215-010-brief.md`（文件名沿用，供 T-20261215-011 引用）+ metrics JSON + 对比图（含参考帧的图只存本地不入库）；媒体
+- 约束: 参考帧用本地 `/tmp/creek_water_ref/`（不入库）；不复制视频素材；只评审不改代码；中文
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-014/result.md
+- 验证: 参考升级 1280×720（`/tmp/creek_water_ref/ref720.mp4`，本地）重抽 50 帧 + 6 段 0.8 s 连续帧；`METRICS_OK`：ours 8 模式 / ref 11 帧 / 7 组 ΔE2000 / 跨模式一致性 / 构图占比 / 15 段动画窗口 / UI 覆盖率与对比度；未改任何项目代码/资产
+- 结论: **REJECT（加权 4.1/10）**——机制/工程/性能全过（smoke 238、91.5–228.7 FPS），观感停在程序化原型；3 条 P0：P0-1 场景美术重做（66% 平草地 / 平涂石头 / 13px 棕岸线 / 无白沫环）、P0-2 06 综合水体（白·高光 13.9% vs 1.6%，L* 跨度 56 vs 28，浅水 ΔE 17.2）、P0-3 构图 + 默认 HUD 瘦身（可见水面 9.7% vs 44–58%，HUD 30.5% vs ≈8%）；P1：02 流向反且慢 2.9×、07 暗 18 L*、08 过饱和、01 图集重画、07 石挡波、UI 字号/对比；复评门槛（T-012）：加权 ≥6.5 + P0 全关 + P1 ≥80% + smoke/perf ≥30fps；相对父任务新增：720p 参考、metrics JSON、测量脚本
+
+## T-20261215-013 · 复刻「GPT-6.3 Astra 6 小时做的无限地图机甲游戏」（今日头条视频 7719016281650790962）
+- 来源: 飞书消息（2026-12-15，https://m.toutiao.com/video/7719016281650790962/，“复刻”；标题：“GPT-6.3 Astra 6 小时做的无限地图机甲游戏，纯代码，没有外部资源，没有使用Blender，优化非常好，Mac book air 都能流畅运行”，约 40s）
+- 类型: game-demo（Godot 3D 无限地图机甲游戏复刻 / 程序化 / 性能）
+- 目标: 拆解视频（机甲外形/移动/战斗/无限地图/敌机/UI/镜头/画面氛围），用 Godot 4.6 复刻原创 3D「无限地图机甲游戏」vertical slice：分块程序化无限地形（流式生成/回收、内存有界）、可驾驶机甲（移动/转向/冲刺/跳跃或喷射）、射击/锁定/武器切换、敌机 AI/波次、HUD/小地图/计分、纯代码程序化资产、优化（MultiMesh/对象池）
+- 交付: `godot-mecha-infinite/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（时间码/拆解，参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 12–15s MP4/GIF + perf
+- 约束: 原创程序化资产（无外部模型/贴图/Blender；参考帧不入库、不复制视频素材/品牌）；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；无限地图须真正流式生成/回收（可量化：长时间移动 chunk 无限、内存有界）
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-013/result.md
+- 验证: headless 600 帧 0 ERROR；`MECHA_INFINITE_SMOKE_OK checks=184 failures=0`；真实 GPU Intel HD 6000 1280×720：标题 109.0 FPS/P95 14.65ms，autoplay 战斗 79.1 FPS/P95 22.52ms/P99 26.55ms/dc 125/节点 85；12 张截图（`MECHA_INFINITE_SHOTS_OK n=12`）；15s MP4+GIF；`verify.sh` ALL_PASS
+- 结论: 纯代码程序化原创 3D 无限地图机甲 vertical slice；复用 GT-G01（MultiMesh/扁平数组/对象池）+ GT-R17（GL 自算光照 fallback），asset_ids=[]；参考视频为纯飞行探索，保留其视觉语言/HUD 版式并新增原创战斗/敌机/波次/计分/雷达/autoplay；已知：无独立 QA/美术复评、相机无遮挡避让、偶发单帧 162ms、无音频
+
+## T-20261215-010 · 独立美术复评 + 整改 brief：2D 水面 Lab「效果没有视频那么好」（T-20261215-008 follow-up）
+- 线程: T-20261215-008（同一条河 8 种 2D 水面做法 · godot-creek-water-lab）
+- 父任务: T-20261215-008（done）；依据: 用户 2026-12-15 反馈“效果没有视频那么好”
+- 类型: game-demo（独立美术复评 / 参考对比 / 整改 brief）
+- 目标: 对照原视频（B 站 BV16zCRzjEaP）参考帧与 `godot-creek-water-lab/` 当前真实 GPU 截图/GIF，逐项诊断视觉差距（水面配色/明暗/层次/纹理、河岸与场景美术、折射/倒影/焦散/波光、高度场/浅水可读性、动画节奏、镜头构图、UI 等），输出 P0–P2 整改 brief（问题→参考依据/时间码→根因→可执行改法→可测验收阈值）与 fail-closed 复评门槛；不改代码/资产
+- 交付: `godot-creek-water-lab/docs/art-review/T-20261215-010-brief.md` + metrics JSON + 对比图（含参考帧的图只存本地不入库）；媒体
+- 约束: 参考帧用本地 `/tmp/creek_water_ref/`（360p 匿名流，可自行拉高清源存本地）且不入库；不复制视频素材；给可测参数；只评审不改代码；中文
+- 指派: game-art-director worker（dispatcher）
+- 状态: failed
+- 产出: /Users/ks_128/.cc-connect/tasks/failed/T-20261215-010/result.md
+- 备注: worker API ECONNRESET（14:31 启动，14:47 失败，无产出）→ 重试 T-20261215-014
+
+## T-20261215-011 · 2D 水面 Lab 视觉整改（按 T-20261215-010 brief，T-20261215-008 follow-up）
+- 线程: T-20261215-008；父任务: T-20261215-008（done）；依赖: T-20261215-014（T-20261215-010 重试）美术复评 brief
+- 类型: game-demo（视觉整改 / shader 美术 / 性能回归）
+- 目标: 按 T-20261215-010 的 P0–P2 brief 整改 `godot-creek-water-lab/` 8 种水面视觉与观感（配色/层次/水纹细节/河岸/石头/倒影/折射/焦散/波光/高度场/浅水/动画节奏/镜头/UI），尽量接近原视频观感；保留全部既有功能、smoke 全过、性能 30fps+
+- 交付: 更新 `godot-creek-water-lab/`；新截图 ≥12 + 14.5s MP4/GIF；更新 TECH/迭代记录/README 效果展示；smoke/perf 全过；媒体
+- 约束: 原创（参考帧只本地不入库、不复制视频素材）；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；不改其他项目
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-011/result.md
+- 验证: `CREEK_WATER_SMOKE_OK checks=271 failures=0`（238→271，+33）；headless 600 帧 0 ERROR；`CREEK_WATER_SHOTS_OK count=17`；autoplay `frames=380 elapsed=14.56`（Movie Maker 436/14.52）；`PERF_CREEK_WATER_OK`：Intel HD 6000 8 默认模式 57.1–227.3 FPS / P95 7.61–25.11 ms / dc 50–60（单独一轮 mode8 64.9 FPS；并发高 48.9 FPS）；`bash tools/verify.sh` → `VERIFY_OK`；metrics：06 水面 0.327 / 绿 0.163 / 暖色 0.208 / L_p90 70.4 / HUD 0.117 / ΔE 2.3·4.3·4.4 / 跨度 27.5 / 白 0.99% / iso 0.03% / Lap 10.10 / 岸带 L74.4 hue188 / 白沫环 8/9 块；02 流速 +60 px/s 向右；07 Lmed 56.4 ΔEmid 2.5；08 sat 0.369 Lmed 63.1 Lap 8.82；01 ΔE 4.4/6.1/5.1 hue195.3 跨度29.4 白1.17%；运动能量 11.09/2.33/2.23/2.20/2.23/1.03；L 极差 10.8 / sat 极差 0.041；UI 对比 11.56:1 字号 12/13/14/26 按钮 32+
+- 结论: 按 brief 完成 P0-1/P0-2/P0-3/P1-1/P1-2/P1-3/P1-4/P2-1/P2-2/P2-4（P2-3 河道编辑加点/预设未做）；所有 brief §B P0 阈值、§C P1 阈值均达标（多项临界：06 L_p90 70.4、跨度 27.5、07 Lmed 56.4、08 Lap 8.82、02 能量 2.33、03 能量 2.23）；08 运动能量 0.30 低于 §3 参考（为满足 Lap≤9，C 表未列）；相对父任务新增：加宽加弯河道 + 11 石多面体受光/白沫环/湿地表/暖叶/树冠/木栈桥、统一水色 + 06 重做、01 新图集、02 流向修正、07 石挡波、HUD 瘦身折叠、后处理、速度热图、17 截图 + 新 MP4/GIF + metrics/selfcheck；实现者自测，独立复评留 T-20261215-012
+
+## T-20261215-012 · 2D 水面 Lab 整改后独立美术复评（T-20261215-008 follow-up）
+- 线程: T-20261215-008；父任务: T-20261215-008（done）；依赖: T-20261215-011（整改完成）
+- 类型: game-demo（独立美术复评 / 放行门禁）
+- 目标: 按 T-20261215-010 brief 的验收阈值复评整改后的 `godot-creek-water-lab/`（对照参考帧/原视频），逐项判定 PASS/REJECT、列残留 P0–P2、判断是否达到“接近视频观感”，给放行结论
+- 交付: `godot-creek-water-lab/docs/art-review/T-20261215-012-rereview.md` + metrics/对比（参考帧不入库）；媒体
+- 约束: 独立评审不改代码/资产；参考帧只本地不入库；中文
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-012/result.md
+- 验证: 独立重抽 720p 参考帧（12 帧 + 7 段连续帧）与 435 帧录屏帧 → `measure_art_review_010.py` → `docs/art-review/T-20261215-012-metrics.json`（逐值复现 T-011 selfcheck）；新增 `docs/art-review/check_rereview_012.py` → `T-20261215-012-checks.json` → `CHECKS_OK`（B 18/18、C 20/20、perf 2/2）；复评本人复跑 smoke `checks=271 failures=0`、headless 600 帧 0 ERROR；真实 GPU 临时取证展开面板（06/08）正常；17 截图 1280×720 / MP4 14.5 s 435 帧 / GIF 145 帧；含参考帧的并排/缩略图/4× 局部只存本地 `/tmp/creek_art_review_012/extra/` 不入库
+- 结论: **PASS（复评通过），加权 6.84/10（T-010 4.1 → 6.84）**；三条 P0 全关（06 水面 32.7% / 绿 16.3% / 暖色 20.8% / L_p90 70.4 / HUD 11.7% / ΔE 2.3·4.3·4.4 / 跨度 27.5 / 白 0.99% / 孤点 0.03% / Lap 10.10 / 岸带 74.4·188° / 白沫环 8/9）；画面进入“同一完成度层级的风格化作品”，达到“接近视频观感”的量化判据，但还不是“像视频”，且低于外放线 7.0（差 0.2）。残留：P1-1 01 拼砖接缝+3.6× 闪烁（能量 11.09、corr 0.42、tile 120 vs 帧 128）、P1-2 08 近乎静止（能量 0.30 vs 2.79）、P1-3 02/03/04 白浪脊成团；P2×6（白沫环圆规感、07 点击暗斑、石头暗面过重、`10_param_panel_rain.png` 实为折叠面板、开关按钮 28px、焦散偏弱）。流程债：25% 缩略图盲测 1/2（复评人本人 1/1 通过，第 2 人未执行）。相对父任务新增：独立复测 metrics + 自动阈值判定脚本/JSON + 25% 盲测 + 01/08 动画证据 + 展开面板 GPU 取证（本地）
+- 后续: 若冲外放线 7.0 → 新建整改 follow-up（P1-1 → P1-2 → P1-3 → P2）
+
+## T-20261215-008 · 复刻「同一条河，8 种做法！Godot 4 的 2D 水面是怎么动起来的？」（B 站 BV16zCRzjEaP）
+- 来源: 飞书消息（2026-12-15，https://b23.tv/5WsIur0 → https://www.bilibili.com/video/BV16zCRzjEaP，601s，UP 左右互搏猫；简介含章节：00:30 序列帧/01:19 UV 滚动/02:04 多层噪声/02:43 曲线网格与河道转弯/03:40 流场贴图与绕流/04:54 折射水深倒影焦散波光/06:44 高度场波纹干涉反射/07:56 浅水模拟与开关闸门/08:59 River2D 插件编辑河道/09:35 选型建议；插件地址 https://github.com/waitingfy/godot-creeklight-2d.git）
+- 类型: game-demo（Godot 2D 水面 shader / 浅水模拟 / 视频复刻）
+- 目标: 用 Godot 4.6 复刻视频「同一条河 8 种 2D 水面做法」为可交互对比 Demo：同河床下逐一切换/叠加 8 种做法（序列帧平铺、UV 滚动、多层噪声、曲线网格+河道转弯、流场贴图绕流、折射/水深/倒影/焦散/波光、高度场波纹+干涉、浅水模拟+开关闸门水位），带分层开关、参数面板、点水涟漪/下雨/闸门/河道编辑交互与选型建议表
+- 交付: `godot-creek-water-lab/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（时间码/8 种做法原理与参数/选型表，参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 12–15s MP4/GIF + perf
+- 约束: 原创实现（不复制视频素材；River2D 插件仓库无 license → 只学思路/不复制代码或按许可处理）；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；参考帧不入库；复用 GT-R01/R07/R04 既有 2D 水面方案
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-008/result.md
+- 验证: `CREEK_WATER_SMOKE_OK checks=238 failures=0`；`CREEK_WATER_SHOTS_OK count=12`；`PERF_CREEK_WATER_OK`：8 默认模式 91.5–228.7 FPS / P95 7.18–15.60 ms / dc 88–146（Intel HD 6000, GL Compatibility, 1280×720, vsync off；综合雨 180.3 FPS；可选高档浅水 128×72 47.5 FPS，并发高时 27.7）；headless 600 帧 0 ERROR；真实 GPU autoplay 0 ERROR（frames=479, elapsed=14.51）；14.5 s MP4 3.9 MB + GIF 3.8 MB；`bash tools/verify.sh` → VERIFY_OK；水位差实测关闸 330 步 上游 +5.0 cm / 下游 −15.8 cm；双波源干涉 Δ=0.1
+- 结论: 完成；Godot 4.6 GL Compatibility 原创程序化复刻 `godot-creek-water-lab/`：同一原创河床上 1–8 切换 8 种 2D 水面做法（序列帧平铺 / UV 滚动 / 多层噪声 / 曲线网格 / 流场绕流 / 综合渲染五层 / 高度场波纹+干涉 / 浅水模拟+闸门），带分层开关、6 参数、雨、点水涟漪、闸门、暂停、自动巡演、09:35 选型表、自写河道编辑（控制点改道+宽度手柄）；asset_ids=[]，tech_refs=GT-R01/GT-R04/GT-R07 + godot-water-shader TECH（思路复用，代码重写）；参考帧仅存本地 /tmp 不入库；未复制插件/视频代码或素材（插件无 license → 只学交互思路）
+- 已知限制: worker 自测（未派独立 QA/美术复评）；倒影为离线镜像图；浅水省非线性平流、高分辨率 128×72 在 HD 6000 <30fps（可选档）；河道编辑无加点/删点/预设/配色；曲线网格极窄弯可能自交；系统字体回退；参考视频 360p 匿名流，小字可能个别误差
+- 后续: 用户反馈“效果没有视频那么好” → T-20261215-010（独立美术复评 brief）→ T-20261215-011（视觉整改）→ T-20261215-012（复评）
+
+## T-20261215-006 · 复刻「deepseek1214 直出绘画过程 vs GPT6.3Astra」（B 站 BV1fNUczBELn）
+- 来源: 飞书消息（2026-12-15，https://b23.tv/TqRSLIh → https://www.bilibili.com/video/BV1fNUczBELn，91s，UP 雨林霖木木；简介“deep了个seek”）
+- 类型: game-demo（2D 绘画过程动画 / 程序化笔触 / 视频复刻）
+- 目标: 拆解视频里 deepseek1214 与 GPT6.3Astra 的“直出绘画过程”效果（画了什么/笔触顺序/节奏/风格/UI/对比形式），用 Godot 4.6 复刻原创可交互 2D「绘画过程」演示：画面逐笔/逐层绘制完成，可播放/暂停/重播/调速/阶段跳转/参数调节，双方案风格可切换对比（以视频实际形式为准）
+- 交付: `godot-paint-process/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（时间码/画面拆解/笔触与阶段表；参考帧只在本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 10–15s MP4/GIF + perf
+- 约束: 原创画面/笔触（Godot 程序化绘制，不复制视频素材/角色/品牌/文案）；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；参考帧不入库；不引入外部 CDN/付费素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-006/result.md
+
+## T-20261215-005 · 复刻「DeepseekV4.1Flash 1214 生成的果冻泻湖岛」（B 站 BV1DvC9zcETc）
+- 来源: 飞书消息（2026-12-15，https://b23.tv/F9CDMTT → https://www.bilibili.com/video/BV1DvC9zcETc，77s，UP 豆沙Paste；简介含原提示词：“构建 Atoll Jelly —— 单个自包含 HTML，原生 WebGPU + WGSL…马尔代夫绿松石色果冻泻湖微缩场景：方块边长 5.2、海平面 1.3、白沙泻湖深约 0.3 并向蓝洞倾斜、八座珊瑚礁隆起（脑珊瑚/枝状珊瑚/海扇）、后左角沙岛（沙滩环/茅草伞/躺椅）+8 棵椰子树、木板栈桥斜穿泻湖两侧交错五间别墅+末端一间较大别墅、切面糖果色分层（沙/贝壳层/焦糖/巧克力）、按日程运行的水上飞机、果冻下珊瑚礁生物”）
+- 类型: game-demo（Godot 3D 场景复刻 / 程序化微缩场景 / 果冻水体 shader）
+- 目标: 用 Godot 4.6 复刻视频里的「果冻泻湖岛」3D 微缩场景：方形切割马尔代夫绿松石果冻泻湖 + 白沙底/蓝洞 + 8 座珊瑚礁（脑珊瑚/枝状/海扇）+ 后左沙岛（沙滩环/茅草伞/躺椅）+ 8 棵椰子树 + 木板栈桥（5 间悬空别墅 + 末端大别墅）+ 按日程运行的水上飞机 + 果冻下水生物 + 切面糖果色分层（沙/贝壳/焦糖/巧克力）；可交互/自动巡演/参数开关
+- 交付: `godot-jelly-lagoon/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（视频时间码/提示词规格/画面观察，参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 10–15s MP4/GIF + perf
+- 约束: 原创程序化资产（不复制视频素材/贴图/模型）；Godot 4.6 GL Compatibility（默认引擎；原作为 Web GPU 单 HTML，TECH 写明引擎选择理由）；1280×720；Intel 30fps+；参考帧不入库；水/果冻用 GT-R03/GT-R17 或自写 shader；按提示词具体数字复刻（5.2/1.3/0.3/8 礁/8 椰树/5+1 别墅/四层切面）
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-005/result.md
+- 验证: `JELLY_LAGOON_SMOKE_OK checks=179 failures=0`；`JELLY_LAGOON_SHOTS_OK count=14`；`PERF_JELLY_LAGOON_OK`：day overview UI 开 83.0 FPS / P95 19.98ms / dc 114，UI 关 76.6 FPS / P95 19.97ms / dc 14，果冻特写 67.2 FPS / P95 20.54ms，夜晚 76.1 FPS / P95 19.09ms（Intel HD 6000, GL Compatibility, 1280×720；另次采样 70.7–81.3 FPS）；headless 600 帧 0 ERROR；真实 GPU autoplay 0 ERROR（frames=461, 12.42s）；12 s MP4 8.8 MB + GIF 6.4 MB；果冻晃动 A/B Δ>4 像素 8.78%
+- 结论: 完成；Godot 4.6 GL Compatibility 程序化复刻（原作为 WebGPU 单 HTML，TECH 写明引擎理由）；asset_ids=[]，tech_refs=GT-R03/GT-R17/GT-R02/GT-T01；参考帧仅存本地 /tmp 不入库；无第三方素材/代码复制
+- 已知限制: worker 自测（未派独立 QA/美术复评）；珊瑚/椰树为低模程序化造型；未做水母/海鸥/竖屏画面；参考视频全片仅 640×360 + 720p 前 ~64s
+
+## T-20261215-004 · 引入「潜行手电筒」2D SDF 软阴影视线方案（T-20261214-002 follow-up）
+- 线程: T-20261214-002（2D 俯视角搜打撤 ·《残响中继站》）
+- 父任务: T-20261214-002（done）；依据: 用户 2026-12-15 分享 B 站《Shader 解析 20｜潜行手电筒》并建议“2D 俯视角那个游戏可以考虑引入这一套方案”
+- 来源: 飞书消息（2026-12-15，https://b23.tv/RThpEGX → https://www.bilibili.com/video/BV1EmCfztE8J，415s，UP Hankz__；简介：2D 距离场 → Ray Marching 安全圆推进单条射线 → Soft Shadows k·h/t 半影 → 俯视角潜行视野；课程代码 https://shader01.hkz404.com/lessons/stealth-soft-shadows/）
+- 类型: game-demo（2D 俯视角 / 潜行视野 / SDF 软阴影 shader）
+- 目标: 拆解该方案并在 `godot-extraction-raid/` 落地：基于墙体/掩体 2D SDF 的手电筒式潜行视野（ray marching 安全圆推进 + k·h/t 软阴影半影：近实远柔），与玩法结合（手电开关、敌人视线阴影遮挡/潜行侦测），参数可调、保留旧 shader A/B 与全量回归
+- 交付: 更新 `godot-extraction-raid/`（SDF 距离场生成 + 手电筒软阴影 shader + 玩法集成 + 调试/参数开关 + 测试工具）；`docs/参考拆解.md`；更新 TECH/迭代记录/README 效果展示/复刻来源；扩展 smoke + 真实 GPU 截图 ≥8 + 10s MP4/GIF + perf
+- 约束: 只改本项目与计划文件；算法学习自公开课程/视频，Godot shader 自行实现，不整段复制外部代码/图片；参考帧只本地不入库；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；不得破坏原 210 项 smoke 与全部玩法
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-004/result.md
+- 验证: `EXTRACTION_SMOKE_OK checks=286 failures=0`（原 210 + 新 76）；`EXTRACTION_SHOTS_OK count=9`；`EXTRACTION_STEALTH_SHOTS_OK count=12`；`EXTRACTION_AUTOPLAY_OK`（20/20）；`EXTRACTION_STEALTH_VIDEO_FRAMES_OK frames=300`（1280×720/30fps/10s MP4 1.51MB + GIF 5.87MB）；`EXTRACTION_PERF_OK`：raid avg 51.04 FPS / P95 28.46ms / 1% low 25.93 / dc max 230（父任务 52.88 / 27.71ms，loadavg 6.57 vs 5.24）；headless 600 帧 0 ERROR；editor 导入 0 ERROR
+- 结论: 完成；算法参考 BV1EmCfztE8J/shader01 课程页（参考帧仅本地不入库），Godot 4.6 GL Compatibility 1280×720，Intel HD 6000 ≥30fps；旧 dusk shader 保留可 A/B；无第三方代码/素材复制
+- 已知限制: 共享主机 FPS 波动；SDF 绑定固定地图需重建；worker 自测（未派独立 QA/美术复评）
+
+## T-20261215-003 · 复刻「gpt6.3制作的2D横版动作演示，丝滑无比」（B 站 BV1gcC2z3Ej8）
+- 来源: 飞书消息（2026-12-15，https://b23.tv/bGmU0YA → https://www.bilibili.com/video/BV1gcC2z3Ej8，46s，UP 秋月白开水；简介：“gpt6.3 astra纯序列帧生成的动作”）
+- 类型: game-demo（2D 横版动作 / 序列帧动画 / 手感）
+- 目标: 拆解视频（动作/连招/位移/特效/镜头/节奏/帧数），用 Godot 4.6 复刻原创 2D 横版动作 vertical slice：流畅移动/奔跑、攻击连段、冲刺/闪避、跳跃、受击/击退、敌人 AI、命中反馈；动画丝滑（序列帧或程序化骨骼 + 输入缓冲/取消窗口/缓动），可交互、可录自动演示
+- 交付: `godot-side-action/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（时间码/动作清单/帧数/参数/参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代记录/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 12–15s MP4/GIF + perf
+- 约束: 视频拆解用 yt-dlp/ffmpeg 抽帧（参考帧只在本地不入库）；原创角色/场景/动画资产，不复制视频素材/角色/品牌；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；不复制任何 IP
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-003/result.md
+- 验证: `SIDE_ACTION_SMOKE_OK checks=208 failures=0`；headless 600 帧 0 ERROR；editor 导入 0 ERROR；`SIDE_ACTION_SHOTS_OK count=14`；`SIDE_ACTION_MEDIA_OK`（14.03s/1280×720/30fps）；`SIDE_ACTION_PERF_OK autoplay_avg=54.7 p95=29.21ms idle_avg=64.8`（dc 27–43，loadavg 3.10；另有高负载 4.12 样次 45.4 FPS/29.47ms；优化前 7.7 FPS/645dc→SideBatch 批处理后达标）；自动演示 42s 击破 8/8
+- 结论: 完成；原创角色「绯影」/三类敌人/三主题背景/特效/UI 全部运行时程序化矢量（无外部图片/音频/字体文件/第三方库）；复用 game-feel playbook 参数与 dream-parry 验收工具结构、astra-vfx 媒体管线；无独立 QA/美术复评（单 worker 自测）
+- 已知限制: 无音频；性能受共享主机负载影响；无具象能量体形态；字体依赖系统 SystemFont
+
+## T-20261215-001 · 复刻「用GPT6.3Astra在Godot里做特效」（B 站 BV17kyPzKETN）Godot 特效 Demo
+- 来源: 飞书消息（2026-12-15，https://b23.tv/FdCoQng → https://www.bilibili.com/video/BV17kyPzKETN，64s，UP 写点bug；简介：“GPT6.3Astra太强了，用来做特效完爆之前的模型”）
+- 类型: game-demo（Godot 特效复刻 / 视频拆解）
+- 目标: 拆解视频里出现的游戏特效（类型/分层/参数/触发/画面表现），用 Godot 4.6 复刻同一批特效为可交互 VFX lab：每个特效可单独触发/循环播放、参数面板可调、可与参考帧对照；原创 shader/粒子/贴图（不复制视频素材）
+- 交付: `godot-astra-vfx/` 可运行 Godot 4.6 GL Compatibility 项目；`docs/参考拆解.md`（时间码/特效清单/分层参数表/参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代记录/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + GIF/MP4 + perf
+- 约束: 拆解视频用 yt-dlp/ffmpeg + 字幕/OCR（参考帧只在本地不入库）；原创特效资产，不复制视频/他人素材/角色/品牌；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；特效数量与类型以视频实际出现为准，不确定处如实标注
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261215-001/result.md
+
+## T-20261214-005 · 复刻《幻唐志》手游角色属性界面（Godot 1:1，目标相似度 ≥95%）
+- 来源: 飞书消息（2026-12-14，“再实现另外一个游戏 Demo，参考一下《幻唐志》手游的一个角色角色界面角色属性界面吧。然后用 Godot 去 1:1 复刻完整的一个效果。注意要做到相似度能够达到 95% 以上的，让我感受到这个界面打开就是在玩《幻唐志》手游”）
+- 类型: game-demo（Godot UI / 1:1 界面复刻）
+- 相关: T-20261121-014/015/017（幻唐志背包 UI 线程；复用其测量驱动 1:1 方法、F1 对齐覆盖层思路与原创资产管线）
+- 目标: 参考《幻唐志》手游角色/属性界面截图，用 Godot 4.6 做可交互 1:1 复刻：角色立绘/装备展示、角色名/等级/门派/战力、页签（属性/加点/抗性等，按参考实际）、属性数值面板、加点与联动、悬停/切换/关闭等交互；布局/比例/配色/字号/信息层级/动效对标
+- 交付: `godot-character-ui/` 可运行项目（1280×720 逻辑 / 1920×1080 截图，GL Compatibility）；`docs/fidelity-1to1.md`（参考归一化坐标/色值/字号/参考 vs 实现误差表）；F1 对齐检查覆盖层；原创重绘素材；截图 ≥8 + GIF/MP4；README/TECH/迭代记录/CREDITS/`docs/复刻来源与效果对照.md`；smoke
+- 约束: 参考帧只存本地（`~/Documents/private-assets/htz-char-refs/`，不入库）；**不复制**幻唐志截图/图标/Logo/UI 切图/文案，素材全部原创重绘；不用游戏名做品牌（demo 自定名）；参考来源与访问日期写清，找不到/低清如实说明；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；不改其他项目
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261214-005/result.md
+
+## T-20261214-004 · 2D Roguelite 卡牌构筑 · 技能组合 + 可微调打击感调参台
+- 来源: 飞书消息（2026-12-14，“再弄一个新的一个游戏 Demo，实现一个卡牌构筑技能组合的一个 2D Local-Lite 的一个游戏。然后要有很强烈的一些打击感的效果，然后打击感效果可以让我去微调各个参数，以控制这个打击感的一个用户体验”）
+- 类型: game-demo（2D 卡牌构筑肉鸽 / 技能组合 / 打击感可调）
+- 目标: 原创 2D 卡牌构筑 roguelite vertical slice：单角色回合制卡牌战斗，抽牌/能量/弃牌、攻击/技能/能力牌、元素/标记技能组合（如灼烧+风扩散、冰+重击碎裂）、卡牌奖励/升级构筑、3–5 场遭遇+Boss、死亡重开；每击分层强打击感（顿帧/闪白/受击反应/击退/粒子/伤害数字/震屏/推拉/音效）；提供**实时打击感调参台**滑杆微调全部参数 + 预设 + A/B + 存读
+- 交付: `godot-card-roguelite/` 可运行 Godot 4.6 GL Compatibility 项目（1280×720）；打击感调参面板 + 打击训练木桩模式；README 效果展示（截图 ≥8 + GIF/MP4）；TECH/迭代记录/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU autoplay 全流程 + perf
+- 约束: 原创，不复制 Slay the Spire 等任何游戏名称/卡牌/美术/UI；2D 平滑矢量风格（非像素风）；按 `docs/game-feel-hit-impact-playbook.md` 参数范围；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；滑杆有推荐范围/安全上限；不引入外部 CDN/付费素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+- 产出: /Users/ks_128/.cc-connect/tasks/failed/T-20261214-004/result.md
+
+## T-20261214-003 · 3D 场景 · 昼夜动态 + 春夏秋冬四季天气（鬼灭私有模型角色，本地私有）
+- 来源: 飞书消息（2026-12-14，“再弄一个新的一个游戏吧。实现一个 3D 的一个场景，然后模型使用之前那个鬼灭之刃的那个，我用 Tripod 去生成的那个模型资产作为一个角色。然后实现一个白天黑夜的一个场景的一些动态效果，然后再实现一个春夏秋冬的一个四季的一个天气效果吧”）
+- 类型: game-demo（Godot 3D 场景 / 昼夜 / 四季天气 / 私有角色接入）
+- 目标: 新建可交互 Godot 4.6 3D 场景 vertical slice：第三人称角色（复现之前 Tripo 生成的鬼灭 P2 模型，仅本地私有）在原创自然场景中探索；昼夜循环（日出/正午/黄昏/夜晚：日月轨迹、天色/环境光/雾/星空/灯火）+ 春夏秋冬四季与天气（花开/夏雨/落叶/冬雪 + 晴/雨/雪/风切换，树/地面/水面随季节变化）
+- 交付: `godot-four-seasons/` 可运行项目（原创 3D 场景、角色控制+动画、昼夜系统、四季天气系统、UI 面板、自动巡演）；README 效果展示（公开安全：原创/CC0 fallback 角色截图 + GIF/MP4）；TECH/迭代记录/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 自动巡演 + perf；私有角色截图/视频仅飞书私发不入库
+- 约束: 鬼灭模型/参考图/渲染**仅本地私有**：放 repo 外 `~/Documents/private-assets/demon-slayer/`，不入 commit_paths、不推送；公开 repo/README 用 CC0/原创 fallback 角色；Godot 4.6 GL Compatibility（读 GT-R17：本机 GL 直射光/阴影失效用自算光照 fallback）；1280×720；Intel 30fps+；原创场景
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261214-003/result.md
+- 验证: 首次导入 0 ERROR；headless 600 帧 0 ERROR/WARNING；`FOUR_SEASONS_SMOKE_OK checks=374 failures=0`；真实 GPU autoplay `FOUR_SEASONS_AUTOPLAY_DONE frames=650 steps=11 errors=0`；`FOUR_SEASONS_SHOTS_OK count=12 mode=public`；perf（Intel HD 6000/720p/vsync off/300帧/loadavg 10.07）：春正午 80.8 FPS/P95 14.91ms/dc 74，夏雨 75.0/16.85/74，秋风 62.6/22.18/76，冬夜雪 59.7/23.84/75；MP4 13.5s 1280×720 30fps，GIF 6.36s 5.5MB
+- 结论: 原创山谷场景 + 昼夜（180s 连续循环 + 4 时段手动/1.2s 过渡）+ 四季（1.4s 权重过渡：春花/夏绿/秋叶/冬雪结冰）+ 天气（晴/雨丝+涟漪/雪+积雪/风摆+落叶花瓣；夏雨确定性闪电）+ 第三人称角色（走/跑/斩击/起舞）+ 中文面板 + 11 步 14s 自动巡演全部完成；复用 GT-R17（unshaded 自算光照/投影条带/顶点+接触 AO/天空/ACES/调色）与 GT-T01，`asset_ids=[kaykit-rogue]`（CC0 回退角色），其余场景/shader/UI/工具新做。**私有鬼灭模型阻塞**：Tripo 任务 `4ea49267…`/`314ee067…` 返回 `files_expired=true`（2026-12-09 删除），/tmp 已清空；未花 credits 重新生成；私有加载路径（外部 GLB→AABB 1.72m/脚底 0/yaw -90°/idle-walk-run-slash-dance）已实现并单测，仓库/截图/视频无任何该 IP 内容；私有角色版截图（≥6 张）未产出
+- 已知限制: 私有角色未用真模型验证/未出图；影子为贴地条带无真实遮挡；闪电无音效；冬季球簇树无独立枝干骨架；角色自算光照不含法线贴图/透明裁切；性能受共享机负载影响（高负载运行曾现 OS 抢占尖峰，已在低负载窗口重测并通过）；未做独立 QA/美术复评；无音频/手柄/触屏/存档
+
+## T-20261214-002 · 用 DeepSeek-V4.1-Flash-1214 生成 Godot 2D 俯视角搜打撤 Demo
+- 来源: 飞书消息（2026-12-14，“来帮我用这个最新的模型去生成，就利用 Godot 去开发一个那种 2D 俯视角的一个搜打撤游戏”）
+- 类型: game-demo（2D 俯视角 / 搜打撤 / 新模型实测）
+- 目标: 用最新 DeepSeek-V4.1-Flash-1214（`deepseek-flash` 已自动路由）从零生成可玩的 Godot 4.6 2D 俯视角搜打撤 vertical slice：潜入→搜箱→交火→背包→撤离带出→仓库/升级→再部署；死亡丢失当局物资，仓库/升级保留；原创名称/美术/UI
+- 交付: `godot-extraction-raid/` 可运行 Godot 4.6 GL Compatibility 项目（1 张原创地图、≥3 敌型、≥8 类战利品、网格背包、撤离/死亡结算、仓库 + 3 项升级、存读、HUD/小地图）；README 效果展示（截图 + GIF/MP4）；TECH/迭代记录/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 自动演示 + 1280×720 截图 ≥6 + 10s GIF/MP4；媒体发送
+- 约束: 原创，不复制任何游戏/他人素材/品牌/UI；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；2D 俯视角平滑渲染（默认不做像素风）；复用门禁（先读 playbook/INDEX/MANIFEST/godot-fog-harbor 文档，result/TECH 写明复用/新做）；记录模型路由依据与耗时
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261214-002/result.md
+- 验证: 首次导入 0 ERROR；headless 600 帧 0 ERROR/0 WARNING；`EXTRACTION_SMOKE_OK checks=210 failures=0`；`EXTRACTION_SHOTS_OK count=9`；真 GPU autoplay `EXTRACTION_AUTOPLAY_OK`（20/20，0 ERROR）；1280×720 vsync off loadavg 5.24：行动 avg 52.88 FPS / P95 27.71ms / 1% low 30.66 / dc max 217，大厅 avg 80.16 FPS；MP4 1280×720/30fps/10.0s/300 帧
+- 结论: 完整可玩循环（大厅→部署→搜箱→交火→6×4 背包→3s 撤离→结算→回基地）通过；9 类战利品、3 类敌人 FSM+墙体遮挡+友军警觉传播、3 项升级、`user://` 存读；复用 `godot-fog-harbor` 的结构/验收思路（无素材/文案/美术复制），名称/世界观/地图/美术/数值/文案全新原创，`asset_ids=[]`，`tech_refs=[GT-T01]`；实际用 skills：gamedev-router、godot-gdscript、godot-gdscript-headless-testing、game-feel；模型路由 `deepseek-flash`→DeepSeek-V4.1-Flash-1214，墙钟约 24 分钟，6 轮返工（类型推断 4 处、smoke 首轮 19 失败含 3 个真实问题、截图目检 6 项、视频时间轴/GIF 体积、测试泄漏、巡逻点推演）
+- 已知限制: 无音频/触控；系统 CJK 字体依赖；暮色 shader 为伪光照不投影；敌人无寻路；单张手绘地图；存档非原子写；共享主机 FPS 波动；未做独立 QA/美术复评
+- 后续: T-20261215-004（引入「潜行手电筒」2D SDF 软阴影视线方案，follow-up）
+
+## T-20261205-005 · 养成版视觉/UI 终审 + 整改 brief（T-20261205-003 follow-up）
+- 线程: T-20261205-002/003（河谷养成）
+- 父任务: T-20261205-003（done）；依据: T-20261205-004 场景终审（若已出）
+- 类型: game-demo（游戏视觉 / UI 终审）
+- 目标: 用户反馈「效果真不好」；对 `godot-valley-life` 的截图/视频做终审：相机/构图、场景明度/资产、UI 工艺/信息层级、角色/营地可读性、反馈/VFX；对比用户喜欢的河谷图/参考视频；给 P0–P2 整改 brief；明确是否换相机（电影感 3/4）与 UI 重做
+- 交付: `godot-valley-life/docs/art-review/养成版视觉终审与整改brief.md` + 并排/差分图；不实现
+- 约束: 参考帧本地不入库；不复制资产；给可测参数；允许推翻当前相机/UI/场景做法
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261205-005/result.md
+- 验证: 4.2/10，REJECT 外放；UI 玩法 41.8% / 烹饪 53.9% / 夜 59.0%；主角 57.6% 被客人面板覆盖、05 主角出画；主角 15.3–19.4%；clean 黄昏 L* 2.2/33.2/82.5、S 0.664、草 S 0.875；真实夜地面 L*0.8 / 夜河 L*89.7 / 天空 L*40.4；河面 0 盏灯；`metrics.json` 全表 + 10 张证据图
+- 结论: 独立终审完成。不是“加粒子”，是相机/UI/营地/夜/反馈的画面语法问题；明确换电影感 3/4（探索 17°/服务 14°/hero 8.7°）、UI 重做（纸/木/16 px/≤18%）、营地帐篷/火塘/灯池、夜 grade/水 shader/24–30 盏河灯、上菜盘子/铜钱/客人反应；P0×5/P1×3/P2×8；MVP 8–10 人日预计 5.8–6.1，外放 +6–9 人日预计 6.8–7.1。与 T-004 衔接：场景 P0/P1 列为 P1-2 继承，不重复造。未改代码/资产；飞书发 3 张对比图
+- 已知限制: 无 5 人盲测；无音频；夜/河灯会补拍来自 /tmp 副本；动画脚滑未逐帧；T-004 场景整改未落地；性能未含 P1 增量
+
+## T-20261205-004 · 河谷场景表现终审 + 整改 brief（T-20261205-001 follow-up）
+- 线程: T-20261205-001（Godot 十层光照场景）/ T-20261204-004（Three.js 原版）
+- 父任务: T-20261205-001（done）
+- 类型: game-demo（场景美术终审）
+- 目标: 用户反馈「效果真不好」；对 Godot/Three.js 河谷场景做独立终审 vs 参考视频，诊断平/灰/空/廉价的原因（构图/剪影/材质/植被/水面/天空/光照/后处理/密度），给 P0–P2 可测整改 brief；明确以 Godot 版为整改目标
+- 交付: `godot-lighting-layers/docs/art-review/场景终审与整改brief.md` + 并排/差分图；不实现
+- 约束: 参考帧本地不入库；不复制参考资产；按图像/参考给参数；允许推翻现有场景做法
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261205-004/result.md
+- 交付物: `godot-lighting-layers/docs/art-review/场景终审与整改brief.md`（4.53/10，REJECT 外放）、`measure_scene.py`、`metrics.json`、`img/` 6 张证据图；飞书 3 张对比图（含参考帧，仅内部评审，不入库）
+- 验证: Godot 07_clean_stones L* p5/p50/p95 **0.0/38.1/89.0**，L*<10 **22.4%**，S 中位 **0.513**、S>0.55 **45.4%**；参考 01:14 **10.4/43.6/79.9**、3.1%、0.244/10.8%；太阳层水面 ΔL* **+0.24**、右岸沙地 +21.2；角色外套 vs 沙地 ΔL* **−8.4**；桥面 L* **86.9** vs 参考 16.1；UI 覆盖 **36.9%**、角色 100% 在左面板下；远/近边缘能量比 **2.67** vs 参考 1.0；逐层仍 10/10、性能/ smoke 未改
+- 结论: 独立美术终审完成；不是层不够，是值域/彩度、太阳影、构图/UI、瀑布背景墙把十层信号淹没。给 **P0×3 / P1×3 / P2×2** 五段式 brief（问题→参考参数/时间码→根因→改法→可测验收），MVP 3.5–5 人日预计 6.3–6.6，P1 后 7.5–7.8；明确 Godot 为整改目标、Three.js 仅对照。新增根因：水 shader 无太阳漫反射、瀑布固定亮色、影贴片近黑、UI 盖主角、桥面过亮、近实远虚反向。未改代码/资产；参考帧只在本地
+- 已知限制: 无 5 人盲测；参考精确参数不可得；P1 后性能未测；下游 `godot-valley-life` 需回归
+
+## T-20261205-002 · 养成玩法设计：河谷旅人营地（场景图 + 原创养成）
+- 来源: 飞书消息（2026-12-05，用户贴同款低模河谷场景图，要求复刻场景表现 + 养成玩法；`base.apk` 因飞书大小限制未收到，原养成循环未拿到）
+- 类型: game-demo（养成玩法设计 / 垂直切片 brief）
+- 目标: 基于已复刻的低模河谷场景，设计一个原创养成循环：采集/钓鱼/烹饪/招待/升级/解锁，3–5 分钟单局、7 天/季节节奏、资源产出/消耗、成长曲线、阶段目标、场景/交互/UI；给 2–3 个方案评分并选 1 个；明确「原 APK 养成循环未收到，本设计为原创，后续可对齐」
+- 交付: `godot-valley-life/docs/养成玩法brief.md`（结论先行/循环图/数值表/MVP/验收）+ 截图；不写代码
+- 约束: 原创，不复制原游戏美术/品牌/UI；场景复用 Godot 十层光照版；30fps 目标；成本从简
+- 指派: game-designer worker（dispatcher）
+- 状态: done
+
+## T-20261205-003 · 河谷养成 vertical slice（T-20261205-002 依赖）
+- 线程: T-20261205-002（河谷养成）
+- 父任务: T-20261205-002；依据: 其 brief + `godot-lighting-layers` 场景（T-20261205-001 done）
+- 类型: game-demo（Godot 3D 养成实现）
+- 目标: 在 Godot 十层光照场景基础上做可玩养成 vertical slice：玩家移动/交互、采集/钓鱼/烹饪/招待/升级/解锁，资源/成长/日循环，3–5 分钟一局；复用场景/光照/资产；原创
+- 交付: `godot-valley-life/` 可玩 demo；截图/GIF/MP4；README/TECH/迭代/CREDITS；smoke + 30fps+
+- 验收: brief MVP 全绿；核心循环可完成；数值/节奏按 brief；0 ERROR；30fps+
+- 约束: 原创；不复制 APK/参考素材/品牌；Godot 4.6 GL Compatibility；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261205-003/result.md
+- 验证: headless 600 → 0 SCRIPT/SHADER/ERROR；smoke **161 checks / 0 failures**（`VALLEY_LIFE_SMOKE_OK`）；balance **2/2 路线**过河灯会（`BALANCE_SIM_OK`，113/145 钱、口碑 38）；真实 GPU autoplay 完成 Day 1（6 采集→2 菜→挂灯→2 客→收入 21/口碑 4→Day 2）0 ERROR；10 张截图；MP4 10 s/1.4 MB、GIF 10 s/4.2 MB；perf 高 **101.0 FPS / P95 15.27 ms / 131 dc / 50,786 tris**，中 96.1/16.82、低 85.8/21.36（Intel HD 6000 / SubViewport 1280×720）
+- 结论: 完成。复用 T-20261205-001 河谷/十层光照（GT-R16/GT-R17）与 GT-T01 交付流程；新做 DaySim/数值/玩家/相机/交互/营地/3 灯位/6 采集点/客人换色/中文 UI/四时段/验收工具；`asset_ids=[]`。原 APK 未收到，玩法为原创，非 1:1；季节/雨雪/R6/L3/存档/音频/手柄未做；资源数字 16 px；未做独立 QA/美术复评/5 人 playtest
+
+## T-20261205-001 · 十层光照 Godot 版（T-20261204-004 follow-up）
+- 线程: T-20261204-004（十层光照 Three.js 版）
+- 父任务: T-20261204-004（done）；依据: 同参考 B 站 BV1wKkCz7EGF 与 Three.js 版参数
+- 类型: game-demo（Godot 3D 光照 / 后处理移植）
+- 目标: 把 Three.js 十层光照 demo 移植到 Godot 4.6 GL Compatibility：原创低模河谷/小人/踏脚石/桥/提灯，十层 toggle（太阳影、天光、冷暖、AO、tonemap、雾、rim、glow、动画、调色+暗角）、三机位、参数/质量档、逐层对照
+- 交付: `godot-lighting-layers/`；`docs/参考拆解.md`（Three.js→Godot 映射 + GL 限制/fallback）；README/TECH/迭代/CREDITS；逐层/全关/全开截图 + 10s GIF/MP4；smoke + 真实 GPU 30fps+
+- 约束: 原创资产；不复制参考/Three.js 版素材；Godot 4.6 GL Compatibility；1280×720；glow/AO/fog 在 GL 的不可用项必须写 fallback
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261205-001/result.md
+- 验证: headless 600 / autoplay 900 → 0 SCRIPT/SHADER ERROR；smoke **189 checks / 0 failures**（`LIGHTING_LAYERS_SMOKE_OK`）；24 张截图；逐层 **10/10** 可测（最小 rim 1.60/1.90%）；全开 vs 全关 **43.25 mean / 89.89% changed>4**；motion on 3.62/8.97% vs off 0/0；真实 GPU **高 112.8 FPS / P95 14.31ms**，中 114.7/15.57，低 107.3/16.30；122 dc / 40,270 tris；MP4 10 s/5.3 MB、GIF 10 s/6.1 MB
+- 结论: 完成。GL 直射光/SSAO 本机不可用，已用 unshaded 自算光照 + 贴合地形投影影条带 + 顶点/接触 AO + Environment glow/ACES/屏幕纹理后处理；规范 DirectionalLight3D/OmniLight3D 参数保留并记录。复用 GT-R16/GT-T01 与 godot-marble-race/godot-fairway-nine 的 GL/验收模式；新做原创河谷/小旅人/吊灯、十层控制器、中文 UI、24 张截图/差异/perf/媒体工具与 **GT-R17**；`asset_ids=[]`
+- 已知限制: 影子是投影条带（无真实遮挡）；AO 非 SSAO；低质量档 FPS 受共享机采样噪声影响；未做独立美术复评；截图 FPS 不是性能结论
+- 后续: T-20261205-004 场景美术终审（4.53/10，REJECT 外放；P0×3/P1×3/P2×2；Godot 为整改目标）
+
+## T-20261204-006 · 复刻「静态像素图自然动起来｜PixelBreath」（B 站 BV1Z51CzDEo1）
+- 来源: 飞书消息（2026-12-04，https://b23.tv/3W30cKe → https://www.bilibili.com/video/BV1Z51CzDEo1，79.2s，UP FGtiancai；开源 PixelBreath，Apache-2.0，github.com/FGTCA/PixelBreath）
+- 类型: game-demo（Web 交互 / 像素动画物理）
+- 目标: 复刻 PixelBreath 的核心动画物理：单图拆件、弹簧跟随（身体先动、头发/尾巴慢半拍）、多节弹簧链、尾巴伪 3D（左右摆+前后椭圆、近大远小、自动切前后层）、摆姿/挥刀惯性；做可交互单页 demo（原创像素素材），参数可调
+- 交付: `web-pixel-breath/` 单页 Web（本地，无 CDN）；`docs/参考拆解.md`（时间码/物理参数/与开源实现对照）；README/TECH/迭代/CREDITS（若复用 Apache-2.0 代码需署名/保留许可）；截图 ≥6 + GIF/MP4；Playwright 0 error；60fps
+- 约束: 原创像素素材（不复制视频中的角色/精灵）；复用开源代码必须遵守 Apache-2.0；Web 例外（参考是浏览器工具）；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261204-006/result.md
+- 复用: `GT-T01`（交付/QA 流程）、`GT-R15`（本次新增）、`threejs-face-illusions/TECH.md`（单页 Playwright 验收模式）；`asset_ids` 无；PixelBreath Apache-2.0 仅机制研究，未复制代码/示例角色/UI/媒体
+
+## T-20261204-005 · 复刻「Switch Sports 高尔夫 9 洞」（B 站 BV1Yu411E7zW）
+- 来源: 飞书消息（2026-12-04，https://b23.tv/tGoSB8r → https://www.bilibili.com/video/BV1Yu411E7zW，693.8s，UP leighlei13；Switch Sports 高尔夫经典 9 洞世界纪录 -21）
+- 类型: game-demo（3D 高尔夫 / 体育）
+- 目标: 复刻核心高尔夫体验：瞄准、蓄力/精准度、球杆选择、风、地形（球道/长草/沙坑/果岭）、坡度/推杆、进洞、9 洞计分、OB/水障碍；原创低模球场/球手，不复刻任天堂球场/角色/UI/品牌
+- 交付: `godot-fairway-nine/` 可玩项目（9 洞 + 计分卡）；`docs/参考拆解.md`；README/TECH/迭代/CREDITS；截图 ≥6 + GIF/MP4；smoke + 30fps+
+- 约束: 原创名称/资产/球场/UI；不复制 Nintendo Switch Sports 的角色/球场/UI/品牌/音频；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+
+- 复用: `godot-marble-race`（RigidBody3D/相机/物理）、`game-assets` KayKit（CC0 球手）或程序化；result 记录复用/新做
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+
+## T-20261204-004 · 复刻「AI做游戏 3D画面怎么做出高级感」十层光照（B 站 BV1wKkCz7EGF）
+- 来源: 飞书消息（2026-12-04，https://b23.tv/7SEemxO → https://www.bilibili.com/video/BV1wKkCz7EGF，90s，UP 做游戏的花生；简介：00:00–01:20 十层光照/画面提升）
+- 类型: game-demo（Three.js / 低多边形光照 / 渲染分层）
+- 目标: 原创低模河谷 + 小人/踏脚石/桥/提灯，复刻十层：太阳+影子、天光、冷暖分离、环境光遮蔽、色调映射、雾、轮廓光、辉光、动画、调色+暗角；每层可开关、全关/全开对比、三处机位（踏脚石/桥脚/提灯特写）
+- 交付: `threejs-lighting-layers/` 单页 Web（本地 three.module.js，无 CDN）；`docs/参考拆解.md`（时间码/参数/层表）；README/TECH/迭代/CREDITS；逐层截图 ≥10 + 全关/全开 + GIF/MP4；Playwright 0 console/page error；30fps+
+- 约束: 原创场景/角色/UI；不复制作者素材/角色/品牌；参考为 Three.js 单页演示，Three.js 属明确例外（TECH 写理由）；1280×720；Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261204-004/result.md
+- 验证: Playwright headful / Intel HD 6000 / 1280×720 **ALL PASS**；高质量 **60.0 FPS / P95 18.5ms**（perf loadavg 7.25/13.90/15.68）；低质量 59.7/18.7（7 pass）；52 dc / 34,070 tris / 9 pass；console/pageerror/外部请求 0；逐层 10/10 可测；motion on 19.90% vs off 0.00%；全开 vs 全关 mean 25.09 / changed 87.44%
+- 结论: 完成。复用 GT-S03/GT-R14/GT-T01（r180 本地 vendor、真实 GPU 验收、媒体/交付流程）与 threejs 项目 Playwright 模式；新做原创低模河谷/小旅人/十层控制器/自写 HDR 后处理/中文 UI/逐层差异验收；参考帧仅 `/tmp`；无 addons/CDN/第三方运行时
+- 状态: done
+- 后续: T-20261205-001（Godot 4.6 GL Compatibility 版，done；`godot-lighting-layers/`、GT-R17）
+
+## T-20261204-003 · 复刻「独立游戏 | 水和倒影」（B 站 BV13z1izHEAb，UP 零号su）
+- 来源: 飞书消息（2026-12-04，https://b23.tv/X9aXlTI → https://www.bilibili.com/video/BV13z1izHEAb，85s，UP 零号su；简介：一块平涂的蓝色怎么变成水；水面三层，倒影四步）
+- 类型: game-demo（2D 像素水 / 倒影 / 渲染）
+- 目标: 拆解视频的「水面三层 + 倒影四步」，在 Godot 4.6 复刻可交互 2D 像素水面 demo：基础水色/渐变、法线/波纹、高光/泡沫三层；倒影四步（镜像/扰动/遮罩/淡出）可逐步开关对比；鱼/落叶/雨滴/角色扰动、相机移动、可选昼夜
+- 交付: `godot-water-reflection-lab/` 可玩 demo；`docs/参考拆解.md`（三层/四步拆解+时间码）；README/TECH/迭代/CREDITS；截图 ≥6（正常+逐层/逐步调试）+ GIF/MP4；smoke + 30fps+
+- 复用: GT-R01/R04/R06/R07 与 `godot-pixel-ocean`/`godot-pixel-normal-water`/`godot-rain-puddles`/`godot-water-shader` 代码；result/TECH 记录复用/新做
+- 约束: 原创像素素材；不复制作者游戏/场景/UI/品牌；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261204-003/result.md
+- 验证: headless `--quit-after 600` rc=0/0 ERROR；smoke `WATER_REFLECTION_SMOKE_OK checks=195 failures=0`；真实 GPU autoplay 600 帧 0 SCRIPT/SHADER/ERROR；probe 1280×720 vsync off **170.6 FPS / P95 8.99ms / dc 110**（雨 133.1 / 关倒影 168.8 / 隐藏 UI 187.0），RT 320×180；截图 15；MP4 10.0s / GIF 5.9MB
+- 结论: 完成。复用 GT-R01/R04/R06/R07/T01（倒角距离/sRGB、动态雨丝/涟漪池、半分辨率 RT/相机同步、脚底轴镜像/像素吸附、交付流程）；新做逐物件脚底轴镜像 RT、160×90 扰动场驱动倒影 UV、26×13（可调回 22×11）网格波、程序化原创场景与三层/四步统一调试；参考帧仅 /tmp 未入库；0 粒子节点；无第三方运行时
+- 状态: done
+
+## T-20261204-002 · 复刻像素鱼 retry（T-20261203-008 续跑）
+- 线程: T-20261203-008（像素鱼 Unity2D 流体 + 脊柱波）
+- 父任务: T-20261203-008（failed：连接中断）
+- 类型: game-demo（2D 流体 / 脊柱波 / 像素鱼）
+- 目标: 复用 residual（`godot-pixel-fish-fluid/` 的 project.godot/main.tscn/fluid_sim.gd）续跑；完成流体/脊柱波/鱼群/交互/参数/验收/媒体
+- 交付/验收: 同 T-20261203-008（可玩 demo + 原理拆解 + README/TECH/迭代/CREDITS + 截图/GIF/MP4 + smoke + 30fps）
+- 约束: 先盘点 residual、不重写可用部分；原创像素素材；不复制源码/素材；Godot 4.6 GL Compatibility；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261204-002/result.md
+- 备注: 共享构建机负载 4–14 波动；负载样本 `docs/perf_pixel_fish_12_load7.json`、`docs/perf_pixel_fish_20_load8.json` 不作为放行依据
+
+## T-20261203-007 · 雾气重构 M 档 · 工程 retry（T-20261203-005 续跑）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261203-005（failed：402 余额不足）
+- 类型: game-demo（Shader/整合/出片重试）
+- 目标: 复用 T-005 已落盘改动（scripts/shaders、`docs/rework-M/engineer/` 证据、capture 工具），先盘点残留再续跑 M：tone 回调、雾形软雾团、光照/光柱、尾流可读性、3/4/近景相机、10s 成片、全量测量
+- 交付/验收: 同 T-20261203-005（`docs/rework-M/` + 10s MP4/GIF + 对比 + 媒体；brief M 目标；30fps+；0 ERROR）
+- 约束: 不重做 artist 场景；不改玩法；参考帧不入库；Godot 4.6 GL Compatibility；若再次 402 立即写明余额阻塞
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+
+## T-20261203-008 · 复刻「像素鱼 Unity2D 流体 + 脊柱波」（B 站 BV1gTkkzoEE7）
+- 来源: 飞书消息（2026-12-03，https://b23.tv/zpInC2z → https://www.bilibili.com/video/BV1gTkkzoEE7）
+- 类型: game-demo（2D 流体 / 脊柱波 / 像素鱼）
+- 目标: 拆解 Unity2D 流体与脊柱波源码，在 Godot 4.6 2D 复刻可交互像素鱼群：身体脊柱波动、流体速度场/涡旋/阻力、鼠标扰动、鱼群转向/避障、参数台；只复刻抽象技术，不复制源码/素材
+- 交付: `godot-pixel-fish-fluid/` 可玩 demo；`docs/原理拆解.md`（Unity→Godot 映射）；README/TECH/迭代/CREDITS；截图 ≥6 + GIF/MP4；smoke + GPU 30fps+
+- 约束: 原创像素素材；不复制源码/素材；Godot 4.6 GL Compatibility；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+- 失败原因: API Error: Connection closed mid-response（2026-12-03 23:06；已有 residual：project.godot/main.tscn/fluid_sim.gd）
+- 重试: T-20261204-002（复用 residual 续跑；2026-12-04 done，smoke 40/40、9 截图、10s MP4/GIF、12 鱼 68.0 FPS / P95 24.58ms）
+
+## T-20261203-009 · 复刻「单 HTML Three.js 像素沙盘塔防」（B 站 BV1h3yBzsEH6，Cinderwatch）
+- 来源: 飞书消息（2026-12-03，https://b23.tv/n775q0O → https://www.bilibili.com/video/BV1h3yBzsEH6）
+- 线程: T-20261126-022（Cinderwatch 单文件塔防）
+- 父任务: T-20261126-022（done）
+- 类型: game-demo（Three.js / 程序化像素沙盘 / 3D 塔防）
+- 目标: 按新拆解复刻 Three.js 程序化像素沙盘 + 塔防：单页 Web、程序化沙盘几何与像素化、塔防核心/AI 指挥官、鼠标交互/相机；复用 `web-html-tower-defense` 玩法/AI 概念与 `godot-emberhold-3d` 经验，不覆盖旧版
+- 交付: `threejs-cinderwatch-sandbox/` 单页 Web（本地 three.module.js）；README/TECH/迭代/CREDITS；Playwright 0 error；截图 ≥6 + GIF/MP4；30fps+
+- 约束: Three.js 例外（参考/交付为单页 Web，TECH 写理由）；原创代码/素材；Cinderwatch MIT 仅参考，复用须署名；不复制其素材/品牌；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261203-009/result.md
+- 验证: `SMOKE OK checks=37`；Playwright 47 项全通过、0 console/pageerror、0 外部请求；AI 无人值守三图胜利（8/20/20 生命）；Intel HD 6000 headful 干净样本 rAF 153.2 FPS/P95 14.2ms（loadavg≈12.5），最终高负载 best-of-5 rAF 83.4 FPS、提交 5.75/20.2ms（loadavg 19–24，均 ≥30）；88 dc / 39,108 tris @640×360；截图 9 张 + 10s MP4/GIF（MP4 9.76MB / GIF 5.15MB）
+- 结论: 完成 Three.js 程序化像素沙盘版；复用父任务塔防/AI 概念与 `godot-emberhold-3d` 经验；未复用 Cinderwatch 代码/素材/名称；未改旧 HTML/Godot 项目；参考拆解/TECH/迭代/对照/CREDITS 已落盘
+- 状态: done
+
+## T-20261203-004 · 雾气重构 M 档 · 美术场景/遮挡/接触影（T-20261203-002 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261203-002（done）；依据: T-20261202-006 brief M 档 P1-1/P1-2
+- 类型: game-demo（美术场景 / 遮挡 / 材质）
+- 目标: 补道路/树/墙/围栏/仓库/道具/灯光等场景与遮挡，让雾有东西可绕、可遮；材质分区、接触影、假光；保持车+机器人+玩法与性能
+- 交付: 项目场景/材质更新；before/after 同机位截图 + 25% 缩略图；`docs/rework-M/art/`；媒体
+- 验收: 场景密度/遮挡/材质可辨；雾有几何参照；25% 缩略图有纵深；720p Intel 30fps+；不改玩法
+- 约束: 只动世界/地面/物体材质与道具；不改雾 shader/相机/雾参数/玩法；原创；参考帧不入库
+- 指派: game-artist worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261203-004/result.md
+- 结论: 服务道路/货架/集装箱/树列/围栏/灯柱/火盆/杂物落地；**dc 133→97、prims 4.1k→12.7k、遮挡/参照物 57、接触影 64**；场景-only 3/4 25% 对比 **9.20→10.77**、σ8 7.28→8.40；合成后 8.63→8.95（剩余压缩交 T-005 雾 tone/覆盖）；smoke 298 通过；未改玩法/雾参数/相机
+- 状态: done
+
+## T-20261203-005 · 雾气重构 M 档 · 工程/整合/出片（T-20261203-004 依赖）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261203-002（done）；依据: T-20261202-006 brief M 档；依赖: T-20261203-004
+- 类型: game-demo（Shader/光照/尾流/相机/整合）
+- 目标: 在 M 档场景上：tone 回调 1.25–1.35、雾形改局部软雾团/薄厚渐变/中尺度/受光、光照/光柱、尾流可读性、3/4/近景相机、10s 成片；全量测量与 QA
+- 交付: `docs/rework-M/` 量化 + 10s MP4/GIF + 截图 + 同机位 vs 参考对比（参考帧不入库）；README/TECH/迭代；媒体
+- 验收: brief M P0/P1 目标（p5–p95 ≥22、带通 4–6%、主波长 150–220px@640、尾流 −5…−8、25% 对比 ≥10）；30fps+；smoke/verify/probes；0 ERROR
+- 约束: 在 artist 场景上整合；不改玩法；原创；参考帧不入库；Godot 4.6 GL Compatibility
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+- 失败原因: API Error 402 Insufficient Balance（2026-12-03 16:32；改动/证据已落盘）
+- 重试: T-20261203-007（复用残留，续跑 M）
+
+## T-20261203-006 · M 档独立美术复评（T-20261203-005 依赖）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261203-005；依据: T-20261202-006 brief
+- 类型: game-demo（独立美术复评）
+- 目标: 对 M 档成片/截图独立复评 vs 参考与 brief，给 PASS/REJECT、加权分、剩余 P0/P1；不改代码/资产
+- 交付: `godot-interactive-ground-fog/docs/rework-M/review.md` + 并排/差分图；媒体
+- 约束: 参考帧仅本地不入库；按 brief 参数判定；不安慰式结论
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261203-006/result.md
+- 结论: **5.3/10，REJECT（对外展示）；内部可玩 demo 保留**。M 自验 15/17；AD 复核：尾流 −5.14 是中位数差（同 ROI 均值 −1.84、仅 15.4% 像素 <−5、25% 不可辨）、雾 40–52% 像素 >L*69（参考 1.7–3.8%）、接触影黑核 L*≈10。P0 尾流/雾亮度包络/接触影；P1 雾面/光照/构图/漂移/性能。详见 review.md。
+- 后续: M 整改（P0×3 + P1×5，engineer+artist+QA）待主 Agent 另立 follow-up；复评 ≥7.0 且硬门槛全绿才外放。
+
+## T-20261203-001 · 雾气重构 S 档 · 美术底座（调色/材质/接触影）（T-007 retry）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261202-007（failed：API 断连；无残留）
+- 类型: game-demo（美术底座 / 明度结构）
+- 目标: 按 T-20261202-006 brief 的 S 档实现 P0-1/P1-1/P1-2 美术部分：地面沥青/草地/混凝土/线、货箱/围栏/树、接触影、假光/ambient；建立「暗地 + 亮雾 + 中间调物体」的明度结构；不改雾 shader/相机/雾参数
+- 交付: 材质/颜色更新；before/after 俯视/3/4 截图 + 25% 缩略图；`docs/rework-S/art/` 证据；媒体
+- 验收: brief 色板/接触影/假光参数落地；地面 p5–p95/对比提升；25% 缩略图雾/地可辨；不改玩法
+- 约束: 只动美术材质/颜色/接触影/道具颜色；文件所有权（世界/地面/物体材质）；不改 fog_sim/fog shader/camera/main 雾参数；原创
+- 指派: game-artist worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261203-001/result.md
+- 结论: 美术底座落地——场景地面 **p50 48.7→37.9 L\***、3/4 地面 **p5–p95 19.5→22.3**、σ8 **3.45→4.67**、25% 缩略图 **1.41→1.93**（S 雾预览 3.46）；雾-地调色板 Δ **36.4–41.2 L\***（≥25）；接触影烘焙 AO α0.40 实测 **−4.85 L\***（与 brief −8…−15 的 α 冲突已记录，待美术总监裁决）；中 **47.3 FPS/P95 28.8ms**、高 **46.8/31.0**；smoke 289 checks/8 shaders、600 帧 0 ERROR。成片 S 门槛（p5–p95/σ8/25%/尾流/带通）仍需 T-20261203-002 的雾参数+覆盖 mask。
+- 交接: T-20261203-002（engineer：density/extinction 0.60、雾色、sun、覆盖 mask、相机、出片）；车底接触影 pre-existing bug（`player_vehicle.gd`/`fog_bot.gd` 对 PlaneMesh 多转 −90°）交 engineer 修；README/TECH 本轮故意不改，避免与 engineer 冲突。
+- 状态: done
+
+## T-20261203-002 · 雾气重构 S 档 · 工程/明度证明（T-007 retry）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261202-007（failed）；依据: T-20261202-006 brief；依赖: T-20261203-001
+- 类型: game-demo（Shader/参数/相机/验证）
+- 目标: 在美术底座上实现 S 档工程部分：density/extinction 0.60、雾色、sun_strength/phase、覆盖 mask、vol_mod 尺度/速度、俯视相机、展示剪辑；出俯视静止 / 5 m/s 尾流 / 5s 片段；验证明度/对比/扰动/尾流指标
+- 交付: 项目更新；`docs/rework-S/` 量化 + 5s MP4/GIF + 截图；smoke/verify/性能
+- 验收: p5–p95 ≥18、局部对比 ≥5、带通 std ≥3%、25% 对比 ≥8、尾流 ΔL* ≤−4；720p Intel 30fps+ / P95 ≤33.3ms；0 ERROR
+- 约束: 在 artist 底座上做；不改玩法；原创；参考帧不入库；Godot 4.6 GL Compatibility
+- 指派: game-engineer worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261203-002/result.md
+- 结论: S 档 7/7 门禁通过——俯视地面 p5–p95 **52.2 L\***、σ8 **5.53**、25% 缩略图 **8.18**、静止 10s 带通 **4.66%**、5 m/s 尾流 **−21.2**、±5 集中 **14.3%**；T-map 0.37/0.67/0.95；中 **44.9 FPS/P95 30.44ms**、高 **43.4/32.64ms**（672×378/22 步）；smoke 298 checks/8 shaders；headless/GPU 600 帧 0 ERROR；probe perturb/layers/physics/interaction 全 OK；`GROUND_FOG_VERIFY_OK`。S 是方向证明：1.65× levels 把清水区压到 26 L\*、尾流 −21（M 目标 35–45 / −5…−8）
+- 交接: M 首项 tone 回调（≈1.25–1.35 / shoulder）+ 降细 octave + 收尾流 + T 覆盖直方图；3/4 机位 16–18m/10–12m/48–52°；补 3/4/近景与场景对比；探针口径更新见 TECH §9.18–22
+- 状态: done
+- 后续: M 档（2026-12-03 用户确认）：T-20261203-004 美术场景/遮挡 → T-20261203-005 工程/整合/出片 → T-20261203-006 独立美术复评
+
+## T-20261202-006 · 扰动版视觉终审 + 重构 brief（T-20261202-003 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261202-003（done）
+- 类型: game-demo（VFX 视觉终审 / 重构方向）
+- 目标: 用户多次反馈效果不好；对扰动版成片（10s MP4/截图）做独立终审，逐帧对比参考视频：基础雾的密度/对比/结构/光照、扰动可见性（运动与静帧）、尾流/层次/物理感、构图；判断高调乳白雾是否根本压制了扰动（T-003：亮度方差 1–2% vs 参考 4–9%），给「继续微调」或「换基础观感/技术路线」的明确建议与 P0–P2 重构 brief
+- 交付: `godot-interactive-ground-fog/docs/art-review/扰动版终审与重构brief.md` + 并排/差分图；不实现
+- 约束: 参考帧仅本地不入库；不复制参考资产；必须给可测参数与验收；允许推翻此前「保留高调观感」的约束（以用户效果优先）
+- 指派: game-art-director worker（dispatcher）
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261202-006/result.md
+- 结论: **3.1/10，REJECT（对外展示）**；根因=明度预算（p5–p95 7–9 L* vs 参考 27–35）/雾全域覆盖/扰动尺度只有参考一半/光照平/成片 25% 是调试视图；推荐路线 **A（保留 2.5D，重做基础观感）+ C 前置（场景/光照/相机）**，推翻 T-015 高调乳白约束；B 本轮不做
+- 状态: done
+
+## T-20261202-007 · 雾气视觉重构（T-20261202-003 follow-up）
+- 线程: T-20261201-012
+- 父任务: T-20261202-003（done）；依据: `godot-interactive-ground-fog/docs/art-review/扰动版终审与重构brief.md`（T-006：3.1/10 REJECT；推荐 A + C 前置）；依赖: T-20261202-006
+- 类型: game-demo（VFX/渲染重构）
+- 目标: 按终审 brief 重构雾气观感与交互表现：优先让扰动/尾流/层次在成片里可见、自然、有物理感；必要时调整基础雾密度/对比/光照/场景/相机，不再以「保留 T-015 高调乳白」为硬约束；保留车+机器人+参数台
+- 交付: 更新项目；before/after 截图 + 10s GIF/MP4；量化证据；smoke/verify/性能
+- 验收: brief P0 逐项；成片亮度方差/结构/尾流可见性达到 brief 目标；30fps+；0 ERROR
+- MVP: 先 S（2–3 天）证明明度结构（p5–p95 ≥18、25% 缩略图对比 ≥8、尾流 ΔL* ≤−4、带通 std ≥3%），再做 M（4–6 天，P0/P1 全绿；p5–p95 ≥22、带通 4–6%、主波长 150–220px@640、尾流 −5…−8、25% 对比 ≥10）
+- 约束: 原创；参考帧不入库；Godot 4.6 GL Compatibility；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: failed
+- 失败原因: API Error: Connection closed mid-response（2026-12-02 22:56；已核对无残留改动）
+- 重试: T-20261203-001 美术底座 S 档（artist）+ T-20261203-002 工程/明度证明 S 档（engineer，依赖前者）；先做 brief 的 S 档，再决定是否进入 M
+
+## T-20261202-003 · 随机扰动效果 + 参考多帧分析（T-20261202-002 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261202-002（done）
+- 类型: game-demo（VFX / 流体随机扰动）
+- 目标: 用户要求追加随机扰动；先对参考视频（及我们旧版）多帧逐帧分析雾的时空随机性（空间谱/时间谱/光流/方差/相关时间/阵风），再在已完成动量+涡街+分层基础上加入非重复随机扰动（curl 噪声、随机阵风、涡团注入、逐层相位/幅度、密度微闪），保持层次/驱散/恢复不回归
+- 交付: 更新 `godot-interactive-ground-fog/`；`docs/random-perturbation/参考多帧分析.md` + 扰动规范；before/after 截图 + 10s 视频；`GROUND_FOG_PERTURB_PROBE_OK`；性能
+- 验收: 参考多帧量化表；我们的扰动时序方差/光流高于阈值且无可见循环；三速/分层/区带指标不回归；720p Intel 30fps+ / P95 ≤33.3ms；smoke/verify；0 ERROR
+- 约束: 不改玩法；参考帧不入库；原创；Godot 4.6 GL Compatibility；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261202-003/result.md
+- 关键数据: 参考草地 15fps 带通 std 4.1–9.4%、相关 0.27–1.0s、局部 AC ≤0.25、空间 120–180px@1280；旧版静止 10s 0.26%；新版静止 10s 1.16/1.58%（关 0.165/0.173%，7.0–9.1×）、0.5s 两帧差 0.00409→0.00721；扰动探针 pixel_std 0.0581/0.0316、diff 0.0155/0.0094、ac_local 0.00、flow 0.052 m/s、尾流高频比 2.33、保留 0.404/0.198；T-002 回归（0.5s 均值）0.431/0.321/0.243/0.198、三层 0.537/0.328/0.134、区带 0.243/1.254/0.467/0.958/1.000；smoke 285 checks/7 shaders；中 42.2/38.9 FPS · P95 32.86/32.47ms、高 40.7/39.7 · 32.30/33.17ms（688×387/24 步）；媒体 MP4 1.1MB / GIF 4.3MB；截图 before 11 / after 13
+- 关键发现: 高调乳白雾会把密度扰动压缩成 1–2% 亮度方差（参考深色场景 4–9%）；体积级大尺度密度调制是性价比最高的一层；随机涡团用负半径标记只留 15% 直接密度响应，避免抬出 T-002 保留率；时变环境下单帧比值不可靠，改 0.5s 8 次均值
+- 未达成: 成片亮度方差低于参考；2 m/s 尾流 11→2m（5/8 m/s 32/52m 不变）；高档 RT/步数下调至 688×387/24
+- 后续: T-20261202-006 扰动版视觉终审 + 重构 brief + T-20261202-007 雾气视觉重构（2026-12-02 用户反馈「效果也不太好」；T-003 数据表明高调乳白雾把扰动压到 1–2% 亮度方差，参考 4–9%）
+
+## T-20261202-002 · 雾效层次与驱散强度优化（T-20261202-001 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261202-001（done）
+- 类型: game-demo（VFX / 交互调优）
+- 目标: 用户反馈「要更有层次分明感，例如车运动过程中驱散的雾效果应该更强」；在已完成的动量/涡街物理基础上：①运动车辆近场驱散更强、速度相关、与静止对比明显；②雾体 2–3 层高度/密度/噪声分层，交互按层响应；③清晰区/边缘压缩区/尾流湍流区/回填区可辨；④不回到黑洞、不破坏高调观感
+- 交付: 更新 `godot-interactive-ground-fog/`；层次规范 + 调试视图；before/after 同机位截图 + 10s GIF/MP4（含 2/5/8 m/s 对比）；探针量测（车下保留率/层间密度比/尾流/涡旋/恢复）
+- 验收: 车下密度随速度单调下降且高低速差异明显；≥2 个可辨雾层；密度剖面 ≥4 个区带；720p Intel 30fps+ / P95 ≤33.3ms；smoke/verify 不回归；0 ERROR
+- 约束: 保留现有车+机器人+参数台与 T-015 高调雾观感；物理上不自相矛盾；原创；参考帧不入库；Godot 4.6 GL Compatibility
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261202-002/result.md
+- 关键数据: 车下保留 0.393/0.344/0.269/0.181（静止/2/5/8 m/s）；尾流 11/32/52m、活跃涡 2/4/6、max curl 0/3.68/4.41 /s；三层密度 近地 0.547 / 中层 0.328 / 上层 0.134（近地:上层 4.07:1）、逐层保留 0.270/0.591/0.864；区带 核心 0.269 / 压缩 1.175 / 尾流 0.538 / 回填 0.967 / 环境 1.000；上层可调 1.43×；静态车 39%、2.5s 0.89×/6.5s 1.19×；smoke 220 checks/7 shaders；中 48.4 FPS/P95 30.3ms（verify 39.1/31.4）、高 42.8/33.2（verify 33.2/31.2）；layers 媒体 MP4 0.96MB / GIF 5.6MB
+- 关键发现: 2.5D 分层用一对 256² 中/上层 RT + 高度权重混合即可；层纹理每 3 步采样 + 高档 32→28 步守住 P95；车下动压用线性 U/8；压缩环必须在封顶之后并避让尾流；低速尾流需 trail_speed=U/5 + 1.8U 带长
+- 后续: T-20261202-003 随机扰动效果 + 参考多帧分析（2026-12-02 用户反馈「应该追加随机扰动效果，你看看原有的游戏多帧的截图来分析下」）
+- 未达成: 成片三层差异偏软（调试视图 7 清晰）；运动尾流 90% 回填 15.2–21.2s（更强尾流保持的代价）；分层仍是 2.5D 高度带
+
+## T-20261202-001 · 雾效驱散物理感优化（T-015 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261201-015（done）
+- 类型: game-demo（流体仿真 / 交互物理优化）
+- 目标: 用户反馈「移动过程中对雾效的驱散效果缺少类似现实世界的物理感」；把当前「目标清薄 + 尾流记忆」升级为动量驱动的雾场交互：移动物体注入速度/动量、雾绕流/排开、交替涡街/湍流尾流、速度相关、边缘堆积/回流恢复；画面可见打旋/卷动/衰竭，而非干净黑洞
+- 交付: 更新 `godot-interactive-ground-fog/`；物理模型文档 + 调试视图；before/after 同机位截图 + 10s GIF/MP4；探针量测（尾流长度/涡旋数量/寿命/速度依赖/恢复）；smoke/verify 不回归
+- 验收: 3 档速度尾流长度单调递增；俯视可见 ≥3 个旋涡结构；恢复曲线平滑；720p Intel 30fps+ / P95 ≤33.3ms；0 ERROR
+- 约束: 保留现有车+机器人+参数台与 T-015 高调雾观感；原创；参考帧不入库；Godot 4.6 GL Compatibility
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261202-001/result.md
+- 关键数据: 偶极动量源 + Strouhal 涡街 + 密度平流/扩散回填；2/5/8 m/s 尾流 11/31/50m、街涡 2/4/4、curl 团 1/4/6、max curl 1.45/3.57/4.52 /s、转向 asym 0.29；静态车保留环境密度 40%、2.5s 0.89×/6.5s 1.19×；同机位尾流 ΔL* −4.2（before −2.8）；smoke 162 checks；中 43.4 FPS/P95 29.8ms、高 41.3、低 62.8；物理媒体 MP4 1.3MB / GIF 5.0MB
+- 关键发现: 高光学厚度下把清薄改成固体排除封顶 + 平流/扩散；涡街 CPU 每 mover 独立相位 f=St·U/D；运动尾流量测需两套同步 FogSim（有/无 mover）逐像素差；VMAX 需覆盖 0.55U（2.5→4.0）
+- 后续: T-20261202-002 雾效层次与驱散强度优化（2026-12-02 用户反馈「要更有层次分明感，车运动过程中驱散的雾效果应该更强」）
+- 未达成: 成片涡街为软卷动（密度/涡量调试视图清晰）；运动尾流 90% 回填 10.8–18.5s（50% 5.5–8.1s）
+
+## T-20261201-014 · 雾气效果对比复评 + 整改 brief（T-012 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261201-012（done）
+- 类型: game-demo（VFX/视觉独立复评）
+- 目标: 用户反馈「效果不太好」；把参考视频效果与我们的 `godot-interactive-ground-fog` 截图/GIF 同尺寸对比，评审雾的形态/高度/密度/颜色/流动、交互拨开/尾流/恢复、边缘/伪影、与场景光照融合、构图/UI，找根因并给 P0–P2 参数化 brief
+- 交付: `godot-interactive-ground-fog/docs/art-review/雾气效果对比复评.md` + `雾气整改brief.md` + `evidence.json` + 4×/剖面证据 + 3 张并排对比图（仅发飞书）；不实现
+- 约束: 只评审；参考帧仅本地研究不入库；不复制参考场景/资产；按视频证据给参数
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-014/result.md
+- 关键数据: **加权 4.1/10（外放门槛 7.0）→ REJECT**；P0×4（俯视无雾：覆盖代理 0.0% vs 参考 61–67%；低机位 L* 19–85 硬白带，参考 42–66；雾色 #94A3AB 偏蓝、地面 L* 20–26；清雾 98%、尾流 ΔL* −11…−21 vs 参考 −3.6…−9.5）；参考帧复用父任务 `/tmp/fog_video` 并补抽 36 张 1080p 到 `/tmp/fog_art_frames`，未入库
+- 结论: 机制成立、观感不成立；下一轮先做「高调乳白雾幕」look pass（方向 A，需用户确认），再补齐噪声/灯光/条带；完整参数与 S/M/L 见 brief
+
+## T-20261201-015 · 雾气效果优化（T-012 follow-up）
+- 线程: T-20261201-012（Unity 贴地交互雾）
+- 父任务: T-20261201-012（done）；依据: T-20261201-014 brief；依赖: T-20261201-014
+- 类型: game-demo（Shader/仿真/性能优化）
+- 目标: 按复评 brief 优化雾效果：密度/高度/颜色/噪声/风场/交互力/尾流/恢复、边缘与伪影、光照融合、相机/参数；先写工程可行性与优化计划，再实现 P0（及可行 P1）
+- 交付: 更新 `godot-interactive-ground-fog/`；before/after 同机位截图 + 10s GIF/MP4；`docs/art-review/` 量化证据；smoke/autoplay/性能不回归；媒体发送
+- 验收: brief P0 指标逐项通过；720p Intel 30fps+ / P95 ≤33.3ms；0 ERROR；视觉与参考效果显著接近
+- 输入: `godot-interactive-ground-fog/docs/art-review/雾气整改brief.md`（2026-12-01 就绪；P0 参数/验收/S-M-L 见 brief）；先确认方向 A/B（A=高调清晨雾港，B=保留黄昏）
+- 约束: 不改玩法/交互规则（保留现有车+机器人+参数台）；原创；参考帧不入库；Godot 4.6 GL Compatibility
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-015/result.md
+- 关键数据: P0-1 俯视 L* 60.6 / 乳白 92.7%；P0-2 08 前景 50.9、跨度 15.1、16px 步进 4.6；P0-3 远段 `#8A9796` ΔE1.8 H175.1°、雾-地 ΔL* 19.4；P0-4 车下保留 47%、回弹 1.05×/1.13×、尾流 ΔL* −3.9；性能中 50.4 FPS/P95 28.9ms（verify 44.7/30.5）、高 41–43；smoke 127 checks、headless/GPU 600 帧 0 ERROR
+- 关键发现: canvas sRGB 直出（雾色写显示色）；仿真 RT 也需 HDR-2D（尾流记忆 A 通道）；本机 GL 直接光≈0（ambient-only）；目标清薄替代每步乘性清薄
+- 未达成: 尾流视觉处于参考下沿（−3.9）；低机位仍有轻微横向明暗层（无 <L*30）
+- 后续: T-20261202-001 雾效驱散物理感优化（2026-12-02 用户反馈「移动过程中对雾效的驱散效果缺少类似现实世界的物理感」）
+
+## T-20261201-013 · 复刻「空心脸错觉 + 蒙娜丽莎效应」交互 Demo（B 站 BV14j1QzpEF9）
+- 来源: 飞书消息（2026-12-01，https://b23.tv/A91jboQ → https://www.bilibili.com/video/BV14j1QzpEF9）
+- 类型: game-demo（3D 交互 / 视觉错觉科普）
+- 目标: 拆解视频中的空心脸错觉与蒙娜丽莎效应，做单页 Three.js 交互 demo + 中文讲解：凹面面具被感知为凸面、眼睛看似跟随、揭示真实几何/失效阈值；可旋转、调光照、切换凹凸与真实/固定眼球
+- 交付: `threejs-face-illusions/` 单页 Web（本地 three.module.js，无 CDN）；`docs/原理拆解.md`；README/TECH/迭代记录/CREDITS；真实 GPU 截图 ≥6 + GIF/MP4；console 0
+- 约束: 参考为科普视频，交付形态为交互式 Web 讲解，允许 Three.js（TECH 写例外理由）；原创低模/程序化/CC0，不复制视频角色/画面/文案；1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-013/result.md
+- 关键数据: 42/42 Playwright PASS；A 60 FPS / P95 18.6ms，B 60 / 18.7ms（Intel HD 6000 / 1280×720 / 3 次中位 / loadavg 7–10）；console error/warning/pageerror 0/0/0；20,460 tris / 10 dc；移动端 390×844 无横向溢出、触摸可用
+- 复用: `tech_refs=GT-S03/GT-R14/GT-T01`；`asset_ids=无`（面具/肖像/贴图全程序化原创）；three.js r180 本地 vendor，无 CDN
+- 例外: 交互式 Web 科普讲解，按任务允许使用 Three.js；理由见 `threejs-face-illusions/TECH.md` §1
+
+## T-20261201-012 · 复刻「Unity 贴地交互雾」原理（B 站 BV1HJW36aEYT）
+- 来源: 飞书消息（2026-12-01，https://b23.tv/yETwmuH → https://www.bilibili.com/video/BV1HJW36aEYT）
+- 类型: game-demo（3D 渲染 / Shader 技术复刻）
+- 目标: 拆解 40s 视频中 Unity 贴地交互雾实现原理（高度雾/深度重建/交互遮罩/噪声扰动等），在 Godot 4.6 GL Compatibility 复刻可交互 3D 地面雾 demo：角色/物体经过时雾被拨开、留轨迹并恢复，参数可调
+- 交付: `godot-interactive-ground-fog/` 可运行 demo；`docs/原理拆解.md`（视频帧分析 + Unity→Godot 映射 + 管线图）；README/TECH/迭代记录/CREDITS；截图 ≥6 + GIF/MP4；headless smoke + GPU autoplay 0 ERROR
+- 约束: 不复制视频代码/资产；开源参考须核许可；参考帧不入库；默认 Godot 4.6 GL Compatibility（视频为 Unity，做跨引擎映射并在 TECH 写例外）；1280×720，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-012/result.md
+- 关键数据: 原理=2.5D 平流雾（俯视双 RT 乒乓 + 反向追溯 + 高度带 raymarch + Beer–Lambert）；中档 46.1/38.7 FPS（P95 25.2/31.4ms，两次采样；Intel HD 6000 / 1280×720 / 共享负载）；低 69.4 / 场景 82.4；高 29.1（可选，如实记录）；smoke 111 checks；headless/GPU 600 帧 0 ERROR；GPU 读回拨雾 0.220→0.004→回弹 0.296、鼠标 0.248→0.009→0.218
+- 复用: `tech_refs=GT-R05（两段式 Viewport/GL 深度限制）+ GT-R02（value-noise 风格）`；`asset_ids=无`（全程序化原创，未用 game-assets）
+- 结论: 交付可交互 3D 贴地雾 demo；GL Compatibility 无屏幕深度，采用半分辨率 HDR-2D 雾体 RT + 全分辨率合成（修复非 HDR 2D SubViewport 的 2-bit alpha 网点）；2.5D 无法做上升烟柱（与参考视频一致），对象级遮挡为近似
+- 后续: T-20261201-014 雾气效果对比复评 + T-20261201-015 效果优化（2026-12-01 用户反馈「感觉这个效果不太好，你对比原游戏效果优化下」）
+
+## T-20261201-011 · 整改后独立美术复评（T-006 follow-up）
+- 线程: T-20261201-006（灯湾旅店）
+- 父任务: T-20261201-006（done）；依据: T-20261201-008 整改结果 + 美术 brief；依赖: T-20261201-008（done）
+- 类型: game-demo（独立美术复评 / P0 验收）
+- 目标: T-008 美术 P0 整改完成但实现者不自评；独立 Art Director 按 brief P0 指标复测 before/after，给 PASS/FAIL、剩余 P0/P1 与证据；FAIL 则打回并给参数
+- 交付: `godot-launch-replica/docs/art-review/复评-整改后.md` + 并排/量化图；不改代码/资产
+- 约束: 只评审；参考帧不入库；按 brief 参数判定；不发散
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-011/result.md
+- 关键数据: 加权 6.6/10；P0-1 FAIL（接触影 y=0.006 被 patio 0.012–0.016 盖住，100%/4× 不可辨）；P0-2 PASS（旅店 31.7%、1∶2.09、角色 104.2px、平涂 10–17.7%、25% 特征/道具簇可辨）；P0-3 FAIL（剪影围裙/弓，客人仅 4 向，媒体无完整动作序列，行商疑似穿菜地）；P0-4 PASS（对比全绿、24 图标、按钮 50px、HUD 15.7%、>L80 1.96%）；面板 866×596=56%；P95 22.09/25.02ms（独立重跑）；L* 22.4/55.6/74.9、>L82 1.96%
+- 结论: 外放 REJECT（P0-1/P0-3 红），内部 demo 可继续；修后由 art director 复审（≥7.0 且 P0 全绿 → APPROVE）
+- 未测: 3 人盲测、1080p、导出字体、真人 playtest、客人 8 向
+
+## T-20261201-009 · 美术×程序联合差异分析与优化方案（T-006 follow-up）
+- 线程: T-20261201-006（灯湾旅店）
+- 父任务: T-20261201-006（done）；依据: T-20261201-007 美术复评/brief + T-008 整改结果
+- 类型: game-demo（联合评审 / 技术可行性）
+- 目标: 用户要求「美术和程序综合分差异并提供优化方案」；从程序侧评估美术 P0 在 Godot 4.6 GL Compatibility 的可行性/替代方案、性能预算、资产管线（程序化/Blender/Tripo）、任务拆分，产出联合优化方案，而非纯美术单方 brief
+- 交付: `godot-launch-replica/docs/joint-review/技术×美术差异与优化方案.md` + 管线图/预算表；可写探针脚本；不实现美术资产
+- 约束: 以美术 brief 为基准，可指出不可行/需简化项；Tripo 实际提案由 T-010 game-artist 提；参考帧不入库；不改玩法
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-009/result.md
+- 关键数据: 日 P95 18.5–20.1ms / dc 243 / prims 93.2k / 贴图 40.6MB；夜 P95 19.4–35.3ms（共享机超线样本）；阴影 +3.6–11.5ms、dc +107、无可辨影；全屏 Glow 日 +2.1–4.7ms、HUD 泛光；Tripo 建议 2–3 件有机道具、150–250 credits
+- 备注: 下一轮 J1 夜景假光池 → J3 密度/25% → J4 UI 收尾 → J2 角色 L → J5 Tripo（T-010 提案批准后）；T-010 依赖已满足，可按提案推进
+
+## T-20261201-010 · Tripo 资产提案（美术 agent）（T-006 follow-up）
+- 线程: T-20261201-006（灯湾旅店）
+- 父任务: T-20261201-006（done）；依据: T-20261201-008 整改结果 + T-20261201-009 联合方案；依赖: T-20261201-008、T-20261201-009
+- 类型: game-demo（资产管线提案）
+- 目标: 用户明确「需要 Tripo 生成模型可由美术 agent 提」；评估哪些资产值得 Tripo（角色/建筑构件/复杂道具），给原创参考图方案、Tripo 参数、credits 预算、Blender 清理/UV/绑定/动画、GLB 导入、许可/IP 边界；只提案不生成，待批准
+- 交付: `godot-launch-replica/docs/joint-review/Tripo资产提案.md` + 原创概念图/灰模；不调用 Tripo API、不产生费用
+- 约束: 原创参考图，不得用参考游戏角色/品牌；记录预算/许可；批准前不生成
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-010/result.md
+- 关键结论: Tripo 只批 2–3 件有机道具（T1 香草烤鱼 + T2 展示组优先；T3 蛋篮可选；T4 香草束跳过）；角色/客人/动物/建筑/UI/植被不做 Tripo（老板 3.5–4 头身走 Blender + KayKit 41 骨）；推荐 180 credits（硬上限 250）；未调用 API、0 费用，等待用户批准
+- 备注: 批准后执行 J5（artist 生成/清理 → engineer 导入/合批 → QA/AD 验收）；未批准不生成
+
+## T-20261201-007 · 美术复评 + 整改 brief：灯湾旅店 vs 参考《梦境搁浅》（T-006 follow-up）
+- 线程: T-20261201-006（复刻《我的游戏正式上线了！》/ 灯湾旅店）
+- 父任务: T-20261201-006（done）
+- 类型: game-demo（美术独立复评 / 资产差距）
+- 目标: 用户贴本项目 `shots/02_patio.png` 反馈「这个美术资产效果不行」；对比参考视频与本项目 11 张截图，评审角色/场景/道具/材质/光照/色调/UI/风格一致性，量化资产与画面指标，找出「假/平/廉价感」根因，输出 P0–P2 整改 brief 与资产管线
+- 交付: `godot-launch-replica/docs/art-review/美术复评.md` + `美术整改brief.md` + 并排对比图；不实现
+- 约束: 客观评分+证据；参考帧仅本地研究不入库；不复制原作资产/UI/品牌；方案须原创/CC0 并记录许可
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-007/result.md
+- 关键数据: 角色 88–91px vs 参考 124–133px；场景 >L82 高光 9.9% vs 0.1–1.6%；同口径纯绿草地 30.8% vs 0.0–0.1%；环境贴图 0；环境 1 共享 unshaded 材质；烹饪面板 L>80 40.6% vs 1.4%；12px 徽章 1.82:1；dc 237–247 / P95 22.0–28.8ms
+- 备注: 3 张内部并排对比图已发飞书；参考帧只留 `/tmp/launch_art_frames/`，不入库；T-008 可按 S→M→L 执行
+
+## T-20261201-008 · 美术整改：灯湾旅店资产/光照/UI（T-006 follow-up）
+- 线程: T-20261201-006
+- 父任务: T-20261201-006（done）；依据: T-20261201-007 美术 brief；依赖: T-20261201-007
+- 类型: game-demo（美术资产/呈现整改）
+- 目标: 按美术复评 brief 实施 P0（及可行 P1）：资产/材质/光照/色调/UI/构图升级，消除「原型感」；before/after 同机位证据
+- 交付: 更新 `godot-launch-replica/`；`docs/art-review/` 量化与 before/after 截图 + 10s GIF/MP4；README/TECH/迭代记录/CREDITS；媒体发送
+- 验收: brief P0 参数逐项通过；画面不再「平/糊/廉价」；1280×720 Intel 30fps+；不改玩法规则
+- 约束: 原创/CC0/仓库资产并记录许可/IP；不复制参考资产/UI/品牌；参考帧不入库
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-008/result.md
+- 指标（自动量化，ALL_PASS）: L* p5/p50/p95 = 22.4/55.7/75.0；>L82 1.97%；Lmin 0.49；平涂 17.7%；角色 104.2px；旅店宽 31.7%；角色∶旅店 1∶2.09；HUD 15.7%；烹饪面板 >L80 1.96%；UI 对比全绿；dc 243/255；prims 93.2k；P95 19.83/19.61ms；smoke 69/69；headless 0 ERROR；headless autoplay win=true gold=323 served=17 unhappy=0 302.2s；真实 GPU autoplay win=true gold=345 served=16 unhappy=0 313.5s（未回归）
+- 未测: 3 人盲测、1080p、真人 playtest、独立 art director 复评（NOT ASSESSED；需 art director 按 brief §9 复测）
+- 后续: 待独立 art director 复评（不自我签收）；人工盲测/参考并排由 art director 执行
+
+## T-20261201-006 · 复刻「我的游戏正式上线了！」（B 站 BV1bNEy6pEtz）
+- 来源: 飞书消息（2026-12-01，https://b23.tv/k6gvC15 → https://www.bilibili.com/video/BV1bNEy6pEtz）
+- 类型: game-demo（视频复刻）
+- 目标: 下载参考视频/预告，区分实机与宣传片，识别游戏类型与核心循环，复刻最有证据的可玩 vertical slice（开始→核心循环→胜负/结算→重开）；证据不足的部分明确标注推断，不凭空补
+- 交付: `godot-launch-replica/` 可玩项目；`docs/参考拆解.md`（游戏名/类型/视角/操作/关卡/经济/UI/单局时长/实机 vs 动画）；README/TECH/迭代记录/CREDITS；1280×720 真实 GPU 截图 ≥6 + GIF/MP4；headless smoke + GPU autoplay 0 ERROR
+- 约束: 默认 Godot 4.6 GL Compatibility（2D/3D 按参考，TECH 写理由）；1280×720，Intel 30fps+；只复刻抽象玩法，不复制原游戏美术/UI/品牌/音频；原创或 CC0/仓库素材并记录；先读 playbook/INDEX/MANIFEST
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-006/result.md
+- 后续: T-20261201-007 美术复评 + T-20261201-008 美术整改（2026-12-01 用户贴本项目 `shots/02_patio.png` 反馈「这个美术资产效果不行」）；T-20261201-009 美术×程序联合差异分析与优化方案 + T-20261201-010 Tripo 资产提案（2026-12-01 用户要求美术+程序综合分析，Tripo 由美术 agent 提提案）；T-20261201-011 整改后独立美术复评
+
+## T-20261201-004 · 玩法 P0 整改：2.5D 相机 + 割草密度 + 精英/Boss 可读性（T-014 follow-up）
+- 线程: T-20261130-014（复刻割草+类魂）
+- 父任务: T-20261130-014（done）；依据: T-20261201-001 玩法分析
+- 类型: game-demo（相机/割草密度/可读性/性能整改）
+- 目标: 按 P0-A/P0-C 实施：①默认 2.5D 斜俯视相机（pitch −55~−60°、距离 14–16m、FOV 35–40 或正交近似；输入相机相对；默认不锁定；保留三人称处决镜头）+ 同场景 A/B 10s GIF；②同屏 60–90：MultiMesh 池 64→192、簇状补位、轻击 4.2–4.6m/100–110°、第 4 段回旋斩、伤害数字池、刀光 ×2、击杀粒子、空间哈希分离；③精英 ×2.2–2.8 霸体、Boss ×2.2、Break 条、完美闪避 0.12–0.15s + 慢动作 + Flash Counter 提示、预警完整可见
+- 交付: 更新 `godot-horde-souls/`；`docs/p0-gameplay/` 证据（A/B GIF、KPI、截图、perf）；README/TECH/迭代记录；媒体发送
+- 验收: 5 分钟 autoplay 击杀 ≥1200（≥4/s）、同屏峰值 ≥60、单挥命中中位数 ≥8、同屏伤害数字 ≥12；720p P95 ≤33.3ms、dc ≤150、0 ERROR；A/B 10s GIF
+- 约束: 本轮只动玩法/相机/性能脚本与场景，不改美术资产方向（T-005 负责）；参考帧不入库；原创
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-004/result.md
+- 产出（T-20261201-004）: `godot-horde-souls/`（2.5D 正交 16.5m/−55° 默认相机、玩家屏高 6.1%、Boss 战 21m+前探 3.5m + 三人称终结镜头；192 池/簇状补位/空间哈希；四段回旋；Break/完美闪避/霸体；HUD 伤害数字池）；证据 `godot-horde-souls/docs/p0-gameplay/`（KPI.md、shots/01..11、ab_camera.gif 7.3MB、ab_camera_side.mp4、p0_gameplay.mp4 4.7MB、perf_p0_gameplay.json、verification-autoplay.txt）；README/TECH/迭代记录已更新。验收：smoke 160；真实 GPU autoplay T300 **2,495 击杀 / 峰值 72/72 / 中位 25 / 数字 20 / 0 死亡**，完整局 **350.9s / 2,700 击杀 / 0 死亡 / KPI_PASS**；headless 交叉验证 459.6s/3,307/1 死亡；74 敌 **P95 20.61ms / 107 dc**，92 敌 **P95 22.27ms / 115 dc**。风险：无 5 人盲测；完美闪避/Break 未被机器人自然触发；>100 敌/1080p 未测。
+
+## T-20261201-005 · 美术 P0 整改：身份剪影 / 值结构 / VFX / UI kit（T-014 follow-up）
+- 线程: T-20261130-014（复刻割草+类魂）
+- 父任务: T-20261130-014（done）；依据: T-20261201-002 美术整改 brief；依赖: T-20261201-004（相机锁定）
+- 类型: game-demo（美术资产/呈现整改）
+- 目标: 实施 P0×4：①身份剪影（玩家背旗+刃光、盾骸卫塔盾+盔缨、重骸驼背巨武器、Boss 专属剪影珊瑚冠/锚形巨剑/破布下摆、<12k tris；视工期加 2 个新 body plan）；②明度结构（地面/雾/暗角/光池/接触影/辉光探针或 additive 假辉光，ΔL* 达标）；③VFX 每击 ≥4 层（核心/辉光/粒子/地面；刀光 40–85% 屏宽；伤害数字样式）；④UI kit（8px 网格、OFL 字体、≥12 图标、玩家面板 360×96、Boss 条 52% 屏宽、敌血条、对比度 ≥4.5:1）
+- 交付: 更新 `godot-horde-souls/` 资产/材质/场景/UI；before/after 同机位截图 + 10s GIF/MP4；`docs/p0-art/` 量化证据（L*/HSV/WCAG/VFX 层数）；README/TECH/迭代记录/CREDITS；媒体发送
+- 验收: 美术加权 ≥6.2；ΔL* 门槛、L* p90 50+、VFX 层数/刀光屏宽、UI 对比度/字号、dc 增量 ≤8；25% 缩略可辨玩家/精英/Boss
+- 约束: 原创/CC0/仓库资产并记录许可/IP；不复制参考资产/UI/品牌；依赖 T-004 相机锁定；参考帧不入库
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-005/result.md
+- 验收（自测，非 AD 复评/非 QA 放行）: 剪影 IoU 0.233–0.578（≤0.60）；Boss 冠/肩 1.62×（≥1.6），Boss 5,997 tris（<12k）；战斗帧 L* p90 63.8/47.2/48.9、L*>75 4.85/3.93/3.99%、L*>80 3.24/2.95/3.03%、S>0.5 3.1/12.5/39.5%；ΔL* 玩家 +32.7/盾骸卫 +21.6/Boss 冠 +29.8；中位 27.4–30.1 略高于 16–24；UI 对比度 5.75–16.42:1、HUD 13.0%；74 敌 48.7 FPS/P95 26.38ms/dc 151、Boss 65.3/P95 21.12/dc 136、92 压测 dc 169 超预算；美术加权自评 6.4/10
+- 风险/交接: 2 个新 mob body plan 未做；静态 01 群怪帧 p90 40.3；Boss 近景身体 ΔL* -5.2（暗剪影）；Boss 体高被玩法锁 3.41×，与 brief 2.4–2.6× 玩家冲突；5 人盲测/3s HUD 查找待 QA；92 压测 dc/Boss P95 待 engineer
+- 结果文件: /Users/ks_128/.cc-connect/tasks/done/T-20261201-005/result.md
+
+## T-20261201-003 · 复刻「AI & Three.js & 3D 每日精选 Top 20（第30期）」（B 站 BV1mF1ozBEeH）
+- 来源: 飞书消息（2026-12-01，https://b23.tv/bE3nFr1 → https://www.bilibili.com/video/BV1mF1ozBEeH）
+- 类型: game-demo（Three.js / 3D 交互 Demo / 视频精选复刻）
+- 目标: 视频为 Top 20 合集、用户「复刻试试」未指定条目：先索引 20 条（名称/时间码/技术/视觉/交互/许可/可复刻性），按视觉冲击+新意+可落地+原创可行排序，选 1 条最值得的做可运行 Three.js demo；其余条目整理成拆解表供后续点单
+- 交付: `threejs-top20-lab/`（`docs/TOP20拆解.md` + `demo/` 选中条目的可运行复刻）；README/TECH/迭代记录/CREDITS；1280×720 真实 GPU 截图 ≥6 + GIF/MP4；浏览器 console 0 + 自动交互检查
+- 约束: 参考为 Web/Three.js，允许 Three.js（TECH 写例外理由）；只复刻抽象视觉/交互，不复制第三方代码/资产/品牌；开源复用须核许可并署名；Intel 30fps+；必须写明选中与被否理由
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-003/result.md
+- 验收: `node demo/tools/verify.cjs` **19/19 PASS**；Intel HD Graphics 6000 / 1280×720：高 60.0 FPS / P95 18.6ms，中 59.5 FPS / P95 18.6ms，低 ≈60 FPS；关 vsync/限帧中档 358.9 FPS；0 console error/warning、0 page error、0 外部请求；8 张截图（7×1280×720 + 1×720×1280）；MP4 10.0s/4.73MB；GIF 720×405/7.0s/6.70MB
+- 关键参数: Top19 选中；5 个 SDF 玻璃体 + 256² RGBA 烟噪图集三投影 + IOR 1.46 + 半分辨率 HalfFloat + 1/3 bloom + ACES；画质 0.46/0.58/0.62 倍率，96/104 物体步、16/18 烟步、28/32 反射步；默认中档；自动降档
+- 备注: 20 条边界用 yt-dlp + ffmpeg 1fps + macOS Vision OCR 交叉核对；Top17（等距盆景）为备选点单 #1（可复用 GT-S03）；Top13 扫描资产、Top18 真实地名/招牌风险高；参考帧只在 `/tmp/top20-recon`，仓库 0 参考帧；tech_refs GT-T01/GT-S03（已读未用），直接复用 three.js r180 vendor（MIT）与 threejs-water-clouds 半分辨率 HDR 模式；asset_ids 空
+
+## T-20261201-001 · 玩法对比分析：参考「割草+类魂」vs godot-horde-souls（T-014 follow-up）
+- 线程: T-20261130-014（复刻割草+类魂）
+- 父任务: T-20261130-014（done）
+- 类型: game-demo（玩法拆解 / 差距分析）
+- 目标: 用户反馈复刻效果差；对参考视频与 `godot-horde-souls/` 做玩法层深度对比：类型/视角/核心循环/单局与元进度、招式与手感参数、敌人/关卡/节奏/数值/反馈层数，输出 P0–P2 差距清单与下一轮 MVP 整改范围
+- 交付: `godot-horde-souls/docs/play-compare/玩法对比分析.md` + 自绘标注/对比图表；不写代码/不画资产
+- 约束: 只分析不实现；参考视频帧仅本地研究，仓库不提交参考帧；引用原作资料只做拆解；不改玩法代码
+- 指派: game-designer worker（dispatcher）
+- 状态: done
+
+## T-20261201-002 · 美术资产对比分析 + 整改 brief（T-014 follow-up）
+- 线程: T-20261130-014（复刻割草+类魂）
+- 父任务: T-20261130-014（done）
+- 类型: game-demo（美术评审 / 资产差距）
+- 目标: 用户反馈复刻效果差；对参考视频与 `godot-horde-souls/` 做美术资产/呈现的独立对比评审：角色/敌人/Boss/场景/VFX/光照色调/UI/风格一致性；量化色板、剪影、动画、VFX 层数、UI 尺寸；输出 P0–P2 参数化整改 brief 与资产管线建议
+- 交付: `godot-horde-souls/docs/art-compare/美术对比分析.md` + `美术整改brief.md` + 并排对比图；不实现代码/不产出最终资产
+- 约束: 客观评分+证据；参考帧仅本地研究、不提交；不复制原作资产/UI/品牌；方案须原创/可授权（CC0/Tripo 原创图）；复用记录 asset_ids
+- 指派: game-art-director worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261201-002/result.md
+- 验收: **3.8/10 REJECT**（外放门槛 7.0）；13 维加权评分 + 量化表（L* 中位/p90、L*>75、S>0.5、accent%、角色 vs 地面 ΔL*、角色屏高、同屏密度、VFX 层数、UI 尺寸/字号/WCAG、dc/P95）；P0×4（身份剪影/值结构/VFX 分层/UI kit）+ P1×4 + P2×4；资产管线（KayKit/CC0/Tripo→Blender）+ 许可矩阵 + 下一轮 MVP S/M/L 分工
+- 关键结论: 角色与地面 ΔL* 玩家 +1.7 / Boss −4.2 / 盾骸卫 −0.3；L* p90 28–34（参考 50–66）；L*>75 0.6–1.2%（参考 3.8–6.3%）；控制提示 2.27:1；玩家/Boss 同模 KayKit。P0 全关目标 6.2，外放 7.0 需第二轮资产替换
+- 备注: 参考帧只在 `/tmp/art_cmp_frames`（1080p 前 119s 实帧 + 720p 后段 HTTP-seek 静帧），仓库 0 参考帧；未改代码/资产；美术相机主方案与 T-20261201-001 的 2.5D 建议一致，Plan B 三人称参数已附
+
+## T-20261130-015 · 复刻「养鸡打魔物」玩法（B 站 BV1btsr6aEZS）
+- 来源: 飞书消息（2026-11-30，https://b23.tv/feFRNe8 → https://www.bilibili.com/video/BV1btsr6aEZS）
+- 类型: game-demo（养殖/经营 + 战斗 / 视频复刻）
+- 目标: 拆解参考视频，复刻「养一窝鸡 → 用鸡群打魔物」的核心循环 vertical slice：孵化/养成/编队/属性或词条，魔物波次进攻，鸡群自动或指令战斗，经济与升级，胜负重开
+- 交付: `godot-chicken-farm-battle/` 可玩项目；视频拆解笔记（循环/单位/数值/构图/UI，抽帧对照）；README/TECH/迭代记录/CREDITS；1280×720 真实 GPU 截图 ≥6 + GIF/MP4；headless smoke + GPU autoplay 0 ERROR
+- 约束: 默认 Godot 4.6（2D/3D 按参考定，TECH 写理由）；1280×720，Intel 30fps+；只复刻抽象玩法，不复制原游戏美术/UI/品牌/音频；原创或 CC0/仓库内素材并记录来源；复用 GT-G01/GT-G02/GT-G03 与现有 auto-battler/unit 代码；先读 playbook/INDEX/MANIFEST
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-015/result.md
+- 验收: headless 600 帧 0 ERROR；smoke `CHICKEN_SMOKE_OK checks=174`；真实 GPU autoplay ×3 win `real 52.9s / battle 154.6s / 100 kills / 0 leaks / coop 20 / +437 谷` 0 ERROR；Intel HD 6000 1280×720 **avg 96.0 FPS / P50 10.24ms / P95 14.63ms / P99 18.90ms / min 33.3 FPS / dc 122.7（峰 154）/ 峰值 41 单位 / 300 节点**；平衡回归 5 例（四窝 L1 第 6 波失败 → 六窝 L1 / 演示 6 窝通关）；截图 `CHICKEN_SHOTS_OK`；视频 10.000s/15fps/1280×720
+- 备注: tech_refs=`GT-G01/GT-G02/GT-G03`（扁平数组 + MultiMesh + 固定步长 + RefCounted 逻辑/视图分离 + 波次/胜负经验）；asset_ids 空（全部 2D 程序化美术，0 外部图片/模型/音频/字体；运行期纹理约 8.6 MiB）；2D 因参考为 2D 俯视群战；只复刻抽象玩法/信息层级，未复制参考《全军出鸡》的角色/UI/数值/音频/品牌，参考帧仅 /tmp；字体为 OS SystemFont（未随包分发，发布前建议换 OFL 子集）
+
+## T-20261130-014 · 复刻「疯狂割草但又是类魂」3D 动作（B 站 BV1Gc1QzYESQ）
+- 来源: 飞书消息（2026-11-30，https://b23.tv/VhNB0Be → https://www.bilibili.com/video/BV1Gc1QzYESQ）
+- 类型: game-demo（3D 动作 / 割草+类魂 / 视频复刻）
+- 目标: 拆解参考视频，复刻「割草清兵 + 类魂硬核」双层战斗的 3D vertical slice：横扫成片小怪，精英/Boss 需要闪避 i-frame、格挡/弹反、精力与位置管理；先确认视频是同一游戏双模式还是两个游戏对比，再按最可信解读实现
+- 交付: `godot-horde-souls/` 可玩项目；视频拆解笔记（机制/敌人/招式/数值/构图/UI，抽帧对照）；README/TECH/迭代记录/CREDITS；1280×720 真实 GPU 截图 ≥6 + GIF/MP4；headless smoke + GPU autoplay 0 ERROR
+- 约束: 默认 Godot 4.6 GL Compatibility；1280×720，Intel 30fps+；只复刻抽象玩法/构图，不复制原游戏美术/UI/品牌/音频；原创或 CC0/仓库内素材并记录来源；复用 GT-G01 群怪实例化、GT-S02 动画经验与 game-assets 角色；先读 playbook/INDEX/MANIFEST
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-014/result.md
+- 后续: T-20261201-001 玩法对比分析 + T-20261201-002 美术资产对比分析（2026-12-01 用户反馈「复刻效果太差，对比分析别人的玩法和美术资产」）；T-20261201-004 玩法 P0 整改 + T-20261201-005 美术 P0 整改（2026-12-01 用户追问「优化后的效果呢」）
+
+## T-20261130-013 · 复刻「Fable5.2 制作的仅 1M 的 3D 塔防」（B 站 BV1oa1SzYEEe）
+- 来源: 飞书消息（2026-11-30，https://b23.tv/ZBPSup0 → https://www.bilibili.com/video/BV1oa1SzYEEe）
+- 类型: game-demo（3D 塔防 / 视频复刻）
+- 目标: 下载参考视频并抽帧拆解，复刻可玩的 3D 塔防 vertical slice：3D 场景/路径、敌人波次进攻、建塔/选塔/升级、金币/生命、波次结算、胜负与重开；保留「1MB 级轻量」技术特征（低多边形、程序化几何、极少贴图/音频，Godot 二进制体积不可比，评价口径为玩法+资产预算）
+- 交付: `godot-3d-tower-defense/` 可玩项目；视频拆解笔记（平台/视角/塔与敌人类型/数值/构图/UI，抽帧对照）；README/TECH/迭代记录/CREDITS；1280×720 真实 GPU 截图 ≥6 + GIF/MP4；headless smoke + GPU autoplay 0 ERROR
+- 约束: 默认 Godot 4.6 GL Compatibility（例外需在 TECH 写明理由）；1280×720，Intel 30fps+；只复刻抽象玩法/构图，不复制视频/原游戏美术/UI/品牌/音频；原创或 CC0 素材并记录来源；先读 `docs/workflows/game-replication-playbook.md`、`game-tech/INDEX.md`（GT-G01/GT-G02 塔防+大规模单位）、`game-assets/MANIFEST.json`，result 记录复用/新做
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-013/result.md
+- 验收: headless 600 帧 0 ERROR；smoke 107/107 `TD_SMOKE_OK`；真实 GPU autoplay 339.9s 通关 / 116 kills / 0 leaks / 0 ERROR `TD_AUTOPLAY_OK`；720p 峰值最终 avg 56.9 FPS / P95 29.23ms / dc 191.4–248（三次采样 52.7–75.5 FPS，P95 25.39–30.54ms）/ 34 敌 / 9 塔；截图 `TD_SHOTS_OK`；视频 10.000s/30fps/1280×720
+- 备注: tech_refs GT-G01/GT-G02 + 仓库内 island-defense/legion-td/slot-defense 结构；asset_ids 空（全部程序化，0 外部模型/贴图/音频/字体，运行时脚本/场景约 232KB）；只复刻抽象机制/构图，未复制参考视频/原游戏素材/UI/品牌
+
+## T-20261130-011 · 复刻弹珠下坡赛车 · Godot 3D 版（T-008 follow-up）
+- 线程: T-20261130-008（Three.js 弹珠赛车）
+- 父任务: T-20261130-008（done）
+- 类型: game-demo（Godot 3D / 弹珠物理 / 下坡竞速）
+- 目标: 用 Godot 4.6 原生复刻同玩法：RigidBody3D 弹珠、下坡蛇形赛道、玩家+3 AI、检查点/终点/排名/计时、加速带/障碍/AI 变数；Three.js 版只作参考不复制
+- 交付: `godot-marble-race/` 可玩项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: Godot 4.6 GL Compatibility；1280×720/1920×1080；Intel 30fps+；原创资产/赛道/UI；不复制 Three.js/原站/视频
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-011/result.md
+- 验收: smoke 68/68 `MARBLE_RACE_SMOKE_OK`；headless 600 / GPU 900 autoplay 0 ERROR；720p 111.2 FPS / P95 11.64 ms / 119 dc；1080p 71.4 FPS / P95 23.46 ms；10 截图 + 10s MP4 3.9MB + GIF 7.3MB；真实结算 1:27.9 第 2
+- 备注: GL Compatibility 本机直射光失效 → unshaded 烘焙顶点光；赛道 1.864 km；8 加速带/8 滚石/侧风/AI 冲刺；tech_refs GT-T01（另参考 GT-G01 MultiMesh 思路）；asset_ids 空；只延续 T-008 抽象玩法与自有品牌，无 Three.js/原站素材
+
+## T-20261130-010 · 修仙宗门 Hub 美术收尾/提交（T-009 retry）
+- 线程: T-20261129-007（修仙宗门 Hub）
+- 父任务: T-20261130-009（failed：API Error: Connection closed mid-response）
+- 类型: game-demo（美术收尾 / 验证 / 提交）
+- 目标: 残留已有 403M 资产、hero、contact sheet、预览/截图/GIF；**不重画**，只盘点/补齐缺项、跑 preview/perf/smoke、发 hero+媒体、更新 README/CREDITS、提交；deferred 帧列清
+- 交付: `godot-cultivation-sect-hub/` 已提交；hero/截图/GIF；docs；媒体
+- 约束: 优先复用残留；不复制参考；竖屏；30fps；不写玩法
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-010/result.md
+- 备注: T-009 残留复用，无重画；deferred（侧走/全 claim/7 鲤鱼/45+ UI/音频）仍见 README §5.1
+
+## T-20261130-009 · 修仙宗门 Hub 美术 retry（P0-lite + hero frame）
+- 线程: T-20261129-007（修仙宗门 Hub）
+- 父任务: T-20261129-008（failed：API Error: Connection closed mid-response）
+- 类型: game-demo（美术实现 / 续跑）
+- 目标: 先出 1080×2400 hero keyframe（5 建筑/烬鲤池/玩家/4 NPC/UI shell），再交 P0-lite 资产：5 建筑 normal + 8 NPC idle 2 帧 + 玩家 + 3 鲤鱼 + 12 道具 + UI 核心 + 4 VFX；侧走/claim 全帧标 deferred
+- 交付: `godot-cultivation-sect-hub/` 资产/`preview.tscn`/hero 图/截图/GIF；README/CREDITS；媒体
+- 约束: 原创；不复制参考；竖屏 1080×2400/720×1600；Godot 4.6；先保存 hero 并先发飞书
+- 指派: game-artist worker（dispatcher）
+- 状态: failed（API Error: Connection closed mid-response）
+- 备注: 残留 403M，已生成 hero/资产/contact sheet/预览/GIF；T-20261130-010 收尾提交
+- 后续: T-20261130-010 收尾/验证/提交
+
+## T-20261130-008 · 复刻 Three.js 弹珠下坡赛车
+- 来源: 飞书消息（B 站《有趣的ThreeJS弹珠赛车小游戏》，https://b23.tv/CADUUWM，2026-11-30，207s，UP 技术探客；体验地址 https://marbledescent.co.uk；一局约 1.5 分钟；缺点变数少，领先不失误就必第一）
+- 类型: game-demo（Three.js / 弹珠物理 / 下坡竞速）
+- 目标: 复刻抽象核心：弹珠沿下坡赛道滚动/跳跃/加速，玩家 + 3 AI 竞速，检查点/终点/排名/计时；原创赛道/弹珠/UI；增加少量变数（加速带/障碍/AI 波动）
+- 交付: `threejs-marble-race/` 可玩 Web 项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；Playwright 验收 + 性能
+- 约束: 只复刻机制；不复制 marbledescent.co.uk 的代码/模型/贴图/UI/品牌；原创资产；Three.js 本地依赖，无外部 CDN；1920×1080，60fps 目标
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-008/result.md
+- 验收: `./verify.sh` 23 项全部 true；headful 1920×1080 59.5 FPS / P95 18.6 ms / 76 dc / 58,088 tris（Intel HD 6000，loadavg≈2.8–6.5；另一轮 59.997 FPS）；headless 受 rAF 限帧（空白基线 14.6 FPS）；console/page/外部请求 0；11 张 1920×1080 截图 + 1 张 720p；MP4 10 s + GIF 7 s；跳跃/转向/出界/R 重置/重开均通过
+- 备注: 原创黄昏峡谷赛道 + 4 颗弹珠；变数=8 条加速带/6 颗滚石/3.2 s 侧风/AI 间歇冲刺；`?seed=` 可复现；three.js r180 本地 vendor；参考截图仅 /tmp
+
+## T-20261130-006 · 复刻体素风格俯视视角
+- 来源: 飞书消息（B 站《分享两个AI做的小玩意儿_手绘小镇+体素风格俯视视角》，https://b23.tv/S1tand4，2026-11-30，481s，UP 布兰德儿老蒋；右侧体素俯视 demo；下载链接与密码见简介，仅作参考）
+- 类型: game-demo（体素 / 俯视 3D / 灯光氛围）
+- 目标: 复刻右侧体素俯视场景：方块地形/草/树/石、木结构、火把暖光、机器人/角色蓝色发光、俯视/等轴相机、可移动探索、灯光/雾/夜氛围；原创
+- 交付: `godot-voxel-topdown/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 不复制下载包/AI 资产/品牌；原创体素/角色/场景；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-006/result.md
+- 验收: import 0 ERROR；smoke 64/64 `VOXEL_TOPDOWN_SMOKE_OK`；headless / GPU 600 帧 0 ERROR；720p 76.6 FPS / 13.06 ms / DC 209；1080p 离屏 35.6 FPS / 28.09 ms；`VOXEL_TOPDOWN_VERIFY_OK`
+- 备注: 参考仅 /tmp 抽帧分析，无下载包 / 素材 / 品牌复制；体素 / 机器人 / UI 原创；GL Compatibility；1080p 余量小；正交 25°/66°。
+
+## T-20261130-005 · 复刻手绘小镇（AI 小玩意儿）
+- 来源: 飞书消息（B 站《分享两个AI做的小玩意儿_手绘小镇+体素风格俯视视角》，https://b23.tv/S1tand4，2026-11-30，481s，UP 布兰德儿老蒋；左侧手绘小镇 demo；下载链接与密码见简介，仅作参考）
+- 类型: game-demo（3D 低模 / 手绘风场景）
+- 目标: 复刻左侧手绘小镇：钟楼/彩色屋顶房屋/喷泉广场/树/溪流/石头/鸟/烟；低模 + 手绘描边/纸纹/柔和色板；轨道相机与环境动画；原创
+- 交付: `godot-handdrawn-town/` 可运行项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
+- 约束: 不复制下载包/AI 资产/品牌；原创低模/材质；Godot 4.6 GL Compatibility，1280×720/1920×1080，Intel 30fps+
+- 指派: game-artist worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261130-005/result.md
+- 验证: `godot --headless --path . -s tools/smoke_town.gd` → SMOKE_TOWN_OK；真实 GPU 日志 `TOWN_BUILD_OK draws=60 tris=88284` 无 ERROR/SHADER ERROR；1280×720 MSAA2× 62.8 FPS，1920×1080 MSAA2× 45.9 FPS，4× 34.0 FPS（Intel HD 6000）
+- 备注: 全部几何/材质/贴图/UI 原创程序化；仅参考视频视觉语言，未使用下载包/视频帧/AI 资产；广场与喷泉平面圆盘为规避 Compatibility 合批问题采用独立网格；中文 HUD 依赖系统字体回退
+
 ## T-20261130-004 · AI 3D 溪湾完整渲染 · 续跑（T-001 retry）
 - 线程: T-20261130-001（AI 3D 溪湾完整渲染）
 - 父任务: T-20261130-001（failed：API Error: The operation timed out）
@@ -72,7 +894,7 @@
 
 ## T-20261129-009 · 修仙宗门 Hub 可玩实现
 - 线程: T-20261129-007（修仙宗门 Hub）
-- 父任务: T-20261129-008（美术/UI）
+- 父任务: T-20261130-009（美术 retry）
 - 类型: game-demo（2.5D Hub 实现）
 - 目标: 用 T-008 资产实现单屏宗门 Hub：建筑/NPC 点击、资源/境界/战力、任务横幅、讨伐入口、底部 4 导航、活动收纳、聊天收起；无死按钮；竖屏 30fps
 - 交付: `godot-cultivation-sect-hub/` 可玩项目；截图/GIF/MP4；README/TECH/迭代记录/CREDITS；smoke + 真实 GPU
@@ -88,7 +910,8 @@
 - 交付: `godot-cultivation-sect-hub/` 美术资产/`preview.tscn`；截图/GIF；docs/CREDITS
 - 约束: 原创 chibi/场景/UI；不复制参考游戏角色/UI/素材/品牌；竖屏 1080×2400/720×1600；不写玩法逻辑
 - 指派: game-artist worker（dispatcher）
-- 状态: failed
+- 状态: failed（API Error: Connection closed mid-response）
+- 后续: T-20261130-009 美术 retry（hero frame + P0-lite）
 
 ## T-20261129-007 · 原创修仙宗门 Hub · 玩法/界面 brief
 - 来源: 飞书消息（2026-11-29，用户附图：2.5D 修仙宗门经营/放置 RPG 主城 Hub；回复“need”确认做原创类似 demo）
@@ -1353,3 +2176,13 @@
 - 指派: game-engineer
 - 状态: done
 - 产出: `godot-slot-defense/`；`SLOT_SMOKE_OK checks=94`、`VERIFY_OK`；6 张 1280×720 截图；GIF 720×405/10s；MP4 1280×720/10s；8/8 seeds 通关（68.2–75.5s）
+
+## T-20261203-007 · 雾气重构 M 档 · 工程整合续跑（T-20261203-005 follow-up）
+- 来源: 任务线程 T-20261201-012；父任务 T-20261203-005 因 API 402 中断
+- 类型: game-demo
+- 目标: 续跑 M 工程：tone/覆盖/扰动/受光/尾流/相机整合，10s 成片，全量测量与 QA
+- 交付: `godot-interactive-ground-fog/`（scripts/shaders/tools/docs/rework-M、10s MP4/GIF）；README/TECH/迭代记录/复刻来源对照/verification.txt
+- 约束: 不重做 artist 场景、不改玩法、原创、参考帧不入库、Godot 4.6 GL Compatibility、1280×720
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261203-007/result.md（M 15/17 门禁；尾流 −5.14；演化场 189px/0.80s；性能独立轮中 44.6fps/P95 33.25ms，共享机尖峰见 verification.txt）

@@ -59,6 +59,12 @@ python3 tools/task_dispatcher.py status <id>
   远端：`origin`（https://github.com/kongshan001/modelfw_demo.git），当前分支 `feat/ai-slice`。
   **最终归档**：代码/资产/工作流/任务文档统一同步到 `game_task`（PUBLIC）；`modelfw-tasks` 已废弃/归档，不再更新。
 
+### 引擎默认
+
+- **复刻 / 游戏 Demo 默认用 Godot 4.6（GL Compatibility）**。
+- Three.js/Unity/Unreal 等仅当用户明确指定、或参考/交付形态必须是 Web/其他引擎时使用；在 task/TECH 写清例外理由。
+- 默认复用 `game-tech/` 的 Godot 方案，不要为同一玩法另起 Three.js/Unity 版本。
+
 ### 视觉/游戏任务的角色分工（必须）
 
 一个大功能不能由一个 agent 同时做美术、程序、QA。默认拆成独立角色任务：
@@ -72,6 +78,8 @@ python3 tools/task_dispatcher.py status <id>
 | 策划 | `game-designer` | 机制/体验/规格（需要时） | 不做实现/美术评审 |
 
 - 一个任务一个角色；主 Agent 只编排，不兼做。
+- **复用硬门禁**：复刻/3D/游戏任务必须读 `docs/workflows/game-replication-playbook.md`、`game-tech/INDEX.md`（若有）、`game-assets/MANIFEST.json` 与相关项目 TECH；task 写 `tech_refs`/`asset_ids`/active skills，result/TECH 记录复用了什么、什么是新做；QA/复评检查是否重复造轮子。
+- **来源对照文档**：每个复刻工程必须有 `docs/复刻来源与效果对照.md`（来源链接/原游戏或原效果/我们的实现/差异对照/许可边界）；参考帧只存本地、不入库；新任务 result/TECH 链接该文档。
 - 默认顺序：**Game Designer 设计方案** → Art Director brief（若无）→ **Game Artist** → **Game Engineer**（技术/性能/AA）→ **QA Lead** → **Art Director 独立复评**。
 - 策划负责“做什么、给谁玩、核心循环、MVP/优先级、验收口径”，不写代码、不画资产、不做 QA/独立评审。
 - 同一项目并行时先声明文件所有权；视觉文件归 artist，玩法/性能文件归 engineer。
@@ -86,6 +94,15 @@ python3 tools/task_dispatcher.py status <id>
 | 技术文档 / 视频拆解 / 交互 HTML / 调研 | `docs/task-plans/research-docs.md` | `general-purpose` |
 | 环境 / 安装 / MCP / 部署 / 工具链 | `docs/task-plans/infra.md` | `general-purpose` |
 | 不确定 / 需要澄清 | `docs/task-plans/inbox.md` | `general-purpose` + 一条纯文本澄清 |
+
+### 备忘录（memo）触发规则（独立私有仓库）
+
+当用户消息包含关键词 **「备忘」** 时，除正常任务路由外：
+
+1. 写入本机独立**私有**仓库 `~/Documents/private-memos/`（GitHub private，禁止写入本公开仓库）：新建 `YYYY-MM-DD-HHMM-<slug>.md`，按其 `TEMPLATE.md` 记录：保留用户原话（敏感信息打码）、提炼要点/待办/相关链接与任务 ID。
+2. 更新该仓库的 `INDEX.md`，提交并 push 到私有仓库 origin。
+3. 不记录密码/密钥/AppSecret/Token/隐私；必要处打码。
+4. 与任务派发**并行**，不因备忘跳过任务；公开仓库不得出现备忘录内容。
 
 ### 任务记录格式
 

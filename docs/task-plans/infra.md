@@ -2,6 +2,48 @@
 
 ## 进行中
 
+## T-20261212-002 · 私有备忘录/任务甘特总览与定期总结（MVP）
+- 来源: 飞书消息（2026-12-12，用户要求备忘录转任务 + 甘特图/进度/里程碑总览 + 定期总结；隐私数据放独立私有仓库）
+- 类型: infra（任务管理仪表盘 / 私有）
+- 目标: 在 `~/Documents/private-memos/dashboard/` 建私有仪表盘：解析任务队列/状态 + 私有备忘 + `milestones.json`，生成自包含 HTML：甘特（任务/进度/里程碑）、任务表、里程碑板、备忘总览与未转待办；`--summary` 生成周报；不把私有内容写入公开仓库
+- 交付: 私有 `dashboard/` + `tools/dashboard.py` + `milestones.json` + 截图；公开计划文件
+- 约束: 私有数据只进 private-memos；公开 repo 不得出现；里程碑无日期标 TBD 不编造；不自动创建 cron（给建议命令）；HTML 无 CDN
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+
+## T-20261212-001 · 自用微信小程序：个人台账 + 云开发 + openid 白名单
+- 来源: 飞书消息（2026-12-12，用户确认用本地找到的 AppID `wxd918ed02c6c0cb2d` 搭自用小程序；要在手机/外面用，后端不上本地电脑）
+- 类型: infra（微信小程序 / 云开发 / 自用工具）
+- 目标: 建可导入微信开发者工具的 native 小程序：CloudBase 登录、openid 白名单、个人台账 CRUD（收入/支出/分成/其他）+ 汇总；手机随时用，不依赖本地电脑；提供 AppID 配置、云环境占位、部署/白名单/体验版手册
+- 交付: `wechat-selfuse-app/`（miniprogram + cloudfunctions/api + project.config.json + preview HTML + README）；截图/媒体
+- 约束: 用 AppID `wxd918ed02c6c0cb2d`；不写 AppSecret；白名单在云函数强制、默认拒绝；不登录/不使用用户账号；不发布；不含第三方素材；云环境 ID 由用户填
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261212-001/result.md
+- 验证: `node cloudfunctions/api/logic.test.js` → `LOGIC_TEST_OK checks=28`；全部 JS `node --check` 通过；6 个 JSON parse 通过；WXML 标签平衡 2/2；Playwright 390×844 17 断言 / 0 console error / 0 外部请求；截图 3 张 + GIF 6.58s/2.3MB
+- 边界: **NOT RUN IN WECHAT**——未登录开发者工具、未创建云环境、未部署云函数、未真机运行、未提交审核；云环境 ID 与 ALLOWED_OPENIDS 待用户配置
+
+## T-20261211-001 · 鸿蒙分成信息 App：政策调研 + 可导入工程 + 环境/提交指南
+- 来源: 飞书消息（2026-12-11，用户请求「部署鸿蒙 app 开发环境并提交一个简单的应用，并可以通过应用了解当前支付分成情况」）
+- 类型: infra（鸿蒙环境 / App 脚手架 / 政策调研）
+- 目标: ① 调研当前华为 AppGallery/鸿蒙应用支付分成政策（官方来源、日期、游戏/非游戏、优惠）；② 产出可导入 DevEco Studio 的最小 ArkTS/ArkUI 工程（展示分成摘要+官方链接，声明非法律意见）；③ 环境/构建/签名/上架指南，明确当前机器阻塞（磁盘 5.7GB vs 官方 100GB/社区 20–50GB、Intel 无模拟器、无真机、无开发者账号）；不安装/不提交
+- 交付: `harmonyos-revenue-share-app/` + `docs/harmonyos/` 政策报告/指南 + 预览截图；媒体
+- 约束: 只用官方/可查证来源；标注日期/地区；不登录/不使用账号；不安装大 SDK；不承诺上架；不复制他人 app/资产
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261211-001/result.md
+- 验证: HTML 预览本机 Chromium 0 console/page error；11 条政策、筛选 11/2/2/2/2/3 全通过；GIF 960×540/3s/6 帧；10 个 JSON/JSON5 解析通过；ArkTS 括号平衡
+- 阻塞: 磁盘 5.7GB vs 官方 100GB；Intel Mac 无模拟器；无真机/华为账号/发布签名 → 未安装 DevEco、未运行、未提交；工程标注 SOURCE ONLY / NOT BUILD-VERIFIED
+
+## T-20261130-007 · 沉淀 game-tech 通用游戏技术栈/方案库
+- 来源: 飞书消息（2026-11-30，“当前已经复刻的游戏应该沉淀相关优秀的游戏开发技术栈和方案到通用目录下，方便后续复刻复用经验、逐步提高品质”）
+- 类型: infra（技术知识库 / 通用方案）
+- 目标: 新建顶层 `game-tech/`，从已完成项目/TECH/迭代记录/experience/playbook 提取可复用解决方案：渲染/光照/水体/像素/3渲2/拖尾/体素/程序化、玩法/RTS/TD/自走棋、系统/性能/UI/测试/工具；每条含问题/方案/参数/代码链接/引擎/性能/坑/复用清单/许可；模板与索引
+- 交付: `game-tech/README.md`、`INDEX.md`、`SOLUTIONS/`、`templates/`；更新工作流/playbook/sync include；提交并同步 game_task
+- 约束: 只文档/索引/模板；链接现有代码不复制第三方/IP；真实指标；区分事实/推断；不外链 CDN
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+
 ## T-20261129-006 · 复刻“79 项游戏开发技能”路由效果（vendor + 子集激活）
 - 来源: 飞书消息（B 站《给AI装上79项游戏开发技能》，https://b23.tv/RjKLO12，2026-11-29；“复刻效果”）
 - 类型: infra（AI 技能路由 / 工作流）
@@ -10,7 +52,7 @@
 - 约束: 不全量激活 79；不全局安装/npx 盲跑；审 skill 文本；Apache-2.0 署名；Godot 4.6 vs 源 4.7 版本核对；不覆盖角色/QA/IP 规则
 - 指派: game-engineer worker（dispatcher）
 - 依赖: T-20261129-005（共享资产库/工作流改动）
-- 状态: running
+- 状态: done
 
 ## T-20261129-004 · 游戏复刻工作流 Playbook（案例/工具/最佳实践）
 - 来源: 飞书消息（2026-11-29，“把当前游戏复刻工作流整理并提交，特别是最佳实践案例经验与关联工具也同步整理”）
