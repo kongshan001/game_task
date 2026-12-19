@@ -1,0 +1,42 @@
+== verify 2026-12-18 19:38:33 ==
+loadavg: { 6.97 12.79 15.23 }
+== 1. import (headless --editor --quit) ==
+import clean
+== 2. headless 600 frames ==
+headless 600 frames: 0 ERROR
+== 3. smoke (pure PuzzleSim) ==
+checks=457 failures=0
+BUILDING_PUZZLE_SMOKE_OK checks=457 failures=0
+== 4. real GPU boot (600 frames, no autoplay) ==
+GPU: OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+== 5. real GPU autoplay (full level 1 → level 2, 0 ERROR) ==
+[auto] t=7.42 place exact slot=5 piece=cart score=600 matched=6/8
+[auto] t=8.62 place exact slot=6 piece=planter score=700 matched=7/8
+[auto] t=9.56 place exact slot=7 piece=tree score=1100 matched=8/8
+[auto] t=9.56 complete level=0 score=1100 turns=8 perfect=true
+[auto] t=11.86 load level 1 tide_lighthouse
+[auto] finished t=13.79 score=0 level=1 turns=0
+== 6. real GPU perf probe ==
+GPU=Intel(R) HD Graphics 6000 vendor=Intel Inc.
+method=gl_compatibility loadavg={ 7.24 11.14 14.24 }
+title [1] fps=123.0 avg=8.13ms p95=11.91ms p99=13.49ms max=13.89ms load={ 7.24 11.14 14.24 }
+title BEST fps=123.0 avg=8.13ms p95=11.91ms p99=13.49ms max=13.89ms dc=42 tris=7588 objs=288 (attempts=1)
+play_start [1] fps=96.7 avg=10.34ms p95=14.90ms p99=15.95ms max=16.47ms load={ 6.82 10.99 14.17 }
+play_start BEST fps=96.7 avg=10.34ms p95=14.90ms p99=15.95ms max=16.47ms dc=56 tris=15537 objs=233 (attempts=1)
+snap_preview [1] fps=104.2 avg=9.59ms p95=13.55ms p99=15.53ms max=15.98ms load={ 6.59 10.87 14.11 }
+snap_preview BEST fps=104.2 avg=9.59ms p95=13.55ms p99=15.53ms max=15.98ms dc=61 tris=21258 objs=249 (attempts=1)
+mid_build [1] fps=97.0 avg=10.31ms p95=14.74ms p99=16.08ms max=17.04ms load={ 6.54 10.79 14.06 }
+mid_build BEST fps=97.0 avg=10.31ms p95=14.74ms p99=16.08ms max=17.04ms dc=71 tris=27400 objs=252 (attempts=1)
+complete [1] fps=125.5 avg=7.97ms p95=11.81ms p99=14.45ms max=16.69ms load={ 6.34 10.68 14.00 }
+complete BEST fps=125.5 avg=7.97ms p95=11.81ms p99=14.45ms max=16.69ms dc=52 tris=26180 objs=148 (attempts=1)
+level3_harbor [1] fps=95.5 avg=10.47ms p95=15.23ms p99=17.11ms max=18.23ms load={ 5.99 10.53 13.93 }
+level3_harbor BEST fps=95.5 avg=10.47ms p95=15.23ms p99=17.11ms max=18.24ms dc=75 tris=30737 objs=260 (attempts=1)
+PERF_BUILDING_PUZZLE_OK
+== 7. real GPU screenshots (14 x 1280x720) ==
+SHOT_NAMES=01_title,02_play_start,03_snap_exact,04_place_exact,05_invalid_preview,05b_invalid_feedback,06_progress_snap,07_complete,08_level2_water,09_level2_snap,10_level3_harbor,11_help,12_pause,13_worlds
+BUILDING_PUZZLE_SHOTS_OK count=14
+== 8. media self-check ==
+mp4: 3421469 bytes, 13.800000s; gif: 4100307 bytes
+README media links ok
+VERIFY_SUMMARY_OK
+ALL_PASS

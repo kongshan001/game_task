@@ -36,8 +36,10 @@
    **README 效果展示**：每个任务项目 `README.md` 必须有「效果展示」区：
    1–3 张关键截图 + 1 个 GIF（或视频链接），用相对路径嵌入；没有 GIF 时从 MP4 转 GIF；
    不要只写文件路径或外链 CDN；worker 完成前自检链接存在。
-   **自动提交/推送**：`tools/git_publisher.py` 会按 task JSON 的 `commit_paths`
-   把产出提交并 push 到 `origin` 当前分支（只 add 声明路径，不 force，不动无关工作区）。
+   **自动提交（本地）+ 周期同步**：`tools/git_publisher.py` 会按 task JSON 的 `commit_paths`
+   把产出**本地** commit 到当前分支 `feat/ai-slice`（只 add 声明路径，不 force，不动无关工作区；
+   `git.json` 状态 `local_committed` + `pending_sync: true`），**不再 push**——`modelfw_demo`
+   的 GitHub remote 已 archived。
    `commit_paths` 至少包含项目目录/文档 + 对应 `docs/task-plans/*.md`。
 7. **不越界**：主 Agent 可以分类、写规划、做验收核对，但**不直接写代码/做美术/跑长任务**。
 8. **例外**：纯确认、感谢、状态查询等无实质工作的消息 → 简短回复，不派 worker；
@@ -56,8 +58,13 @@ python3 tools/task_dispatcher.py status <id>
 - 主会话不再因为单个长任务阻塞；多条飞书消息可以连续入队、并行执行。
 - cc-connect 只负责桥接与 `cc-connect send`；真正的并行执行者是 Claude Code 的 headless worker。
 - Git 发布：`python3 tools/git_publisher.py status` / `publish-all`；daemon 由 enqueue 自动拉起。
-  远端：`origin`（https://github.com/kongshan001/modelfw_demo.git），当前分支 `feat/ai-slice`。
-  **最终归档**：代码/资产/工作流/任务文档统一同步到 `game_task`（PUBLIC）；`modelfw-tasks` 已废弃/归档，不再更新。
+  `modelfw_demo` 只是**本地工作区**：`origin`（github.com/kongshan001/modelfw_demo）已 archived，不再 push；
+  当前分支 `feat/ai-slice`，任务产物只做**本地 commit**（`git.json` → `local_committed`，`dep_ready` 视为就绪）。
+  **GitHub 唯一仓库 = `kongshan001/game_task`（PUBLIC，最终归档）**：代码/资产/工作流/任务文档
+  周期/批量同步过去；`modelfw-tasks` 已废弃/归档。
+  落后检查：`python3 tools/sync_game_task.py --target ../game_task --check`（只读）；
+  手动同步：`python3 tools/sync_game_task.py --target ../game_task --commit --push`（需 ≥8GB 空闲磁盘，约 47 分钟）；
+  自动：cc-connect cron 每日运行 `python3 tools/game_task_autosync.py`（落后且磁盘足 → 入队 detached sync 任务）。
 
 ### 引擎默认
 

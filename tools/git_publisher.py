@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Publish completed task outputs to the remote Git repo.
+"""Commit completed task outputs to the local Git repo (no remote push).
 
 Every task JSON may declare:
 
     "commit_paths": ["godot-pixel-ocean/", "docs/task-plans/game-demos.md"]
 
 After the worker finishes and the task directory is under done/, this publisher
-serializes git add/commit/push (one lock) and only touches those paths. It does
-not force-push and does not stage unrelated working-tree changes.
+serializes git add/commit (one lock) and only touches those paths. It does not
+force-push and does not stage unrelated working-tree changes.
+
+modelfw_demo 的 GitHub remote 已 archived（GitHub 唯一活跃仓库是 game_task），
+因此默认只做本地 commit（git.json: status=local_committed, pending_sync=true），
+由 tools/sync_game_task.py（手动或每日 cron）批量同步到 game_task。
+只有 task JSON 显式带 "git_push": true 时才尝试 push origin。
 
 Usage:
   python3 tools/git_publisher.py publish <task_id>
@@ -31,6 +36,7 @@ DONE = TASKS / "done"
 PID = TASKS / "git-publisher.pid"
 LOG = TASKS / "git-publisher.log"
 LOCK = TASKS / "git.lock"
+SYNC_PENDING = TASKS / "sync_pending.json"
 
 
 def now():
@@ -48,7 +54,8 @@ def published(task_dir: Path) -> bool:
         return False
     try:
         d = json.loads(f.read_text(encoding="utf-8"))
-        return d.get("status") in ("published", "no_changes")
+        return d.get("status") in (
+            "local_committed", "published", "no_changes", "skipped")
     except Exception:
         return False
 
@@ -82,8 +89,12 @@ def publish_task(task_dir: Path) -> dict:
         return data
 
     LOCK.touch(exist_ok=True)
-    with open(LOCK, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with open(LOCK, "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            # git.lock 被 sync 等长时间操作占用：不写 git.json，daemon 下一轮自动重试
+            return {"status": "deferred", "reason": "git.lock busy", "at": now()}
 
         # Only stage explicitly declared paths.
         add = git(repo, "add", "--ignore-errors", "--", *paths)
@@ -106,18 +117,31 @@ def publish_task(task_dir: Path) -> dict:
 
         branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() or "HEAD"
         rev = git(repo, "rev-parse", "--short", "HEAD").stdout.strip()
-        push = git(repo, "push", "origin", branch, timeout=300)
-        if push.returncode != 0:
-            data = {"status": "push_failed", "commit": rev, "branch": branch,
-                    "at": now(), "stderr": (push.stderr or "")[-1500:]}
+
+        if task.get("git_push"):
+            push = git(repo, "push", "origin", branch, timeout=300)
+            if push.returncode != 0:
+                data = {"status": "push_failed", "commit": rev, "branch": branch,
+                        "at": now(), "stderr": (push.stderr or "")[-1500:]}
+                write_git(task_dir, data)
+                notify(task.get("cc_project"),
+                       f"[{task_id}] 已本地提交 {rev}，但 push 失败，请检查 remote/冲突。")
+                return data
+            data = {"status": "published", "commit": rev, "branch": branch,
+                    "at": now(), "paths": paths, "local": False}
             write_git(task_dir, data)
-            notify(task.get("cc_project"),
-                   f"[{task_id}] 已本地提交 {rev}，但 push 失败，请检查 remote/冲突。")
             return data
 
-        data = {"status": "published", "commit": rev, "branch": branch,
-                "at": now(), "paths": paths}
+        data = {"status": "local_committed", "commit": rev, "branch": branch,
+                "at": now(), "paths": paths, "local": True, "pending_sync": True}
         write_git(task_dir, data)
+        try:
+            SYNC_PENDING.write_text(json.dumps(
+                {"task_id": task_id, "commit": rev, "branch": branch,
+                 "at": data["at"], "note": "pending sync to game_task"},
+                ensure_ascii=False, indent=2), encoding="utf-8")
+        except OSError:
+            pass
         return data
 
 
@@ -141,7 +165,8 @@ def daemon():
     while True:
         try:
             for name, data in publish_all():
-                print(name, data.get("status"), data.get("commit", ""), flush=True)
+                if data.get("status") != "deferred":
+                    print(name, data.get("status"), data.get("commit", ""), flush=True)
         except Exception as e:
             print("publisher error:", e, flush=True)
         time.sleep(20)

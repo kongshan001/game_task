@@ -2,6 +2,51 @@
 
 ## 进行中
 
+## T-20261218-005 · 复刻「网页版 Nanite：WebGPU 虚拟几何流式渲染」（B 站 BV1RcCXzeEd5）
+- 来源: 飞书消息（2026-12-18，https://b23.tv/4dvAXXx → https://www.bilibili.com/video/BV1RcCXzeEd5，62s，UP RepinSky；简介：把 UE Nanite 思路搬到浏览器，纯 WebGPU 虚拟几何流式渲染，上亿三角场景仅几十兆、CDN 静态服务能跑；演示仓库 https://github.com/ericflo/webgpu-virtual-mesh（Apache-2.0，约 347★，TypeScript，micro-cluster LOD DAG + 静态 HTTP Range streaming）；用户要求“复刻”）
+- 类型: game-demo（WebGPU 虚拟几何 / 微型集群 LOD / 流式渲染 复刻 · Web 例外）
+- 目标: 拆解视频与参考仓库原理（micro-cluster DAG / 簇 LOD / 屏幕误差选择 / 静态 Range 流式 / GPU arena），用 WebGPU（WGSL）做原创可运行**简化版虚拟几何 Demo**：程序化大三角数场景 + 微型集群 LOD 层级 + 视锥/屏幕误差簇剔除 + 静态分块流式加载 + GPU 渲染，带 HUD（总三角/每帧绘制/簇数/FPS）、相机漫游、质量滑块、调试视图
+- 交付: `web-nanite-virtual-mesh/`（静态站点：index.html + WGSL + JS + 静态数据分块 + 生成/构建脚本 + 本地静态服务器说明）；docs/参考拆解.md；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；perf.json
+- 约束: 原创实现（Apache-2.0 参考仓库只读思路并注明，不整段复制）；无外部 CDN/后端（纯静态）；WebGPU/Web 为明确例外（TECH 写理由）；若本机浏览器/GPU 不可用 WebGPU 需实测并如实说明（可试 flags/软件适配器/WebGL2 fallback 验证但必须标注）；参考帧只本地不入库；不引入付费素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261218-005/result.md
+
+## T-20261218-004 · 复刻「一句话让 AI 搭纸艺小镇 · 开源项目 papercraft 实测」（B 站 BV1jS1UzAEYU）
+- 来源: 飞书消息（2026-12-18，https://b23.tv/TlnLMME → https://www.bilibili.com/video/BV1jS1UzAEYU，317s，UP 牧羊人AILab；开源项目 xikhar/papercraft（MIT）Agent Skill：three.js / Canvas 手工立体纸艺（pop-up papercraft）风格，一句话生成纸艺小镇/场景/动画）
+- 类型: game-demo（Web 3D 纸艺场景复刻 · Three.js + Agent Skill 例外）
+- 目标: 拆解视频里的 papercraft 开源 skill（原理/风格/渲染/交互/结构）与其纸艺小镇效果，用 Three.js + 本地 vendored three 在浏览器复刻一个**原创可交互「立体纸艺小镇」Demo**（单页；可走/可交互/可自动演示）
+- 交付: `web-papercraft-town/` 单页（index.html + vendored three + 原创资源）；docs/参考拆解.md；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；Playwright 实测（0 console error / 0 外部请求 / 1440 与 390 无横向溢出 / 交互与动画断言）；截图 ≥6 + GIF/MP4 + FPS
+- 约束: 原创场景/模型/文案（不复制 papercraft 画廊图或视频素材；引用 skill 的方法/许可写清 MIT）；无外部 CDN；Three.js 为明确例外（参考与交付形态为浏览器交互场景，TECH 写理由）；参考帧只本地不入库
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261218-004/result.md
+
+## T-20261218-003 · 复刻「Astra 完成的 3D 建筑拼接游戏」（B 站 BV1SWY36wE5W）
+- 来源: 飞书消息（2026-12-18，https://b23.tv/e52h9nX → https://www.bilibili.com/video/BV1SWY36wE5W，143s，UP 海岛Koronto，无简介；用户要求“复刻”）
+- 类型: game-demo（3D 建筑拼接游戏复刻 / Godot 3D）
+- 目标: 拆解视频里 Astra 做的 3D 建筑拼接游戏（建筑块/拼接机制/旋转吸附/合法性规则/关卡目标/UI/镜头/美术/反馈），用 Godot 4.6 复刻一个原创可玩 vertical slice（原创名称/美术）
+- 交付: `godot-building-puzzle/` 可运行 Godot 4.6 GL Compatibility 项目；docs/参考拆解.md（参考帧只存本地）；README 效果展示（截图 + GIF/MP4）；TECH/迭代/CREDITS/复刻来源与效果对照；headless 600 帧 0 ERROR + smoke + 真实 GPU 截图 ≥8 + 12–15s MP4/GIF + perf
+- 约束: 原创资产与名称（不复制视频/原游戏素材/品牌）；Godot 4.6 GL Compatibility；1280×720；Intel 30fps+；参考帧不入库；不引入外部 CDN/付费素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261218-003/result.md
+- 验证: import 0 ERROR；headless 600 帧 0 ERROR；smoke `BUILDING_PUZZLE_SMOKE_OK checks=457 failures=0`；真实 GPU autoplay `[auto] finished t=13.79 score=0 level=1`（第 1 屿 complete score=1100 turns=8 perfect=true）；截图 `BUILDING_PUZZLE_SHOTS_OK count=14`（1280×720 Intel HD Graphics 6000）；perf `PERF_BUILDING_PUZZLE_OK`（title 123.0 / play_start 96.7 / snap_preview 104.2 / mid_build 97.0 / complete 125.5 / level3_harbor 95.5 FPS，P95 11.81–15.23 ms，dc 42–75，tris 7.6k–30.7k，loadavg 7.24）；MP4 13.8 s / 3.3 MB + GIF 3.9 MB；`bash godot-building-puzzle/tools/verify.sh` → ALL_PASS
+- 结论: 视频是 cozy 3D 微缩棋盘建筑拼接（8 世界，草地→水面→水湾，回合数 + COMPLETE，点选抬起/高亮/吸附/彩纸）；原创《屿光拼筑》做 3 座递进小屿（8/9/12 块、24 种程序化积木、8×8 棋盘、蓝图吸附+Q/E 旋转+3D 光标/四色 ghost、8 条合法性规则、完美 +100/自由 +25/完工 +200/完美 +100、回合/完成度、撤销/重置/图鉴/帮助/暂停、彩纸+13 条代码合成音效+震屏、轨道相机）。相对父任务（07:59 被重启中断）：补全视图层/HUD/SFX/main、smoke 457 项、autoplay 13.79 s、14 张截图、13.8 s MP4+GIF、perf 6 用例、6 份文档；修复锚点错朝向误报 terrain、标题 fillrate、HUD 模态不同步等。未做：唤醒换装动画、独立 Preview 模式、BGM/画质档（见 docs/复刻来源与效果对照.md）；单 worker 无独立美术/QA 签字。参考帧只在 `/tmp/building_puzzle_ref/` 不入库；asset_ids=[]。
+
+## T-20261218-002 · 复刻「Astra + SVG + 3D Design Skill 绘本场景浏览器交互 Demo」（B 站 BV12xy6zXEsE）
+- 来源: 飞书消息（2026-12-18，https://b23.tv/LBcaFCe → https://www.bilibili.com/video/BV12xy6zXEsE，36s，UP eddieliugd；简介：试玩地址 https://threejs.cc ；Astra + SVG + 3D Design Skill；开发者 John Lindquist 的作品，飞鸟、漂船、行走三套动作与绘本氛围融合，浏览器里直接动起来、可交互；来源 X @FinanceYF5）
+- 类型: game-demo（网页 SVG + 3D 绘本场景交互复刻 · Three.js 例外）
+- 目标: 拆解视频/试玩页里的绘本场景交互（场景构成、SVG 角色与元素、飞鸟/漂船/行走三套动作、镜头/视差/交互、美术风格与动画细节），用 Three.js + SVG 在浏览器复刻一个**原创可交互绘本场景 Demo**（单页，可交互；三套动作 + 绘本氛围）
+- 交付: `web-svg-picturebook-scene/` 单页 Demo（index.html + 本地 vendored three + 本地资源）；README 效果展示（截图 + GIF/MP4）；docs/TECH.md、docs/迭代记录.md、CREDITS.md、docs/复刻来源与效果对照.md、docs/参考拆解.md；Playwright 实测（0 console error / 0 外部请求 / 1440 与 390 无横向溢出 / 动画与交互断言）；截图 ≥6 + GIF/MP4；perf（FPS）
+- 约束: 原创插画/角色/场景/文案（不复制视频/原 demo 的 SVG/素材/品牌）；无外部 CDN（本地 vendored three）；**例外用 Three.js/Web**（参考与交付形态均为浏览器交互场景，TECH 写理由）；参考帧只本地不入库；不引入付费素材
+- 指派: game-engineer worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261218-002/result.md
+- 验证: `node tools/verify.cjs` → `ALL_PASS · checks=41 failures=0`（0 console error/warning、0 pageerror、64 本地请求/0 外部请求；1440×900 与 390×844 无横向溢出；动画+三套动作+点击/视差/拖拽/滚轮/暂停/自动演示/重置断言 + 截图哈希；10 图；13.6 s MP4 5.62 MB + 13.6 s GIF 7.40 MB）；perf（Intel HD 6000 1440×900 ANGLE headless，loadavg 18.4）：overview 37.2 / birds 36.5 / boat 25.5 / walk 39.5 FPS，120 call / 3718 tris
+- 结论: 原创 pop-up 立体绘本《纸屿小书》：双页摊开纸书 + 27 个手写 SVG→CanvasTexture alphaTest 卡片 + 纸纹/水波程序化贴图；三套动作（6 只纸燕椭圆巡飞+`1` 惊飞 S 形群掠 / 帆船椭圆漂移+三轴轻摇+尾迹涟漪+`2` 启航 / 小兔 9 卡片铰链纸偶沿闭环小路行走+`3` 赶路、机位跟随）+ 鼠标视差/拖拽/滚轮/点击水面·小兔·船/4 机位/自动演示/暂停/重置/竖屏 390；续跑（重启中断后）修复 walk 跟随、overview 构图、autoStep 状态、阴影 2048→1024、4 个 verify 测试问题；未做翻页卷曲/音频/点击飞鸟；one worker 无独立美术/QA 签字（见迭代记录）；相对父任务新增 10 图 + 13.6s 录屏/GIF + 41 项 verify + perf + 6 份文档 + 拆解
+- 关键 skills / 工具: gamedev-router、threejs-scene-setup、threejs-materials-lighting；agent=game-engineer；yt-dlp+ffmpeg 抽帧拆解、Playwright(Chromium/ANGLE) 实测+录屏、ffmpeg 转 MP4/GIF
+
 ## T-20261217-001 · 复刻「GPT 6.3 astra 以后想玩什么游戏自己做就行了」视频里的游戏（今日头条 7719951555369157156）
 - 来源: 飞书消息（2026-12-17，https://m.toutiao.com/is/1bqWHsMXQAY/ → https://m.toutiao.com/video/7719951555369157156/，82s，UP 越野狂飙模拟营；描述：“GPT 重回王座 6.3 astra…以后想玩什么游戏自己做就行了，游戏行业迎来了自己的红果时代。连这个视频也是我一句话让他剪辑的，配音和音乐也是他自己用 browser use 用 tts 和 google flow music 做的”；用户要求“复刻游戏”）
 - 类型: game-demo（视频→Godot 游戏复刻 / 视频拆解）

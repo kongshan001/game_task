@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-12-17T17:58:26+08:00
-- 来源：`kongshan001/modelfw_demo` @ `c3678a7da36c9690859892c8c8ffe1170b245025`（`feat/ai-slice`，短 SHA `c3678a7`）
-- 文件数：9749；工作树体积：2.6 GiB
+- 生成时间：2026-12-19T09:23:26+08:00
+- 来源：`kongshan001/modelfw_demo` @ `250a47470af36e593ffb594c00b8bc42a07c2cc6`（`feat/ai-slice`，短 SHA `250a474`）
+- 文件数：9800；工作树体积：2.6 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -32,6 +32,7 @@
 | `godot-astra-vfx` | Godot 4.6 demo | 89 | Astra VFX Lab · 星蚀 VFX Lab |
 | `godot-battle` | Godot 4.6 demo | 284 | 山海试炼 · Godot 2D 回合制战斗 Demo |
 | `godot-blender-fx-lab` | Godot 4.6 demo | 87 | Blender × Godot 特效实验室（T-20261213-001） |
+| `godot-building-puzzle` | Godot 4.6 demo | 50 | 屿光拼筑 · ISLET LIGHT |
 | `godot-bullet-hell` | Godot 4.6 demo | 71 | 绯星弹幕 · Scarlet Orbit |
 | `godot-camera-rain-town` | Godot 4.6 demo | 121 | 镜中雨 · Camera Rain Town |
 | `godot-card-tactics` | Godot 4.6 demo | 180 | 格间牌战 · Gridbound |
@@ -118,7 +119,7 @@
 - 工作流：[`docs/workflows/agent-routing.md`](docs/workflows/agent-routing.md)
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
 - `docs/task-plans/`：5 个规划文件（任务索引见第 4 节）
-- `tools/`：24 个脚本（含 `tools/sync_game_task.py`）
+- `tools/`：25 个脚本（含 `tools/sync_game_task.py`）
 - `game-tech/`：30 个文件（通用技术方案库，见 [`game-tech/INDEX.md`](game-tech/INDEX.md)）
 - `CLAUDE.md`：项目工作规则
 
@@ -164,9 +165,9 @@
 | 规划文件 | 任务数 | 最近任务 ID |
 | --- | ---: | --- |
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 17 | T-20261213-001、T-20261215-002、T-20261216-002 |
-| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 187 | T-20261215-014、T-20261216-004、T-20261217-001 |
+| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 191 | T-20261218-003、T-20261218-004、T-20261218-005 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 1 | T-20261215-015 |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 12 | T-20261211-001、T-20261212-001、T-20261212-002 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 14 | T-20261212-002、T-20261217-002、T-20261218-001 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 32 | T-20261216-003、T-20261216-005、T-20261216-006 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。

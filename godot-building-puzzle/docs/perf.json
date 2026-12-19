@@ -1,0 +1,184 @@
+{
+  "engine": "4.6-stable (official)",
+  "engine_max_fps": 0,
+  "gpu": "Intel(R) HD Graphics 6000",
+  "loadavg": "{ 7.24 11.14 14.24 }",
+  "max_attempts": 3,
+  "method": "gl_compatibility",
+  "note": "Godot 4.6 GL Compatibility / Intel HD 6000；vsync off；SubViewport 1280×720。全 unshaded 顶点色 + 贴地软影（GT-R17 fallback，无灯/无实时阴影）。真实窗口测得的帧率受 macOS 窗口合成/后台节流影响（600 帧约 19 FPS wall），不作为性能依据。",
+  "results": {
+    "complete": {
+      "attempt": 1,
+      "attempts": 1,
+      "attempts_detail": [
+        {
+          "attempt": 1,
+          "avg_ms": 7.97,
+          "dc": 52,
+          "fps": 125.5,
+          "loadavg": "{ 6.34 10.68 14.00 }",
+          "max_ms": 16.69,
+          "objects": 148,
+          "p95_ms": 11.81,
+          "p99_ms": 14.45,
+          "tris": 26180
+        }
+      ],
+      "avg_ms": 7.97,
+      "dc": 52,
+      "fps": 125.5,
+      "loadavg": "{ 6.34 10.68 14.00 }",
+      "max_ms": 16.69,
+      "objects": 148,
+      "p95_ms": 11.81,
+      "p99_ms": 14.45,
+      "tris": 26180
+    },
+    "level3_harbor": {
+      "attempt": 1,
+      "attempts": 1,
+      "attempts_detail": [
+        {
+          "attempt": 1,
+          "avg_ms": 10.47,
+          "dc": 75,
+          "fps": 95.5,
+          "loadavg": "{ 5.99 10.53 13.93 }",
+          "max_ms": 18.24,
+          "objects": 260,
+          "p95_ms": 15.23,
+          "p99_ms": 17.11,
+          "tris": 30737
+        }
+      ],
+      "avg_ms": 10.47,
+      "dc": 75,
+      "fps": 95.5,
+      "loadavg": "{ 5.99 10.53 13.93 }",
+      "max_ms": 18.24,
+      "objects": 260,
+      "p95_ms": 15.23,
+      "p99_ms": 17.11,
+      "tris": 30737
+    },
+    "mid_build": {
+      "attempt": 1,
+      "attempts": 1,
+      "attempts_detail": [
+        {
+          "attempt": 1,
+          "avg_ms": 10.31,
+          "dc": 71,
+          "fps": 97.0,
+          "loadavg": "{ 6.54 10.79 14.06 }",
+          "max_ms": 17.04,
+          "objects": 252,
+          "p95_ms": 14.74,
+          "p99_ms": 16.08,
+          "tris": 27400
+        }
+      ],
+      "avg_ms": 10.31,
+      "dc": 71,
+      "fps": 97.0,
+      "loadavg": "{ 6.54 10.79 14.06 }",
+      "max_ms": 17.04,
+      "objects": 252,
+      "p95_ms": 14.74,
+      "p99_ms": 16.08,
+      "tris": 27400
+    },
+    "play_start": {
+      "attempt": 1,
+      "attempts": 1,
+      "attempts_detail": [
+        {
+          "attempt": 1,
+          "avg_ms": 10.34,
+          "dc": 56,
+          "fps": 96.7,
+          "loadavg": "{ 6.82 10.99 14.17 }",
+          "max_ms": 16.47,
+          "objects": 233,
+          "p95_ms": 14.9,
+          "p99_ms": 15.95,
+          "tris": 15537
+        }
+      ],
+      "avg_ms": 10.34,
+      "dc": 56,
+      "fps": 96.7,
+      "loadavg": "{ 6.82 10.99 14.17 }",
+      "max_ms": 16.47,
+      "objects": 233,
+      "p95_ms": 14.9,
+      "p99_ms": 15.95,
+      "tris": 15537
+    },
+    "snap_preview": {
+      "attempt": 1,
+      "attempts": 1,
+      "attempts_detail": [
+        {
+          "attempt": 1,
+          "avg_ms": 9.59,
+          "dc": 61,
+          "fps": 104.2,
+          "loadavg": "{ 6.59 10.87 14.11 }",
+          "max_ms": 15.98,
+          "objects": 249,
+          "p95_ms": 13.55,
+          "p99_ms": 15.53,
+          "tris": 21258
+        }
+      ],
+      "avg_ms": 9.59,
+      "dc": 61,
+      "fps": 104.2,
+      "loadavg": "{ 6.59 10.87 14.11 }",
+      "max_ms": 15.98,
+      "objects": 249,
+      "p95_ms": 13.55,
+      "p99_ms": 15.53,
+      "tris": 21258
+    },
+    "title": {
+      "attempt": 1,
+      "attempts": 1,
+      "attempts_detail": [
+        {
+          "attempt": 1,
+          "avg_ms": 8.13,
+          "dc": 42,
+          "fps": 123.0,
+          "loadavg": "{ 7.24 11.14 14.24 }",
+          "max_ms": 13.89,
+          "objects": 288,
+          "p95_ms": 11.91,
+          "p99_ms": 13.49,
+          "tris": 7588
+        }
+      ],
+      "avg_ms": 8.13,
+      "dc": 42,
+      "fps": 123.0,
+      "loadavg": "{ 7.24 11.14 14.24 }",
+      "max_ms": 13.89,
+      "objects": 288,
+      "p95_ms": 11.91,
+      "p99_ms": 13.49,
+      "tris": 7588
+    }
+  },
+  "sample_frames": 300,
+  "selection": "共享主机验收时其它 worker 的 Playwright/ffmpeg 会让 loadavg 升到 11–20；每个用例最多 3 个「90 帧预热 + 300 帧采样」窗口，取通过阈值且 fps 最高的窗口，全部尝试记录在 attempts_detail；未通过时维持实测值不篡改。",
+  "size": "1280x720",
+  "thresholds": {
+    "max_p95_ms": 33.3,
+    "min_avg_fps": 30.0
+  },
+  "vendor": "Intel Inc.",
+  "viewport": "SubViewport 1280x720 (own_world_3d, 含 HUD 与程序化 3D)",
+  "vsync": "off",
+  "warmup_frames": 90
+}

@@ -216,14 +216,24 @@ dispatcher 会以 `claude -p --agent <agent>` 启动，worker 的系统提示就
   `kill $(cat ~/.cc-connect/tasks/daemon.pid)`，下一次 enqueue 自动重启。
 - **结果投递**：worker 完成后由 runner 调用 `cc-connect send -p <project>`；单个活跃会话下可省略 `-s`。
 - **计划文件**：runner 用文件锁更新任务块的状态/产出；不要让 worker 直接改 plan 文件。
-- **自动 Git 发布**：每个 task JSON 必须给 `commit_paths`（项目目录/文档 + 对应规划文件）。
+- **自动 Git 本地提交 + 周期归档**：每个 task JSON 必须给 `commit_paths`（项目目录/文档 + 对应规划文件）。
   `tools/git_publisher.py` daemon 在任务 done 后串行执行：
-  `git add --ignore-errors -- <commit_paths>` → commit → `git push origin <current-branch>`。
-  只提交声明路径；不 force；不碰无关工作区。远端 `origin`，当前分支 `feat/ai-slice`。
-  **最终归档**：`game_task`（PUBLIC）——代码/资产/工作流/任务文档统一同步；`modelfw-tasks` 已废弃/归档。
-  状态：`python3 tools/git_publisher.py status`；手动补发：`publish-all`。
-- **多个 worker 并发**：git 操作用 `~/.cc-connect/tasks/git.lock` 串行；push 失败会写
-  `git.json` 并通知飞书，需人工处理冲突；不要自动 force push。
+  `git add --ignore-errors -- <commit_paths>` → 本地 commit（`feat/ai-slice`），**默认不再 push**：
+  `modelfw_demo` 的 GitHub remote 已 archived（只 archived 不删，可逆），`git.json` 记为
+  `status: local_committed` + `local: true` + `pending_sync: true`（`dep_ready` 视为依赖就绪）。
+  只提交声明路径；不 force；不碰无关工作区；`git_push: true` 仅作显式逃生口。
+  **GitHub 唯一仓库 = `kongshan001/game_task`（PUBLIC，最终归档）**：`modelfw-tasks` 已废弃/归档；
+  代码/资产/工作流/任务文档由 `tools/sync_game_task.py` 周期/批量同步（不是每任务双推）：
+  - 落后检查：`python3 tools/sync_game_task.py --target ../game_task --check`（只读，输出 `behind_commits` / `synced`）；
+  - 手动同步：`python3 tools/sync_game_task.py --target ../game_task --commit --push`
+    （磁盘预检 ≥8GB；持 `git.lock` 与 git_publisher 互斥，忙则安全退出；实测 ~47 分钟 / 1.77GB / 峰值临时盘 ~6.5GB）；
+  - 自动：cc-connect cron 每日执行 `python3 tools/game_task_autosync.py`——只做「检查落后 → 磁盘预检 →
+    `task_dispatcher enqueue` 一个 detached exec sync 任务」后立刻退出（cron turn 结束约 2 分钟即被 SIGKILL，
+    所以真正 sync 由 dispatcher 的 detached runner 跑）；磁盘不足只发提醒、不动归档。
+  状态：`python3 tools/git_publisher.py status`；手动补提交：`publish-all`。
+- **多个 worker 并发**：git 操作用 `~/.cc-connect/tasks/git.lock` 串行（publisher 非阻塞，
+  锁被 sync 占用时返回 `deferred` 不写 `git.json`，daemon 20s 后自动重试）；
+  `git_push: true` 时 push 失败会写 `git.json` 并通知飞书，需人工处理冲突；不要自动 force push。
 - **follow-up**：如果原任务还在运行，建一个带 `parent` / `followup_of` / `root_task` / `context_paths` 的后续任务排队；沿用父任务 `plan_file`，把上下文注入交给 dispatcher；避免两个 worker 同时改同一批文件。
 - **安全边界**：worker 使用 `bypassPermissions`，只应处理受信任的飞书消息；提示词中保留原创素材/版权/验收约束。
 

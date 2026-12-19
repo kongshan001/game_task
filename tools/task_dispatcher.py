@@ -67,7 +67,12 @@ def read_json(path: Path):
 
 
 def dep_ready(dep_id: str) -> bool:
-    """A dependency is ready only after it is done AND Git-published."""
+    """A dependency is ready after it is done AND Git-committed.
+
+    modelfw_demo no longer pushes to a remote (origin archived): the publisher
+    writes status=local_committed (local commit, pending sync to game_task).
+    "published" is kept for older git.json records.
+    """
     d = DONE / dep_id
     if not (d / "status.json").exists():
         return False
@@ -78,7 +83,7 @@ def dep_ready(dep_id: str) -> bool:
         status = read_json(g).get("status")
     except Exception:
         return False
-    return status in ("published", "no_changes", "skipped")
+    return status in ("local_committed", "published", "no_changes", "skipped")
 
 
 def alive(pid: int) -> bool:

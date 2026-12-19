@@ -2,6 +2,36 @@
 
 ## 进行中
 
+## T-20261218-001 · 只保留 game_task：归档 modelfw_demo / modelfw-tasks + 发布链切换
+- 来源: 飞书消息（2026-12-18，“按你推荐处理吧，实际是我想只保留 GameTask”）
+- 类型: infra（Git 仓库收敛 / 发布链路 / 归档）
+- 目标: ① GitHub 上 `kongshan001/modelfw_demo` 与 `kongshan001/modelfw-tasks` 设 `archived=true`（可逆、不删除）→ 唯一活跃仓库 = `kongshan001/game_task`；② 改造发布链路：`git_publisher.py` 不再 push 已归档的 modelfw_demo（改为本地 commit + git.json 状态，`dep_ready` 兼容）；③ `game_task` 用周期/批量 sync（非每任务——实测约 47 分钟/1.77GB/6.5GB 临时盘）：落后检查/提醒 或 cron 入队 sync 任务；④ 更新 `CLAUDE.md` / `docs/task-routing.md` / playbook 规则表述
+- 交付: 归档核验（gh api）；改后 `tools/`；`CLAUDE.md` / `docs/task-routing.md` / `docs/workflows/game-replication-playbook.md` / `docs/task-plans/infra.md`
+- 约束: 只 archived 不删；不 force push；不碰工作区 33 项无关未提交改动（只 add 自己改的路径）；sync 前磁盘预检（峰值 ~6.5GB，free ~6.8GB）；不改其他项目；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261218-001/result.md
+- 结果: ① GitHub：`modelfw_demo` 本次 PATCH archived=true；`modelfw-tasks` 原已 archived（PATCH 返回 403 read-only，核验 archived=true）；`game_task` 活跃 archived=false。② 发布链：`git_publisher.py` 默认只做本地 commit（`git.json`: status=`local_committed`, local=true, pending_sync=true，并写 `~/.cc-connect/tasks/sync_pending.json`），`git_push: true` 才 push；`git.lock` 改非阻塞（忙时返回 `deferred` 不写 git.json，daemon 20s 重试）；`task_dispatcher.dep_ready()` 白名单加 `local_committed`（保留旧 `published`）；`task_monitor.py` 识别该状态；git_publisher daemon 已重启。③ 周期同步：`sync_game_task.py --check` 只读落后检查（实测 behind=1）；真同步前磁盘预检 ≥8GiB（实测空闲 6.6GiB 安全中止）与 `git.lock` 非阻塞互斥（实测占用时安全退出，game_task 保持 clean）；新增 `tools/game_task_autosync.py` + cc-connect cron `07e5d0de`（每日 09:17，落后且磁盘≥8GB 时入队 detached exec sync 任务后立即退出；原 911eeb15 巡检 cron 未动）。④ 文档：CLAUDE.md / docs/task-routing.md / docs/workflows/game-replication-playbook.md / 本记录。
+- 验证: `python3 -m py_compile tools/*.py` 通过；隔离临时仓库演练 7/7（锁忙→deferred 不写 git.json；publish→local_committed 无 push；只提交 commit_paths、无关脏文件/未跟踪未入库；dep_ready=true；重复 publish→no_changes；sync_pending 标记；旧 published 仍 dep_ready）；autosync mock 测试 4/4（低磁盘只提醒不入队、足磁盘 enqueue payload 正确、dedupe、已同步静默）；`--check` behind_commits=1；`gh api` 核验 archived；`cc-connect cron list` 含 `07e5d0de`；`git -C ../game_task status` 全程 clean。
+- 未做: 未跑全量 sync（`df` 空闲 6.6GiB < 8GiB 预检门槛）→ 本次改动将在下次 sync 时进 game_task。
+
+## T-20261217-002 · 补同步 game_task 最终归档（12 月任务）+ 自动同步机制排查
+- 来源: 飞书消息（2026-12-17，用户问“为什么不是同一提交到 https://github.com/kongshan001/game_task”）
+- 类型: infra（最终归档同步 / 工具链）
+- 目标: 用 `tools/sync_game_task.py` 把 modelfw_demo 当前 HEAD（feat/ai-slice，含 12 月新增：godot-character-ui/ T-20261214-005、godot-extraction-raid/、godot-astra-vfx/、godot-creek-water-lab/、godot-mecha-infinite/、godot-giant-back-trial/、godot-astra-game-replica/、docs/workflows/ 等）同步到 `~/Documents/game_task` 并 commit+push；远端核对包含；排查 11-30 后未同步原因（git_publisher 未接 sync），给低风险自动化建议
+- 交付: game_task 新 sync commit（远端 main 验证）+ 同步结果/文件数/大小/commit sha + 机制说明与建议（更新 infra 计划）
+- 约束: 只同步 HEAD 已跟踪文件（不带未提交/未跟踪/私有资产）；不 force push；先 --dry-run 再 --commit --push；真实核对 ls-remote；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261217-002/result.md
+- 验证: 12 月路径抽查 12/12 在树（godot-character-ui、godot-extraction-raid、godot-astra-vfx、godot-creek-water-lab、godot-mecha-infinite、godot-giant-back-trial、godot-astra-game-replica、docs/workflows/gpt63-astra-game-day.md、docs/workflows/token-abound-office.md、docs/ai-blender-2mb/README.md、docs/video-to-game-eval/README.md）；`docs/podcast-summaries` 9 文件、`docs/experience` 19 文件；vs 上次 `6caaa4a`：3506 files changed（+658802/−79）、新增 33 个顶层目录、0 删除
+- 耗时: dry-run 7:29（449s）；正式 `--commit --push` 47:34（archive+validate ~7.5 min；其余为解压/提交 + 经本机代理 ~0.9 MB/s 上传 1.77GB pack 的 push）
+- 阻塞与处理: 首次 dry-run 因磁盘满失败（`git archive` exit 128，APFS 可用仅 261–495 MB）。清理 11-30 遗留 `~/Documents/game_task_sync_p7zvqzci.tar`（1.6GB，同工具临时归档）+ `pip cache purge`（~2.9GB）+ `~/Library/Caches/vscode-cpptools`（~3.7GB，可再生 ipch 缓存）→ 空闲 8.7GB 后重跑成功
+- 根因: `tools/git_publisher.py` 只按 `commit_paths` commit+push 到 modelfw_demo origin（feat/ai-slice），无 game_task hook；`tools/` 无其他脚本调用 `sync_game_task.py`；sync 是手动步骤（上次 2026-11-30 12:59 `6caaa4a` 由 T-20261130-007 worker 手动顺带执行）→ 2026-11-30→12-17 共 90 个提交（68 个 12 月）未同步
+- 未归档: 3 个新顶层目录不在白名单（`harmonyos-revenue-share-app/`、`web-pixel-breath/`、`wechat-selfuse-app/`）；工作区 34 项未提交改动（含本任务 infra.md 更新、12-16/17 工作流文档修改）按设计未进 HEAD/归档
+- 自动化建议（未擅自加 cron / 改 CLAUDE.md）: ① 轻量落后检查（只读 MANIFEST/README 的「来源 commit」vs modelfw_demo HEAD，落后则 cc-connect 提醒，成本≈0）；② 挂进 `task_monitor.py` 巡检项；③ 可选 `git_publisher daemon` 在距上次 sync >24h 或每 N 次 publish 后 detached 触发 sync（需加锁 + 磁盘 ≥8GB 预检；本次实测 47 分钟 / 峰值约 6.5GB / 上传 1.77GB，不建议默认开）；④ runner 收尾 prompt 提醒
+- 已知风险: 磁盘仅余 ~5.9GB 空闲（sync 峰值需 ~6.5GB）；push 走代理 ~0.9MB/s 需 ~40 分钟；`git rm -r .` 全量快照使 game_task `.git` 增至 2.3GB（总 5.0GB）；sync 脚本磁盘满时仅抛 traceback、无友好提示
+
 ## T-20261212-002 · 私有备忘录/任务甘特总览与定期总结（MVP）
 - 来源: 飞书消息（2026-12-12，用户要求备忘录转任务 + 甘特图/进度/里程碑总览 + 定期总结；隐私数据放独立私有仓库）
 - 类型: infra（任务管理仪表盘 / 私有）

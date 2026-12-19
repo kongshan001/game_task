@@ -230,8 +230,8 @@ ffmpeg -i ref.mp4 -vf "fps=1/5,scale=480:-1,tile=4x3" -frames:v 1 contact.png
 - README 必须有「效果展示」：1–3 张关键截图 + 1 个 GIF（或视频链接）+ 完整 MP4 相对链接；没有 GIF 时从 MP4 转；不要只写路径或 CDN。【事实】见 [`docs/readme-media-index.md`](../readme-media-index.md)。
 - 视觉/游戏任务完成后用 `cc-connect send --image/--video` 发 1–3 个代表性附件；纯代码/调研有图也发。【事实】
 - `commit_paths` 至少包含：项目目录 + `docs/task-plans/*.md`；有 QA/压测/迭代记录/媒体时也要覆盖，避免工作区尾巴。【事实】
-- 发布：`tools/git_publisher.py` 按 `commit_paths` add/commit/push，不 force；最终归档用 `tools/sync_game_task.py` 同步到 `game_task`（PUBLIC，唯一最终归档）。【事实】
-- **Gate**：README 链接存在；媒体已发；`git status` 无遗漏；`game_task` 同步成功或报告最后命令/错误。
+- 发布：`tools/git_publisher.py` 按 `commit_paths` **本地** add/commit（默认不 push，不 force；`git.json` 状态 `local_committed`）；`modelfw_demo` 只是本地工作区，其 GitHub remote 已 archived；**GitHub 唯一仓库 = `kongshan001/game_task`（PUBLIC，最终归档）**，由 `tools/sync_game_task.py` 周期/批量同步（`--check` 落后检查；每日 cron `tools/game_task_autosync.py` 自动入队 detached sync）。【事实】
+- **Gate**：README 链接存在；媒体已发；`git status` 无遗漏；`sync_game_task.py --check` 查看落后（`synced`/`behind_commits`），同步失败或未跑时报告最后命令/错误。
 
 ---
 
@@ -563,9 +563,10 @@ node foliage-forge/tests/web-check.js
 | 工具 | 用途 | 命令/入口 | 许可 | 已知坑/边界 |
 | --- | --- | --- | --- | --- |
 | `tools/task_dispatcher.py` | 排队、依赖、detached worker、结果通知 | `enqueue --file` / `list` / `status <id>` | 仓库内部 | 默认 3 并行（`CC_TASK_WORKERS`）；`depends_on` 需父任务 done + Git 发布；cc-connect 单会话串行，主 Agent 必须秒回 |
-| `tools/git_publisher.py` | 按 `commit_paths` 提交/推送 | `publish <id>` / `publish-all` / `status` / `daemon` | 仓库内部 | 只 add 声明路径；不 force；并发用 `git.lock`；冲突需人工 |
+| `tools/git_publisher.py` | 按 `commit_paths` 本地提交（默认不 push） | `publish <id>` / `publish-all` / `status` / `daemon` | 仓库内部 | 只 add 声明路径；不 force；`git.json`=`local_committed`（`dep_ready` 就绪）；`git.lock` 非阻塞（忙则 `deferred` 重试）；`git_push: true` 仅作逃生口 |
 | `tools/task_monitor.py` | 队列/worker/Git 发布巡检 | `--force` / `--json` / `--reset-state` | 仓库内部 | 只覆盖生命周期，不替代 QA；阈值 `--cpu-stall-min 30`、`--max-run-min 120`、`--blocked-min 180` |
-| `tools/sync_game_task.py` | 把 `modelfw_demo` tracked HEAD 同步到 `game_task` | `--target ../game_task --dry-run` / `--commit --push` | 仓库内部 | 只同步 `git archive HEAD`；白名单+密钥扫描；单文件 >100MB 拒绝；不 force |
+| `tools/sync_game_task.py` | 把 `modelfw_demo` tracked HEAD 同步到 `game_task`（GitHub 唯一活跃仓库） | `--check`（只读落后检查）/ `--target ../game_task --dry-run` / `--commit --push` | 仓库内部 | 只同步 `git archive HEAD`；白名单+密钥扫描；单文件 >100MB 拒绝；不 force；磁盘预检 ≥8GB；持 `git.lock` 与 publisher 互斥 |
+| `tools/game_task_autosync.py` | 每日检查 game_task 落后，必要时入队 detached sync | `python3 tools/game_task_autosync.py`（cc-connect cron 每日 09:17） | 仓库内部 | 只做检查+enqueue 后立即退出（cron turn 2 分钟后被 SIGKILL）；磁盘 <8GB 只提醒不入队；已有 sync 任务运行则跳过 |
 
 ### 6.2 参考拆解/媒体
 
@@ -629,7 +630,7 @@ node foliage-forge/tests/web-check.js
 - [ ] 媒体已用 `cc-connect send --image/--video` 发 1–3 个代表性附件
 - [ ] 新方案/参数/坑已按 `game-tech/templates/tech-extraction.md` 抽取；INDEX/CREDITS 已更新
 - [ ] `commit_paths` 覆盖项目/计划/QA/压测/媒体/game-tech；`git status` 无尾巴
-- [ ] `python3 tools/sync_game_task.py --target ../game_task --commit --push` 成功，或报告最后命令/错误
+- [ ] `python3 tools/sync_game_task.py --target ../game_task --check` 看落后；`--commit --push` 同步成功，或报告最后命令/错误（未同步的改动会在下次周期 sync 进 game_task）
 
 ### 7.2 参考拆解模板
 
@@ -716,8 +717,8 @@ node foliage-forge/tests/web-check.js
 - [ ] 新增/修改 `game-assets/` 时 `import_asset.py verify` 全绿；sync 前已提交
 - [ ] 新增/修改 `game-tech/` 时 README §6 链接/密钥/索引自检全绿；sync 前已提交
 - [ ] `git status` 无遗漏；无密钥/会话 ID/参考素材
-- [ ] `git_publisher` 提交/推送成功；不 force
-- [ ] `sync_game_task.py --target ../game_task --commit --push` 成功
+- [ ] `git_publisher` 本地提交成功（`git.json` = `local_committed`）；不 force（modelfw_demo 不再 push）
+- [ ] `sync_game_task.py --check` 看落后；`--commit --push` 同步到 game_task（或每日 cron autosync 接手）
 - [ ] 计划文件状态改为 done，产出路径填写
 
 **模板链接**
@@ -853,6 +854,6 @@ node foliage-forge/tests/web-check.js
 6. 工程：先走 gamedev-router 选 2–3 个 active skills；逻辑/视图分离；headless smoke；固定种子；性能工具。
 7. QA：真实 GPU 720/1080；P95/dc/console；每个 P0 复现命令。
 8. 独立美术复评：25%/灰阶/剪影/4×；P0 全关；≥7.0 才外放。
-9. 交付：README 效果展示；媒体发送；game-tech 抽取（新方案/参数/坑 + INDEX + tech_refs）；git_publisher；sync_game_task。
+9. 交付：README 效果展示；媒体发送；game-tech 抽取（新方案/参数/坑 + INDEX + tech_refs）；git_publisher（本地 commit）；sync_game_task（周期同步到 game_task）。
 10. 失败：写最后状态/残留/命令/下一步；续跑先盘点，不重写。
 ```

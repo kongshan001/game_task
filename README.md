@@ -1,12 +1,12 @@
 # game_task — AI 游戏资产最终归档
 
-> 本仓库是 [`kongshan001/modelfw_demo`](https://github.com/kongshan001/modelfw_demo) 的**唯一最终归档**（代码 / 资产 / 工作流 / 任务文档）。
+> 本仓库是**唯一活跃公开仓库**（最终归档：代码 / 资产 / 工作流 / 任务文档）。
 
-- **game_task（本仓库）**：最终归档，长期保存；
-- **modelfw_demo**：日常工作区与发布源，游戏代码在此迭代；
+- **game_task（本仓库）**：GitHub 唯一活跃仓库，最终归档，长期保存；
+- **modelfw_demo**：本地工作区（GitHub remote 已 `archived`，只做本地 commit、不再 push）；
 - **modelfw-tasks**：历史任务台账，已废弃并归档，不再更新。
 
-同步为**批次归档**：在 modelfw_demo 收尾时手动执行，不是每个任务自动双推。
+同步为**周期/批量归档**：任务先本地 commit 到 modelfw_demo，再由 `tools/sync_game_task.py`（手动或每日 cron `tools/game_task_autosync.py`）同步到本仓库。
 
 ## 快照信息
 
@@ -14,9 +14,9 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `c3678a7da36c9690859892c8c8ffe1170b245025`（`c3678a7`） |
-| 同步时间 | 2026-12-17T17:58:26+08:00 |
-| 文件数 | 9749 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 来源 commit | `250a47470af36e593ffb594c00b8bc42a07c2cc6`（`250a474`） |
+| 同步时间 | 2026-12-19T09:23:26+08:00 |
+| 文件数 | 9800 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 2.6 GiB（工作树） |
 | 最大文件 | 20.5 MiB（`blender-anime-sister/xiaoling.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
@@ -34,13 +34,13 @@
 
 ## 归档内容
 
-- **Godot demo**：78 个目录，打开 `project.godot` 即可运行；
+- **Godot demo**：79 个目录，打开 `project.godot` 即可运行；
 - **Blender 资产**：7 个目录，含 `.blend`、GLB、绑定与渲染脚本；
 - **Three.js / Web**：`threejs-*` 6 个、`craft-*` 2 个，以及 `web-html-tower-defense`；
 - **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；
 - **文档**：`docs/` 共 505 个文件（工作流、任务规划、评审、经验）；
 - **Agent 与 Skill**：`.claude/agents` 6 个、`.claude/skills` 26 个；
-- **项目总数**：102 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
+- **项目总数**：103 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
 
 ## 快速开始
 
@@ -75,15 +75,20 @@ cd web-html-tower-defense && python3 -m http.server 8000
 
 ## 同步方式
 
-在 modelfw_demo 仓库根目录执行（只同步已提交的 HEAD）：
+在 modelfw_demo 仓库根目录执行（只同步已提交的 HEAD；同步前需 ≥8GB 空闲磁盘）：
 
 ```bash
+# 落后检查（只读）：对比本仓库记录的来源 commit 与 modelfw_demo HEAD
+python3 tools/sync_game_task.py --target ../game_task --check
+
 # 预检：只校验，不修改 game_task
 python3 tools/sync_game_task.py --target ../game_task --dry-run
 
 # 同步 + 提交 + 推送（不 force）
 python3 tools/sync_game_task.py --target ../game_task --commit --push
 ```
+
+自动：cc-connect cron 每日运行 `python3 tools/game_task_autosync.py`——落后且磁盘 ≥8GB 时入队一个 detached sync 任务（磁盘不足只提醒、不动归档）。
 
 > 首次大推送建议 `http.postBuffer` ≥ 1 GiB（脚本已设置）；若网络在 500 MiB 附近断开，可绕过代理重试：`git -c http.proxy= -c https.proxy= push origin main`。
 

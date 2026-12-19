@@ -7,16 +7,20 @@ game_task 是代码 / 资产 / 工作流 / 任务文档的唯一最终归档；m
 
 用法（在 modelfw_demo 仓库根目录）::
 
+    python3 tools/sync_game_task.py --target ../game_task --check
     python3 tools/sync_game_task.py --target ../game_task --dry-run
     python3 tools/sync_game_task.py --target ../game_task --commit --push
 
 脚本流程：白名单过滤 -> git archive -> 校验（路径/大小/密钥）-> 目标 ``git rm -r .``
 -> 解压 -> 生成 README.md / MANIFEST.md / .gitignore -> 可选 commit / push（不 force）。
+真实同步前有磁盘预检（默认需 >=8 GiB 空闲）并占用 ``git.lock``（与 git_publisher 互斥）；
+``--check`` 只读比较 game_task 记录的来源 commit 与源 HEAD，不修改任何仓库。
 """
 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import fnmatch
 import json
 import os
@@ -104,6 +108,9 @@ SECRET_PATTERNS = (
 
 MAX_FILE_BYTES = 100 * 1024 * 1024  # GitHub 单文件硬上限
 WARN_FILE_BYTES = 50 * 1024 * 1024
+
+MIN_FREE_BYTES = 8 * 1024 * 1024 * 1024  # 全量 sync 峰值临时盘 ~6.5GB，留余量
+GIT_LOCK = Path(os.path.expanduser("~/.cc-connect/tasks/git.lock"))
 
 SHOWCASE_SHOTS = (
     ("Legionfall · 军团陨落 — 总览", "godot-legion-td/docs/shots/01_overview.png"),
@@ -434,15 +441,17 @@ def write_readme(target: Path, meta: dict, counts: Counter, docs_stats: dict, pl
     lines.append("# game_task — AI 游戏资产最终归档")
     lines.append("")
     lines.append(
-        "> 本仓库是 [`kongshan001/modelfw_demo`](https://github.com/kongshan001/modelfw_demo) "
-        "的**唯一最终归档**（代码 / 资产 / 工作流 / 任务文档）。"
+        "> 本仓库是**唯一活跃公开仓库**（最终归档：代码 / 资产 / 工作流 / 任务文档）。"
     )
     lines.append("")
-    lines.append("- **game_task（本仓库）**：最终归档，长期保存；")
-    lines.append("- **modelfw_demo**：日常工作区与发布源，游戏代码在此迭代；")
+    lines.append("- **game_task（本仓库）**：GitHub 唯一活跃仓库，最终归档，长期保存；")
+    lines.append("- **modelfw_demo**：本地工作区（GitHub remote 已 `archived`，只做本地 commit、不再 push）；")
     lines.append("- **modelfw-tasks**：历史任务台账，已废弃并归档，不再更新。")
     lines.append("")
-    lines.append("同步为**批次归档**：在 modelfw_demo 收尾时手动执行，不是每个任务自动双推。")
+    lines.append(
+        "同步为**周期/批量归档**：任务先本地 commit 到 modelfw_demo，"
+        "再由 `tools/sync_game_task.py`（手动或每日 cron `tools/game_task_autosync.py`）同步到本仓库。"
+    )
     lines.append("")
     lines.append("## 快照信息")
     lines.append("")
@@ -518,15 +527,23 @@ def write_readme(target: Path, meta: dict, counts: Counter, docs_stats: dict, pl
     lines.append("")
     lines.append("## 同步方式")
     lines.append("")
-    lines.append("在 modelfw_demo 仓库根目录执行（只同步已提交的 HEAD）：")
+    lines.append("在 modelfw_demo 仓库根目录执行（只同步已提交的 HEAD；同步前需 ≥8GB 空闲磁盘）：")
     lines.append("")
     lines.append("```bash")
+    lines.append("# 落后检查（只读）：对比本仓库记录的来源 commit 与 modelfw_demo HEAD")
+    lines.append("python3 tools/sync_game_task.py --target ../game_task --check")
+    lines.append("")
     lines.append("# 预检：只校验，不修改 game_task")
     lines.append("python3 tools/sync_game_task.py --target ../game_task --dry-run")
     lines.append("")
     lines.append("# 同步 + 提交 + 推送（不 force）")
     lines.append("python3 tools/sync_game_task.py --target ../game_task --commit --push")
     lines.append("```")
+    lines.append("")
+    lines.append(
+        "自动：cc-connect cron 每日运行 `python3 tools/game_task_autosync.py`——"
+        "落后且磁盘 ≥8GB 时入队一个 detached sync 任务（磁盘不足只提醒、不动归档）。"
+    )
     lines.append("")
     lines.append(
         "> 首次大推送建议 `http.postBuffer` ≥ 1 GiB（脚本已设置）；"
@@ -669,6 +686,84 @@ def collect_docs_stats(target: Path, counts: Counter) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# 落后检查 / 磁盘预检 / 互斥锁
+# ---------------------------------------------------------------------------
+
+
+def archived_source_commit(target: Path) -> tuple[str, str]:
+    """从 game_task 的 MANIFEST/README 读取上次同步记录的来源 commit 与时间（只读）。"""
+    manifest = read_text(target / "MANIFEST.md")
+    m = re.search(r"来源：`kongshan001/modelfw_demo` @ `([0-9a-f]{7,40})`", manifest)
+    t = re.search(r"生成时间：([^\n]+)", manifest)
+    if not m:
+        readme = read_text(target / "README.md")
+        m = re.search(r"\|\s*来源 commit\s*\|\s*`([0-9a-f]{7,40})`", readme)
+        t = re.search(r"\|\s*同步时间\s*\|\s*([^\n|]+)\|", readme)
+    if not m:
+        die(f"无法从 {target}/MANIFEST.md 或 README.md 读取来源 commit（从未 sync？）")
+    return m.group(1), (t.group(1).strip() if t else "")
+
+
+def check_lag(source: Path, target: Path) -> dict:
+    """只读比较 game_task 记录的源 commit 与 modelfw_demo HEAD；不修改任何仓库。"""
+    if not target.is_dir():
+        die(f"目标目录不存在：{target}")
+    archived, sync_time = archived_source_commit(target)
+    head = git_out(source, "rev-parse", "HEAD")
+    branch = git_out(source, "rev-parse", "--abbrev-ref", "HEAD")
+    is_ancestor = True
+    behind: int | None = 0
+    if archived != head:
+        is_ancestor = run_git(
+            source, "merge-base", "--is-ancestor", archived, head, check=False
+        ).returncode == 0
+        if is_ancestor:
+            behind = int(git_out(source, "rev-list", "--count", f"{archived}..{head}"))
+        else:
+            behind = None  # 记录的 commit 不在当前历史中（历史被重写或未知）
+    synced = archived == head
+    return {
+        "source": str(source),
+        "source_head": head,
+        "source_branch": branch,
+        "target": str(target),
+        "archived_commit": archived,
+        "archived_short": archived[:7],
+        "archived_sync_time": sync_time,
+        "is_ancestor": is_ancestor,
+        "behind_commits": behind,
+        "synced": synced,
+        "action": "up_to_date" if synced else "sync_needed",
+    }
+
+
+def check_free_space(path: Path, need_bytes: int) -> None:
+    free = shutil.disk_usage(str(path)).free
+    if free < need_bytes:
+        die(
+            f"磁盘空闲 {human_size(free)} < 需要 {human_size(need_bytes)}"
+            "（全量 sync 峰值临时盘约 6.5GB）。已中止，未修改 game_task。请清理磁盘后重试。"
+        )
+    log(f"磁盘预检通过：空闲 {human_size(free)} ≥ 需要 {human_size(need_bytes)}")
+
+
+def acquire_git_lock():
+    """与 git_publisher 共用的 git.lock：非阻塞互斥，避免并发改动 git 仓库。"""
+    GIT_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    GIT_LOCK.touch(exist_ok=True)
+    fh = open(GIT_LOCK, "a")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        die(
+            "另一个 git 操作（git_publisher / sync）正在进行（git.lock 被占用），"
+            "已安全退出，未修改 game_task。稍后重试。"
+        )
+    return fh
+
+
+# ---------------------------------------------------------------------------
 # 目标检查 / 提交 / 推送
 # ---------------------------------------------------------------------------
 
@@ -741,10 +836,14 @@ def main() -> None:
         default=str(Path(__file__).resolve().parents[1].parent / "game_task"),
         help="game_task 仓库路径（默认与 modelfw_demo 同级的 game_task）",
     )
+    parser.add_argument("--check", action="store_true",
+                        help="只读检查 game_task 是否落后于源 HEAD；不改任何仓库")
     parser.add_argument("--dry-run", action="store_true", help="只构建并校验归档，不修改目标")
     parser.add_argument("--commit", action="store_true", help="同步后 git add/commit")
     parser.add_argument("--push", action="store_true", help="提交后 push origin main（隐含 --commit）")
     parser.add_argument("--allow-branch", default="main", help="目标必须位于该分支（默认 main）")
+    parser.add_argument("--min-free-gb", type=float, default=8.0,
+                        help="真实同步前要求的最小空闲磁盘 GiB（默认 8；--dry-run 只需 min(此值, 2)）")
     args = parser.parse_args()
 
     source = Path(args.source).resolve()
@@ -754,6 +853,9 @@ def main() -> None:
 
     if not (source / ".git").exists():
         die(f"source 不是 git 仓库：{source}")
+    if args.check:
+        print(json.dumps(check_lag(source, target), ensure_ascii=False, indent=2))
+        return
     check_target(source, target, args.allow_branch)
 
     source_head = git_out(source, "rev-parse", "HEAD")
@@ -769,6 +871,10 @@ def main() -> None:
         f"源 {source} @ {source_head[:12]}（{source_branch}）："
         f"tracked {len(files)} -> 白名单 {len(allowed)}"
     )
+
+    need_gb = min(args.min_free_gb, 2.0) if args.dry_run else args.min_free_gb
+    check_free_space(target.parent, int(need_gb * 1024 ** 3))
+    lock_fh = None if args.dry_run else acquire_git_lock()
 
     tmp_fd, tmp_name = tempfile.mkstemp(
         prefix="game_task_sync_", suffix=".tar", dir=str(target.parent)
@@ -856,6 +962,9 @@ def main() -> None:
             tar_path.unlink()
         except OSError:
             pass
+        if lock_fh is not None:
+            fcntl.flock(lock_fh, fcntl.LOCK_UN)
+            lock_fh.close()
 
 
 if __name__ == "__main__":

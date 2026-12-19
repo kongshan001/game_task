@@ -243,8 +243,8 @@ def build(args, state, first_run):
                 extra = ""
                 if actual == "done":
                     g = t.get("git") or {}
-                    if g.get("status") == "published":
-                        extra = f"（已发布 {g.get('commit', '')[:7]}）"
+                    if g.get("status") in ("published", "local_committed"):
+                        extra = f"（已本地提交 {g.get('commit', '')[:7]}）"
                     elif g.get("status") in ("no_changes", "skipped"):
                         extra = "（无变更）"
                 transitions.append(f"- {tid} {prev} → {actual}{extra} {short_title(t)}")
