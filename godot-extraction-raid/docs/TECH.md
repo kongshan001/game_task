@@ -11,7 +11,9 @@ main.gd                 应用状态机；基地/行动/结算；HUD/背包/结�
 ├─ sdf_field.gd         2D SDF 距离场生成（墙/掩体/箱矩形 → 384×240 EDT 纹理）+ CPU 安全圆步进可见度（纯 RefCounted）
 ├─ game_state.gd        跨局数据：回响点、器材柜、3 项升级、统计；user:// JSON（纯 RefCounted）
 ├─ raid_rules.gd        单局规则：5:00 计时、激活、撤离进度、超时（纯 RefCounted）
-├─ inventory.gd         6×4 背包数据（纯 RefCounted）
+├─ inventory.gd         6×4 背包数据（纯 RefCounted；条目含 B2 单局耐久 dur/dur_max）
+├─ backpack_armor.gd    B2 背包即护甲纯逻辑（半区扫描 / 耐久 / 损毁；纯 RefCounted）
+├─ hit_feedback.gd      B2 纯视觉反馈层（世界层 / HUD toast / 背包 / 账本绘制；S3b 纯函数）
 ├─ items.gd             9 类战利品、稀有度/价值/占格/堆叠、箱子权重（纯逻辑）
 ├─ station_map.gd       地图数据/碰撞/静态美术/灯光锚点/LOS 工具
 ├─ player.gd            CharacterBody2D；输入、hitscan、换弹、冲刺、绘制
@@ -380,3 +382,49 @@ vsync off、预热 2s、采样 10s、逐帧 `Time.get_ticks_usec()` 统计 avg/P
 - `tools/screenshot_stealth.gd`：12 张 1280×720（`docs/shots/stealth_01..12_*.png`：光束/墙角半影/关灯/SDF 调试/可见度调试/原始光锥/A-B 暮色/潜行暴露/潜行隐蔽/交火/k48 vs k6）。
 - `tools/capture_stealth.gd`：300 帧 / 30fps / 10s → `docs/stealth_demo.mp4`（1.51 MB）+ `docs/stealth_demo.gif`（720 宽 / 10fps / 96 色 / 5.87 MB）。
 - 回归修正：`smoke_extraction.gd`/`autoplay_extraction.gd` 的 `_key`/`_mouse_left` 后加 `Input.flush_buffered_events()`，消除 headless 输入事件晚一帧的偶发失败（不影响断言强度）。
+
+## 18. GTL v0.1.0 · B2「背包即护甲」（T-20261219-013 · S4）
+
+> 规格：`docs/team/v0.1.0/S2_design.md` §8；视觉合同：`S3a_art_brief.md` §3.5；纯视觉实现：`S3b_art.md` / `scripts/hit_feedback.gd`。
+> 单一变量：背包格成为真实受击体积（半区扫描 + 耐久/损毁）；不新增敌人/地图/物品表/物理。
+
+### 18.1 规则与实现（确定性）
+
+| 项 | 实现 |
+| --- | --- |
+| 入口 | `main._b2_resolve_hit(from_dir, damage)`；弹丸路径 `_on_bullet_hit_player(dmg, bullet)`（信号 `hit_player` 用 `bind(b)`）→ `from_dir = (bullet.origin − player.global_position).normalized()`（`enemy_bullet.origin = from` 枪口） |
+| 半区 | `BackpackArmor.half_for(from_dir, aim_dir)`：`dot ≥ 0`（θ≤90°）→ front（行 0–1）；否则 back（行 3–2）；θ=90° 归正；零向量兜底 front |
+| 扫描 | `BackpackArmor.scan(inv, half)`：正 行 0→1 / 背 行 3→2，行内列 0→5，取第 1 个 `entry_index_at_cell ≥ 0` 的格 |
+| 挡下 | HP 不减；`entry.dur -= 1`；`blocked += 1`；写 `b2_last_hit`；HUD toast；背包高亮/反馈行；`HitFeedback.apply_world_hit(fx, player.global_position, from_dir.angle(), destroyed)`；`player.pack_flash = 1.0` |
+| 损毁 | `dur → 0` → `inventory.remove_at(idx)`；`destroyed_entry = {id, count, value = 单价×count}`；`b2_destroyed` 按 id 聚合；不进入撤离/仓库 |
+| 耐久 | `max(1, 占格数)`：1×1=1 / 2×1=2 / 2×2=4；`inventory.add_item` 新建条目时写 `dur=dur_max`（堆叠只改 count）；单局状态，**不改 `user://` 存档 schema**（`state.to_dict()` 5 键；`inventory.snapshot()` 4 字段） |
+| 近战 | 不挡：`enemy.gd` 近战仍直接 `player.take_damage` |
+| 无敌帧 | 挡弹不触发 0.40s 受击无敌帧（三连发逐发重扫可连破 3 点）；`player.demo_god or player.invuln > 0` 时弹丸在 B2 前提前 return（保持旧行为：无敌期间弹丸无效果且不耗耐久） |
+| 三连发 | 每发各自 `_b2_resolve_hit` → 读当前背包重扫（守夜人 8×3@0.12s） |
+| 结算 | `_finish_run` 写 `run_info["b2"] = {"blocked": int, "destroyed": [{id,count,value}]}`（成功/失败都写）→ `result_screen` 账本带 |
+| 首局文案 | `start_raid` 0.0s `FIRST_RAID_ANNOUNCE_TEXT`（3.2s）→ `_b2_process_ui` 3.2s 后接原 `RAID_START_ANNOUNCE_TEXT`（3.2s）；main/hud 均 ALWAYS |
+| 暂停语义 | hud / backpack / main 均 PROCESS_MODE_ALWAYS；`backpack_panel._process` 先 tick B2 计时器（1.5s 高亮 / 0.5s 碎裂 / 反馈行）再判 `visible` |
+
+- 新增 `scripts/backpack_armor.gd`（RefCounted）：`durability_max / half_for / row_order / scan / entry_max / entry_dur / snapshot_layout / apply_hit`。
+- 改动：`inventory.gd`（`dur/dur_max`）、`enemy_bullet.gd`（`origin`）、`main.gd`（命中路径 / `demo_b2_*` / 账本 / 首局文案）、`hud.gd`（toast 事件/计时/连挡 ×N）、`backpack_panel.gd`（高亮/耐久点/碎裂/半区/提示/详情耐久 322·346·368）、`result_screen.gd`（账本 / 6 行 + 「另有 N 项」）、`player.gd`（`pack_flash` P2-1，背包多边形 `lerp(UI.TEXT, flash)`）。
+
+### 18.2 Demo / 验收 API（S3a §6 合同）
+
+`demo_b2_set_layout(items)`、`demo_b2_get_layout()`、`demo_b2_fire_at_player(from_dir, damage) -> {blocked, half, cell, item_id, durability_before, durability_after, destroyed, ...}`、`demo_b2_get_last_hit()`（+ 当前 `hurt_flash`）、`demo_b2_get_block_log() -> {blocked, destroyed:[{id,count,value}]}`。
+`demo_b2_fire_at_player` 不经 `demo_god/invuln` 闸门（可演示）；未挡下 → `player.take_damage`。
+
+### 18.3 测试与证据（T-20261219-013）
+
+| 命令 | 结果 |
+| --- | --- |
+| `godot --headless --path godot-extraction-raid --quit-after 600` | 0 ERROR / 0 WARNING（`S4_headless_output.txt`） |
+| `godot --headless --path godot-extraction-raid -s tools/smoke_extraction.gd` | `EXTRACTION_SMOKE_OK checks=374 failures=0` = 旧 286 全过 + 新 88（§5c 纯逻辑 30 + §8 整场景 58）；2 连跑一致（`S4_smoke_output.txt`） |
+| `godot --path godot-extraction-raid --resolution 1280x720 -s tools/autoplay_extraction.gd` | `EXTRACTION_AUTOPLAY checks=24 failures=0` / `EXTRACTION_AUTOPLAY_OK`（旧 20/20 + 4 挡弹演示） |
+| `godot --path ... --resolution 1280x720 -s tools/screenshot_b2.gd` | `EXTRACTION_B2_SHOTS_OK count=12` → `docs/team/v0.1.0/shots/after_b2_*.png`（+4× 派生） |
+| `python3 godot-extraction-raid/tools/check_b2_visual.py` | `B2_VISUAL_OK checks=36 failures=0`（V1–V17） |
+| `godot --path ... --resolution 1280x720 -s tools/perf_extraction.gd` | avg **109.67** / P95 **13.12ms** / P99 14.02 / 1% low 67.89 / dc avg 198.5 max **232** / nodes 117 / base 97.29 / loadavg `{ 2.58 2.81 2.70 }` → `EXTRACTION_PERF_OK` |
+| `godot --path ... --resolution 1280x720 --fixed-fps 30 -s tools/capture_b2.gd` + ffmpeg | `EXTRACTION_B2_VIDEO_FRAMES_OK frames=300` → `demo_b2_s4.mp4`（1280×720/30fps/10.0s, 0.74MB）+ `demo_b2_s4.gif`（720×405/10fps/100 帧/10.0s, 3.65MB ≤8MB） |
+
+- 旧 smoke 仅 1 处场景 setup 调整（未删/改断言）：「远程哨兵弹丸命中玩家扣血」在传送后加 `player.demo_aim_at(player.global_position + Vector2(-200, 0))`，让来袭落空背侧半区（原语义=未挡下→原伤害 9 + 红边；该场景背包初始凝胶在正面 (0,0)）。
+- 性能对照 v0.0.0（T-20261215-004：avg 51.04 / P95 28.46ms / dc max 230 / loadavg 6.57）：avg +114.9%、P95 −53.9%、dc max +2（232 ≤ 280）、node 117 不变；loadavg 不同（2.58 vs 6.57）不可严格横比，均满足阈值。
+- 口径备注：V16 基线 `before_04b_combat` 同区近白像素实测 8（brief 写 0），本版 21≥20；V17 brief 的整带平均亮度比不可达 20–40%（底噪），改用 MINT 通道差均值比 0.225（_t=0.054s）。

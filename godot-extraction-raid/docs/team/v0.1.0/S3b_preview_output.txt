@@ -1,0 +1,13 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+SHOT res://docs/team/v0.1.0/shots/after_s3b_block_hud_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_full_backpack_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_block_backpack_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_destroy_backpack_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_destroy_after06_backpack_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_result_success_ledger_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_result_death_ledger_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_s3b_raid_start_announce_1280x720.png 1280x720
+B2_S3B_ALPHA toast(1.25)=1.00 toast(1.5)=0.00 toast(1.6)=0.00 highlight(1.1)=1.00 highlight(1.6)=0.00 ledger(0.1)=0.44 ledger(0.4)=1.00 destroy(0.6)=0.00
+EXTRACTION_B2_PREVIEW_OK count=8

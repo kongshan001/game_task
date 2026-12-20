@@ -27,3 +27,15 @@
 - 工作流全文：`docs/workflows/token-abound-office.md` · 交互版：`docs/workflows/token-abound-office.html`
 - 同日拆解（同一模型 GPT-6.3 Astra）：`docs/workflows/gpt63-astra-game-day.md`、`docs/experience/2026-12-16-gpt63-astra-game-day.md`
 - 方法：`docs/experience/2026-12-03-bilibili-caption-ocr.md`（烧录字幕 OCR）、`docs/workflows/game-replication-playbook.md`（门禁/三层证据）
+
+## 试验回填（T-20261216-006，2026-12-16）
+
+- 按 `docs/workflows/token-abound-office.md` §5 跑通一次最小端到端试验，报告：[`docs/token-abound-trial/README.md`](../../docs/token-abound-trial/README.md)；结论回填工作流文档 §8。
+- 流程：原创参考帧（Godot 4.6 + `game-assets` 4 项摆景，1.7 min）→ 1 镜镜头表 + 资产数据库 → Blender 3.4.1 程序化重建 6 个 GLB（1,034 tris，总渲染 7–16 s/张）→ 同帧对照页 → 1 轮迭代（v1→v2）→ 8.0 s / 1280×720 / 24 fps 运镜（192 帧 94 s）→ verification.json。¥0、0 credits、1 worker、墙钟约 17 min。
+- 关键实测结论：
+  1. **量化口径要先防脆弱**：主体颜色 mask 会被受光不均放大误差——v1 宽误差 67.38% 的根因是塔身右面自阴影（rgb 169,167,140）被 mask 排除，不是塔身宽度错。
+  2. **Blender `dither_intensity` 默认 1** 会把纯色天空 `#6f8fb0` 抖到两个 4-bit 量化 bin，全图主色变地面绿（ΔE 37.43）；关 dither 后 ΔE 0.00。
+  3. **用光照模型反解反照率** `albedo_lin = target_lin / (ambient + S/π·cosθ·sun)` + Light Path 把「背景色/环境光」解耦：v2 一次让地面/土路/塔身/屋顶中位色与参考 ΔE 0–2；最终 v2：bbox 宽误差 4.79%、高 12.09%、L* 差 2.51、主色 ΔE 0.00/2.05（全过阈值）。
+  4. **程序化低模的上限**：能对齐构图/色调/块面，对不上贴图/雕刻级细节（树冠、花枝、屋顶通风口）；「1:1」只能谨慎说「主体比例与主色对齐」。
+  5. **「一句风格反馈」必须译成参数**（受光/反照率/比例/dither），这是与视频「Astra 持续看参考图」最大的能力差。
+- 复用：`game-assets` 4 项（`tripo-windmill`、`foliage-tree-chunju`、`foliage-bush-xiuqiu`、`foliage-rock-taiyan`）只用于参考摆景；重建 GLB 为原创程序化几何；无电影/第三方素材。

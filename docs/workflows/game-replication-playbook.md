@@ -247,7 +247,10 @@ ffmpeg -i ref.mp4 -vf "fps=1/5,scale=480:-1,tile=4x3" -frames:v 1 contact.png
 | `game-engineer` | 玩法/系统/渲染管线/性能/AA/导入/工具 | 可运行工程、smoke、性能数据 | 兼做美术方向/独立评审 |
 | `game-qa-lead` | 独立验收、回归、证据、放行/打回 | QA 报告、可复现证据、PASS/REJECT | 改美术方向/实现 |
 | `game-red-team` | 在 QA/美术签字后对抗审查；找可复现的质量/证据/性能/逻辑/文档问题 | 红队报告、kill/iterate 建议 | 做实现/替代 QA |
+| `game-market-researcher` | 品类扫描、口碑/差评痛点、机会清单、用户画像；S7 玩家视角复盘与 6 维体验分 | S1_market.* / S7_player_review.*、体验分 + delta + backlog | 写设计规格/代码/资产；做 QA/美术裁决 |
 | `general-purpose` | 调研、拆解、文档、工具实测、HTML/图表、跨项目沉淀 | 报告、模板、交互 HTML、截图 | 越权做游戏实现/美术 |
+
+> 2026-12-19（T-20261219-006）：7 个 `game-*` agent 定义已按 [`docs/agent-library-survey/README.md`](../agent-library-survey/README.md) 方案升级为 10 节模板（身份/使命/边界/上下文/规则/工作流/交付物/成功指标/沟通风格/自检交接），逐角色定义见 `.claude/agents/<name>.md`，外部来源与 MIT 署名见 [`CREDITS.md`](../agent-library-survey/CREDITS.md)；GTL 7 角色流水线见 [`game-team-loop.md`](game-team-loop.md)。
 
 ### 3.2 默认流水线
 
@@ -730,6 +733,8 @@ node foliage-forge/tests/web-check.js
 - 打击感审计模板：[`docs/templates/hit-feel-audit.md`](../templates/hit-feel-audit.md)
 - 单日 3D 美术原型工作流（GPT-6.3 Astra 四步法，2026-12-16）：[`gpt63-astra-game-day.md`](gpt63-astra-game-day.md)
 - Token 管够 × AI 办公室工作流（视频拆解 + 7 环工作流 + T-20261216-006 最小试验方案，2026-12-16）：[`token-abound-office.md`](token-abound-office.md)
+- 持续迭代游戏团队工作流 Game Team Loop（角色/RACI/状态机/版本化/正反馈止损/小时 tick，2026-12-19）：[`game-team-loop.md`](game-team-loop.md) · 交互版 [`game-team-loop.html`](game-team-loop.html)
+- 游戏团队 agent 定义与选型（10 节模板 + 外部 MIT 来源 + 复刻经验门禁，2026-12-19）：`.claude/agents/*.md` · [`docs/agent-library-survey/README.md`](../agent-library-survey/README.md) · [`CREDITS.md`](../agent-library-survey/CREDITS.md)
 
 ---
 

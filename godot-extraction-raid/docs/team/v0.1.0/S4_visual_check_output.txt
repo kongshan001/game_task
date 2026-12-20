@@ -1,0 +1,39 @@
+DERIVED after_b2_block_backpack_4x.png
+PASS V1_hud_hit_cell                (41,577) 3x3 mean RGB=(95,227,192) G=227 G-R=132 [>=180,>=80]
+PASS V1_world_mint_px               player+-90x60 MINT(G-R>=50,G>=110) px=390 [>=250] (SDF 光照压暗世界层，按色相口径)
+PASS V1_V11_red_edge_zero           red band (0,0,1280,22) CORAL px=0 [=0]
+PASS V1_toast_present               toast (24,566,318,44) MINT px=1427 [>=150]
+PASS V2_after16_toast_gone          (41,577) after 1.6s RGB=(37,42,57) G-R=5 [<40]
+PASS V3_top_edge                    top edge (350..356,174..176) mean RGB=(95,227,192) G-R=132 [>=180,>=80]
+PASS V3_V12_border_width            x=353 contiguous MINT rows from y=170: 3 [3+-1]
+PASS V3_hit_fill                    (292,184) RGB=(86, 138, 123) G-R=52 [>=45]
+PASS V3_other_cell                  (366,184) RGB=(67, 98, 96) G-R=31 [25..44]
+PASS V12_hit_gt_selected            hit G-R=52 > 未命中选中态(292,184) G-R=-15 (full 图)
+PASS V4_damaged_pip                 (290,234) RGB=(255, 107, 94) [R>=200,R-G>=60]
+PASS V4_empty_slot                  (296,234) RGB=(59, 58, 94) vs #3b3a5e +-20
+PASS V4_full_pips                   full (290,234)=(242, 234, 216) (296,234)=(242, 234, 216) vs #f2ead8 +-20
+PASS V4_detail_coral                detail pips (976..998,290..300) CORAL px=36 [>=20]
+PASS V5_front_label                 (256,198,20,20) DIM px=24 [>=10]
+PASS V5_back_label                  (256,346,20,20) DIM px=34 [>=10]
+PASS V5_sep_line                    luma row319=59.6 row316=37.3 diff=+22.3 [>=8]
+PASS V6_destroy_coral               (282..424,174..242) CORAL px=1172 [>=400] (t=0.15s)
+PASS V6_destroy_text                feedback row (282..702,588..610) CORAL px=652 [>=100]
+PASS V6_after06_empty               after06 (292,184)=(34, 33, 54) (366,184)=(34, 33, 54) vs #222136 +-20
+PASS V6_layout_no_scope             B2_DESTROY_LAYOUT_IDS=medgel,signal_core,tape_reel,master_plate [无 scope_mini]
+PASS V7_success_ledger              band (250..662,496..556) MINT px=626 [>=150] CORAL px=256 [>=60]
+PASS V8_death_ledger                band (250..662,496..556) MINT px=570 [>=150] CORAL px=241 [>=60]
+PASS V7_success_numbers             B2_SUCCESS_LOG == RESULT_B2 == {"blocked": 3, "destroyed": [{"count": 1, "id": "scope_mini", "value": 168}, {"count": 3, "id": "medgel", "value": 78}]}
+PASS V8_death_numbers               B2_DEATH_LOG == RESULT_B2 == {"blocked": 3, "destroyed": [{"count": 1, "id": "scope_mini", "value": 168}]}
+PASS V9_header_extra                表头右侧 (480..662,230..254) DIM px=47 [>=40] 「另有 1 项」
+PASS V9_no_7th_row                  y490..496 mean luma=32.3 vs ledger fill(median)=29.4 diff=2.9 [<=6/255]
+PASS V10_zero_new_hex               new hex literals=0, ui_theme const changed=0 (whitelist=98 baseline hexes)
+PASS V11_last_hit_no_hurt           last_hit blocked=True hurt_flash=0.0 [=0]
+PASS V16_pack_flash_nearwhite       player 30x30 近白像素(R,G,B>=200)=20 [>=20] (before_04b 同区=8)
+PASS V13_perf                       avg=109.67 [>=45.9] p95=13.12ms [<=31.3] dc_max=232 [<=280] nodes=117 [<=117] loadavg={ 2.58 2.81 2.70 }
+PASS V14_hud_coverage               hud 16.17% + toast 1.52% = 17.69% [<=18.5%]
+PASS V15_announce_mint              (390..890,120..160) MINT text px=3591 [>=300]
+PASS V15_announce_panel             (390,120,500,40) top border MINT-ish px=962 [>=80]
+PASS V15_announce_second            3.5s MINT px=3510 [>=300]; diff vs 0.5s=20.1 [>=3]; text2=行动开始 · 搜刮补给箱，或
+PASS V17_ledger_fade                MINT 通道差均值 fade/final=0.202 [0.20..0.40]; _t=0.053
+INFO before_04b 同区域近白像素=8（V16 对照，brief 写 0，实测 8）
+B2_VISUAL_OK checks=36 failures=0

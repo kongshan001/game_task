@@ -1,0 +1,48 @@
+{
+  "url": "http://127.0.0.1:8766/docs/rattle-eval/index.html",
+  "generated": "2026-12-19T09:05:30Z",
+  "checks": {
+    "title": "Anthropic 开源 Rattle：AI 代码能数学证明吗？ · 视频拆解与核实",
+    "sections": ["pipeline", "guarantees", "claims", "ai", "actions", "glossary", "sources"],
+    "counts": {
+      "psteps": 4,
+      "vcards": 11,
+      "claimRows": 14,
+      "methods": 8,
+      "glossary": 12,
+      "checks": 8,
+      "tocLinks": 8
+    },
+    "overflow_1440": {"sw": 1440, "iw": 1440, "ok": true},
+    "overflow_390": {"sw": 390, "iw": 390, "bodySw": 390, "ok": true},
+    "pipeline": [
+      "01 SOURCE · Rust 风格源码 + 契约",
+      "02 PROOF · MIR + 证明义务（AnTT）",
+      "03 BACKEND · 验证后端（自托管 O3）",
+      "04 BYTES · x86-64 字节（Linux 用户态）"
+    ],
+    "verdictCards": {"total": 11, "openedAfterAll": 11, "resetLabel": "已翻 0 / 11"},
+    "claimsFilter": {"all": 14, "fact": 9, "goal": 2, "bench": 2, "third": 1, "video": 12},
+    "actionsFilter": {"all": 8, "spec": 2, "verify": 4, "audit": 2},
+    "selfCheck": {"checked": ["L1", "L2", "L3", "L5", "L7"], "done": 5, "score": "63%", "reset": "0%"},
+    "themeToggle": {"start": "dark", "after1": "light", "after2": "dark", "persisted": "light"},
+    "copyButton": true,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "pageErrors": 0,
+    "externalResourceRequests": 0,
+    "localRefs": ["README.md", "shots/verification.json"],
+    "localRefsMissing": 0,
+    "shots": [
+      "01-hero-1440.png",
+      "02-pipeline-1440.png",
+      "03-guarantees-1440.png",
+      "04-claims-1440.png",
+      "05-actions-1440.png",
+      "06-mobile-390.png",
+      "07-light-hero-1440.png",
+      "demo.gif"
+    ]
+  },
+  "notes": "Playwright (Chromium) 自检；页面通过本地 127.0.0.1:8766 静态服务加载；演示 GIF 由 6 张截图合成（hero → 验证链 PROOF → 保证卡全翻开 → 口径表筛『官方目标·未验证』→ L1–L8 自检 63% → 浅色主题 hero）。内容为视频拆解 + 官方仓库核实，所有数字均为文档记录值，非页面运行时数据。"
+}

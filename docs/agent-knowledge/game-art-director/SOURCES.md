@@ -1,0 +1,25 @@
+# game-art-director · 外部参考来源（SOURCES）
+
+> 由任务或 evolve 任务追加；字段：来源 / URL / 许可 / 访问日期 / 用在哪。
+> 说明：下列外部文件均由 T-20261219-005 通过 GitHub API 读取并整理（访问日期 2026-12-19），未复制原文。
+
+## 外部来源
+
+| 来源 | URL | 许可/版权 | 访问日期 | 用在哪 |
+| --- | --- | --- | --- | --- |
+| `agency-agents` `design/design-ui-finish-gate-reviewer.md` | <https://github.com/msitarzewski/agency-agents>（commit `dca2ec4dfad6`） | MIT · © 2025 AgentLand Contributors | 2026-12-19 | Design Contract、Evidence Before Opinion、Finish Gate（PASS/HOLD） |
+| `agency-agents` `game-development/technical-artist.md` | 同上 | MIT | 2026-12-19 | Asset Budget Spec（2D）与交接协议结构 |
+| `agency-agents` `design/design-ui-designer.md` | 同上 | MIT | 2026-12-19 | UI token/对比度/点击区结构参考 |
+| `VoltAgent` `categories/01-core-development/ui-designer.md` | <https://github.com/VoltAgent/awesome-claude-code-subagents>（commit `d58092ecba03`） | MIT · © 2025 VoltAgent | 2026-12-19 | 参考（未直接采用） |
+
+## 仓库内依据（非外部）
+
+- `docs/workflows/game-replication-playbook.md` §2.2/§2.6/§3.3；`docs/art-direction/art-agent-prompt-pack.md`
+- `docs/experience/2026-12-05-valley-life-presentation-review.md`、`2026-11-28-cultivation-art-review.md`
+- `game-tech/templates/art-brief.md`、`game-tech/INDEX.md`
+
+## 待检索（下次 S3a/S6 或 evolve 补）
+
+- 2D 游戏 UI 对比度/字号/点击区可访问性指南（附 URL + 访问日期 + 许可）。
+- 剪影可读性/色差 ΔE 阈值的外部实验或标准（只借阈值结构，不照搬数值）。
+- 外部 Finish Gate / design review rubric 样例 1–2 份（记录许可，不复制表格）。

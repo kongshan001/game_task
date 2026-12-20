@@ -1,0 +1,73 @@
+{
+  "generated": "2026-12-19T09:41:19.093Z",
+  "checks": {
+    "empty": {
+      "placeholderVisible": true,
+      "trendPlaceholder": true,
+      "overflow1440": {
+        "sw": 1440,
+        "iw": 1440,
+        "ok": true
+      },
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "pageErrors": 0,
+      "externalRequests": [],
+      "overflow390": {
+        "sw": 390,
+        "iw": 390,
+        "ok": true
+      }
+    },
+    "mock": {
+      "cards": 2,
+      "firstVer": "v0.2.0",
+      "firstOne": "受击方向有提示，能看出是哪格在挡弹",
+      "firstBadge": "正反馈",
+      "trendHasSvg": 1,
+      "chips": 2,
+      "cmdShown": true,
+      "images": [
+        {
+          "src": "shots/03-stages-1440.png",
+          "ok": true
+        },
+        {
+          "src": "shots/04-versions-1440.png",
+          "ok": true
+        },
+        {
+          "src": "shots/01-hero-1440.png",
+          "ok": true
+        },
+        {
+          "src": "shots/02-roles-1440.png",
+          "ok": true
+        }
+      ],
+      "imagesAllLoaded": true,
+      "overflow1440": {
+        "sw": 1440,
+        "iw": 1440,
+        "ok": true
+      },
+      "overflow390": {
+        "sw": 390,
+        "iw": 390,
+        "ok": true
+      },
+      "themeToggle": {
+        "before": "dark",
+        "after": "light",
+        "ok": true
+      },
+      "footHasBacklog": true,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "pageErrors": 0,
+      "pageErrors390": 0,
+      "externalRequests": []
+    }
+  },
+  "pass": true
+}

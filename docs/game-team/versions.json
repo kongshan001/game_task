@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "loop_id": "GTL-20261219-173826",
+  "project": "godot-extraction-raid",
+  "category_label": "2D 俯视角搜打撤",
+  "updated_at": "2026-12-19T17:38:26",
+  "stop_loss": {
+    "no_improve_streak": 0,
+    "threshold": 2,
+    "status": "ok",
+    "iterate_count": 0
+  },
+  "versions": [
+    {
+      "version": "v0.0.0",
+      "kind": "baseline",
+      "date": "2026-12-19",
+      "one_line": "基线快照（init 时项目 HEAD）",
+      "perceivable_delta": false,
+      "verdict": "baseline",
+      "effective_verdict": null,
+      "experience": {
+        "total": null,
+        "dims": {},
+        "delta_vs_prev": null
+      },
+      "idea": null,
+      "perf": {
+        "fps_avg": 51.04,
+        "p95_ms": 28.46,
+        "dc_max": 230,
+        "loadavg": "{ 6.57 5.83 6.26 }"
+      },
+      "qa": null,
+      "art_review": null,
+      "media": {
+        "before": [],
+        "after": [],
+        "gif": null,
+        "mp4": null
+      },
+      "next_hypothesis": null,
+      "user_verdict": null,
+      "commit": null
+    }
+  ]
+}

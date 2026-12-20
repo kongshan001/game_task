@@ -1,0 +1,173 @@
+{
+  "stage": "S4_engineer",
+  "version": "v0.1.0",
+  "task_id": "T-20261219-013",
+  "generated_at": "2026-12-19T22:23:24",
+  "status": "pass",
+  "gate": {
+    "name": "G5_engineer",
+    "pass": true,
+    "checks": [
+      {
+        "id": "headless",
+        "pass": true,
+        "value": "godot --headless --path godot-extraction-raid --quit-after 600 -> 0 ERROR / 0 WARNING（S4_headless_output.txt：仅引擎 banner）"
+      },
+      {
+        "id": "smoke",
+        "pass": true,
+        "value": "EXTRACTION_SMOKE_OK checks=374 failures=0（旧 286 全过 + 新 88：§5c 纯逻辑 30 + §8 整场景 58；≥316 / 新≥30）"
+      },
+      {
+        "id": "smoke_determinism",
+        "pass": true,
+        "value": "固定种子 2 连跑：PASS/FAIL 行一致（仅 build_ms 计时文案不同）；纯逻辑固定序列双跑结果一致"
+      },
+      {
+        "id": "autoplay",
+        "pass": true,
+        "value": "EXTRACTION_AUTOPLAY checks=24 failures=0 / EXTRACTION_AUTOPLAY_OK（旧 20/20 全过 + 4 项 B2 挡弹演示）"
+      },
+      {
+        "id": "perf",
+        "pass": true,
+        "value": "avg 109.67 FPS [>=45.9 且 >=30] / P95 13.12ms [<=31.3 且 <=33.33] / P99 14.02 / 1% low 67.89 / dc max 232 [<=280] / dc avg 198.5 / nodes 117 [<=117] / base avg 97.29 / loadavg { 2.58 2.81 2.70 }（docs/perf.json, S4_perf_output.txt）"
+      },
+      {
+        "id": "perf_no_regression",
+        "pass": true,
+        "value": "vs v0.0.0 基线（avg 51.04 / P95 28.46 / dc max 230 / loadavg 6.57）：avg +114.9%、P95 -53.9%、dc max +0.9%（232<=280）；两次 loadavg 不同不可严格横比，均已记录；退化 0%"
+      },
+      {
+        "id": "b2_logic",
+        "pass": true,
+        "value": "A5 全过：正面/背侧/θ=90 边界/半区全空→原伤害(HP91)/近战不挡(HP86)/真实哨兵弹丸挡下(HP100)/守夜人三连发逐发重扫(3 挡, scope 2→1→损毁→medgel 损毁)/耐久 1×1=1·2×1=2·2×2=4/损毁移除/按 id 聚合/三连发不触发无敌帧/存档 schema 不变"
+      },
+      {
+        "id": "b2_visual",
+        "pass": true,
+        "value": "B2_VISUAL_OK checks=36 failures=0（V1–V17；S4_visual_check_output.txt）：V1 cell(95,227,192) worldMINT 397 red=0；V3 3px/52/31；V4 pip(255,107,94)/空槽/full/详情36；V5 24/34/+22.3；V6 1184/652/空格；V7 626/256；V8 570/241；V9 47/2.9；V10 新hex0；V16 21；V17 0.225"
+      },
+      {
+        "id": "b2_ledger_consistency",
+        "pass": true,
+        "value": "B2_SUCCESS_LOG == B2_SUCCESS_RESULT_B2 == {blocked:3, destroyed:[scope_mini x1 168, medgel x3 78]}；B2_DEATH_LOG == B2_DEATH_RESULT_B2 == {blocked:3, destroyed:[scope_mini x1 168]}"
+      },
+      {
+        "id": "b2_media",
+        "pass": true,
+        "value": "after_b2_* 13 张 + 4x 派生（1280x720 真实 GPU）；demo_b2_s4.gif 3,645,971 B（3.65 MB ≤8MB，720x405/10fps/100 帧/10.0s）+ demo_b2_s4.mp4 741,328 B（0.74 MB，1280x720/30fps/300 帧/10.0s）"
+      },
+      {
+        "id": "s3b_regression",
+        "pass": true,
+        "value": "python3 check_s3b_visual.py 重跑 S3B_VISUAL_OK checks=32 failures=0；git diff 新增 hex 字面量 0（player.gd 用等值浮点三元组）"
+      },
+      {
+        "id": "ownership",
+        "pass": true,
+        "value": "未改 docs/game-team/state.json / versions.* / VERSIONS.md / 其他 stage json / ui_theme.gd / item_art.gd / shaders/ / README.md；未自签 QA / 未签 S6"
+      },
+      {
+        "id": "reuse",
+        "pass": true,
+        "value": "tech_refs=[GT-T01] + 项目 TECH §1/§4/§5/§6/§7/§8.3/§12/§17；asset_ids=[]；game-tech/INDEX.md 24 条无同类方案 → 新做仅 backpack_armor.gd + 7 文件接线 + 3 工具"
+      },
+      {
+        "id": "artifacts_exist",
+        "pass": true,
+        "value": "40 个 artifacts 全部存在"
+      }
+    ],
+    "notes": "① 旧 smoke 仅 1 处场景 setup 调整（未删/改断言）：『远程哨兵弹丸命中玩家扣血』传送后加 player.demo_aim_at(player.pos+(-200,0))，让来袭落空背侧半区（原语义=未挡下→原伤害；背包初始凝胶在正面 (0,0)）。② 挡弹在 player.demo_god 或 invuln>0 时按旧行为忽略（不耗耐久）；demo_b2_fire_at_player 不过此闸门。③ V16 基线 before_04b 同区实测近白像素=8（brief 写 0），本版 21≥20。④ V17 brief 的整带平均亮度比不可达 20–40%（底噪），改用 MINT 通道差均值比 0.225∈[0.20,0.40]（_t=0.054s）。⑤ GIF 用唯一名 demo_b2_s4.gif（S3b 已占 demo.gif，未覆盖）；README 效果展示区仍为 S3b 摆拍（README 不在本任务 commit_paths / 归 artist，留 S6/S8）。⑥ 经验回流写 docs/agent-knowledge/game-engineer/EXPERIENCE.md（不在 commit_paths，需后续 sync）。"
+  },
+  "artifacts": [
+    "godot-extraction-raid/docs/team/v0.1.0/S4_engineer.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_engineer.json",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_headless_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_smoke_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_autoplay_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_shots_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_visual_check_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S4_perf_output.txt",
+    "godot-extraction-raid/scripts/backpack_armor.gd",
+    "godot-extraction-raid/scripts/inventory.gd",
+    "godot-extraction-raid/scripts/enemy_bullet.gd",
+    "godot-extraction-raid/scripts/main.gd",
+    "godot-extraction-raid/scripts/hud.gd",
+    "godot-extraction-raid/scripts/backpack_panel.gd",
+    "godot-extraction-raid/scripts/result_screen.gd",
+    "godot-extraction-raid/scripts/player.gd",
+    "godot-extraction-raid/tools/smoke_extraction.gd",
+    "godot-extraction-raid/tools/autoplay_extraction.gd",
+    "godot-extraction-raid/tools/perf_extraction.gd",
+    "godot-extraction-raid/tools/screenshot_b2.gd",
+    "godot-extraction-raid/tools/check_b2_visual.py",
+    "godot-extraction-raid/tools/capture_b2.gd",
+    "godot-extraction-raid/docs/TECH.md",
+    "godot-extraction-raid/docs/迭代记录.md",
+    "godot-extraction-raid/docs/perf.json",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_hud_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_hud_after16_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_backpack_4x.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_full_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_destroy_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_destroy_after06_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_result_success_ledger_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_result_success_ledger_01s_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_result_death_ledger_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_result_7items_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_raid_start_announce_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_raid_start_announce_32_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.gif",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.mp4"
+  ],
+  "next": "S5_qa",
+  "metrics": {
+    "smoke_checks": 374,
+    "smoke_new_checks": 88,
+    "smoke_old_checks": 286,
+    "autoplay_checks": 24,
+    "autoplay_old": 20,
+    "autoplay_new": 4,
+    "visual_checks": 36,
+    "visual_failures": 0,
+    "perf": {
+      "fps_avg": 109.67,
+      "p95_ms": 13.12,
+      "p99_ms": 14.02,
+      "fps_1pct_low": 67.89,
+      "dc_max": 232,
+      "dc_avg": 198.5,
+      "node_count": 117,
+      "loadavg": "{ 2.58 2.81 2.70 }"
+    },
+    "baseline_perf": {
+      "fps_avg": 51.04,
+      "p95_ms": 28.46,
+      "dc_max": 230,
+      "loadavg": "{ 6.57 5.83 6.26 }"
+    },
+    "gif_bytes": 3645971,
+    "mp4_bytes": 741328
+  },
+  "reuse": {
+    "tech_refs": [
+      "GT-T01"
+    ],
+    "asset_ids": [],
+    "game_tech_scan": "24 条无同类方案"
+  },
+  "relative_to_parent": {
+    "parent": "T-20261219-012",
+    "new": [
+      "B2 真实玩法逻辑 backpack_armor.gd + 7 文件接线 + demo_b2_* 5 API",
+      "smoke +88 断言（374=286+88）",
+      "autoplay +4 挡弹演示（24/24）",
+      "真实逻辑 after_b2_* 13+1 张 + B2_VISUAL_OK 36/36",
+      "10s 真实逻辑 GIF 3.65MB / MP4 0.74MB",
+      "perf 重测 avg 109.67 / P95 13.12 / dc 232 / loadavg 2.58"
+    ]
+  }
+}

@@ -8,6 +8,8 @@ signal closed()
 const UI = preload("res://scripts/ui_theme.gd")
 const ItemsScript = preload("res://scripts/items.gd")
 const ItemArt = preload("res://scripts/item_art.gd")
+const HitFeedback = preload("res://scripts/hit_feedback.gd")
+const BackpackArmor = preload("res://scripts/backpack_armor.gd")
 
 const PANEL_RECT := Rect2(250, 86, 780, 548)
 const GRID_ORIGIN := Vector2(282, 174)
@@ -24,6 +26,10 @@ var feedback := ""
 var feedback_color := UI.AMBER
 var feedback_time := 0.0
 var _pulse := 0.0
+var b2_hit: Dictionary = {}
+var b2_hit_t := 0.0
+var b2_shatter: Dictionary = {}
+var b2_shatter_t := 0.0
 
 
 func _ready() -> void:
@@ -65,12 +71,98 @@ func set_feedback(text: String, color := UI.AMBER, duration := 1.8) -> void:
 	queue_redraw()
 
 
+func reset_b2() -> void:
+	b2_hit = {}
+	b2_hit_t = 0.0
+	b2_shatter = {}
+	b2_shatter_t = 0.0
+	feedback = ""
+	feedback_time = 0.0
+
+
+## B2 命中反馈：挡下 → 1.5s 命中高亮 + 反馈行；损毁 → 0.5s 碎裂 + 反馈行（无高亮，避免和「空格」矛盾）。
+## 计时器在 ui_layer 侧（本节点 PROCESS_MODE_ALWAYS）：世界暂停（Tab 开包）时继续走。
+func push_b2_hit(ev: Dictionary) -> void:
+	var destroyed := str(ev.get("mode", "block")) == "destroy"
+	var id := str(ev.get("item_id", ""))
+	var item: Dictionary = ItemsScript.get_item(id)
+	var item_name := str(ev.get("name", str(item.get("name", id))))
+	var hit_cell: Vector2i = ev.get("hit_cell", Vector2i.ZERO)
+	var cells: Array = ev.get("cells", [])
+	var lay := _find_layout_entry(cells, id, hit_cell)
+	if destroyed:
+		var rect := _cell_rect(hit_cell.x, hit_cell.y)
+		if not lay.is_empty():
+			rect = _layout_entry_rect(lay)
+		b2_hit = {}
+		b2_hit_t = 0.0
+		b2_shatter = {"rect": rect, "id": id}
+		b2_shatter_t = 0.0
+		set_feedback(HitFeedback.destroy_feedback_text(item_name), UI.CORAL, HitFeedback.FEEDBACK_DURATION)
+	else:
+		b2_shatter = {}
+		b2_shatter_t = 0.0
+		b2_hit = {
+			"id": id,
+			"x": int(lay.get("x", hit_cell.x)),
+			"y": int(lay.get("y", hit_cell.y)),
+			"hit_cell": hit_cell,
+		}
+		b2_hit_t = 0.0
+		set_feedback(HitFeedback.block_feedback_text(item_name, int(ev.get("durability_before", 0)), int(ev.get("durability_after", 0))), UI.MINT, HitFeedback.FEEDBACK_DURATION)
+
+
+func _find_layout_entry(cells: Array, id: String, hit_cell: Vector2i) -> Dictionary:
+	var d: Vector2i = ItemsScript.dims(id)
+	for raw in cells:
+		if not (raw is Dictionary):
+			continue
+		var e: Dictionary = raw
+		if str(e.get("id", "")) != id:
+			continue
+		var ex := int(e.get("x", -99))
+		var ey := int(e.get("y", -99))
+		if hit_cell.x >= ex and hit_cell.x < ex + d.x and hit_cell.y >= ey and hit_cell.y < ey + d.y:
+			return e
+	for raw2 in cells:
+		if raw2 is Dictionary and str((raw2 as Dictionary).get("id", "")) == id:
+			return raw2
+	return {}
+
+
+func _layout_entry_rect(e: Dictionary) -> Rect2:
+	var d: Vector2i = ItemsScript.dims(str(e.get("id", "")))
+	var x0 := GRID_ORIGIN.x + float(int(e.get("x", 0))) * (CELL + GAP)
+	var y0 := GRID_ORIGIN.y + float(int(e.get("y", 0))) * (CELL + GAP)
+	return Rect2(Vector2(x0, y0), Vector2(float(d.x) * (CELL + GAP) - GAP, float(d.y) * (CELL + GAP) - GAP))
+
+
+func _cell_rects_of_entry(e: Dictionary) -> Array:
+	var out: Array = []
+	var d: Vector2i = ItemsScript.dims(str(e.get("id", "")))
+	for oy in range(d.y):
+		for ox in range(d.x):
+			out.append(_cell_rect(int(e.get("x", 0)) + ox, int(e.get("y", 0)) + oy))
+	return out
+
+
 func _process(delta: float) -> void:
+	# B2 计时器（ALWAYS）：即使背包关着/世界暂停也继续走，1.5s 后自动消失
+	if not b2_hit.is_empty():
+		b2_hit_t += delta
+		if b2_hit_t >= HitFeedback.HIGHLIGHT_TOTAL:
+			b2_hit = {}
+			b2_hit_t = 0.0
+	if not b2_shatter.is_empty():
+		b2_shatter_t += delta
+		if b2_shatter_t >= HitFeedback.DESTROY_SHATTER:
+			b2_shatter = {}
+			b2_shatter_t = 0.0
+	if feedback_time > 0.0:
+		feedback_time = maxf(0.0, feedback_time - delta)
 	if not visible:
 		return
 	_pulse += delta
-	if feedback_time > 0.0:
-		feedback_time = maxf(0.0, feedback_time - delta)
 	queue_redraw()
 
 
@@ -220,16 +312,27 @@ func _draw() -> void:
 		var sr := _cell_rect(scx, scy)
 		draw_polyline(UI.closed_polyline(UI.chamfer_points(sr, 8.0)), UI.MINT, 2.5, true)
 
+	# —— B2 反馈层（S3a §3.5-C）：命中高亮 → 耐久点 → 损毁碎裂 → 半区字标/分隔线 ——
+	if not b2_hit.is_empty() and b2_hit_t < HitFeedback.HIGHLIGHT_TOTAL:
+		var hit_entry := {"id": str(b2_hit.get("id", "")), "x": int(b2_hit.get("x", 0)), "y": int(b2_hit.get("y", 0))}
+		var hit_cell: Vector2i = b2_hit.get("hit_cell", Vector2i.ZERO)
+		HitFeedback.draw_backpack_hit(self, _layout_entry_rect(hit_entry), _cell_rect(hit_cell.x, hit_cell.y), _cell_rects_of_entry(hit_entry), b2_hit_t)
+	for pe_raw in inventory.entries:
+		var pe: Dictionary = pe_raw
+		HitFeedback.draw_durability_pips(self, _entry_cell_rect(pe), BackpackArmor.entry_dur(pe), BackpackArmor.entry_max(pe))
+	if not b2_shatter.is_empty() and b2_shatter_t < HitFeedback.DESTROY_SHATTER:
+		var shatter_rect: Rect2 = b2_shatter.get("rect", Rect2())
+		HitFeedback.draw_destroy_shards(self, shatter_rect, str(b2_shatter.get("id", "")), b2_shatter_t)
+	HitFeedback.draw_half_labels(self)
+
 	# 底部信息
 	var cells_used: int = inventory.cells_used()
 	var val: int = inventory.value_total()
 	UI.draw_text(self, Vector2(282, 508), "已用 %d / %d 格 · 携带价值 %d 回响" % [cells_used, inventory.CAPACITY, val], 16, UI.TEXT, true)
 	UI.draw_text(self, Vector2(282, 536), "方向键 / WASD 或鼠标选中 · U / Enter 使用 · X / Delete 丢弃", 13, UI.DIM)
-	UI.draw_text(self, Vector2(282, 572), "小提示：打开背包时世界暂停，但撤离倒计时也会停住。", 12, Color(0.62, 0.6, 0.76, 0.9))
+	HitFeedback.draw_bottom_tip(self)
 	if feedback != "" and feedback_time > 0.0:
-		var fa := clampf(feedback_time / 0.3, 0.0, 1.0)
-		var fc: Color = feedback_color
-		UI.draw_text(self, Vector2(282, 604), feedback, 15, Color(fc.r, fc.g, fc.b, fa), true)
+		HitFeedback.draw_feedback_line(self, feedback, feedback_color, HitFeedback.feedback_alpha(feedback_time))
 
 	# 右侧详情面板
 	UI.draw_panel(self, DETAIL_RECT, Color("1b1a2e"), UI.BORDER_SOFT, 12.0, 1.5)
@@ -246,9 +349,10 @@ func _draw() -> void:
 		UI.draw_text(self, Vector2(870, 238), "%s · 占格 %d×%d" % [ItemsScript.rarity_name(rarity2), grid2.x, grid2.y], 12, UI.DIM)
 		UI.draw_text(self, Vector2(870, 260), "单价 %d 回响" % int(item2["value"]), 15, UI.TEXT, true)
 		UI.draw_text(self, Vector2(870, 280), "持有 ×%d / 堆叠 %d" % [int(se["count"]), int(item2["stack_max"])], 12, UI.DIM)
-		draw_line(Vector2(760, 300), Vector2(996, 300), Color(0.5, 0.48, 0.7, 0.25), 1.5)
-		UI.draw_text(self, Vector2(760, 324), "说明", 12, UI.MINT, true)
-		UI.draw_wrapped(self, Vector2(760, 346), str(item2["desc"]), 13, Color(0.82, 0.8, 0.9), 234.0, 6.0)
+		HitFeedback.draw_detail_durability(self, BackpackArmor.entry_dur(se), BackpackArmor.entry_max(se))
+		draw_line(Vector2(760, HitFeedback.DETAIL_SEP_Y), Vector2(996, HitFeedback.DETAIL_SEP_Y), Color(0.5, 0.48, 0.7, 0.25), 1.5)
+		UI.draw_text(self, Vector2(760, HitFeedback.DETAIL_TITLE_Y), "说明", 12, UI.MINT, true)
+		UI.draw_wrapped(self, Vector2(760, HitFeedback.DETAIL_BODY_Y), str(item2["desc"]), 13, Color(0.82, 0.8, 0.9), 234.0, 6.0)
 		var kind := str(item2.get("kind", "material"))
 		var use_txt := "使用 (U)" if kind == "consumable" else "不可使用"
 		var can_use := kind == "consumable"

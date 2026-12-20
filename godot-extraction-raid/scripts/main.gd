@@ -21,10 +21,13 @@ const CrosshairScript = preload("res://scripts/crosshair.gd")
 const ItemsScript = preload("res://scripts/items.gd")
 const SdfFieldScript = preload("res://scripts/sdf_field.gd")
 const UI = preload("res://scripts/ui_theme.gd")
+const BackpackArmor = preload("res://scripts/backpack_armor.gd")
+const HitFeedback = preload("res://scripts/hit_feedback.gd")
 
 const SEARCH_DISTANCE := 68.0
 const PICKUP_RADIUS := 30.0
 const VIEW_SIZE := Vector2(1280.0, 720.0)
+const RAID_START_ANNOUNCE_TEXT := "行动开始 · 搜刮补给箱，或撑到 01:30 激活撤离点"
 
 var state
 var mode := "boot"
@@ -77,6 +80,11 @@ var demo_god := false
 var rules_frozen := false
 var demo_manual_interaction := false
 var nearest_chest = null
+var b2_blocked := 0
+var b2_destroyed: Array = []
+var b2_last_hit: Dictionary = {}
+var _start_announce_pending := false
+var _start_announce_t := 0.0
 
 var _shake := 0.0
 var _cull_accum := 0.0
@@ -353,6 +361,11 @@ func start_raid() -> void:
 	demo_manual_interaction = false
 	chests_opened = 0
 	kills = 0
+	b2_blocked = 0
+	b2_destroyed = []
+	b2_last_hit = {}
+	_start_announce_pending = false
+	_start_announce_t = 0.0
 	nearest_chest = null
 	_shake = 0.0
 	_cull_accum = 0.0
@@ -444,6 +457,9 @@ func start_raid() -> void:
 	hud.zone_name = ""
 	hud.hurt_flash = 0.0
 	hud.announce_time = 0.0
+	hud.b2_toast_ev = {}
+	hud.b2_toast_t = 0.0
+	hud.b2_combo = 0
 	hud.set_prompt("", -1.0, "")
 	hud.flash_on = true
 	hud.stealth_exposure = 0.0
@@ -452,6 +468,7 @@ func start_raid() -> void:
 	hud.lighting_mode = lighting_mode
 	hud.visible = true
 	backpack.configure(inventory)
+	backpack.reset_b2()
 	backpack.visible = false
 	crosshair.override_pos = Vector2(-1, -1)
 	crosshair.spread = 0.0
@@ -460,7 +477,10 @@ func start_raid() -> void:
 	_apply_lighting_mode()
 	_update_camera(0.0)
 	_update_lighting()
-	hud.announce("行动开始 · 搜刮补给箱，或撑到 01:30 激活撤离点", UI.MINT, 3.2)
+	# 首局文案（S3a §3.5-E）：0.0s B2 文案 3.2s → 3.2s 原行动文案 3.2s（见 _b2_process_ui）
+	hud.announce(HitFeedback.FIRST_RAID_ANNOUNCE_TEXT, UI.MINT, HitFeedback.FIRST_RAID_ANNOUNCE_DURATION)
+	_start_announce_pending = true
+	_start_announce_t = 0.0
 
 
 func _clear_world() -> void:
@@ -621,6 +641,18 @@ func _on_backpack_drop(entry_index: int) -> void:
 func _process(delta: float) -> void:
 	if mode == "raid" and raid_active and not get_tree().paused:
 		_raid_tick(delta)
+	if mode == "raid" and raid_active:
+		_b2_process_ui(delta)
+
+
+func _b2_process_ui(delta: float) -> void:
+	# 首局两段文案（main 为 PROCESS_MODE_ALWAYS，暂停时也照常走）
+	if _start_announce_pending:
+		_start_announce_t += delta
+		if _start_announce_t >= HitFeedback.FIRST_RAID_ANNOUNCE_DURATION:
+			_start_announce_pending = false
+			if hud != null:
+				hud.announce(RAID_START_ANNOUNCE_TEXT, UI.MINT, HitFeedback.RAID_START_ANNOUNCE_DURATION)
 
 
 func _raid_tick(delta: float) -> void:
@@ -846,6 +878,7 @@ func _finish_run(success: bool, reason: String) -> void:
 	if not raid_active:
 		return
 	raid_active = false
+	_start_announce_pending = false
 	if get_tree().paused:
 		get_tree().paused = false
 	backpack.visible = false
@@ -865,6 +898,7 @@ func _finish_run(success: bool, reason: String) -> void:
 		"credits_after": state.credits,
 		"stash_used": state.warehouse.size(),
 		"stash_cap": state.stash_capacity(),
+		"b2": {"blocked": b2_blocked, "destroyed": b2_destroyed.duplicate(true)},
 	}
 	_last_result = run_info
 	if world != null and is_instance_valid(world):
@@ -931,15 +965,92 @@ func _on_enemy_shoot(from: Vector2, dir: Vector2, dmg: float, speed: float) -> v
 	b.setup(from, dir, dmg, speed, player)
 	world.add_child(b)
 	bullets.append(b)
-	b.hit_player.connect(_on_bullet_hit_player)
+	b.hit_player.connect(_on_bullet_hit_player.bind(b))
 	b.hit_wall.connect(_on_bullet_hit_wall)
 	if fx != null:
 		fx.spawn_sparks(from, dir, Color("ff9a4d"), 3, 130.0)
 
 
-func _on_bullet_hit_player(dmg: float) -> void:
-	if player != null:
+func _on_bullet_hit_player(dmg: float, bullet = null) -> void:
+	if player == null or not is_instance_valid(player) or player.dead:
+		return
+	if player.demo_god or player.invuln > 0.0:
+		# 原行为：演示无敌 / 受击无敌帧内（含冲刺无敌）弹丸不产生效果，也不消耗物品耐久
+		return
+	var from_dir: Vector2 = -player.aim_dir
+	if bullet != null and is_instance_valid(bullet):
+		var origin: Vector2 = bullet.origin
+		var d: Vector2 = origin - player.global_position
+		if d.length_squared() > 0.01:
+			from_dir = d.normalized()
+		elif bullet.vel.length_squared() > 0.01:
+			from_dir = -bullet.vel.normalized()
+	var res: Dictionary = _b2_resolve_hit(from_dir, dmg)
+	if not bool(res.get("blocked", false)):
 		player.take_damage(dmg, Vector2.ZERO, player.global_position)
+
+
+## B2 核心：弹丸命中玩家 → 半区扫描 → 挡弹/损毁（或未挡下）。不触碰 hurt_flash / 震屏 / 无敌帧。
+func _b2_resolve_hit(from_dir: Vector2, _damage: float) -> Dictionary:
+	if player == null or inventory == null:
+		var empty := {"blocked": false, "half": "front", "cell": Vector2i(-1, -1), "item_id": "",
+			"durability_before": 0, "durability_after": 0, "destroyed": false,
+			"destroyed_entry": {}, "cells": []}
+		b2_last_hit = empty.duplicate(true)
+		return empty
+	var res: Dictionary = BackpackArmor.apply_hit(inventory, from_dir, player.aim_dir)
+	if bool(res.get("blocked", false)):
+		b2_blocked += 1
+		var id := str(res.get("item_id", ""))
+		var destroyed := bool(res.get("destroyed", false))
+		if destroyed:
+			var de: Dictionary = res.get("destroyed_entry", {})
+			var merged := false
+			for d in b2_destroyed:
+				if str(d.get("id", "")) == str(de.get("id", "")):
+					d["count"] = int(d["count"]) + int(de.get("count", 0))
+					d["value"] = int(d["value"]) + int(de.get("value", 0))
+					merged = true
+					break
+			if not merged:
+				b2_destroyed.append(de.duplicate(true))
+		var item: Dictionary = ItemsScript.get_item(id)
+		var ev := {
+			"mode": "destroy" if destroyed else "block",
+			"item_id": id,
+			"name": str(item.get("name", id)),
+			"durability_before": int(res.get("durability_before", 0)),
+			"durability_after": int(res.get("durability_after", 0)),
+			"hit_cell": res.get("cell", Vector2i(-1, -1)),
+			"cells": res.get("cells", []),
+		}
+		if hud != null:
+			hud.push_b2_toast(ev)
+		if backpack != null:
+			backpack.push_b2_hit(ev)
+		if fx != null:
+			HitFeedback.apply_world_hit(fx, player.global_position, from_dir.angle(), destroyed)
+		player.pack_flash = 1.0
+		b2_last_hit = {
+			"blocked": true,
+			"half": str(res.get("half", "front")),
+			"cell": res.get("cell", Vector2i(-1, -1)),
+			"item_id": id,
+			"durability_before": int(res.get("durability_before", 0)),
+			"durability_after": int(res.get("durability_after", 0)),
+			"destroyed": destroyed,
+		}
+	else:
+		b2_last_hit = {
+			"blocked": false,
+			"half": str(res.get("half", "front")),
+			"cell": Vector2i(-1, -1),
+			"item_id": "",
+			"durability_before": 0,
+			"durability_after": 0,
+			"destroyed": false,
+		}
+	return res
 
 
 func _on_bullet_hit_wall(pos: Vector2) -> void:
@@ -1330,3 +1441,61 @@ func demo_get_stealth() -> Dictionary:
 		"lighting_mode": lighting_mode,
 		"debug_mode": debug_mode,
 	}
+
+
+# —— B2「背包即护甲」验收 API（S3a §6 合同名）——
+
+## 直接摆好背包布局（[{id, count, x, y, dur?}]）；耐久缺省 = max(1, 占格数)。
+func demo_b2_set_layout(items: Array) -> Dictionary:
+	if inventory == null:
+		return {"ok": false, "count": 0}
+	inventory.entries.clear()
+	for raw in items:
+		if not (raw is Dictionary):
+			continue
+		var e: Dictionary = raw
+		var id := str(e.get("id", ""))
+		if not ItemsScript.has_item(id):
+			continue
+		var dmax: int = BackpackArmor.durability_max(id)
+		var dur: int = clampi(int(e.get("dur", dmax)), 1, dmax)
+		inventory.entries.append({
+			"id": id, "count": maxi(1, int(e.get("count", 1))),
+			"x": int(e.get("x", 0)), "y": int(e.get("y", 0)),
+			"dur": dur, "dur_max": dmax,
+		})
+	if backpack != null:
+		backpack.refresh()
+	return {"ok": true, "count": inventory.entries.size()}
+
+
+## 当前背包布局快照（含 dur/dur_max）：[{id, count, x, y, dur, dur_max}]。
+func demo_b2_get_layout() -> Array:
+	return BackpackArmor.snapshot_layout(inventory)
+
+
+## 模拟一发「已命中玩家」的弹丸：from_dir = (来源位置 − 玩家位置).normalized()。
+## 挡下 → 不扣 HP；未挡下 → 走原 player.take_damage（受无敌/演示无敌约束）。
+## 返回 {blocked, half, cell, item_id, durability_before, durability_after, destroyed, ...}。
+func demo_b2_fire_at_player(from_dir: Vector2, damage: float) -> Dictionary:
+	if player == null or inventory == null:
+		return {"blocked": false, "half": "front", "cell": Vector2i(-1, -1), "item_id": "",
+			"durability_before": 0, "durability_after": 0, "destroyed": false}
+	var res: Dictionary = _b2_resolve_hit(from_dir, damage)
+	if not bool(res.get("blocked", false)):
+		player.take_damage(damage, Vector2.ZERO, player.global_position)
+	return res
+
+
+## 最近一次命中结果 + 当前 hud.hurt_flash（挡弹应为 0）。
+func demo_b2_get_last_hit() -> Dictionary:
+	if b2_last_hit.is_empty():
+		return {}
+	var out: Dictionary = b2_last_hit.duplicate(true)
+	out["hurt_flash"] = float(hud.hurt_flash) if hud != null else 0.0
+	return out
+
+
+## 本局挡弹账本：{blocked: int, destroyed: [{id, count, value}]}（dest 按 id 聚合，value=整条总价值）。
+func demo_b2_get_block_log() -> Dictionary:
+	return {"blocked": b2_blocked, "destroyed": b2_destroyed.duplicate(true)}

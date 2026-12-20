@@ -10,6 +10,9 @@ const ChestScript = preload("res://scripts/loot_chest.gd")
 const ItemsScript = preload("res://scripts/items.gd")
 const MapScript = preload("res://scripts/station_map.gd")
 const SdfFieldScript = preload("res://scripts/sdf_field.gd")
+const BackpackArmorScript = preload("res://scripts/backpack_armor.gd")
+const HitFeedbackScript = preload("res://scripts/hit_feedback.gd")
+const UIT = preload("res://scripts/ui_theme.gd")
 
 const TEST_SAVE := "user://afterwave_smoke_save.json"
 const TEST_SAVE_BAD := "user://afterwave_smoke_bad.json"
@@ -36,6 +39,8 @@ func _run() -> void:
 	_test_state()
 	print("— 5b. SDF 距离场 / 软阴影参数（纯逻辑） —")
 	_test_stealth_logic()
+	print("— 5c. B2 背包即护甲（纯逻辑） —")
+	_test_b2_logic()
 	print("— 6. 整场景：地图 / 输入 / 战斗 / AI / 背包 / 撤离 / 结算 —")
 	await _test_scene()
 	_cleanup()
@@ -617,6 +622,9 @@ func _test_scene() -> void:
 	gunner2.state = "PATROL"
 	gunner2.attack_cd = 0.0
 	main.demo_teleport(Vector2(1470, 1240))
+	# B2：背包里还有初始急救凝胶（位于 (0,0) 正面半区）。让玩家背对射手（aim 向左），
+	# 使来袭方向落在背侧半区（行 2–3 全空 → 未挡下 → 原伤害），保持本项「弹丸命中扣血」的语义。
+	player.demo_aim_at(player.global_position + Vector2(-200, 0))
 	player.hp = 100.0
 	player.invuln = 0.0
 	player.demo_god = false
@@ -858,6 +866,7 @@ func _test_scene() -> void:
 	_check(main.demo_get_inventory().count_of("medgel") == 2, "升级后再次部署携带 2 支凝胶")
 	_check(absf(main.demo_get_player().damage - 20.0) < 0.01, "升级后武器伤害 20")
 	await _test_stealth_scene(main)
+	await _test_b2_scene(main)
 	# 清理
 	main.demo_set_manual_interaction(true)
 	main.free()
@@ -1047,6 +1056,352 @@ func _test_stealth_scene(main) -> void:
 
 func checksum_map_solid() -> bool:
 	return MapScript.STRUCT_WALLS.size() == 33 and MapScript.COVERS.size() == 20
+
+
+# ────────────────────────── 5c. B2 背包即护甲（纯逻辑） ──────────────────────────
+
+func _l1_layout() -> Array:
+	return [
+		{"id": "scope_mini", "count": 1, "x": 0, "y": 0},
+		{"id": "medgel", "count": 3, "x": 2, "y": 0},
+		{"id": "signal_core", "count": 2, "x": 4, "y": 0},
+		{"id": "tape_reel", "count": 2, "x": 0, "y": 2},
+		{"id": "master_plate", "count": 1, "x": 2, "y": 2},
+	]
+
+
+func _layout_inv(items: Array, inv):
+	inv.clear()
+	for raw in items:
+		var e: Dictionary = raw
+		var id := str(e["id"])
+		var dmax: int = BackpackArmorScript.durability_max(id)
+		inv.entries.append({"id": id, "count": int(e["count"]), "x": int(e["x"]), "y": int(e["y"]), "dur": dmax, "dur_max": dmax})
+	return inv
+
+
+func _layout_dur(lay: Array, id: String) -> String:
+	for raw in lay:
+		var e: Dictionary = raw
+		if str(e.get("id", "")) == id:
+			return "%d/%d" % [int(e.get("dur", -1)), int(e.get("dur_max", -1))]
+	return ""
+
+
+func _layout_has(lay: Array, id: String) -> bool:
+	for raw in lay:
+		if raw is Dictionary and str((raw as Dictionary).get("id", "")) == id:
+			return true
+	return false
+
+
+func _destroyed_value(destroyed: Array) -> int:
+	var total := 0
+	for raw in destroyed:
+		if raw is Dictionary:
+			total += int((raw as Dictionary).get("value", 0))
+	return total
+
+
+func _test_b2_logic() -> void:
+	_check(BackpackArmorScript.durability_max("medgel") == 1, "B2 耐久公式：1×1 = 1")
+	_check(BackpackArmorScript.durability_max("scope_mini") == 2, "B2 耐久公式：2×1 = 2")
+	_check(BackpackArmorScript.durability_max("master_plate") == 4, "B2 耐久公式：2×2 = 4")
+	var inv0 = InventoryScript.new()
+	inv0.add_item("scope_mini", 1)
+	inv0.add_item("master_plate", 1)
+	_check(int(inv0.entries[0].get("dur", -1)) == 2 and int(inv0.entries[0].get("dur_max", -1)) == 2, "B2 入包即带耐久 dur=dur_max=2（2×1）")
+	_check(int(inv0.entries[1].get("dur", -1)) == 4 and int(inv0.entries[1].get("dur_max", -1)) == 4, "B2 入包即带耐久 dur=dur_max=4（2×2）")
+	_check(inv0.snapshot().size() == 2 and not (inv0.snapshot()[0] as Dictionary).has("dur"), "B2 snapshot() 形状不变（不含单局耐久）")
+	_check(BackpackArmorScript.half_for(Vector2(1, 0), Vector2(1, 0)) == "front", "B2 半区：θ=0° → 正面")
+	_check(BackpackArmorScript.half_for(Vector2(-1, 0), Vector2(1, 0)) == "back", "B2 半区：θ=180° → 背侧")
+	_check(BackpackArmorScript.half_for(Vector2(0, 1), Vector2(1, 0)) == "front", "B2 半区：θ=90° 边界 → 正面")
+	_check(BackpackArmorScript.half_for(Vector2(-0.01, 1), Vector2(1, 0)) == "back", "B2 半区：θ>90° → 背侧")
+	var inv = _layout_inv(_l1_layout(), InventoryScript.new())
+	var f_scan: Dictionary = BackpackArmorScript.scan(inv, "front")
+	_check(bool(f_scan["found"]) and f_scan["cell"] == Vector2i(0, 0) and str(inv.entries[int(f_scan["index"])]["id"]) == "scope_mini", "B2 正面扫描顺序：行 0→1 / 列 0→5 首个占用格 (0,0)=scope_mini")
+	var b_scan: Dictionary = BackpackArmorScript.scan(inv, "back")
+	_check(bool(b_scan["found"]) and b_scan["cell"] == Vector2i(2, 3) and str(inv.entries[int(b_scan["index"])]["id"]) == "master_plate", "B2 背侧扫描顺序：行 3→2 首个占用格 (2,3)=master_plate")
+	var h1: Dictionary = BackpackArmorScript.apply_hit(inv, Vector2(1, 0), Vector2(1, 0))
+	_check(bool(h1["blocked"]) and str(h1["item_id"]) == "scope_mini" and h1["cell"] == Vector2i(0, 0), "B2 正面第 1 发：scope_mini 在 (0,0) 挡下")
+	_check(int(h1["durability_before"]) == 2 and int(h1["durability_after"]) == 1 and not bool(h1["destroyed"]), "B2 第 1 发耐久 2→1 不损毁")
+	_check(inv.count_of("scope_mini") == 1 and int(inv.entries[0].get("dur", -1)) == 1, "B2 第 1 发后 scope_mini 仍在包内且 dur=1")
+	var h2: Dictionary = BackpackArmorScript.apply_hit(inv, Vector2(1, 0), Vector2(1, 0))
+	_check(bool(h2["blocked"]) and bool(h2["destroyed"]) and int(h2["durability_after"]) == 0, "B2 正面第 2 发：scope_mini 耐久 1→0 损毁")
+	_check(inv.count_of("scope_mini") == 0 and inv.entry_index_at_cell(0, 0) == -1, "B2 损毁后从背包移除（占格立即变空）")
+	var de2: Dictionary = h2["destroyed_entry"]
+	_check(de2["id"] == "scope_mini" and int(de2["count"]) == 1 and int(de2["value"]) == 168, "B2 损毁记录 scope_mini ×1（168 回响）")
+	var h3: Dictionary = BackpackArmorScript.apply_hit(inv, Vector2(1, 0), Vector2(1, 0))
+	_check(bool(h3["blocked"]) and str(h3["item_id"]) == "medgel" and h3["cell"] == Vector2i(2, 0), "B2 正面第 3 发逐发重扫 → (2,0) medgel")
+	_check(bool(h3["destroyed"]) and int(h3["destroyed_entry"]["count"]) == 3 and int(h3["destroyed_entry"]["value"]) == 78, "B2 堆叠 ×3 整条损毁：medgel ×3（78 回响）")
+	var h4: Dictionary = BackpackArmorScript.apply_hit(inv, Vector2(1, 0), Vector2(1, 0))
+	_check(bool(h4["blocked"]) and str(h4["item_id"]) == "signal_core" and h4["cell"] == Vector2i(4, 0), "B2 正面第 4 发：signal_core (4,0)")
+	_check(bool(h4["destroyed"]) and int(h4["destroyed_entry"]["value"]) == 464, "B2 signal_core ×2 损毁记 464 回响")
+	var h5: Dictionary = BackpackArmorScript.apply_hit(inv, Vector2(1, 0), Vector2(1, 0))
+	_check(not bool(h5["blocked"]) and not bool(h5["destroyed"]) and str(h5["item_id"]) == "", "B2 半区全空 → 未挡下（调用方走原伤害）")
+	var inv2 = _layout_inv(_l1_layout(), InventoryScript.new())
+	var b1: Dictionary = BackpackArmorScript.apply_hit(inv2, Vector2(-1, 0), Vector2(1, 0))
+	_check(bool(b1["blocked"]) and str(b1["item_id"]) == "master_plate" and b1["cell"] == Vector2i(2, 3) and int(b1["durability_before"]) == 4 and int(b1["durability_after"]) == 3, "B2 背侧第 1 发：(2,3) master_plate 4→3")
+	for _i in range(3):
+		BackpackArmorScript.apply_hit(inv2, Vector2(-1, 0), Vector2(1, 0))
+	_check(inv2.count_of("master_plate") == 0, "B2 背侧第 4 发打碎 master_plate（4 耐久耗尽移除）")
+	var b5: Dictionary = BackpackArmorScript.apply_hit(inv2, Vector2(-1, 0), Vector2(1, 0))
+	_check(bool(b5["blocked"]) and str(b5["item_id"]) == "tape_reel" and b5["cell"] == Vector2i(0, 2), "B2 背侧第 5 发：重扫到 (0,2) tape_reel")
+	var b6: Dictionary = BackpackArmorScript.apply_hit(inv2, Vector2(-1, 0), Vector2(1, 0))
+	_check(not bool(b6["blocked"]), "B2 背侧全空 → 未挡下")
+	var inv_a = _layout_inv(_l1_layout(), InventoryScript.new())
+	var inv_b = _layout_inv(_l1_layout(), InventoryScript.new())
+	var log_a: Array = []
+	var log_b: Array = []
+	for _i in range(6):
+		log_a.append(str(BackpackArmorScript.apply_hit(inv_a, Vector2(1, 0), Vector2(1, 0))))
+		log_b.append(str(BackpackArmorScript.apply_hit(inv_b, Vector2(1, 0), Vector2(1, 0))))
+	_check(str(log_a) == str(log_b) and str(inv_a.entries) == str(inv_b.entries), "B2 固定序列可复现（两次结果一致）")
+	var inv3 = InventoryScript.new()
+	inv3.add_item("medgel", 1)
+	var back_empty: Dictionary = BackpackArmorScript.apply_hit(inv3, Vector2(-1, 0), Vector2(1, 0))
+	_check(not bool(back_empty["blocked"]), "B2 背侧半区空（只有正面物品）→ 不算挡下")
+	var front_hit: Dictionary = BackpackArmorScript.apply_hit(inv3, Vector2(1, 0), Vector2(1, 0))
+	_check(bool(front_hit["blocked"]) and str(front_hit["item_id"]) == "medgel", "B2 同一物品在正面半区可挡下")
+
+
+# ────────────────────────── 8. B2 背包即护甲（整场景） ──────────────────────────
+
+func _test_b2_scene(main) -> void:
+	print("— 8. B2 背包即护甲（整场景：挡弹 / 损毁 / 反馈 / 账本） —")
+	main.demo_start_raid()
+	await process_frame
+	await _await_physics(2)
+	main.demo_set_manual_interaction(true)
+	main.demo_freeze_rules(true)
+	main.demo_set_god(true)
+	var player = main.demo_get_player()
+	var inv = main.demo_get_inventory()
+	var pack = main.demo_get_backpack()
+	var enemies: Array = main.demo_get_enemies()
+	for en in enemies:
+		if is_instance_valid(en):
+			en.set_physics_process(false)
+	player.demo_move_to(Vector2(1000, 800))
+	player.demo_aim_at(Vector2(1300, 800))
+	player.hp = 100.0
+	player.invuln = 0.0
+	await _await_physics(2)
+
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == 0 and main.demo_b2_get_block_log()["destroyed"].is_empty() and main.demo_b2_get_last_hit().is_empty(), "B2 新一局挡弹账本清零")
+	_check(main.hud.announce_text == HitFeedbackScript.FIRST_RAID_ANNOUNCE_TEXT, "B2 开局 0.0s 播 B2 首局文案")
+
+	var set_res: Dictionary = main.demo_b2_set_layout(_l1_layout())
+	var lay: Array = main.demo_b2_get_layout()
+	_check(bool(set_res.get("ok", false)) and lay.size() == 5, "B2 demo_b2_set_layout 摆好 L1 布局（5 条）")
+	_check(_layout_dur(lay, "scope_mini") == "2/2" and _layout_dur(lay, "master_plate") == "4/4" and _layout_dur(lay, "medgel") == "1/1", "B2 L1 布局耐久 = max(1,占格数)（2 / 4 / 1）")
+
+	var hit1: Dictionary = main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	_check(bool(hit1["blocked"]) and str(hit1["item_id"]) == "scope_mini" and hit1["cell"] == Vector2i(0, 0) and int(hit1["durability_after"]) == 1, "B2 正面第 1 发：scope_mini (0,0) 挡下，耐久 2→1")
+	_check(player.hp == 100.0, "B2 挡弹 HP 不变（100）")
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == 1, "B2 挡弹计数 blocked=1")
+	var lh1: Dictionary = main.demo_b2_get_last_hit()
+	_check(bool(lh1.get("blocked", false)) and str(lh1.get("item_id", "")) == "scope_mini" and float(lh1.get("hurt_flash", 1.0)) == 0.0, "B2 last_hit：blocked / item_id / hurt_flash=0")
+	_check(main.hud.hurt_flash == 0.0, "B2 挡弹不触发 HUD 受伤红边（hurt_flash=0）")
+	_check(player.pack_flash > 0.0, "B2 挡弹触发玩家背包闪白 pack_flash>0")
+	_check(not main.hud.b2_toast_ev.is_empty() and str(main.hud.b2_toast_ev.get("mode", "")) == "block" and int(main.hud.b2_toast_ev.get("combo", 0)) == 1 and main.hud.b2_toast_ev.get("hit_cell", Vector2i(-1, -1)) == Vector2i(0, 0), "B2 HUD toast：block 事件 / 命中格 (0,0) / 连挡 ×1")
+	_check(main.hud.b2_toast_t < 0.2, "B2 toast 计时从 0 起（1.5s 窗口）")
+	_check(not pack.b2_hit.is_empty() and pack.b2_hit_t < 0.2 and pack.b2_hit.get("hit_cell", Vector2i(-1, -1)) == Vector2i(0, 0), "B2 背包命中高亮激活（hit_cell=(0,0)）")
+	_check(main.fx.floats.size() >= 1 and main.fx.arcs.size() >= 1, "B2 世界层：『挡下』浮字 + 弧已生成")
+	_check(main.fx.rings.is_empty(), "B2 未损毁时不生成损毁环")
+
+	var hit2: Dictionary = main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	_check(bool(hit2["blocked"]) and bool(hit2["destroyed"]) and int(hit2["durability_after"]) == 0, "B2 正面第 2 发：scope_mini 耐久 1→0 损毁")
+	_check(player.hp == 100.0 and main.hud.hurt_flash == 0.0, "B2 损毁那一发仍不扣 HP / 不红边")
+	_check(str(main.hud.b2_toast_ev.get("mode", "")) == "destroy" and int(main.hud.b2_toast_ev.get("combo", 0)) == 2, "B2 损毁态 toast 覆盖 + 连挡 ×2（同 1.5s 窗口）")
+	_check(inv.count_of("scope_mini") == 0 and not _layout_has(main.demo_b2_get_layout(), "scope_mini"), "B2 损毁后背包/布局不含 scope_mini")
+	var log2: Dictionary = main.demo_b2_get_block_log()
+	_check(int(log2["blocked"]) == 2 and log2["destroyed"].size() == 1 and log2["destroyed"][0]["id"] == "scope_mini" and int(log2["destroyed"][0]["value"]) == 168, "B2 账本：blocked=2 / destroyed=[scope_mini ×1 168]")
+	_check(pack.b2_hit.is_empty() and not pack.b2_shatter.is_empty() and pack.b2_shatter_t < 0.2, "B2 背包：损毁切到碎裂态（无命中高亮）")
+	_check(pack.feedback.find("损毁") >= 0 and pack.feedback_color == UIT.CORAL, "B2 背包反馈行：『便携示波器 损毁！』CORAL")
+	_check(main.fx.rings.size() >= 1, "B2 损毁生成 CORAL 环")
+
+	var hit3: Dictionary = main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	_check(bool(hit3["blocked"]) and str(hit3["item_id"]) == "medgel" and bool(hit3["destroyed"]) and inv.count_of("medgel") == 0, "B2 第 3 发逐发重扫 → medgel 整叠损毁")
+	var log3: Dictionary = main.demo_b2_get_block_log()
+	_check(log3["destroyed"].size() == 2 and int(log3["destroyed"][1]["count"]) == 3 and int(log3["destroyed"][1]["value"]) == 78, "B2 损毁按 id 聚合：追加 medgel ×3（78）")
+
+	var hit4: Dictionary = main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	_check(bool(hit4["blocked"]) and str(hit4["item_id"]) == "signal_core" and bool(hit4["destroyed"]), "B2 第 4 发：signal_core 损毁")
+	main.demo_set_god(false)
+	player.hp = 100.0
+	player.invuln = 0.0
+	var hit5: Dictionary = main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	_check(not bool(hit5["blocked"]) and str(hit5["item_id"]) == "", "B2 正面行 0–1 全空 → 第 5 发未挡下")
+	_check(absf(player.hp - 91.0) < 0.01 and main.hud.hurt_flash > 0.0, "B2 未挡下 → 原伤害 9 与受伤红边")
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == 4, "B2 未挡下不计入 blocked（仍 4）")
+	main.demo_set_god(true)
+	player.hp = 100.0
+	player.invuln = 0.0
+	main.hud.hurt_flash = 0.0
+
+	main.demo_b2_set_layout(_l1_layout())
+	var bhit1: Dictionary = main.demo_b2_fire_at_player(Vector2(-1, 0), 9.0)
+	_check(bool(bhit1["blocked"]) and str(bhit1["item_id"]) == "master_plate" and bhit1["cell"] == Vector2i(2, 3) and int(bhit1["durability_before"]) == 4 and int(bhit1["durability_after"]) == 3, "B2 背侧第 1 发：master_plate (2,3) 4→3")
+	_check(player.hp == 100.0, "B2 背侧挡弹 HP 不变")
+	var p90: Dictionary = main.demo_b2_fire_at_player(Vector2(0, 1), 9.0)
+	_check(bool(p90["blocked"]) and str(p90["item_id"]) == "scope_mini" and p90["cell"] == Vector2i(0, 0), "B2 θ=90° 边界归正面 → scope_mini (0,0)")
+
+	# 暂停语义（R6）：开背包（世界暂停）后 toast / 高亮计时仍在 ALWAYS 侧继续走
+	var t_before: float = main.hud.b2_toast_t
+	var hit_t_before: float = pack.b2_hit_t
+	main.demo_open_backpack()
+	_check(self.paused, "B2 暂停：打开背包世界暂停")
+	await _await_physics(12)
+	_check(main.hud.b2_toast_t > t_before + 0.1, "B2 暂停期间 HUD toast 计时继续走（%.2f→%.2f）" % [t_before, main.hud.b2_toast_t])
+	_check(pack.b2_hit_t > hit_t_before + 0.1, "B2 暂停期间背包命中高亮计时继续走")
+	main.demo_close_backpack()
+	_check(not self.paused, "B2 关闭背包恢复世界")
+
+	var guard := 0
+	while (not main.hud.b2_toast_ev.is_empty() or not pack.b2_hit.is_empty()) and guard < 200:
+		await physics_frame
+		guard += 1
+	_check(main.hud.b2_toast_ev.is_empty() and main.hud.b2_combo == 0, "B2 1.5s 后 toast 消失且连挡清零")
+	_check(pack.b2_hit.is_empty(), "B2 1.5s 后背包命中高亮消失")
+	_check(pack.feedback_time <= 0.0, "B2 1.5s 后背包反馈行到期")
+	_check(pack.b2_shatter.is_empty(), "B2 0.5s 后碎裂态消失（b2_shatter 空）")
+
+	# 真实弹丸路径：正面来袭的哨兵弹丸 → 正面物品挡下（HP 不变）
+	main.demo_set_god(false)
+	main.demo_b2_set_layout([{"id": "medgel", "count": 1, "x": 0, "y": 0}])
+	player.hp = 100.0
+	player.invuln = 0.0
+	main.hud.hurt_flash = 0.0
+	player.demo_move_to(Vector2(1000, 800))
+	player.demo_aim_at(Vector2(1300, 800))
+	var g = enemies[1]
+	g.set_physics_process(true)
+	g.global_position = Vector2(1236, 792)
+	g.state = "PATROL"
+	g.target_visible = false
+	g.attack_cd = 0.0
+	g.lose_t = 0.0
+	await _await_physics(2)
+	var blk_before: int = int(main.demo_b2_get_block_log()["blocked"])
+	var saw_enemy_bullet := false
+	var bullet_guard := 0
+	g.demo_alert()
+	while bullet_guard < 200 and int(main.demo_b2_get_block_log()["blocked"]) == blk_before and player.hp >= 100.0:
+		await physics_frame
+		bullet_guard += 1
+		if main.bullets.size() > 0:
+			saw_enemy_bullet = true
+	_check(saw_enemy_bullet, "B2 真实弹丸：哨兵生成敌方弹丸")
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == blk_before + 1, "B2 真实弹丸命中 → 被正面物品 (0,0) 挡下（blocked+1）")
+	_check(player.hp == 100.0, "B2 真实弹丸挡下 → HP 仍 100")
+	g.set_physics_process(false)
+
+	# 三连发逐发重扫（守夜人 8×3 @0.12s）：第 1 发 scope 2→1；第 2 发 scope 损毁；第 3 发 medgel 损毁
+	main.demo_b2_set_layout([
+		{"id": "scope_mini", "count": 1, "x": 0, "y": 0},
+		{"id": "medgel", "count": 1, "x": 2, "y": 0},
+		{"id": "signal_core", "count": 1, "x": 4, "y": 0},
+	])
+	player.hp = 100.0
+	player.invuln = 0.0
+	player.demo_move_to(Vector2(1000, 800))
+	player.demo_aim_at(Vector2(1300, 800))
+	var w = enemies[6]
+	w.set_physics_process(true)
+	w.global_position = Vector2(1306, 964)
+	w.state = "PATROL"
+	w.target_visible = false
+	w.attack_cd = 0.0
+	w.lose_t = 0.0
+	await _await_physics(2)
+	blk_before = int(main.demo_b2_get_block_log()["blocked"])
+	var dest_val_before: int = _destroyed_value(main.demo_b2_get_block_log()["destroyed"])
+	w.demo_alert()
+	var burst_guard := 0
+	while burst_guard < 260 and int(main.demo_b2_get_block_log()["blocked"]) < blk_before + 3 and player.hp >= 100.0:
+		await physics_frame
+		burst_guard += 1
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == blk_before + 3, "B2 三连发逐发重扫：3 发全部被挡（blocked+3）")
+	_check(player.hp == 100.0, "B2 三连发全挡 → HP 仍 100（挡弹不触发 0.40s 无敌帧）")
+	_check(inv.count_of("scope_mini") == 0 and inv.count_of("medgel") == 0 and inv.count_of("signal_core") == 1, "B2 三连发逐发重扫：scope→medgel 依次损毁、signal_core 尚存")
+	var log_w: Dictionary = main.demo_b2_get_block_log()
+	_check(_destroyed_value(log_w["destroyed"]) == dest_val_before + 168 + 26, "B2 三连发各记损毁（损毁账本价值 +168 scope +26 medgel）")
+	_check(str(main.demo_b2_get_last_hit().get("item_id", "")) == "medgel" and bool(main.demo_b2_get_last_hit().get("destroyed", false)), "B2 第 3 发 last_hit = medgel 损毁")
+	w.set_physics_process(false)
+
+	# 近战不挡：猎犬近战 14 直接扣 HP，不消耗物品耐久
+	main.demo_b2_set_layout([
+		{"id": "scope_mini", "count": 1, "x": 0, "y": 0},
+		{"id": "master_plate", "count": 1, "x": 2, "y": 2},
+	])
+	player.hp = 100.0
+	player.invuln = 0.0
+	player.demo_move_to(Vector2(520, 720))
+	var h = enemies[0]
+	h.set_physics_process(true)
+	h.global_position = Vector2(500, 720)
+	h.state = "PATROL"
+	h.target_visible = false
+	h.attack_cd = 0.0
+	h.lose_t = 0.0
+	await _await_physics(2)
+	blk_before = int(main.demo_b2_get_block_log()["blocked"])
+	h.demo_alert()
+	var melee_guard := 0
+	while melee_guard < 140 and absf(player.hp - 100.0) < 0.01:
+		await physics_frame
+		melee_guard += 1
+	_check(absf(player.hp - 86.0) < 0.01, "B2 近战不挡：猎犬近战 -14 直接扣 HP（HP=86）")
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == blk_before and int(BackpackArmorScript.entry_dur(inv.entries[0])) == 2, "B2 近战不挡：blocked 不变且物品耐久未减")
+	h.set_physics_process(false)
+
+	# 失败结算（阵亡）也记账：run_info["b2"] == block log
+	main.demo_set_god(true)
+	player.hp = 100.0
+	player.invuln = 0.0
+	main.demo_b2_set_layout([
+		{"id": "scope_mini", "count": 1, "x": 0, "y": 0},
+		{"id": "signal_core", "count": 1, "x": 4, "y": 0},
+	])
+	player.demo_aim_at(player.global_position + Vector2(300, 0))
+	main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	var pre_log: Dictionary = main.demo_b2_get_block_log()
+	main.demo_finish(false, "阵亡")
+	await process_frame
+	await process_frame
+	var res_info: Dictionary = main.demo_get_result()
+	var rb2: Dictionary = res_info.get("b2", {})
+	_check(int(rb2.get("blocked", -1)) == int(pre_log["blocked"]) and rb2.get("destroyed", []) == pre_log["destroyed"], "B2 失败结算 run_info['b2'] == block log（blocked=2 / 损毁 scope_mini）")
+	_check(main.demo_get_result_screen() != null and int(main.demo_get_result_screen().info.get("b2", {}).get("blocked", -1)) == int(pre_log["blocked"]), "B2 失败结算界面拿到 b2 账本")
+
+	# 成功结算 + 新一局清零 + 首局文案第二段 + 损毁不计入撤离
+	main.demo_start_raid()
+	await process_frame
+	await _await_physics(2)
+	main.demo_set_manual_interaction(true)
+	main.demo_freeze_rules(true)
+	main.demo_set_god(true)
+	var p2 = main.demo_get_player()
+	p2.demo_move_to(Vector2(1000, 800))
+	p2.demo_aim_at(Vector2(1300, 800))
+	_check(main.hud.announce_text == HitFeedbackScript.FIRST_RAID_ANNOUNCE_TEXT, "B2 新一局 0.0s 仍播 B2 首局文案")
+	_check(int(main.demo_b2_get_block_log()["blocked"]) == 0 and main.demo_b2_get_block_log()["destroyed"].is_empty(), "B2 新一局账本清零")
+	main._start_announce_t = 3.15
+	await _await_physics(12)
+	_check(main.hud.announce_text == "行动开始 · 搜刮补给箱，或撑到 01:30 激活撤离点", "B2 首局第二段 3.2s 后接回原行动文案")
+	main.demo_b2_set_layout([{"id": "medgel", "count": 3, "x": 0, "y": 0}])
+	main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	main.demo_finish(true, "撤离成功")
+	await process_frame
+	await process_frame
+	var sres: Dictionary = main.demo_get_result()
+	_check(sres["b2"].get("blocked", -1) == 1 and sres["b2"]["destroyed"].size() == 1 and int(sres["b2"]["destroyed"][0]["value"]) == 78, "B2 成功结算 run_info['b2'] 与 block log 一致（medgel ×3 78）")
+	_check(int(sres["summary"].get("stored_count", -1)) == 0, "B2 损毁物品不计入撤离/仓库（stored_count=0）")
+	var st_main = main.demo_get_state()
+	var dict_keys: Array = st_main.to_dict().keys()
+	_check(not st_main.to_dict().has("b2") and not st_main.to_dict().has("dur") and dict_keys.size() == 5, "B2 不改 user:// 存档 schema（5 键，无 b2/dur）")
 
 
 func cleanup_nearby_enemies(enemies: Array) -> void:

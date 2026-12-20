@@ -1,0 +1,31 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+B2_ANNOUNCE_1=背包格会替你挡子弹 · 受击先打最靠边的物品格
+SHOT res://docs/team/v0.1.0/shots/after_b2_raid_start_announce_1280x720.png 1280x720
+B2_ANNOUNCE_2=行动开始 · 搜刮补给箱，或撑到 01:30 激活撤离点
+SHOT res://docs/team/v0.1.0/shots/after_b2_raid_start_announce_32_1280x720.png 1280x720
+SHOT res://docs/team/v0.1.0/shots/after_b2_full_backpack_1280x720.png 1280x720
+B2_BACKPACK_HIT_T=0.079
+SHOT res://docs/team/v0.1.0/shots/after_b2_block_backpack_1280x720.png 1280x720
+B2_BACKPACK_SHATTER_T=0.123
+SHOT res://docs/team/v0.1.0/shots/after_b2_destroy_backpack_1280x720.png 1280x720
+B2_DESTROY_LAYOUT_IDS=medgel,signal_core,tape_reel,master_plate
+SHOT res://docs/team/v0.1.0/shots/after_b2_destroy_after06_backpack_1280x720.png 1280x720
+B2_SUCCESS_LOG={"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168},{"count":3,"id":"medgel","value":78}]}
+B2_LEDGER_FADE_T=0.053
+SHOT res://docs/team/v0.1.0/shots/after_b2_result_success_ledger_01s_1280x720.png 1280x720
+B2_SUCCESS_RESULT_B2={"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168},{"count":3,"id":"medgel","value":78}]}
+SHOT res://docs/team/v0.1.0/shots/after_b2_result_success_ledger_1280x720.png 1280x720
+B2_DEATH_LOG={"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168}]}
+B2_DEATH_RESULT_B2={"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168}]}
+SHOT res://docs/team/v0.1.0/shots/after_b2_result_death_ledger_1280x720.png 1280x720
+B2_SEVEN_STORED=7
+SHOT res://docs/team/v0.1.0/shots/after_b2_result_7items_1280x720.png 1280x720
+B2_HUD_HIT blocked=true item=scope_mini dur=2->1
+B2_HUD_FRAME pack_flash=1.000 toast_t=0.000 toast_mode=block hurt_flash=0.000
+SHOT res://docs/team/v0.1.0/shots/after_b2_block_hud_1280x720.png 1280x720
+B2_HUD_LAST_HIT={"blocked":true,"cell":"(0, 0)","destroyed":false,"durability_after":1,"durability_before":2,"half":"front","hurt_flash":0.0,"item_id":"scope_mini"}
+B2_HUD_AFTER16 toast_t=0.000 toast_empty=true
+SHOT res://docs/team/v0.1.0/shots/after_b2_block_hud_after16_1280x720.png 1280x720
+EXTRACTION_B2_SHOTS_OK count=12

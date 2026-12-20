@@ -1,0 +1,26 @@
+# game-red-team · 外部参考来源（SOURCES）
+
+> 由任务或 evolve 任务追加；字段：来源 / URL / 许可 / 访问日期 / 用在哪。
+> 说明：下列外部文件均由 T-20261219-005 通过 GitHub API 读取并整理（访问日期 2026-12-19），未复制原文。
+> 本角色工具集不含 `WebSearch` / `WebFetch`：外部检索用 `Bash` 只读 `curl` 公开文档，或写入下方「待检索」。
+
+## 外部来源
+
+| 来源 | URL | 许可/版权 | 访问日期 | 用在哪 |
+| --- | --- | --- | --- | --- |
+| `agency-agents` `testing/testing-reality-checker.md` | <https://github.com/msitarzewski/agency-agents>（commit `dca2ec4dfad6`） | MIT · © 2025 AgentLand Contributors | 2026-12-19 | 默认怀疑、完美分=红旗、交叉核对 |
+| `agency-agents` `testing/testing-evidence-collector.md` | 同上 | MIT | 2026-12-19 | 自动红旗触发器、证据心态 |
+| `agency-agents` `security/security-ai-generated-code-auditor.md` | 同上 | MIT | 2026-12-19 | “假设助手为 demo 抄近路”立场、只读默认（CWE/Web 内容不纳入） |
+| `wshobson/agents` `plugins/agent-teams/agents/team-reviewer.md` + `skills/multi-reviewer-patterns/SKILL.md` | <https://github.com/wshobson/agents>（commit `ec7a90c03fcb`） | MIT · © 2024 Seth Hobson | 2026-12-19 | 同根因合并去重、严重度校准 |
+
+## 仓库内依据（非外部）
+
+- `docs/workflows/game-replication-playbook.md` §0.1/§3.3/§4；`docs/agent-library-survey/CREDITS.md`
+- `docs/experience/2026-12-05-valley-life-presentation-review.md`、`2026-11-28-cultivation-art-review.md`、`2026-12-19-game-team-loop-impl.md`
+- `docs/game-team/templates/S0_red_team.template.md`、`docs/game-team/taste-rejections.md`
+
+## 待检索（下次 S0 或 evolve 补）
+
+- 对抗审查/证据审计 checklists（公开来源 1–2 份，附 URL + 访问日期 + 许可）。
+- 评分卡被“刷分”的常见模式与检测方法（只借结构，不照搬 Web 安全内容）。
+- 发布/提交链核对方法（git 对象/stat/status 交叉验证）。

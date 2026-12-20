@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>持续迭代游戏团队工作流 · Game Team Loop（GTL）｜T-20261219-003</title>
+<meta name="description" content="Game Team Loop 设计交互版：7 角色 + 新增 game-market-researcher、RACI、8 阶段 9 stage 状态机、v0.x.y 版本化与 versions.html 看板、体验分 6 维与正反馈判定、连续 2 版无改进止损、cron 每小时 tick + task_dispatcher、首个试点 godot-extraction-raid v0.1→v0.3。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0D12'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23F5C542' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%235FD8C9'/%3E%3C/svg%3E">
+<style>
+:root[data-theme="dark"]{
+  --paper:#0A0D12; --paper-2:#0E1219; --card:#111722; --card-2:#0D131C;
+  --ink:#E9EEF3; --ink-soft:#9AA8B5; --ink-faint:#61707F;
+  --line:rgba(160,190,220,.14); --line-strong:rgba(160,190,220,.28);
+  --gold:#F5C542; --gold-ink:#1A1405; --gold-dim:rgba(245,197,66,.12);
+  --teal:#5FD8C9; --teal-dim:rgba(95,216,201,.12);
+  --warn:#FF7A59; --ok:#6FE39B;
+  --grid:rgba(160,190,220,.045);
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 20px 44px -30px rgba(0,0,0,.95);
+}
+:root[data-theme="light"]{
+  --paper:#F4F0E4; --paper-2:#EAE5D6; --card:#FCFAF2; --card-2:#F6F2E7;
+  --ink:#17222B; --ink-soft:#51616D; --ink-faint:#8595A0;
+  --line:rgba(23,34,43,.14); --line-strong:rgba(23,34,43,.28);
+  --gold:#A66B1E; --gold-ink:#FFF8E6; --gold-dim:rgba(166,107,30,.10);
+  --teal:#0E7A70; --teal-dim:rgba(14,122,112,.10);
+  --warn:#B4441F; --ok:#1B7A4A;
+  --grid:rgba(23,34,43,.05);
+  --shadow:0 1px 0 rgba(23,34,43,.04), 0 16px 34px -26px rgba(23,34,43,.55);
+}
+:root{
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:96px 96px,96px 96px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 420px at 82% -8%,var(--gold-dim),transparent 62%),radial-gradient(760px 380px at 8% 8%,var(--teal-dim),transparent 60%)}
+.wrap{position:relative;z-index:2}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));z-index:60;transition:width .12s linear}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);backdrop-filter:blur(10px);transition:.2s}
+.theme-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+.theme-toggle svg{width:19px;height:19px}
+header.hero{padding:clamp(40px,6vw,80px) clamp(20px,5vw,56px) 22px;max-width:var(--maxw);margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,.78fr);gap:clamp(22px,4vw,52px);align-items:center}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--gold-dim)}
+h1{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(30px,4.8vw,54px);line-height:1.12;margin:.3em 0 .18em}
+h1 .u{color:var(--gold)} h1 .g{color:var(--teal)}
+.sub{font-size:clamp(15px,1.6vw,17.5px);color:var(--ink-soft);max-width:70ch;margin:0 0 16px}
+.sub b{color:var(--ink);font-weight:600}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+.stat b{color:var(--ink);font-weight:600}
+.src-line{font-size:12.5px;color:var(--ink-faint);margin-top:16px;max-width:78ch}
+.src-line a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal)}
+.hero-card{border:1px solid var(--line-strong);border-radius:18px;background:linear-gradient(160deg,var(--card),var(--card-2));padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--gold-dim),transparent 66%);pointer-events:none}
+.hero-card-h{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:12px}
+.loop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.loop li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.loop li:last-child{border-bottom:0}
+.loop .n{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.08em;padding-top:3px}
+.loop .t{font-size:14.5px;color:var(--ink)}
+.loop .d{font-size:12.5px;color:var(--ink-soft);margin-top:1px}
+.hero-card-f{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+.hero-card-f b{color:var(--teal)}
+nav.toc{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--paper) 86%,transparent);border-bottom:1px solid var(--line)}
+nav.toc .inner{max-width:var(--maxw);margin:0 auto;padding:8px clamp(18px,4vw,48px);display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.toc .inner::-webkit-scrollbar{display:none}
+nav.toc a{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;padding:7px 9px;border-radius:8px;white-space:nowrap;border:1px solid transparent;transition:.2s}
+nav.toc a:hover{color:var(--ink);background:var(--card);border-color:var(--line)}
+nav.toc a.active{color:var(--ink);border-color:var(--line-strong);background:var(--card)}
+main{max-width:var(--maxw);margin:0 auto;padding:clamp(22px,4vw,44px) clamp(18px,5vw,56px) 80px}
+section{margin:0 0 clamp(44px,6vw,74px);scroll-margin-top:82px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--ink-faint)}
+h2{font-family:var(--serif);font-size:clamp(23px,3vw,32px);margin:0;font-weight:700}
+.sec-note{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+h3{font-family:var(--serif);font-size:clamp(18px,2vw,22px);margin:1.1em 0 .4em;font-weight:700}
+p{margin:0 0 .9em}
+.lead{font-size:clamp(15px,1.6vw,17px);color:var(--ink-soft)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--teal);border:1px solid var(--teal-dim);background:var(--teal-dim);border-radius:6px;padding:2px 7px;margin-right:4px;white-space:nowrap;line-height:1.5}
+.tag.ev-sn{color:var(--gold);border-color:var(--gold-dim);background:var(--gold-dim)}
+.tag.ev-tr{color:var(--teal);border-color:var(--teal-dim);background:var(--teal-dim)}
+.tag.ev-inf,.tag.ev-warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,var(--line));background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.grid{display:grid;gap:10px}
+.grid.g5{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 17px;box-shadow:var(--shadow);transition:border-color .2s,transform .2s;min-width:0}
+.card:hover{border-color:var(--line-strong)}
+.card.hl{border-color:color-mix(in srgb,var(--gold) 42%,var(--line))}
+.brief{position:relative;padding-top:14px}
+.brief .no{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.12em}
+.brief h3{font-family:var(--serif);font-size:17.5px;margin:2px 0 6px;line-height:1.45}
+.brief p{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px}
+.brief p:last-child{margin-bottom:0}
+.role-card h3{font-size:18px;margin:0 0 2px}
+.role-card .agent{font-family:var(--mono);font-size:11px;color:var(--teal);letter-spacing:.02em}
+.role-card .kvline{font-size:12.8px;color:var(--ink-soft);margin:6px 0 0;line-height:1.65}
+.role-card .kvline b{color:var(--ink);font-weight:600}
+.btn{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.2s}
+.btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.btn.active{color:var(--gold-ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+:root[data-theme="light"] .btn.active{color:#FFF8E6}
+.hint{font-family:var(--mono);font-size:10.8px;color:var(--ink-faint);margin-left:4px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);margin:10px 0 14px;max-width:100%}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+table.tbl th{font-family:var(--mono);font-size:10.6px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-strong);white-space:nowrap;font-weight:500}
+table.tbl td{padding:9px 12px;border-bottom:1px dashed var(--line);vertical-align:top;color:var(--ink-soft);line-height:1.55}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl td:first-child{color:var(--ink)}
+table.tbl code,.mono{font-family:var(--mono);font-size:11.5px}
+table.tbl .ok{color:var(--ok)} table.tbl .bad{color:var(--warn)}
+table.tbl tr.hl td{background:color-mix(in srgb,var(--gold) 7%,transparent)}
+pre.code{font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;overflow-x:auto;margin:10px 0 14px;white-space:pre;max-width:100%}
+pre.code b{color:var(--teal);font-weight:500}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px}
+.flow .node{border:1px solid var(--line-strong);border-radius:10px;background:var(--card);padding:7px 10px;font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.flow .node b{color:var(--gold);font-weight:500}
+.flow .arr{color:var(--ink-faint);font-family:var(--mono);font-size:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 14px}
+.kv .k{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;min-width:0}
+.kv .k .n{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink);line-height:1.2}
+.kv .k .n small{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);font-weight:400;margin-left:3px}
+.kv .k .l{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+.warnbox{border:1px solid color-mix(in srgb,var(--warn) 32%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--warn) 6%,var(--card));padding:13px 15px;margin:12px 0}
+.warnbox h3{font-family:var(--serif);font-size:16.5px;margin:0 0 6px;color:var(--warn)}
+.warnbox ul{margin:0;padding-left:18px}
+.warnbox li{font-size:13px;color:var(--ink-soft);margin:4px 0}
+.note-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 15px;margin:12px 0}
+.note-card h3{font-size:16.5px;margin:0 0 6px}
+.note-card ul{margin:0;padding-left:18px}
+.note-card li{font-size:13px;color:var(--ink-soft);margin:4px 0}
+.chk{list-style:none;padding:0;margin:6px 0 0}
+.chk li{display:grid;grid-template-columns:20px 1fr;gap:6px;font-size:13px;color:var(--ink-soft);margin:5px 0}
+.chk input{accent-color:var(--gold);margin-top:4px}
+/* stage stepper */
+.stage-btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.stage-btns button{flex:0 0 auto}
+.stage-panel{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(160deg,var(--card),var(--card-2));padding:16px 18px;box-shadow:var(--shadow)}
+.stage-panel .sp-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.sp-key{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.08em}
+.sp-title{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink);margin:0}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.sp-cell{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+.sp-cell .h{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:3px}
+.sp-cell .v{font-size:13px;color:var(--ink-soft);line-height:1.6;word-break:break-word}
+.sp-cell .v b{color:var(--ink);font-weight:600}
+.sp-cell .v code{font-family:var(--mono);font-size:11px;color:var(--teal);word-break:break-all}
+/* version mock */
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;align-items:center}
+.vcard{border:1px solid var(--line-strong);border-radius:16px;background:var(--card);padding:16px 18px;box-shadow:var(--shadow)}
+.vcard .vhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.vver{font-family:var(--serif);font-weight:700;font-size:22px;color:var(--ink)}
+.vbadge{font-family:var(--mono);font-size:10.5px;border-radius:999px;padding:3px 9px;white-space:nowrap;border:1px solid var(--line)}
+.vbadge.positive{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.vbadge.flat{color:var(--ink-soft);border-color:var(--line-strong);background:var(--paper-2)}
+.vbadge.negative{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.vbadge.baseline{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 40%,var(--line));background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.vbadge.mock{color:var(--ink-faint);border-style:dashed}
+.vone{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.5;margin:4px 0 10px;color:var(--ink)}
+.vshots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.vshot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper-2);min-width:0}
+.vshot img{display:block;width:100%;height:auto}
+.vshot .cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);padding:5px 8px;border-top:1px solid var(--line)}
+.vph{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:10px;font-family:var(--mono);font-size:11px;color:var(--ink-faint);background:repeating-linear-gradient(45deg,transparent,transparent 8px,var(--grid) 8px,var(--grid) 16px)}
+.vmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chipv{font-family:var(--mono);font-size:10.8px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--ink-soft);background:var(--paper-2);white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:6px;height:74px;margin:6px 0 10px}
+.spark .bar{flex:1;min-width:26px;max-width:64px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--teal),color-mix(in srgb,var(--teal) 30%,transparent));position:relative;opacity:.85}
+.spark .bar.plan{background:linear-gradient(180deg,var(--line-strong),transparent);opacity:.6}
+.spark .bar span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:9.5px;color:var(--ink-faint)}
+.spark-wrap{padding-bottom:20px}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px;margin:10px 0 14px}
+.sim-box{border:1px solid var(--line-strong);border-radius:14px;background:var(--card);padding:14px 16px;min-width:0}
+.sim-box h3{font-size:17px;margin:0 0 8px}
+.sim-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:13px;color:var(--ink-soft)}
+.sim-row input[type=range]{flex:1;min-width:120px;accent-color:var(--gold)}
+.sim-out{font-family:var(--serif);font-size:26px;font-weight:700;line-height:1.3;margin:6px 0}
+.sim-out.positive{color:var(--ok)} .sim-out.flat{color:var(--ink-soft)} .sim-out.negative{color:var(--warn)}
+.sim-note{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.sim-checks{list-style:none;padding:0;margin:4px 0 0}
+.sim-checks li{display:grid;grid-template-columns:20px 1fr;gap:6px;font-size:13px;color:var(--ink-soft);margin:4px 0}
+.sim-checks input{accent-color:var(--gold);margin-top:4px}
+/* pilot shots */
+.shots2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);min-width:0}
+.shot img{display:block;width:100%;height:auto}
+.shot .cap{font-family:var(--mono);font-size:11px;color:var(--ink-faint);padding:7px 10px;border-top:1px solid var(--line)}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.src-grid .card p{font-size:13px;color:var(--ink-soft);margin:0 0 6px}
+.src-grid .card p:last-child{margin-bottom:0}
+.src-grid a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal);word-break:break-all}
+footer{max-width:var(--maxw);margin:0 auto;padding:20px clamp(18px,5vw,56px) 46px;border-top:1px solid var(--line);color:var(--ink-faint);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.progress{transition:none}}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.sim{grid-template-columns:1fr}}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .sec-note{margin-left:0;width:100%}
+  .kv .k .n{font-size:19px}
+  table.tbl{min-width:520px}
+  .vshots,.shots2{grid-template-columns:1fr}
+  .vone{font-size:16px}
+  .stage-btns button{padding:6px 8px;font-size:10.5px}
+}
+@media print{body{background:#fff;color:#000}body::before,body::after,.progress,nav.toc,.theme-toggle,.btn,.stage-btns,.vtabs{display:none!important}section{margin-bottom:22px}.reveal{opacity:1;transform:none}a{color:#000}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色/浅色主题" title="切换主题">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>
+</button>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker"><span class="dot"></span> T-20261219-003 · 持续迭代游戏团队工作流设计 · 2026-12-19</div>
+      <h1>持续迭代<br><span class="u">游戏团队</span><span class="g">工作流</span></h1>
+      <p class="sub">把「做过很多复刻」变成一台<b>按小时 tick、按版本交付、能被用户一眼判断是否正反馈</b>的迭代机器：7 个角色 agent + 确定性调度器 + 用户（最终裁判）。每个版本只赌 <b>1 个玩家能感知的假设</b>；<b>连续 2 版没改进 → 红队审计 + 用户 pivot / iterate / stop</b>。</p>
+      <div class="stat-row">
+        <span class="stat"><b>7</b> 角色（+1 新 agent）</span>
+        <span class="stat"><b>9</b> stage / 版本</span>
+        <span class="stat"><b>v0.x.y</b> 版本号</span>
+        <span class="stat"><b>Δ ≥ +0.5</b> 正反馈</span>
+        <span class="stat"><b>N = 2</b> 止损</span>
+        <span class="stat"><b>1</b> in-flight · <b>每小时</b> tick</span>
+        <span class="stat"><b>≈ 1 版 / 天</b></span>
+      </div>
+      <p class="src-line">设计全文：<a href="game-team-loop.md">docs/workflows/game-team-loop.md</a> · 本轮只设计不实现（落地 <b>T-20261219-004</b>）。标注：<span class="tag ev-tr">事实</span>仓库可复核 · <span class="tag ev-sn">提案</span>目标值待实测 · <span class="tag ev-warn">风险</span>。截图/自检：<a href="../game-team/shots/verification.json">docs/game-team/shots/</a></p>
+    </div>
+    <aside class="hero-card" aria-label="Game Team Loop 8 阶段">
+      <div class="hero-card-h">The loop · 8 阶段 / 9 stage · 每小时 1 步</div>
+      <ol class="loop">
+        <li><span class="n">01</span><div><div class="t">市场调研 · 品类扫描</div><div class="d">game-market-researcher（新）· top 游戏/差评痛点/机会/画像</div></div></li>
+        <li><span class="n">02</span><div><div class="t">策划 · ≥20 发散 → 评分 → 1 个主假设</div><div class="d">game-designer · 5 项评分 · 可测验收 + kill</div></div></li>
+        <li><span class="n">03</span><div><div class="t">美术 brief → 美术实现</div><div class="d">art-director → artist · 可跳过 waiver（纯逻辑版）</div></div></li>
+        <li><span class="n">04</span><div><div class="t">程序实现</div><div class="d">game-engineer · smoke + 性能 + 固定种子</div></div></li>
+        <li><span class="n">05</span><div><div class="t">QA 独立验收</div><div class="d">game-qa-lead · P0=0 · P95 ≤ 33.33ms</div></div></li>
+        <li><span class="n">06</span><div><div class="t">独立美术复评</div><div class="d">game-art-director · ≥ 7.0 且无 P0</div></div></li>
+        <li><span class="n">07</span><div><div class="t">市场/玩家向体验复盘</div><div class="d">体验分 6 维 + delta + 一句话变更 + backlog</div></div></li>
+        <li><span class="n">08</span><div><div class="t">版本发布 + 下一轮 backlog</div><div class="d">exec finalize · VERSION/看板/streak（0 LLM）</div></div></li>
+      </ol>
+      <div class="hero-card-f"><b>一句话</b>：用户只看 <span class="mono">versions.html</span> —— 一句话变更 + 前后对比图 + 分维度 delta；没差异就计入止损，团队不能自嗨。</div>
+    </aside>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="inner">
+    <a href="#tldr">00 结论</a>
+    <a href="#roles">01 角色 RACI</a>
+    <a href="#stages">02 阶段状态机</a>
+    <a href="#versions">03 版本与看板</a>
+    <a href="#feedback">04 正反馈止损</a>
+    <a href="#cadence">05 节拍调度</a>
+    <a href="#pilot">06 首个试点</a>
+    <a href="#risks">07 风险治理</a>
+    <a href="#sources">08 来源</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="tldr">
+  <div class="sec-head"><span class="sec-num">00</span><h2>结论先行</h2><span class="sec-note">10 条硬结论 · 设计参数速查</span></div>
+  <div class="grid g5">
+    <div class="card brief"><div class="no">01 · 团队</div><h3>7 角色 + 1 调度脚本 + 用户</h3><p>复用 6 个现有 agent，<b>新增 game-market-researcher</b>（市场/深度玩家侧）。一任务一角色；主 Agent 只路由；实现者不自审。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">02 · 流程</div><h3>8 阶段 / 9 stage 状态机</h3><p>调研 → 策划 → 美术 brief → 美术 → 程序 → QA → 独立美术复评 → 玩家复盘 → 版本发布（exec）。纯逻辑版可跳过美术；REJECT 只回退实现/美术 ≤2 轮。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">03 · 版本</div><h3>无用户可感知 delta 不算版本</h3><p>每版必须有玩家语言一句话变更 + before/after 图或 10s GIF + 指标 before→after + 体验分 delta + 下一版假设；纯工程改动记内部构建并计 streak。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">04 · 正反馈</div><h3>过门禁 + 可感知 + Δ体验分 ≥ +0.5</h3><p>体验分 0–10，6 维加权（乐趣 20 / 清晰 15 / 新鲜 20 / 深度 15 / 完成度 15 / 再玩 15）；每维挂证据；用户「认可/不认可」可覆盖。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">05 · 止损</div><h3>连续 2 版无改进 → 红队 + 三选一</h3><p>streak ≥ 2 自动暂停新版本 → <code>game-red-team</code> 审计 → 用户 <b>pivot / iterate / stop</b>；<code>iterate</code> 最多 1 次且必须换主假设。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">06 · 节拍</div><h3>cron 每小时 tick → dispatcher worker</h3><p><code>7 * * * *</code> 读 state → 至多 enqueue 1 个阶段任务 → 秒退；detached worker 干活。单 in-flight × 9 stage ≈ <b>每天 1 个版本</b>；默认 <b>paused</b>。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">07 · 预算</div><h3>日 12 任务 / 日 1 版 / 周 5 版</h3><p>活跃 08:00–23:00；attempt ≤2、fix ≤2、stage 45min 告警、context_paths ≤6、磁盘 &lt;3GiB 停；exec release 不耗 LLM。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">08 · 试点</div><h3>godot-extraction-raid · 2D 搜打撤</h3><p>smoke 286、P95 28.46ms、21 张 1280×720 截图、纯 GDScript 零外部资产；已有 B2/B9/B1/B7 创新 seed。</p><span class="tag ev-tr">事实</span></div>
+    <div class="card brief"><div class="no">09 · 三版</div><h3>v0.1 B2 → v0.2 深化或 pivot → v0.3 第二线</h3><p>v0.1 背包即护甲（B2，19 分）；v0.2 可读化+可构筑（失败则 pivot B9 假声源）；v0.3 第二条创新线 + 真人/用户试玩。</p><span class="tag ev-sn">提案</span></div>
+    <div class="card brief"><div class="no">10 · 治理</div><h3>让「团队有问题」可被发现</h3><p>rubric 冻结、append-only、永远对比上一版、单一主假设、红队 7 项抽查刷分、用户裁定覆盖；flat 也计 streak。</p><span class="tag ev-sn">提案</span></div>
+  </div>
+  <div class="kv">
+    <div class="k"><div class="n">7<small>角色</small></div><div class="l">6 现有 + 1 新 game-market-researcher</div></div>
+    <div class="k"><div class="n">9<small>stage</small></div><div class="l">8 阶段 · S3 拆 brief/实现 · S8 exec</div></div>
+    <div class="k"><div class="n">v0.x.y</div><div class="l">v0.0.0 基线 · v1.0.0 仅手动</div></div>
+    <div class="k"><div class="n">+0.5<small>/10</small></div><div class="l">体验分 Δ 正反馈阈值</div></div>
+    <div class="k"><div class="n">2<small>版</small></div><div class="l">连续无改进 → 止损回合</div></div>
+    <div class="k"><div class="n">1<small>in-flight</small></div><div class="l">单任务串行 · 单文件所有权</div></div>
+    <div class="k"><div class="n">60<small>min</small></div><div class="l">cron tick 间隔（7 * * * *）</div></div>
+    <div class="k"><div class="n">12<small>/天</small></div><div class="l">stage 任务上限 · 日 ≤1 版</div></div>
+  </div>
+</section>
+
+<section id="roles">
+  <div class="sec-head"><span class="sec-num">01</span><h2>角色与职责</h2><span class="sec-note">一任务一角色 · 新 agent game-market-researcher · RACI</span></div>
+  <div class="grid g4">
+    <div class="card role-card hl"><span class="agent">game-market-researcher · 新</span><h3>市场调研 / 深度玩家</h3>
+      <div class="kvline"><b>做</b>：品类扫描（top 游戏、口碑/评论、差评痛点）、机会清单、目标用户画像；每版玩家视角体验复盘 + 6 维体验分 + delta + 下版 backlog。</div>
+      <div class="kvline"><b>不做</b>：不做策划规格/发散/评分裁决；不做 QA PASS/REJECT、不做美术评分；不伪造真人试玩（标【模拟推断】）。</div>
+      <div class="kvline"><b>写</b>：<code>&lt;proj&gt;/docs/team/&lt;ver&gt;/S1_market.*</code>、<code>S7_player_review.*</code></div>
+    </div>
+    <div class="card role-card"><span class="agent">game-designer</span><h3>游戏策划</h3>
+      <div class="kvline"><b>做</b>：吸引力拆解 → ≥20 创新发散 → 五项评分 → top brief → 本版 1 个主假设 + 可测验收 + kill 条件 + <code>visual_delta</code>。</div>
+      <div class="kvline"><b>不做</b>：写代码/画资产/做 QA/美术评审/自批。</div>
+      <div class="kvline"><b>写</b>：<code>S2_design.*</code>（<code>&lt;proj&gt;/docs/team/&lt;ver&gt;/</code>）</div>
+    </div>
+    <div class="card role-card"><span class="agent">game-art-director</span><h3>美术总监</h3>
+      <div class="kvline"><b>做</b>：每版视觉 brief（P0–P2 + 参数 + 验收矩阵）；QA 通过后的<b>独立</b>美术复评与分数/verdict。</div>
+      <div class="kvline"><b>不做</b>：改代码/资产；做实现。</div>
+      <div class="kvline"><b>写</b>：<code>S3a_art_brief.*</code>、<code>S6_art_review.*</code></div>
+    </div>
+    <div class="card role-card"><span class="agent">game-artist</span><h3>游戏美术</h3>
+      <div class="kvline"><b>做</b>：按 brief 落地色板/线/材质/角色/UI/VFX/展示物料 + before/after 截图与 GIF。</div>
+      <div class="kvline"><b>不做</b>：改玩法逻辑；独立评审/QA。</div>
+      <div class="kvline"><b>写</b>：视觉脚本/资产 + <code>S3b_art.*</code> + <code>shots/</code></div>
+    </div>
+    <div class="card role-card"><span class="agent">game-engineer</span><h3>全栈程序</h3>
+      <div class="kvline"><b>做</b>：玩法/系统/性能/工具落地；自测 smoke + 性能；更新 TECH/迭代记录/perf。</div>
+      <div class="kvline"><b>不做</b>：兼做美术方向；独立评审/QA。</div>
+      <div class="kvline"><b>写</b>：<code>scripts/</code> 玩法、<code>tools/</code>、<code>docs/</code>、<code>S4_engineer.*</code></div>
+    </div>
+    <div class="card role-card"><span class="agent">game-qa-lead</span><h3>QA 测试</h3>
+      <div class="kvline"><b>做</b>：独立验收、回归、E0/E1/E2 证据、PASS/REJECT、bug 分级（P0/P1/P2）、可玩性 checklist。</div>
+      <div class="kvline"><b>不做</b>：改美术方向/实现；自签。</div>
+      <div class="kvline"><b>写</b>：<code>S5_qa.*</code>、<code>verification.txt</code>；其余只读</div>
+    </div>
+    <div class="card role-card"><span class="agent">game-red-team</span><h3>红队</h3>
+      <div class="kvline"><b>做</b>：止损触发时对抗审计：指标真实性、刷分、证据、回归、文档；给 pivot / iterate / stop 建议。</div>
+      <div class="kvline"><b>不做</b>：做实现；替代 QA/美术。</div>
+      <div class="kvline"><b>写</b>：<code>S0_red_team.*</code>；只读</div>
+    </div>
+    <div class="card role-card"><span class="agent">主 Agent + 用户</span><h3>路由 vs 最终裁判</h3>
+      <div class="kvline"><b>主 Agent</b>：只路由/转达 1 秒状态命令（<code>--pause/--resume/--decide/--user-verdict</code>）；不实现、不等 worker。</div>
+      <div class="kvline"><b>用户</b>：看 <code>versions.html</code> 给认可/不认可；pivot/iterate/stop 决策；调预算/改 rubric。</div>
+      <div class="kvline"><b>A（最终负责）</b>：正反馈判定、止损决策、预算与口径。</div>
+    </div>
+  </div>
+
+  <h3>新 agent vs 策划：谁回答哪个问题</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>问题</th><th>game-market-researcher（市场/玩家侧）</th><th>game-designer（设计侧）</th></tr></thead>
+    <tbody>
+      <tr><td>品类里玩家在玩什么</td><td class="ok">✅ top 游戏、标签、口碑/评论挖掘、来源+日期</td><td>参考其结论做竞品拆解（可复核）</td></tr>
+      <tr><td>玩家为什么烦 / 为什么离开</td><td class="ok">✅ 差评痛点 Top N（原话 + 来源 + 日期）</td><td>把痛点翻成设计约束/体验支柱</td></tr>
+      <tr><td>该给谁做</td><td class="ok">✅ 2–3 个人设 + 场景 + 动机</td><td>定目标玩家/场景/成功一句话</td></tr>
+      <tr><td>做什么机制、怎么差异化</td><td>❌ 只提机会方向候选</td><td class="ok">✅ 支柱 → ≥20 发散 → 五项评分 → top brief</td></tr>
+      <tr><td>做到什么算达标</td><td>❌（版本级评分口径由 rubric 固定）</td><td class="ok">✅ 验收口径、H1–H4、kill 条件</td></tr>
+      <tr><td>这一版玩家觉得怎么样</td><td class="ok">✅ S7：6 维体验分 + delta + 证据 + backlog</td><td>只读，用于下一版设计</td></tr>
+      <tr><td>能不能放行</td><td>❌</td><td>❌（QA/美术签字，用户裁定）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>RACI（每行唯一 A；A=最终负责 · R=执行 · C=咨询 · I=通知）</h3>
+  <div class="tbl-wrap"><table class="tbl" style="min-width:820px">
+    <thead><tr><th>活动</th><th>MR</th><th>DS</th><th>AD</th><th>AR</th><th>EN</th><th>QA</th><th>RT</th><th>MA</th><th>U</th><th>GTL</th></tr></thead>
+    <tbody>
+      <tr><td>S1 品类扫描 / 痛点 / 机会 / 画像</td><td class="ok"><b>A/R</b></td><td>C</td><td>I</td><td>—</td><td>—</td><td>—</td><td>—</td><td>I</td><td>I</td><td>C</td></tr>
+      <tr><td>S2 玩法发散 / 评分 / 主假设 / 规格</td><td>C</td><td class="ok"><b>A/R</b></td><td>C</td><td>C</td><td>C</td><td>C</td><td>—</td><td>—</td><td>I</td><td>I</td></tr>
+      <tr><td>S3a 美术 brief</td><td>I</td><td>C</td><td class="ok"><b>A/R</b></td><td>C</td><td>C</td><td>I</td><td>—</td><td>—</td><td>—</td><td>I</td></tr>
+      <tr><td>S3b 美术实现</td><td>—</td><td>I</td><td>C</td><td class="ok"><b>A/R</b></td><td>C</td><td>I</td><td>—</td><td>—</td><td>—</td><td>I</td></tr>
+      <tr><td>S4 程序实现 / 性能 / 文档</td><td>I</td><td>C</td><td>C</td><td>C</td><td class="ok"><b>A/R</b></td><td>C</td><td>—</td><td>—</td><td>—</td><td>I</td></tr>
+      <tr><td>S5 QA 独立验收</td><td>I</td><td>C</td><td>I</td><td>C</td><td>C</td><td class="ok"><b>A/R</b></td><td>—</td><td>—</td><td>—</td><td>I</td></tr>
+      <tr><td>S6 独立美术复评</td><td>I</td><td>I</td><td class="ok"><b>A/R</b></td><td>I</td><td>I</td><td>C</td><td>—</td><td>—</td><td>—</td><td>I</td></tr>
+      <tr><td>S7 玩家体验复盘 + 体验分 + delta</td><td class="ok"><b>A/R</b></td><td>C</td><td>C</td><td>I</td><td>I</td><td>C</td><td>—</td><td>I</td><td>I</td><td>I</td></tr>
+      <tr><td>S8 版本发布 / 看板 / backlog</td><td>C</td><td>C</td><td>C</td><td>I</td><td>I</td><td>C</td><td>I</td><td>I</td><td>I</td><td class="ok"><b>A/R</b></td></tr>
+      <tr class="hl"><td>是否正反馈（最终裁定）</td><td>C</td><td>I</td><td>C</td><td>—</td><td>—</td><td>C</td><td>C</td><td>I</td><td class="ok"><b>A</b></td><td>R</td></tr>
+      <tr><td>红队审计 / 止损复盘</td><td>C</td><td>C</td><td>C</td><td>I</td><td>I</td><td>C</td><td class="ok"><b>A/R</b></td><td>I</td><td>I</td><td>R</td></tr>
+      <tr><td>pivot / iterate / stop 决策</td><td>C</td><td>C</td><td>—</td><td>—</td><td>—</td><td>—</td><td>C</td><td>R</td><td class="ok"><b>A</b></td><td>R</td></tr>
+      <tr><td>预算 / 暂停 / 恢复 / 改 rubric</td><td>I</td><td>I</td><td>I</td><td>I</td><td>I</td><td>I</td><td>C</td><td>R</td><td class="ok"><b>A</b></td><td>R</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint" style="display:block;margin:4px 0 0">列：MR=市场调研 · DS=策划 · AD=美术总监 · AR=美术 · EN=程序 · QA=QA · RT=红队 · MA=主 Agent · U=用户 · GTL=game_team_loop.py（确定性脚本）</p>
+
+  <div class="note-card"><h3>交接契约（每棒必守）</h3><ul>
+    <li><b>读</b>：任务 JSON prompt（dispatcher 自动注入父 task <code>result.md</code> + <code>context_paths</code>）→ <code>game-team-loop.md</code> → <code>state.json</code> → 上一 stage 的 <code>.md/.json</code>。</li>
+    <li><b>写</b>：<code>&lt;proj&gt;/docs/team/&lt;ver&gt;/&lt;stage&gt;.md</code> + <code>&lt;stage&gt;.json</code>（gate 契约，机读）；<b>禁改</b> <code>state.json</code>/<code>versions.*</code>/已发布版本/别的 stage 的 json。</li>
+    <li><b>gate json</b>：<code>{stage, version, task_id, status: pass|fail|blocked|skipped, gate:{name, pass, checks[{id,pass,value}], notes}, artifacts[], next}</code>；缺失/不全 → tick 视为 fail（不猜）。</li>
+    <li><b>媒体</b>：版本内唯一文件名写 <code>&lt;proj&gt;/docs/team/&lt;ver&gt;/shots/</code>（<code>before_*</code>/<code>after_*</code>/<code>demo.gif</code> ≤8MB），不覆盖旧版本证据；<code>cc-connect send</code> 发 1–3 个；README「效果展示」更新。</li>
+    <li><b>提交</b>：按任务 JSON <code>commit_paths</code> 由 <code>git_publisher</code> 本地 commit（<code>git.json=local_committed</code> + <code>pending_sync:true</code>）；tick 只在 done + git 已发布后推进（与 dispatcher <code>dep_ready</code> 一致）。</li>
+  </ul></div>
+</section>
+
+<section id="stages">
+  <div class="sec-head"><span class="sec-num">02</span><h2>阶段流程与状态机</h2><span class="sec-note">点击 stage 查看 agent / depends_on / 产物 / commit_paths / gate / 失败去向</span></div>
+  <div class="stage-btns" id="stageBtns" role="tablist" aria-label="阶段选择"></div>
+  <div class="stage-panel" id="stagePanel" role="tabpanel" aria-live="polite"></div>
+
+  <h3>状态机（ASCII）</h3>
+  <pre class="code">  init(paused) ──resume──► [S1_market] ──► [S2_design] ──┬─ visual_delta=false ──────────────────┐
+                            ▲                           └─ true ─► [S3a_art_brief] → [S3b_art] ┤
+                            │                                                                     ▼
+                            │                                                              [S4_engineer]
+                            │                                                               ▲         │
+                            │                                      fix(≤2)  ┌──────────────┘         ▼
+                            │                                               └── gate fail ──► [S5_qa] ──PASS──► [S6_art_review]
+                            │                                                                    ▲    │ REJECT(≤2) → S3b/S4
+                            │                                                                    │    ▼
+                            │                                                               (无视觉)   [S7_player_review]
+                            │                                                                         │
+                            │                                                                         ▼
+                            │                                                           [S8_release exec finalize]
+                            │                                                                 │              │
+                            └──────────── 下一版 v0.(x+1).0 的 S1 ◄── streak=0 ◄── positive ──┤              │ flat/negative
+                                                                                              │              ▼
+                                                                                   streak ≥ 2 ─┴──► [S0_red_team] → awaiting_user
+                                                                                                          ├─ pivot   → 新方向/项目
+                                                                                                          ├─ iterate → 换主假设（≤1 次）
+                                                                                                          └─ stop    → stopped</pre>
+
+  <h3>分支与回退（硬上限）</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>情形</th><th>tick 动作</th><th>上限</th><th>超限</th></tr></thead>
+    <tbody>
+      <tr><td>正常通过</td><td>推进下一 stage，attempt=0</td><td>—</td><td>—</td></tr>
+      <tr><td>gate json 缺失/字段不全</td><td>视为 fail</td><td>attempt ≤2</td><td>blocked + paused + 通知</td></tr>
+      <tr><td>stage 任务 failed（API/超时/rc≠0）</td><td>新 task id 重试 + 注入失败 result</td><td>attempt ≤2</td><td>blocked + paused</td></tr>
+      <tr><td>QA REJECT（G6 fail）</td><td>回 S4 修复（fix_round+1）</td><td>fix ≤2</td><td>本版 abandoned + paused</td></tr>
+      <tr><td>美术复评 REJECT（G7 fail）</td><td>回 S3b（或 S4）修复</td><td>fix ≤2</td><td>本版 abandoned</td></tr>
+      <tr><td>声明无视觉但 QA 发现动了视觉文件</td><td>visual_delta_mismatch → 回 S2</td><td>≤1</td><td>blocked</td></tr>
+      <tr class="hl"><td>连续 2 版 effective_verdict ≠ positive</td><td>暂停新版本 → enqueue S0_red_team</td><td>streak ≥2</td><td>awaiting_user：pivot / iterate / stop</td></tr>
+      <tr><td>用户选 iterate 后又非 positive</td><td>只允许 pivot / stop</td><td>iterate ≤1</td><td>强制 pivot 或 stop</td></tr>
+      <tr><td>单任务 running 超时（45min；exec 10min）</td><td>记 stalled + 通知 1 次；不杀不重派</td><td>—</td><td>task_monitor 120min 兜底</td></tr>
+      <tr><td>连续 3 个 stage 任务 failed</td><td>paused + 通知</td><td>≥3</td><td>人工</td></tr>
+      <tr><td>磁盘 &lt;3GiB / 日预算 / 周预算</td><td>tick 不 enqueue + 通知</td><td>—</td><td>次日/下周自动恢复或人工</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="versions">
+  <div class="sec-head"><span class="sec-num">03</span><h2>版本化与用户视角看板</h2><span class="sec-note">v0.x.y · 无用户可感知 delta 不算版本 · versions.html</span></div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>形态</th><th>含义</th><th>触发</th><th>主看板</th><th>计止损</th></tr></thead>
+    <tbody>
+      <tr><td><code>v0.0.0</code></td><td>基线快照（现有项目 HEAD，不发布）</td><td><code>--init</code></td><td>「之前」列 + 趋势起点</td><td>否</td></tr>
+      <tr class="hl"><td><code>v0.x.0</code></td><td>完整版本周期，<b>必须有用户可感知 delta</b></td><td>S8 发布</td><td>✅ 主卡</td><td>✅ positive/flat/negative</td></tr>
+      <tr><td><code>v0.x.y</code> (y≥1)</td><td>patch / 内部工程构建（无新假设）</td><td>S8 且 perceivable=false 或纯修复</td><td>折叠在 minor 下</td><td>✅ 计为无改进</td></tr>
+      <tr><td><code>v1.0.0</code></td><td>里程碑：连续 3 版 positive + 5 人真人 playtest + 用户认可</td><td><b>仅用户手动</b></td><td>✅ 置顶</td><td>重置 streak</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note-card"><h3>G9 发布门禁：无用户可感知 delta 不算版本</h3><ul>
+    <li><code>perceivable_delta == true</code> 且 <code>one_line_change</code> 非空（≤40 字，玩家语言，禁止「重构/优化/修复若干问题」）；</li>
+    <li>≥1 组 before/after 证据（同机位截图对 或 10s GIF，文件真实存在非空）；</li>
+    <li>≥1 个指标 before → after（体验分 dims 或客观指标）；QA PASS +（有视觉改动时）美术复评 APPROVE；<code>next_hypothesis</code> 非空；</li>
+    <li>不满足 → 记 <code>v0.x.y</code> 内部构建（不进主序列）且 <b>streak +1</b>；历史版本条目 append-only，纠错只能发新 patch 版。</li>
+  </ul></div>
+
+  <h3>看板示意 <span class="tag ev-sn">模板 · 非实测数据</span></h3>
+  <div class="vtabs" id="vtabs" role="tablist" aria-label="版本示意切换">
+    <button class="btn active" data-v="v0.1.0" type="button">v0.1.0 · B2 背包即护甲</button>
+    <button class="btn" data-v="v0.2.0" type="button">v0.2.0 · 深化 / pivot</button>
+    <button class="btn" data-v="v0.3.0" type="button">v0.3.0 · 第二条创新线</button>
+    <span class="hint">before 图 = v0.0.0 真实基线；after = 占位（待发布产出）</span>
+  </div>
+  <div id="vpanel"></div>
+  <div class="note-card"><h3>真实 <code>docs/game-team/versions.html</code> 规格（T-20261219-004 落地）</h3><ul>
+    <li><b>数据</b>：<code>versions.json</code> 唯一数据源；<code>finalize</code> 内联写进 HTML <code>&lt;script type="application/json" id="gtl-versions-data"&gt;</code>（不用 fetch → <code>file://</code> 可开、0 外链）；空数据时显示占位「尚未发布任何版本」。</li>
+    <li><b>一眼看正反馈</b>：头部（项目/当前版本/loop 状态/streak n/2）→ 趋势条（体验分 + Δ 徽标 + 用户裁定标记）→ 版本卡（最新在上：verdict 徽标 → 一句话变更 → before/after 截图对 → 指标 delta 表 → 改动 3–5 条 → 下一版假设 → 链接）→ 底部 backlog Top 5 与操作提示。</li>
+    <li><b>用户裁定</b>：「认可 / 不认可」按钮只显示命令 <code>python3 tools/game_team_loop.py --user-verdict v0.1.0 positive --note "…"</code>；用户飞书回复或主 Agent 执行 1 秒命令写入 <code>versions.json</code> 并重生成看板。</li>
+    <li><b>自检</b>：Playwright 1440 与 390 无横向溢出；0 console error；0 外部请求；媒体路径为相对 <code>docs/game-team/versions.html</code> 的路径，缺失显示「待补图」。</li>
+  </ul></div>
+</section>
+
+<section id="feedback">
+  <div class="sec-head"><span class="sec-num">04</span><h2>「正反馈」度量与止损</h2><span class="sec-note">体验分 6 维 · 客观门禁 · Δ ≥ +0.5 · streak ≥ 2 → 红队</span></div>
+  <div class="grid g2">
+    <div>
+      <h3>体验分（0–10，S7 由 game-market-researcher 打）</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>维度</th><th>权重</th><th>看什么</th></tr></thead>
+        <tbody>
+          <tr><td>核心乐趣 fun</td><td>20%</td><td>首 60 秒想继续；风险-回报张力</td></tr>
+          <tr><td>清晰可教 clarity</td><td>15%</td><td>30 秒懂核心动词/下一步；不迷路</td></tr>
+          <tr><td>新鲜差异 novelty</td><td>20%</td><td>新动词/新约束/新信息结构；灰盒仍不同</td></tr>
+          <tr><td>决策深度 depth</td><td>15%</td><td>每局 ≥3 个有意义取舍</td></tr>
+          <tr><td>完成度 polish</td><td>15%</td><td>无 P0、反馈可读、无回归</td></tr>
+          <tr><td>再玩意愿 replay</td><td>15%</td><td>想马上再来/试别的构筑</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint" style="display:block;margin:0 0 10px">每维必须挂证据；缺证据 → <code>NOT ASSESSED</code> 且总分封顶 6.0；模拟 5 类玩家必须标【模拟推断】；rubric 冻结、改口径须用户批准并留痕。</p>
+    </div>
+    <div>
+      <h3>客观门禁（QA/工程给数，不靠打分）</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>项</th><th>门禁 / 阈值</th></tr></thead>
+        <tbody>
+          <tr><td>headless</td><td>0 ERROR / 0 WARNING</td></tr>
+          <tr><td>smoke</td><td><code>*_SMOKE_OK failures=0</code>；旧检查全过 + 新逻辑 ≥20</td></tr>
+          <tr><td>autoplay / 回归</td><td>全过（基线 20/20）；核心循环/输入/重开/存档无回归</td></tr>
+          <tr class="hl"><td>性能（Intel HD 6000 · 1280×720 · vsync off）</td><td><b>avg ≥30 且 P95 ≤33.33ms</b>；相对上版退化 ≤10%</td></tr>
+          <tr><td>bug</td><td>P0 = 0；P1 不增加</td></tr>
+          <tr><td>可玩性 checklist</td><td>首操作 ≤60s；循环可走通；无卡死；重开/存档正常</td></tr>
+          <tr><td>视觉（有视觉改动时）</td><td>美术复评 ≥7.0 且无 P0（≥7.0 / fail-closed 沿用 playbook）</td></tr>
+          <tr><td>创新</td><td><code>new_verb_or_constraint=1</code> + 10 秒 GIF 证据；红队抽查非换皮</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint" style="display:block;margin:0 0 10px">基线事实（试点）：smoke 286 · P95 28.46ms · avg 51.04 · 1% low 25.93 · dc max 230（loadavg 6.57）→ 门禁用 P95+avg，不用 1% low。</p>
+    </div>
+  </div>
+
+  <h3>单版判定（<code>finalize</code> 自动算，用户可覆盖）</h3>
+  <pre class="code">gates_pass = S5_qa.pass && P0 == 0 && P95 ≤ 33.33ms && avg ≥ 30
+             && (有视觉改动 ? S6_art_review.verdict ∈ (APPROVE, CONCERNS) && score ≥ 7.0 && P0 == 0 : waived)
+             && !regression_violation
+perceivable = perceivable_delta && one_line_change != "" && has_before_after_media
+delta       = experience(v_n) − experience(v_{n-1})
+
+auto_verdict = negative  if (!gates_pass) or (delta ≤ -0.5)
+               positive  if gates_pass && perceivable && delta ≥ +0.5
+               flat      otherwise                          # 含 |delta| < 0.5 或无可感知 delta
+
+effective_verdict = 用户 user_verdict（若已给，否则 auto_verdict）
+streak = streak + 1  if effective_verdict != positive  else 0</pre>
+
+  <div class="sim">
+    <div class="sim-box">
+      <h3>试试判定器（交互）</h3>
+      <div class="sim-row"><span>Δ 体验分</span><input id="simDelta" type="range" min="-1.5" max="1.5" step="0.1" value="0.6" aria-label="体验分 delta"><b id="simDeltaVal" class="mono">+0.6</b></div>
+      <ul class="sim-checks">
+        <li><input id="simGates" type="checkbox" checked><span>QA PASS + P0=0 + P95 ≤33.33ms + avg ≥30 + 无退化</span></li>
+        <li><input id="simArt" type="checkbox" checked><span>有视觉改动：美术复评 ≥7.0 且无 P0（无视觉改动可勾掉 = waived）</span></li>
+        <li><input id="simPerc" type="checkbox" checked><span>有用户可感知 delta（一句话玩家语言 + before/after 媒体）</span></li>
+      </ul>
+      <p class="hint" style="display:block;margin-top:8px">连续两次非 positive → streak ≥ 2 → 止损回合</p>
+    </div>
+    <div class="sim-box">
+      <h3>判定结果</h3>
+      <div class="sim-out flat" id="simOut">—</div>
+      <div class="sim-note" id="simNote"></div>
+    </div>
+  </div>
+
+  <div class="warnbox"><h3>止损硬规则（写到 tick 里，不靠自觉）</h3><ul>
+    <li><b>核心：</b>连续 <b>2</b> 个发布版本 <code>effective_verdict ≠ positive</code> → <code>status=stop_loss_review</code>，暂停新版本，自动 enqueue <code>S0_red_team</code> 审计 → <code>awaiting_user</code>，用户三选一：<b>pivot</b>（换品类/项目/方向，streak=0）/ <b>iterate</b>（同方向但<b>必须换主假设</b>，最多 1 次）/ <b>stop</b>（停线归档）。</li>
+    <li><b>iterate 上限：</b>已选过 iterate 后再次 streak≥2 → 只允许 pivot / stop。</li>
+    <li><b>硬停：</b>版本阻塞（attempt/fix 耗尽）→ paused；连续 3 个任务 failed → paused；磁盘 &lt;3GiB → 不 enqueue；日 12 任务 / 日 1 版 / 周 5 版 / 活跃 08:00–23:00 超限静默停。</li>
+    <li><b>人工开关：</b><code>--pause</code> 或 <code>docs/game-team/PAUSED</code> 哨兵；<code>--resume</code> 才恢复；<code>--init</code> 默认 <code>paused: true</code>（装而先停）。</li>
+  </ul></div>
+
+  <div class="note-card"><h3>反刷分 / 反「为改而改」/ 反无效迭代</h3><ul>
+    <li><b>单一主假设：</b>每版 S2 只选 1 个主假设（单变量）；禁止塞 3 个不相关功能凑 delta。</li>
+    <li><b>证据绑定：</b>体验分每维挂证据；缺证据封顶 6.0；<code>perceivable_delta</code> 必须挂媒体，不接受「重构/优化」当变更。</li>
+    <li><b>固定基线：</b>永远对比<strong>上一版</strong>（不是更早版本），同 rubric、同机位/画幅/设置。</li>
+    <li><b>append-only：</b>已发布版本条目不可改；纠错只能发新 patch 版。</li>
+    <li><b>红队 7 项抽查</b>（止损必做；平时每 3 版或用户点名）：改过 rubric？证据与实物一致？用旧截图/把 P2 当 P0？把工程重构包装成体验 delta？重复计同一改进？重提已否决方案（查 taste-rejections）？隐藏性能/回归？</li>
+    <li><b>用户裁定覆盖：</b>看板「认可/不认可」写入 <code>user_verdict</code>；不认可 → <code>effective_verdict=flat</code>（计 streak）。</li>
+    <li><b>新鲜度：</b>S2 每版 ≥20 ideas 中至少 10 个本版新产；taste 否决清单 append-only。</li>
+  </ul></div>
+</section>
+
+<section id="cadence">
+  <div class="sec-head"><span class="sec-num">05</span><h2>节拍与调度</h2><span class="sec-note">cc-connect cron 快速 tick → task_dispatcher detached worker</span></div>
+  <div class="flow" aria-label="tick 流程">
+    <span class="node"><b>cron</b> 7 * * * *</span><span class="arr">→</span>
+    <span class="node"><b>tick</b> 读 state.json（flock）</span><span class="arr">→</span>
+    <span class="node">in-flight? 轮询 done/failed/git.json</span><span class="arr">→</span>
+    <span class="node">budget / pause / disk 检查</span><span class="arr">→</span>
+    <span class="node"><b>至多 enqueue 1 个 stage task</b></span><span class="arr">→</span>
+    <span class="node">立即退出（&lt; 2s）</span>
+  </div>
+  <pre class="code"># 新增（不动现有 911eeb15 巡检、07e5d0de autosync）
+cc-connect cron add --cron "7 * * * *" \
+  --exec "cd /Users/ks_128/Documents/modelfw_demo && python3 tools/game_team_loop.py tick" \
+  --desc "Game Team Loop tick：每小时检查 state→最多入队 1 个阶段任务→秒级退出" \
+  --timeout-mins 2 --silent
+
+# 人工：装而先停 → 演练 → 再启动
+python3 tools/game_team_loop.py --init --project godot-extraction-raid --category 2d-extraction-raid   # paused: true
+python3 tools/game_team_loop.py tick --dry-run
+python3 tools/game_team_loop.py --resume
+python3 tools/game_team_loop.py --status            # 或者 --pause / --decide pivot|iterate|stop</pre>
+  <div class="grid g2">
+    <div class="note-card"><h3>为什么不把长活放进 cron</h3><ul>
+      <li><span class="tag ev-tr">事实</span> cc-connect cron 的 turn 结束后约 2 分钟被 SIGKILL（`game_task_autosync.py` 实测范式）。</li>
+      <li>所以 tick 只做「读 state → 至多 1 次 <code>enqueue</code> → 退出」；真正干活的是 dispatcher 的 detached <code>claude -p --agent &lt;role&gt;</code> 或 <code>exec</code> 任务（<code>start_new_session</code>，不受 cron 生命周期影响）。</li>
+      <li><span class="tag ev-tr">事实</span> dispatcher：<code>MAX_WORKERS=3</code>（team 只占 1 槽，剩余 2 槽给飞书用户任务）；<code>depends_on</code> = done + <code>git.json</code> 已发布；<code>exec</code> 任务不调 LLM；<code>notify</code> 自动发飞书；<code>context_block</code> 自动注入父 result + context_paths。</li>
+    </ul></div>
+    <div class="note-card"><h3>不死循环不变量（实现需断言）</h3><ul>
+      <li>① 任一时刻至多 1 个 team 任务 in-flight（扫描 pending/running 的 <code>team.loop</code>）；</li>
+      <li>② 状态只能前进或按固定表回退（fix ≤2、attempt ≤2、iterate ≤1、mismatch ≤1）；</li>
+      <li>③ 同 (loop, version, stage, attempt) 只分配一个 task id；<b>先写 state 再 enqueue</b>，缺任务则同 id 补发；</li>
+      <li>④ 预算/磁盘/暂停任一命中 → tick 不 enqueue；⑤ 无自动 resume / pivot / reset-budget；⑥ stopped 后永不动作。</li>
+    </ul></div>
+  </div>
+  <h3>state.json（节选）</h3>
+  <pre class="code">{
+  "loop_id": "GTL-20261219-001", "project": "godot-extraction-raid",
+  "category": "2d-extraction-raid", "status": "paused", "paused": true,
+  "current_version": "v0.1.0", "current_stage": "S1_market",
+  "stages": { "S1_market": {"status": "pending", "task_id": null, "attempt": 0, "fix_round": 0,
+                             "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S1_market.json"} },
+  "inflight": null,
+  "stop_loss": {"no_improve_streak": 0, "threshold": 2, "iterate_count": 0, "awaiting_user": false},
+  "budget": {"day": "2026-12-19", "tasks_enqueued_today": 0, "versions_released_today": 0,
+             "week": "2026-W51", "versions_released_week": 0, "consecutive_task_failures": 0},
+  "config": {
+    "active_hours": [8, 23], "max_in_flight": 1,
+    "max_attempts_per_stage": 2, "max_fix_rounds_per_review": 2, "stage_timeout_min": 45,
+    "daily_max_stage_tasks": 12, "daily_max_versions": 1, "weekly_max_versions": 5,
+    "no_improve_threshold": 2, "experience_delta_threshold": 0.5,
+    "perf_p95_limit_ms": 33.33, "perf_avg_min": 30.0, "perf_regression_max_pct": 10,
+    "art_score_min": 7.0, "min_free_disk_gb": 3, "model": "deepseek-flash",
+    "plan_file": "docs/task-plans/game-team.md", "rubric_version": 1
+  }
+}</pre>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>预算/护栏</th><th>值</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>in-flight</td><td>1</td><td>串行 → 单文件所有权天然安全；1 小时 1 步 × 9 stage ≈ 每天 1 版</td></tr>
+      <tr><td>活跃时段</td><td>08:00–23:00</td><td>15 个 tick/天，够跑 9 stage + 修复；夜间不烧</td></tr>
+      <tr><td>日任务 / 日版本 / 周版本</td><td>12 / 1 / 5</td><td>超限静默停，次日/下周恢复；不累积</td></tr>
+      <tr><td>重试 / 修复 / iterate</td><td>attempt 2 · fix 2 · iterate 1</td><td>每条回退路径都有硬上限 → 不会 QA↔engineer 死循环</td></tr>
+      <tr><td>超时</td><td>stage 45min 告警 · exec 10min</td><td>只告警不杀不重派；task_monitor（30/120/180min）兜底</td></tr>
+      <tr><td>成本代理</td><td>context_paths ≤6 · exec release 0 LLM</td><td><span class="tag ev-tr">事实</span>16 天 179 worker 会话 11.12B tokens，98% 缓存读 → 按任务数+墙钟控；估算 0.2–0.5B tokens/版【推断】</td></tr>
+      <tr><td>磁盘</td><td>&lt;3GiB 停；每版媒体 ≤15MB</td><td>本机 2026-12-19 可用 ~13GiB；sync 需 ≥8GiB 由每日 cron 接管，不进 tick</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="pilot">
+  <div class="sec-head"><span class="sec-num">06</span><h2>首个试点：godot-extraction-raid</h2><span class="sec-note">品类 = 2D 俯视角搜打撤 · v0.1 → v0.3 预注册</span></div>
+  <div class="kv">
+    <div class="k"><div class="n">286</div><div class="l">smoke checks（failures=0）</div></div>
+    <div class="k"><div class="n">51.04<small>FPS</small></div><div class="l">raid avg · 1280×720 · HD 6000</div></div>
+    <div class="k"><div class="n">28.46<small>ms</small></div><div class="l">P95（≤33.33ms 达标）</div></div>
+    <div class="k"><div class="n">230</div><div class="l">dc max（avg 200.2）</div></div>
+    <div class="k"><div class="n">20/20</div><div class="l">autoplay 自动演示</div></div>
+    <div class="k"><div class="n">21</div><div class="l">张 1280×720 真实 GPU 截图</div></div>
+    <div class="k"><div class="n">2</div><div class="l">组 GIF/MP4（10s）</div></div>
+    <div class="k"><div class="n">0</div><div class="l">外部资产/运行时依赖</div></div>
+  </div>
+  <div class="shots2">
+    <div class="shot"><img src="../../godot-extraction-raid/docs/shots/stealth_01_beam_1280x720.png" alt="残响中继站 SDF 手电光锥与软阴影" loading="lazy"><div class="cap">v0.0.0 基线真实截图：SDF 手电软阴影潜行（T-20261215-004）</div></div>
+    <div class="shot"><img src="../../godot-extraction-raid/docs/shots/05_backpack_1280x720.png" alt="残响中继站 6×4 网格背包" loading="lazy"><div class="cap">v0.0.0 基线真实截图：6×4 背包（v0.1「背包即护甲」的起点）</div></div>
+  </div>
+  <div class="grid g3">
+    <div class="card hl"><div class="no">v0.1.0 · B2 背包即护甲（L1）</div><h3>6×4 背包 = 真实受击体积</h3>
+      <p class="lead" style="font-size:13.5px">2 种弹道 + 物品耐久 + 简化 2D 投影判定 + 受击格高亮 + 结算「挡下的子弹/丢失物品」；不做新枪/敌人/地图/全物理。</p>
+      <div class="kvline" style="font-size:12.5px;color:var(--ink-soft)"><b>验收</b>：smoke 旧 286 全过 + 新 ≥30；P95 ≤33.33ms / avg ≥30；美术 ≥7.0；<b>Δ体验分 ≥+0.5</b>（基线分同 S7 补算）；GIF 展示「子弹打在背包物品上」。<b>H1</b> ≥4/5 为挡弹调整背包。</div>
+    </div>
+    <div class="card"><div class="no">v0.2.0 · 分支预注册</div><h3>A：B2 可读化+可构筑 / B：pivot B9 假声源</h3>
+      <p class="lead" style="font-size:13.5px"><b>A</b>（v0.1 positive）：方向性命中提示 + 耐久条 + 1 新物品 + 1 风险物品；≥4/5 说得出「带什么/放哪格/怎么站」；Δ ≥+0.5。</p>
+      <div class="kvline" style="font-size:12.5px;color:var(--ink-soft)"><b>B</b>（v0.1 非 positive）：kill B2 → B9 假声源（空罐/关灯引开敌人，复用 3 敌人 FSM + 潜行）；H1 ≥4/5 主动用假声源；Δ ≥+0.5。v0.2 仍非 positive → streak=2 → 止损回合。</div>
+    </div>
+    <div class="card"><div class="no">v0.3.0 · 第二条创新线 + 真人试玩</div><h3>B9 假声源 或 B1 声音即地图</h3>
+      <p class="lead" style="font-size:13.5px">体验分 ≥ 基线 +1.5；首次真人 5 人 playtest（首操作 ≤60s ≥4/5、说得出核心动词 ≥4/5、取舍 ≥4/5、再来 ≥3/5）；用户在看板给「认可/不认可」。</p>
+      <div class="kvline" style="font-size:12.5px;color:var(--ink-soft)">连续 3 版 positive + 真人通过 + 用户认可 → 提醒可手动升 <code>v1.0.0</code>（脚本不自动升）。仍非 positive → 止损。</div>
+    </div>
+  </div>
+  <div class="note-card"><h3>为什么是它（6 条）</h3><ul>
+    <li><b>创新池已有货</b>：<code>gameplay-innovation-research</code> §5.2 + portfolio 给了搜打撤 10 个 seed（B2 背包即护甲 19 · B8 19 · B9 假声源 19 · B1 声音即地图 18 · B7 敌人也在撤离 18）与 B2 一页 brief（H1–H4 + kill）→ v0.1 免冷启动。</li>
+    <li><b>证据工具链现成</b>：<code>smoke_extraction.gd</code>、<code>perf_extraction.gd</code>、<code>autoplay_extraction.gd</code>、<code>screenshot_stealth.gd</code>、<code>capture_stealth.gd</code>。</li>
+    <li><b>纯逻辑可测</b>：<code>game_state/raid_rules/inventory/items</code> 不依赖场景树 → QA 便宜；~30 个 demo API 保证可复现截图。</li>
+    <li><b>已有两轮 delta 范例</b>：T-20261214-002 → T-20261215-004（SDF 手电潜行，12 新截图 + 10s 视频；性能 42.77 → 51.04 FPS）。</li>
+    <li><b>零外部资产</b>：原创程序化 + 自绘 UI → IP 风险低、不膨胀磁盘（本机仅 ~13GiB 可用）。</li>
+    <li><b>备选</b>：<code>godot-fog-harbor</code>（同品类参考）· <code>godot-building-puzzle</code>（pivot 候选，T-20261218-003）· <code>godot-card-roguelite</code>（缺基线文档）· <code>godot-creek-water-lab</code>（技术 lab 非游戏循环）。</li>
+  </ul></div>
+</section>
+
+<section id="risks">
+  <div class="sec-head"><span class="sec-num">07</span><h2>风险与治理</h2><span class="sec-note">16 类风险 → 设计内缓解</span></div>
+  <div class="tbl-wrap"><table class="tbl" style="min-width:700px">
+    <thead><tr><th>风险</th><th>症状</th><th>缓解</th></tr></thead>
+    <tbody>
+      <tr><td>角色自审/互签</td><td>engineer 改美术、artist 自评、designer 自打体验分</td><td>一任务一角色；QA/AD/市场三角独立；RACI 唯一 A；红队抽查</td></tr>
+      <tr><td>规格漂移</td><td>超范围、做多假设、改验收口径</td><td>S2 gate 固定 acceptance/kill；QA 逐条对照；prompt 注入 state.hypothesis</td></tr>
+      <tr><td>风格不一致</td><td>每版像换了个游戏</td><td>AD 每版 brief + 复评；调色板/UI 主题归 artist；必读上版 VERSION</td></tr>
+      <tr><td>成本失控</td><td>长上下文+重试叠加（16 天 11.12B tokens，98% 缓存读）</td><td>单 in-flight、每小时 tick、日 12 任务/日 1 版/周 5 版、context_paths ≤6、attempt/fix ≤2、exec release 0 LLM、默认 paused</td></tr>
+      <tr><td>cron 被 SIGKILL</td><td>turn 结束后 ~2 分钟被杀</td><td>tick 只检查+至多 1 次 enqueue 后秒退；长活全在 detached runner</td></tr>
+      <tr><td>磁盘 / sync</td><td>~13GiB 可用；全量 sync 需 ≥8GiB / ~47min</td><td>版本媒体 ≤15MB/版、GIF ≤8MB、不复制旧媒体；sync 由每日 cron 接管；磁盘 &lt;3GiB tick 暂停</td></tr>
+      <tr><td>掉队列 / 依赖卡死</td><td>pending 丢、depends_on 永不满足、daemon 挂</td><td>tick 幂等补发；done+git 才推进；task_monitor 巡检 daemon/依赖/阻塞</td></tr>
+      <tr><td>tick 自身异常/重复</td><td>cron 重叠、state 写坏、崩在 enqueue 前后</td><td>flock 非阻塞；tmp+replace 原子写 + .bak；先写 state 后 enqueue；PAUSED 哨兵；--dry-run</td></tr>
+      <tr><td>刷分 / 自嗨 / 为改而改</td><td>改口径、换旧基线、重构包装成体验改进、一版塞多变量</td><td>rubric 冻结、append-only、永远对比上一版、perceivable 必须挂媒体、单主假设、红队 7 项、用户裁定覆盖、flat 计 streak</td></tr>
+      <tr><td>模拟≠真人</td><td>体验分只来自 LLM 画像模拟</td><td>明标【模拟推断】；缺证据封顶 6.0；v0.3 / v1.0 前强制真人 playtest；用户裁定优先</td></tr>
+      <tr><td>止损不执行</td><td>streak 归零重来、永远 iterate</td><td>streak 只在 positive 归零；iterate ≤1 且必须换主假设；再触发只许 pivot/stop</td></tr>
+      <tr><td>P95/回归退化</td><td>新机制拖慢或破坏旧循环</td><td>G6 硬门禁（P95、avg、退化 ≤10%、旧 smoke 全过、autoplay/回归）→ 回 S4</td></tr>
+      <tr><td>IP/许可</td><td>抄竞品角色/UI/数值</td><td>只借抽象结构；原创程序化；参考帧只放 /tmp；CREDITS / 对照文档持续更新</td></tr>
+      <tr><td>看板误导</td><td>全是工程术语、图太多</td><td>每版只突出：玩家语言一句话 + before/after + 分维 delta + 判定徽标 + 用户裁定；空数据占位；file:// 可开 0 外链</td></tr>
+      <tr><td>回退死循环</td><td>QA↔engineer 无限修</td><td>fix_round ≤2 → blocked/abandoned + paused；attempt ≤2；超时只告警</td></tr>
+      <tr><td>与用户任务争槽</td><td>3 worker 槽位被占、飞书排队</td><td>team 只占 1 槽；MAX_WORKERS=3 不改；主 Agent 不等待</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sources">
+  <div class="sec-head"><span class="sec-num">08</span><h2>来源与事实核对</h2><span class="sec-note">全部仓库内可复核 · 2026-12-19</span></div>
+  <div class="src-grid">
+    <div class="card">
+      <p><b>本任务产出</b></p>
+      <p><a href="game-team-loop.md">game-team-loop.md</a> · 设计全文</p>
+      <p><a href="../experience/2026-12-19-game-team-loop.md">docs/experience/2026-12-19-game-team-loop.md</a></p>
+      <p><a href="../game-team/shots/verification.json">docs/game-team/shots/verification.json</a> · 自检</p>
+    </div>
+    <div class="card">
+      <p><b>上游规范</b></p>
+      <p><a href="game-replication-playbook.md">game-replication-playbook.md</a>（8 阶段 / E0–E2 / P0–P2 / ≥7.0 / P95）</p>
+      <p><a href="../task-routing.md">docs/task-routing.md</a> · <a href="agent-routing.md">agent-routing.md</a></p>
+      <p><a href="../design/gameplay-innovation-research.md">gameplay-innovation-research.md</a> · <a href="../design/gameplay-innovation-portfolio.md">portfolio</a></p>
+    </div>
+    <div class="card">
+      <p><b>调度 / 发布 / 成本</b></p>
+      <p><code>tools/task_dispatcher.py</code> · <code>tools/git_publisher.py</code> · <code>tools/task_monitor.py</code> · <code>tools/game_task_autosync.py</code></p>
+      <p><a href="../cost-analysis/2026-12-deepseek-usage.md">2026-12-deepseek-usage.md</a>（16 天 11.12B tokens / 98% 缓存读）</p>
+    </div>
+    <div class="card">
+      <p><b>试点基线（事实）</b></p>
+      <p><a href="../../godot-extraction-raid/README.md">godot-extraction-raid/README.md</a> · <code>docs/TECH.md</code> · <code>docs/迭代记录.md</code> · <code>docs/perf.json</code></p>
+      <p>smoke 286 · P95 28.46ms · avg 51.04 · dc max 230 · 21 张截图 · 2 组 GIF/MP4</p>
+    </div>
+  </div>
+  <div class="note-card" style="margin-top:12px"><p style="font-size:12px;color:var(--ink-faint);margin:0">声明：本页为 T-20261219-003 的设计说明 + 交互演示；看板/版本卡为模板示意（非实测数据，before 图取自 v0.0.0 真实基线）；所有分数/阈值/版本目标均为【提案/待验证】；本轮只设计不实现（落地 T-20261219-004）；不包含任何游戏代码/资产改动，不复制任何第三方素材/角色/UI/商标。</p></div>
+</section>
+
+</main>
+
+<footer>
+  <span>T-20261219-003 · Game Team Loop · 2026-12-19 · 只设计不实现</span>
+  <span><a href="game-team-loop.md">Markdown 全文</a> · <a href="game-replication-playbook.md">Playbook</a> · <a href="../experience/2026-12-19-game-team-loop.md">Experience</a></span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var tBtn=document.getElementById('themeToggle');
+  try{ var th=localStorage.getItem('gtl_theme'); if(th) root.setAttribute('data-theme',th); }catch(e){}
+  if(tBtn){ tBtn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',cur);
+    try{ localStorage.setItem('gtl_theme',cur); }catch(e){}
+  }); }
+
+  var bar=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    if(bar) bar.style.width=(max>0?(h.scrollTop/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){
+          var i=secs.indexOf(e.target);
+          if(i>=0){ links.forEach(function(a){a.classList.remove('active');}); links[i].classList.add('active'); }
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){ if(s) io.observe(s); });
+  }
+
+  // ---- stage stepper ----
+  var STAGES = [
+    {k:'S1_market', b:'① S1 调研', t:'市场/品类调研', agent:'game-market-researcher（新）', dep:'—（上一版 S8 / 首版无）',
+     inp:'品类定义、上版 VERSION.md、gameplay-innovation-research、taste 否决清单',
+     out:'<proj>/docs/team/<ver>/S1_market.md + S1_market.json（≥5 top 游戏、≥5 差评痛点带来源/日期、≥5 机会、2–3 人设）',
+     cp:'<proj>/docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G1：痛点/机会有来源+日期+玩家感知变化；无 IP 复制；否则重试 1 次',
+     fail:'重试（attempt ≤2）→ blocked + paused'},
+    {k:'S2_design', b:'② S2 策划', t:'策划：吸引力拆解 → ≥20 发散 → 五项评分 → 主假设 + 验收', agent:'game-designer', dep:'S1',
+     inp:'S1_market、上版 VERSION、TECH、game-tech INDEX、taste 否决清单',
+     out:'<proj>/docs/team/<ver>/S2_design.md + .json（ideas≥20、top_idea 五项分、main_hypothesis、acceptance[]、kill_criteria[]、visual_delta、tech_refs、file_ownership）',
+     cp:'<proj>/docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G2：≥20 ideas、五项评分、1 个主假设（单变量）、验收可量化、kill 条件、非换皮；否则重试',
+     fail:'重试 → blocked；visual_delta=false 则 S3a/S3b/S6 skipped（waiver）'},
+    {k:'S3a_art_brief', b:'③a S3a 美术 brief', t:'美术 brief（条件：visual_delta=true）', agent:'game-art-director', dep:'S2',
+     inp:'S2_design、当前 build 真实截图、目标尺寸',
+     out:'<proj>/docs/team/<ver>/S3a_art_brief.md + .json（P0–P2 + 参数 + 验收矩阵 + 评分维度）',
+     cp:'<proj>/docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G3：每个 P0 有指标+阈值+复现命令；无「更精致」；否则重试',
+     fail:'重试；visual_delta=false → skipped + waiver 记入 state'},
+    {k:'S3b_art', b:'③b S3b 美术实现', t:'美术实现（条件同上）', agent:'game-artist', dep:'S3a',
+     inp:'S3a brief、现有视觉代码（ui_theme.gd / item_art.gd / shaders 视觉参数）',
+     out:'视觉代码/资产 + <proj>/docs/team/<ver>/shots/after_*.png、demo.gif + S3b_art.md/.json',
+     cp:'<proj>/scripts/（视觉）、shaders/、assets/、docs/team/<ver>/、README.md、docs/task-plans/game-team.md',
+     gate:'G4：P0 逐条 before/after 自测；不改玩法逻辑；否则重试',
+     fail:'重试 → blocked'},
+    {k:'S4_engineer', b:'④ S4 程序实现', t:'程序实现（玩法/系统/性能/工具）', agent:'game-engineer', dep:'S2（+S3a/S3b 如有）',
+     inp:'S2 design、S3a/S3b（如有）、tech_refs',
+     out:'可运行改动 + tools/ + <proj>/docs/team/<ver>/S4_engineer.md/.json + 更新 docs/TECH.md、docs/迭代记录.md、docs/perf.json',
+     cp:'<proj>/scripts/、tools/、docs/（TECH/迭代记录/perf.json）、docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G5：headless 0 ERROR + smoke 末行 OK + 固定种子可复现 + 性能预算；否则修复回合',
+     fail:'QA REJECT → 回 S4 修复（fix_round ≤2）'},
+    {k:'S5_qa', b:'⑤ S5 QA 验收', t:'QA 独立验收', agent:'game-qa-lead', dep:'S4',
+     inp:'S4 构建、S2 验收口径、S3a brief（如有）',
+     out:'<proj>/docs/team/<ver>/S5_qa.md/.json + shots/qa_*.png + 更新 docs/verification.txt',
+     cp:'<proj>/docs/team/<ver>/、docs/verification.txt、docs/task-plans/game-team.md',
+     gate:'G6 fail-closed：QA PASS + P0=0 + 无回归 + 0 console ERROR + P95 ≤33.33ms + avg ≥30 + 相对上版退化 ≤10%',
+     fail:'REJECT → 回 S4（fix_round+1，≤2）→ 超限 abandoned + paused'},
+    {k:'S6_art_review', b:'⑥ S6 美术复评', t:'独立美术复评（条件同 ③）', agent:'game-art-director', dep:'S5（QA PASS）',
+     inp:'QA 后构建、S3a brief',
+     out:'<proj>/docs/team/<ver>/S6_art_review.md/.json（维度分、加权分、P0–P2、verdict）',
+     cp:'<proj>/docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G7：外放 ≥7.0 且无 P0 → APPROVE；否则 REJECT',
+     fail:'REJECT → 回 S3b/S4（fix_round+1，≤2）→ 超限 abandoned'},
+    {k:'S7_player_review', b:'⑦ S7 玩家复盘', t:'市场/玩家向体验复盘（试玩报告）', agent:'game-market-researcher', dep:'S6（无视觉时 S5）',
+     inp:'本版全部产物 + 截图/GIF + perf + 上版 metrics（v0.0.0 基线分同 rubric 补算）',
+     out:'<proj>/docs/team/<ver>/S7_player_review.md/.json + version-metrics.json（体验分 6 维 + Δ、perceivable_delta、one_line_change、5 类模拟玩家、next_backlog ≥3）',
+     cp:'<proj>/docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G8：6 维分数各有证据；Δ 与判定符合 §4.3；≥3 条下版 backlog；标【模拟】；否则重试',
+     fail:'重试 → blocked'},
+    {k:'S8_release', b:'⑧ S8 版本发布', t:'版本发布 + 下一轮 backlog（确定性 exec，0 LLM）', agent:'exec: python3 tools/game_team_loop.py finalize --version <ver>', dep:'S7',
+     inp:'全部 gate json + 媒体 + 上版 versions.json',
+     out:'docs/game-team/versions/<ver>/VERSION.md、metrics.json；更新 versions.json、versions.html 内嵌数据、VERSIONS.md、backlog.md；state.json 切下一版并进 S1_market',
+     cp:'docs/game-team/、<proj>/docs/team/<ver>/、docs/task-plans/game-team.md',
+     gate:'G9：perceivable_delta=true 且有 before/after 媒体 → 发布并计 streak；否则记 v0.x.y 内部构建且计 streak+1；stdout 自动成为 result + 飞书摘要',
+     fail:'streak ≥2 → 暂停 + S0_red_team → awaiting_user（pivot/iterate/stop）'}
+  ];
+  var sBtns=document.getElementById('stageBtns');
+  var sPanel=document.getElementById('stagePanel');
+  function renderStage(idx){
+    var s=STAGES[idx];
+    if(!s) return;
+    [].slice.call(sBtns.children).forEach(function(b,i){ b.classList.toggle('active', i===idx); });
+    sPanel.innerHTML =
+      '<div class="sp-top"><span class="sp-key">'+s.k+'</span><h3 class="sp-title">'+s.t+'</h3></div>'+
+      '<div class="sp-grid">'+
+      '<div class="sp-cell"><div class="h">Agent</div><div class="v"><b>'+s.agent+'</b></div></div>'+
+      '<div class="sp-cell"><div class="h">depends_on</div><div class="v">'+s.dep+'</div></div>'+
+      '<div class="sp-cell"><div class="h">输入</div><div class="v">'+s.inp+'</div></div>'+
+      '<div class="sp-cell"><div class="h">产物路径</div><div class="v"><code>'+s.out+'</code></div></div>'+
+      '<div class="sp-cell"><div class="h">commit_paths</div><div class="v"><code>'+s.cp+'</code></div></div>'+
+      '<div class="sp-cell"><div class="h">Gate</div><div class="v">'+s.gate+'</div></div>'+
+      '<div class="sp-cell"><div class="h">失败去向</div><div class="v">'+s.fail+'</div></div>'+
+      '<div class="sp-cell"><div class="h">任务 JSON 关键字段</div><div class="v"><code>agent · depends_on · context_paths · commit_paths · team{loop,version,stage,attempt} · parent/root_task</code></div></div>'+
+      '</div>';
+  }
+  if(sBtns && sPanel){
+    STAGES.forEach(function(s,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='btn'+(i===0?' active':''); b.textContent=s.b;
+      b.setAttribute('role','tab');
+      b.addEventListener('click',function(){ renderStage(i); });
+      sBtns.appendChild(b);
+    });
+    renderStage(0);
+  }
+
+  // ---- version mock dashboard ----
+  var VERSIONS = {
+    'v0.1.0': {
+      ver:'v0.1.0', badge:'mock', badgeText:'计划中 · 模板示意', date:'目标 2026-12-20', oneLine:'背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹。',
+      beforeImg:'../../godot-extraction-raid/docs/shots/05_backpack_1280x720.png', beforeCap:'v0.0.0 基线 · 6×4 背包（真实截图）',
+      afterCap:'v0.1.0 after 截图（待发布产出）', afterPh:'after_raid_1280x720.png · 待 S4/S5 产出',
+      chips:['主假设 B2 背包即护甲 · N5 D4 C3 F3 A4 = 19','Δ体验分 目标 ≥ +0.5','smoke 286 → 316+','P95 28.46 → ≤33.33ms','美术复评 目标 ≥7.0','streak 0 → 0'],
+      metrics:[['体验分（0–10）','5.9*','≥6.4','目标 +0.5'],['新逻辑 checks','286','≥316','+30'],['P95 / avg','28.46ms / 51.04','≤33.33ms / ≥30','不退化 >10%'],['P0 / P1','0 / 0','0 / ≤0','门禁'],['user_verdict','—','待评','认可/不认可']],
+      next:'下一版假设：v0.2 把 B2 从能用推进到「能读、能构筑」（方向性命中提示 + 耐久条 + 1 新物品 + 1 风险物品）'
+    },
+    'v0.2.0': {
+      ver:'v0.2.0', badge:'mock', badgeText:'计划中 · 分支预注册', date:'目标 2026-12-21', oneLine:'（Branch A）受击方向看得懂、背包布局能构筑 / （Branch B）空罐与关灯能引开敌人。',
+      beforeImg:'', beforeCap:'v0.1.0 截图（待产出）', afterCap:'v0.2.0 after 截图（待产出）', afterPh:'after_raid_1280x720.png · 待产出',
+      chips:['A：B2 可读化+可构筑（v0.1 positive）','B：pivot B9 假声源（v0.1 非 positive）','Δ体验分 目标 ≥ +0.5','同门槛 G5–G9','streak ≤ 1'],
+      metrics:[['体验分（0–10）','v0.1 实测','≥ v0.1 + 0.5','目标 +0.5'],['可读率 / 取舍','—','归因可读 ≥90%','≥4/5 说得出策略'],['P95 / avg','v0.1 实测','≤33.33ms / ≥30','不退化 >10%'],['P0 / P1','0 / ≤0','0 / ≤0','门禁'],['user_verdict','—','待评','认可/不认可']],
+      next:'若 v0.2 仍非 positive → streak=2 → 自动红队审计 + 用户 pivot / iterate / stop'
+    },
+    'v0.3.0': {
+      ver:'v0.3.0', badge:'mock', badgeText:'计划中 · 第二创新线', date:'目标 2026-12-22', oneLine:'假声源 / 声音即地图：让声音成为截图外的第二层信息与取舍。',
+      beforeImg:'', beforeCap:'v0.2.0 截图（待产出）', afterCap:'v0.3.0 after 截图（待产出）', afterPh:'after_raid_1280x720.png · 待产出',
+      chips:['候选 B9 假声源 19 分 / B1 声音即地图 18 分','体验分 目标 ≥ 基线 + 1.5','首次真人 5 人 playtest','用户看板裁定','连续 3 版 positive → 可议 v1.0.0'],
+      metrics:[['体验分（0–10）','v0.2 实测','≥ 基线 + 1.5','累计'],['真人 playtest','—','首操作 ≤60s ≥4/5','取舍 ≥4/5 · 再来 ≥3/5'],['P95 / avg','v0.2 实测','≤33.33ms / ≥30','不退化 >10%'],['P0 / P1','0 / ≤0','0 / ≤0','门禁'],['user_verdict','—','认可/不认可','用户裁定覆盖']],
+      next:'连续 3 版 positive + 真人通过 + 用户认可 → 可手动升 v1.0.0；否则进止损回合'
+    }
+  };
+  var vtabs=document.getElementById('vtabs');
+  var vpanel=document.getElementById('vpanel');
+  function vMedia(img,cap,ph){
+    var inner = img ? '<img src="'+img+'" alt="'+cap+'" loading="lazy">' : '<div class="vph">'+(ph||'待补图')+'</div>';
+    return '<div class="vshot">'+inner+'<div class="cap">'+cap+'</div></div>';
+  }
+  function renderVersion(v){
+    var d=VERSIONS[v]; if(!d||!vpanel) return;
+    var rows=d.metrics.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>'; }).join('');
+    vpanel.innerHTML =
+      '<div class="vcard">'+
+      '<div class="vhead"><span class="vver">'+d.ver+'</span><span class="vbadge '+d.badge+'">'+d.badgeText+'</span><span class="chipv">'+d.date+'</span></div>'+
+      '<div class="vone">'+d.oneLine+'</div>'+
+      '<div class="vshots">'+
+        vMedia(d.beforeImg, d.beforeCap, 'v0.1.0 before 截图（待产出）')+
+        '<div class="vshot"><div class="vph">'+d.afterPh+'</div><div class="cap">'+d.afterCap+'</div></div>'+
+      '</div>'+
+      '<div class="vmeta">'+d.chips.map(function(c){return '<span class="chipv">'+c+'</span>';}).join('')+'</div>'+
+      '<div class="tbl-wrap" style="margin:6px 0 10px"><table class="tbl" style="min-width:440px"><thead><tr><th>指标</th><th>上一版 / 基线</th><th>本版目标 / 实测</th><th>delta 口径</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<p style="font-size:13px;color:var(--ink-soft);margin:0 0 4px"><b style="color:var(--ink)">下一版假设</b>：'+d.next+'</p>'+
+      '<p style="font-family:var(--mono);font-size:10.8px;color:var(--ink-faint);margin:0">* 基线体验分 5.9 为示意占位（v0.1 S7 用同 rubric 从 v0.0.0 真实截图/QA/性能补算）。</p>'+
+      '</div>';
+  }
+  if(vtabs && vpanel){
+    [].slice.call(vtabs.querySelectorAll('button[data-v]')).forEach(function(b){
+      b.addEventListener('click',function(){
+        [].slice.call(vtabs.querySelectorAll('button[data-v]')).forEach(function(x){x.classList.remove('active');});
+        b.classList.add('active');
+        renderVersion(b.getAttribute('data-v'));
+      });
+    });
+    renderVersion('v0.1.0');
+  }
+
+  // ---- positive-feedback simulator ----
+  var sD=document.getElementById('simDelta'), sDV=document.getElementById('simDeltaVal');
+  var sG=document.getElementById('simGates'), sA=document.getElementById('simArt'), sP=document.getElementById('simPerc');
+  var sOut=document.getElementById('simOut'), sNote=document.getElementById('simNote');
+  function fmt(x){ return (x>0?'+':'')+x.toFixed(1); }
+  function sim(){
+    if(!sD||!sOut) return;
+    var delta=parseFloat(sD.value);
+    sDV.textContent=fmt(delta);
+    var gates=sG.checked && sA.checked;
+    var perc=sP.checked;
+    var verdict, note;
+    if(!gates){ verdict='negative'; note='门禁未过（QA/美术/性能/回归）→ 不发布；回退修复或放弃本版。'; }
+    else if(delta<=-0.5){ verdict='negative'; note='过门禁但体验分退回（Δ ≤ −0.5）→ 发布记 negative，streak +1。'; }
+    else if(perc && delta>=0.5){ verdict='positive'; note='正反馈：过门禁 + 可感知 delta + Δ ≥ +0.5 → streak 归零。'; }
+    else {
+      verdict='flat';
+      note = !perc ? '无可感知 delta（无玩家语言一句话/before-after 媒体）→ flat，不计为版本改进，streak +1。'
+                   : '过门禁但有感知/分数提升不足（|Δ| < 0.5）→ flat，计入 streak +1。';
+    }
+    sOut.className='sim-out '+verdict;
+    sOut.textContent = verdict==='positive'?'正反馈 positive':(verdict==='flat'?'持平 flat':'负面 / 不发布 negative');
+    sNote.textContent = note + (verdict!=='positive' ? ' 若这是连续第 2 个非 positive 版本 → 触发止损回合（红队 + 用户 pivot/iterate/stop）。' : '');
+  }
+  if(sD){ [sD,sG,sA,sP].forEach(function(el){ if(el) el.addEventListener('input',sim); if(el) el.addEventListener('change',sim); }); sim(); }
+
+  // ---- reveal ----
+  var rv=[].slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window && rv.length){
+    var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io2.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px'});
+    rv.forEach(function(x){ io2.observe(x); });
+  } else { rv.forEach(function(x){ x.classList.add('in'); }); }
+})();
+</script>
+</body>
+</html>

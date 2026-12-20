@@ -1,0 +1,158 @@
+{
+  "stage": "S3b_art",
+  "version": "v0.1.0",
+  "task_id": "T-20261219-012",
+  "generated_at": "2026-12-19T21:23:00",
+  "status": "pass",
+  "role": "game-artist",
+  "parent": "T-20261219-011",
+  "root_task": "T-20261219-008",
+  "gate": {
+    "name": "G4_art_impl",
+    "pass": true,
+    "checks": [
+      {"id": "p0_1_before_after", "pass": true, "value": "P0-1 交火挡弹反馈：before_04b_combat → after_s3b_block_hud_1280x720；V1 迷你格(41,577)=(95,227,192) G=227>=180 G-R=132>=80；世界层 MINT 367>=250；红边 CORAL=0；HUD 5 面板同机位 diff max 0.19/255"},
+      {"id": "p0_2_before_after", "pass": true, "value": "P0-2 背包：before_05_backpack → after_s3b_full/block/destroy/destroy_after06_backpack；V3 顶边 3 行实心 MINT、宽 3、命中格 G-R=52>=45、其余格 31∈[25,44]；V4 受损pip(255,107,94)/空槽(59,58,94)/满(242,234,216)/详情CORAL 36；V5 正24/背34 DIM、行319-316=+22.4；V6 CORAL 1188/652、0.6s 后 #222136"},
+      {"id": "p0_3_before_after", "pass": true, "value": "P0-3 结算账本：before_07/08 → after_s3b_result_success/death_ledger；V7 MINT 570/CORAL 242；V8 MINT 628/CORAL 256；账本带外同机位 diff 0.16/0.11；成功率 5 行物资与 before 逐行一致"},
+      {"id": "p0_4_semantics", "pass": true, "value": "P0-4 语义层级：V10 新增 hex=0、ui_theme +const 行=0；V11 挡弹帧红边 CORAL=0；V12 命中边 3px>选中 2.5>稀有度 1.0；命中格 G-R=52 > 未命中选中态 -15；色义表仅复用 UI.MINT/CORAL/TEXT/BORDER/BORDER_SOFT"},
+      {"id": "no_gameplay_logic_changed", "pass": true, "value": "仅改 scripts/ui_theme.gd(注释)+新增 scripts/hit_feedback.gd、scripts/preview_b2_visual.gd；未动 inventory/items/player/main/hud/backpack_panel/result_screen/fx/shaders；headless --quit-after 600 0 ERROR/0 WARNING；EXTRACTION_SMOKE_OK checks=286 failures=0"},
+      {"id": "zero_new_hex_nodes_textures", "pass": true, "value": "新增 hex 0 / 新节点 0（hit_feedback.gd 为 RefCounted 静态绘制；预览 CanvasLayer 仅在摆拍工具）/ 新贴图 0 / 碎片 8（fx 池）"},
+      {"id": "budget_coverage", "pass": true, "value": "HUD 16.17% + toast(24,566,318,44) 1.52% = 17.69% <= 18.5%；账本带 412x60=结算卡 4.9%"},
+      {"id": "real_gpu_evidence", "pass": true, "value": "Intel HD Graphics 6000 OpenGL 4.1 实机：8 张 1280x720 after_s3b_* + 5 派生(25%/剪影/4x) + demo.gif 2.10MB<=8MB (720x405/10fps/10.0s) + demo_b2_s3b.mp4 0.69MB；EXTRACTION_B2_PREVIEW_OK count=8"},
+      {"id": "pixel_selftest", "pass": true, "value": "python3 godot-extraction-raid/docs/team/v0.1.0/check_s3b_visual.py -> S3B_VISUAL_OK checks=32 failures=0（27 项 V/预算 + 5 项同机位 diff）"},
+      {"id": "v2_v17_static", "pass": true, "value": "B2_S3B_ALPHA toast(1.25)=1.00 toast(1.5)=0.00 toast(1.6)=0.00 highlight(1.1)=1.00 highlight(1.6)=0.00 ledger(0.1)=0.44 ledger(0.4)=1.00 destroy(0.6)=0.00"},
+      {"id": "owned_files_only", "pass": true, "value": "scripts/hit_feedback.gd、scripts/preview_b2_visual.gd（brief 可选 tools/preview_b2_visual.gd 因 commit_paths 不含 tools/ 改放 scripts/）、scripts/ui_theme.gd(注释)、docs/team/v0.1.0/*、README.md"},
+      {"id": "media_sent", "pass": true, "value": "cc-connect send --image 3 张代表图（after_s3b_block_hud / after_s3b_block_backpack / after_s3b_result_success_ledger）"},
+      {"id": "no_self_signoff", "pass": true, "value": "未签 S6/S5；真实逻辑 after_b2_*（V2 1.6s 帧、V7/V8 数值一致、V9、V15 第二段、V16、V13 性能）标 NOT ASSESSED 待 S4/S5/S6"}
+    ],
+    "notes": "实现者自测通过，非独立复评。上游备注（未改上游文件）：①S3a V3 采样(350..356,175)/V5『y=319 高于 y=316 >=8』按字面画法过不了（居中 3px 边覆盖 172.5..175.5、居中 1px 线分半；且既有格子边框 AA 渗到 y=316 行 37.3）→ 已用外框内缩 1.5px 描 3px（实占 y=174..176）+ 分隔线 y=319.5（行 319 亮度 59.6，差 +22.4）解决，写入 hit_feedback.gd 注释；②耐久点必须画在 draw_backpack_hit 之后，否则 3px 左下切角穿过 (290,234) 把 CORAL 混成(182,162,139)（V4）；③§3.5-D N=0&&M=0 的『本局背包没有替你挡下子弹』brief 未指位置，实现为替换列表行『本局没有物品被击毁』；④P2-2 损毁列表以 18px 图标起始 x=264、文字 286（无『损毁：』前缀，摘要已有『损毁 M 件』），2 项带内放得下；⑤world 层浮字/弧在 SDF 光照层之下被压暗（既有架构），V1 用色相口径 G-R>=50 & G>=110 计 367px；若 S6 认为 25% 偏弱需 AD 定是否改挂 ui_layer；⑥brief §9 可选路径 tools/preview_b2_visual.gd 改放 scripts/preview_b2_visual.gd（commit_paths 不含 tools/），命令已回填 S3b_art.md §2。经验回流 +3 条写入 docs/agent-knowledge/game-artist/EXPERIENCE.md（不在本任务 commit_paths）。"
+  },
+  "p0_self_test": [
+    {"id": "P0-1", "before": "godot-extraction-raid/docs/team/v0.1.0/shots/before_04b_combat_1280x720.png", "after": "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_hud_1280x720.png", "result": "pass(摆拍)", "evidence": "V1/V11/V2数值/SC_hud_panels；真实逻辑帧归 S4"},
+    {"id": "P0-2", "before": "godot-extraction-raid/docs/team/v0.1.0/shots/before_05_backpack_1280x720.png", "after": ["godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_full_backpack_1280x720.png", "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_1280x720.png", "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_4x.png", "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_destroy_backpack_1280x720.png", "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_destroy_after06_backpack_1280x720.png"], "result": "pass(摆拍)", "evidence": "V3/V4/V5/V6/V12/SC_backpack_bg"},
+    {"id": "P0-3", "before": ["godot-extraction-raid/docs/team/v0.1.0/shots/before_07_result_success_1280x720.png", "godot-extraction-raid/docs/team/v0.1.0/shots/before_08_result_death_1280x720.png"], "after": ["godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_result_success_ledger_1280x720.png", "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_result_death_ledger_1280x720.png"], "result": "pass(摆拍像素)", "evidence": "V7/V8/SC_success_outside/SC_death_outside；数值一致性与 V9 归 S4"},
+    {"id": "P0-4", "before": "godot-extraction-raid/scripts/items.gd RARITY_COLORS[1] / backpack_panel.gd 选中态 / hud.gd hurt_flash", "after": ["godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_hud_1280x720.png", "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_1280x720.png"], "result": "pass(摆拍)", "evidence": "V10=0 new hex；V11 红边=0；V12 3px/52"}
+  ],
+  "real_gpu": {
+    "device": "OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Intel(R) HD Graphics 6000",
+    "resolution": "1280x720",
+    "preview_cmd": "godot --path godot-extraction-raid --resolution 1280x720 -s scripts/preview_b2_visual.gd",
+    "preview_last_line": "EXTRACTION_B2_PREVIEW_OK count=8",
+    "frames_cmd": "godot --path godot-extraction-raid --resolution 1280x720 --fixed-fps 30 -s scripts/preview_b2_visual.gd -- --frames",
+    "frames": 300,
+    "check_cmd": "python3 godot-extraction-raid/docs/team/v0.1.0/check_s3b_visual.py",
+    "check_last_line": "S3B_VISUAL_OK checks=32 failures=0",
+    "alpha_line": "B2_S3B_ALPHA toast(1.25)=1.00 toast(1.5)=0.00 toast(1.6)=0.00 highlight(1.1)=1.00 highlight(1.6)=0.00 ledger(0.1)=0.44 ledger(0.4)=1.00 destroy(0.6)=0.00",
+    "regression": {"headless_600": "0 ERROR / 0 WARNING", "smoke": "EXTRACTION_SMOKE_OK checks=286 failures=0"}
+  },
+  "media": {
+    "gif": {"path": "godot-extraction-raid/docs/team/v0.1.0/shots/demo.gif", "bytes": 2104182, "size": "720x405", "fps": 10, "duration_s": 10.0, "md5": "1cacbaa7c7b63df44184f85fbd7e932f"},
+    "mp4": {"path": "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s3b.mp4", "bytes": 691761, "size": "1280x720", "fps": 30, "frames": 300, "duration_s": 10.0},
+    "scenario_staged": "S3b 纯视觉摆拍（hit_feedback.gd 叠加在真实游戏画面；数字为示例：blocked 3/2、destroyed 168 / 168+78）；真实逻辑 after_b2_* 与 demo.gif 终版由 S4/S8 复拍"
+  },
+  "shots": {
+    "s3b_1280x720": [
+      "after_s3b_block_hud_1280x720.png",
+      "after_s3b_full_backpack_1280x720.png",
+      "after_s3b_block_backpack_1280x720.png",
+      "after_s3b_destroy_backpack_1280x720.png",
+      "after_s3b_destroy_after06_backpack_1280x720.png",
+      "after_s3b_result_success_ledger_1280x720.png",
+      "after_s3b_result_death_ledger_1280x720.png",
+      "after_s3b_raid_start_announce_1280x720.png"
+    ],
+    "derived": [
+      "after_s3b_block_hud_25pct.png",
+      "after_s3b_block_hud_silhouette.png",
+      "after_s3b_block_backpack_25pct.png",
+      "after_s3b_block_backpack_silhouette.png",
+      "after_s3b_block_backpack_4x.png"
+    ]
+  },
+  "hit_feedback_api": {
+    "file": "godot-extraction-raid/scripts/hit_feedback.gd",
+    "static_funcs": 21,
+    "consts": 99,
+    "world": ["apply_world_hit(fx, player_pos, from_angle, destroyed)"],
+    "hud": ["draw_hud_toast(canvas, ev, t)", "toast_alpha(t)", "mini_cell_rect(cx, cy)"],
+    "backpack": ["draw_backpack_hit(canvas, entry_rect, hit_cell_rect, cell_rects, t)", "draw_durability_pips(canvas, entry_rect, current, maximum)", "draw_half_labels(canvas)", "draw_bottom_tip(canvas)", "draw_feedback_line(canvas, text, color, alpha)", "draw_destroy_shards(canvas, entry_rect, item_id, t)", "draw_detail_durability(canvas, current, maximum)", "highlight_alpha(t)", "hit_fill_alpha(t)", "destroy_alpha(t)", "feedback_alpha(t_left)", "block_feedback_text(name, before, after)", "destroy_feedback_text(name)"],
+    "result": ["draw_result_ledger(canvas, b2, alpha)", "draw_result_items_header(canvas, extra_count)", "ledger_alpha(t)"],
+    "s4_consts": ["FIRST_RAID_ANNOUNCE_TEXT", "FIRST_RAID_ANNOUNCE_DURATION=3.2", "RAID_START_ANNOUNCE_DURATION=3.2", "PACK_FLASH_DURATION=0.15", "PACK_FLASH_DECAY=6.67", "MAX_ITEM_ROWS=6", "LEDGER_MAX_ITEMS=2", "DETAIL_SEP_Y=322", "DETAIL_TITLE_Y=346", "DETAIL_BODY_Y=368"]
+  },
+  "s4_handoff": {
+    "main_gd": "命中路径调 HitFeedback.apply_world_hit(fx, player.global_position, (来源-玩家).angle(), destroyed)（不触发 hurt_flash/震屏）；_finish_run 写 run_info['b2']={blocked, destroyed:[{id,count,value}]}；开局两段 announce 3.2s+3.2s；toast/高亮计时器挂 ui_layer(ALWAYS)",
+    "hud_gd": "_draw 调 draw_hud_toast(self, ev, t)；ev={mode,item_id,durability_before,durability_after,hit_cell,cells,combo}；新事件重置 t、combo+1、损毁优先",
+    "backpack_panel_gd": "顺序 占用/选中 → draw_backpack_hit → draw_durability_pips → draw_destroy_shards → draw_feedback_line；y=572 文本换 BOTTOM_TIP_TEXT；详情卡 draw_detail_durability + 分隔线 322 / 说明 346 / 正文 368；set_feedback 1.5s",
+    "result_screen_gd": "max_rows=MAX_ITEM_ROWS(6) + draw_result_items_header(self, list.size()-6)；末尾 draw_result_ledger(self, info.get('b2', {}), ledger_alpha(_t))；_t<0.5 重绘已覆盖 0.4s 淡入",
+    "player_gd_p2": "pack_flash 0.15s / 衰减 6.67/s；背包多边形 lerp 到 UI.TEXT（不碰碰撞/判定）",
+    "order_pitfalls": ["draw_durability_pips 必须在 draw_backpack_hit 之后（V4 采样 (290,234)）", "命中框沿 entry_rect.grow(-1.5) 描 3px（V3 (350..356,175) 实心 MINT）", "分隔线 y=319.5 像素对齐（V5 319 行较 316 行 +22.4）"]
+  },
+  "budget": {
+    "new_textures": 0,
+    "new_hex": 0,
+    "new_nodes_in_game_path": 0,
+    "shards_per_destroy": 8,
+    "toast_rect": [24, 566, 318, 44],
+    "toast_coverage_pct": 1.52,
+    "hud_resident_pct": 16.17,
+    "hud_plus_toast_pct": 17.69,
+    "hud_plus_toast_limit_pct": 18.5,
+    "ledger_rect": [250, 496, 412, 60]
+  },
+  "tech_refs": [
+    {"id": "GT-T01", "path": "game-tech/SOLUTIONS/tools/T01-skill-routing-task-delivery.md", "use": "流程 / README 媒体 / 门禁（沿用 S3a）"},
+    {"id": "project-TECH", "path": "godot-extraction-raid/docs/TECH.md", "use": "§1 分层 / §6 物品稀有度色 / §7 背包网格几何 / §8.3 结算 / §12 工具链（只读参考）"},
+    {"id": "existing-visual-code", "path": "godot-extraction-raid/scripts/{ui_theme,item_art,fx,hud,backpack_panel,result_screen}.gd", "use": "色板/切角/图标/池/面板几何；hit_feedback.gd 只调用不修改（ui_theme.gd 仅加注释）"}
+  ],
+  "asset_ids": [],
+  "reuse_check": "game-tech/INDEX.md 24 条无同类 B2 反馈层方案（沿用 S3a 判定）；game-assets/MANIFEST.json 15 项为 3D 模型/字体，无 2D UI 资产，不引用；视觉实现 100% 复用项目既有色板/切角/图标/面板几何。",
+  "files_changed": [
+    "godot-extraction-raid/scripts/hit_feedback.gd (new)",
+    "godot-extraction-raid/scripts/preview_b2_visual.gd (new)",
+    "godot-extraction-raid/scripts/ui_theme.gd (comments only)",
+    "godot-extraction-raid/docs/team/v0.1.0/check_s3b_visual.py (new)",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_art.md (new)",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_art.json (new)",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_preview_output.txt (new)",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_check_output.txt (new)",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_regression_output.txt (new)",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_* (13 png)",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo.gif",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s3b.mp4",
+    "godot-extraction-raid/README.md (效果展示 + B2 预览区)"
+  ],
+  "not_assessed": [
+    "真实 B2 逻辑路径 after_b2_*（V1/V2 1.6s 帧/V7/V8 数值一致/V9/V15 第二段/V16/V17 抽帧）→ S4/S5",
+    "V13 性能（avg>=45.9 / P95<=31.3ms / dc max<=280）→ S4/S5 perf_extraction.gd",
+    "1920×1080 实机缩放；S6 加权分与 P0 独立复评"
+  ],
+  "relative_to_parent": "在 S3a 合同（P0-1..P0-4 / P1-2 / P2-2）之上首次交付可调用纯视觉层 hit_feedback.gd（21 静态函数 + 99 常量）、纯视觉摆拍工具 preview_b2_visual.gd、8 张 after_s3b_* + 5 派生 + demo.gif(2.10MB)/mp4、check_s3b_visual.py（32/32）、README 效果展示 B2 区；发现并解决 3 个像素级实现坑（3px 边内缩 1.5 / 分隔线 y=319.5 / pips 后画）；smoke 286/286 回归通过。",
+  "next": "S4_engineer",
+  "artifacts": [
+    "godot-extraction-raid/scripts/hit_feedback.gd",
+    "godot-extraction-raid/scripts/preview_b2_visual.gd",
+    "godot-extraction-raid/scripts/ui_theme.gd",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_art.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_art.json",
+    "godot-extraction-raid/docs/team/v0.1.0/check_s3b_visual.py",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_preview_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_check_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S3b_regression_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_hud_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_full_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_25pct.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_silhouette.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_backpack_4x.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_hud_25pct.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_block_hud_silhouette.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_destroy_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_destroy_after06_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_result_success_ledger_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_result_death_ledger_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/after_s3b_raid_start_announce_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo.gif",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s3b.mp4",
+    "godot-extraction-raid/README.md"
+  ]
+}

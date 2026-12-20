@@ -1,0 +1,255 @@
+{
+  "stage": "S2_design",
+  "version": "v0.1.0",
+  "task_id": "T-20261219-010",
+  "generated_at": "2026-12-19T19:35:00",
+  "status": "pass",
+  "gate": {
+    "name": "G2_design",
+    "pass": true,
+    "checks": [
+      {
+        "id": "ideas_count",
+        "pass": true,
+        "value": "29 (>=20); 本版新产 19 (S1 N1-N5 + S2 N6-N19) >=10; 沿用重评 B1-B10 共 10"
+      },
+      {
+        "id": "diverge_methods",
+        "pass": true,
+        "value": "4 种 >=3: 约束卡/减法、跨域类比、组合矩阵、反套路/信息结构"
+      },
+      {
+        "id": "five_dim_scoring",
+        "pass": true,
+        "value": "29/29 有 N/D/C/F/A + 最弱项/证据; <=2 书面说明 3 条 (N5: N2 D2, N12: D2, N13: N2 D2) 均不独立立项"
+      },
+      {
+        "id": "single_hypothesis",
+        "pass": true,
+        "value": "1 个主假设 B2 背包即护甲（单变量=背包格成为受击体积）; state.hypothesis.id=null 且 flags.iterate_required=false → 非 iterate 决策，无需换假设"
+      },
+      {
+        "id": "scoring_gate",
+        "pass": true,
+        "value": "B2 N5 D4 C3 F4 A4 = 20/25 无 <=2 → L1 直通（相对 T-034 19 分仅 F3→F4，证据=TECH §1/§4/§6/§7/§12）；B3 18→17（F4→F3，基线无迷雾）"
+      },
+      {
+        "id": "acceptance_quantified",
+        "pass": true,
+        "value": "A1-A9 共 9 条，均带阈值+命令/证据: smoke>=316、headless 0 ERROR、autoplay 20/20+挡弹、perf avg>=30 且>=45.9 / P95<=33.33ms 且<=31.3ms / 退化<=10%、S6>=7.0 无 P0、S7 Δ>=+0.5"
+      },
+      {
+        "id": "kill_criteria",
+        "pass": true,
+        "value": "K1-K7 共 7 条可证伪: 不可读 / 空包最优 / 整理税 / 做不完 / 单一最优解 / 无差异 / 范围爆炸"
+      },
+      {
+        "id": "not_reskin",
+        "pass": true,
+        "value": "novelty=5; 新动词=装包布防; 新约束=背包格=受击体积; 10s GIF 可演示「子弹被背包物品挡住」; WebSearch 2026-12-19 未发现同类实现"
+      },
+      {
+        "id": "visual_delta",
+        "pass": true,
+        "value": "true（受击格高亮 1.5s / 耐久可视化 / 结算挡弹账本）→ 走 S3a→S3b→S6 美术链"
+      },
+      {
+        "id": "taste_rejections_appended",
+        "pass": true,
+        "value": "docs/game-team/taste-rejections.md 本次追加 10 条（>=5），含原因+证据+替代+重审条件；append-only 未改旧行"
+      },
+      {
+        "id": "tech_refs_reuse",
+        "pass": true,
+        "value": "tech_refs=[GT-T01] + 项目 TECH §1/§4/§5/§6/§7/§8.3/§12 复用; asset_ids=[]; game-tech 24 条无同类条目 → 只新增 B2 判定/反馈层，不重复造轮子"
+      },
+      {
+        "id": "file_ownership",
+        "pass": true,
+        "value": "已声明 5 角色可写边界: designer=S2_design.*/taste-rejections.md; AD=S3a/S6; artist=item_art.gd/ui_theme.gd/纯视觉脚本/shots; engineer=玩法+工具+TECH+perf; QA=S5/verification"
+      },
+      {
+        "id": "not_modified_guard",
+        "pass": true,
+        "value": "未改 docs/game-team/state.json、versions.json、versions.html、VERSIONS.md、其他 stage json、已发布版本目录"
+      }
+    ],
+    "notes": "S1 原话置信度上限=中（WebFetch 被本机域名安全校验拦截，S1 §7.2）；S2 只引用方向与结构，不用原话做数值依据。B2 五项分相对 T-034 仅 F3→F4（当前基线已有 6×4 占格背包/hitscan/步进弹丸/demo API/286 smoke）。v0.1 无真人 playtest：H1–H4 由 S7 模拟+QA 可观测代理先测，v0.3 真人复测。本 stage 无图片/GIF/视频产物（未调用 cc-connect send）。角色知识库 docs/agent-knowledge/game-designer/{EXPERIENCE,SOURCES}.md 追加不在本任务 commit_paths 内（如 S1 同样情况），需后续 sync/evolve 带出。"
+  },
+  "artifacts": [
+    "godot-extraction-raid/docs/team/v0.1.0/S2_design.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S2_design.json",
+    "docs/game-team/taste-rejections.md"
+  ],
+  "next": "S3a_art_brief",
+  "ideas_count": 29,
+  "ideas_new_count": 19,
+  "methods": [
+    "约束卡/减法",
+    "跨域类比",
+    "组合矩阵",
+    "反套路/信息结构"
+  ],
+  "top3": ["B2", "N6", "B9"],
+  "idea": {
+    "id": "B2",
+    "novelty": 5,
+    "depth": 4,
+    "clarity": 3,
+    "feasibility": 4,
+    "audience": 4,
+    "total": 20
+  },
+  "top_idea": {
+    "id": "B2",
+    "novelty": 5,
+    "depth": 4,
+    "clarity": 3,
+    "feasibility": 4,
+    "audience": 4,
+    "total": 20
+  },
+  "ideas": [
+    {"id": "B2", "title": "背包即护甲：6×4 背包格成为受击体积，弹丸先打受击半区最靠边物品格，按格计耐久挡弹", "verb_constraint": "弹丸先打受击半区最靠边物品格；耐久=占格数", "gives_up": "容量/价值/防御三者不能全要；贵重品放受击面会被打碎", "method": "跨域类比", "new_this_version": false, "origin": "T-034 seed", "novelty": 5, "depth": 4, "clarity": 3, "feasibility": 4, "audience": 4, "total": 20, "weakest": "C3 需演示才懂哪格挡弹；F4 简化投影/耐久需调参", "decision": "selected_main_hypothesis"},
+    {"id": "B1", "title": "声音即地图：脚步/枪声/搜箱声传播，敌人也按声音定位（无音频→可视噪声环）", "verb_constraint": "制造/控制声音", "gives_up": "速度/搜箱速度 vs 暴露；不能又跑又叫又藏", "method": "组合矩阵", "new_this_version": false, "origin": "T-034 seed", "novelty": 4, "depth": 4, "clarity": 3, "feasibility": 3, "audience": 4, "total": 18, "weakest": "C3/F3（无音频，README 已知限制；S1 O5）", "decision": "backup_v0.2_plus"},
+    {"id": "B3", "title": "雾会记住：走过区域雾永久消散，留下足迹/声音痕迹", "verb_constraint": "开路/抹痕迹", "gives_up": "随便乱走；路线被自己暴露", "method": "反套路/信息结构", "new_this_version": false, "origin": "T-034 seed", "novelty": 4, "depth": 3, "clarity": 4, "feasibility": 3, "audience": 3, "total": 17, "weakest": "F3（基线无战争迷雾，TECH §11）", "decision": "L0_first"},
+    {"id": "B4", "title": "移动撤离点：每 90 秒在 3 个位置轮换，需读广播", "verb_constraint": "读广播/赶路", "gives_up": "固定保底撤离点；要赶路", "method": "反套路/信息结构", "new_this_version": false, "origin": "T-034 seed", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 4, "total": 18, "weakest": "N3（已有变体）", "decision": "backup"},
+    {"id": "B5", "title": "战利品是负担：高价值品发光/噪音/占手", "verb_constraint": "承担风险", "gives_up": "贪多；越贵越危险", "method": "约束卡", "new_this_version": false, "origin": "T-034 seed", "novelty": 4, "depth": 4, "clarity": 3, "feasibility": 4, "audience": 3, "total": 18, "weakest": "A3", "decision": "backup"},
+    {"id": "B6", "title": "保险/债务：出击前抵押仓库物品，失败失去抵押；可借贷", "verb_constraint": "抵押/借贷", "gives_up": "稳；可能倒欠", "method": "约束卡", "new_this_version": false, "origin": "T-034 seed", "novelty": 3, "depth": 4, "clarity": 3, "feasibility": 3, "audience": 3, "total": 16, "weakest": "N3/F3", "decision": "defer_taste"},
+    {"id": "B7", "title": "敌人也在撤离：NPC 搜刮者带战利品撤离，玩家可截胡", "verb_constraint": "截胡/追踪", "gives_up": "安全路线；要追踪/抢", "method": "跨域类比", "new_this_version": false, "origin": "T-034 seed", "novelty": 5, "depth": 4, "clarity": 3, "feasibility": 3, "audience": 3, "total": 18, "weakest": "F3（无寻路/携带 AI，TECH §5/§14）", "decision": "backup_v0.2_plus"},
+    {"id": "B8", "title": "单局契约：开局选只用手枪/不能治疗/必须带出指定物", "verb_constraint": "自限", "gives_up": "自由搭配；换奖励", "method": "约束卡", "new_this_version": false, "origin": "T-034 seed", "novelty": 3, "depth": 3, "clarity": 5, "feasibility": 5, "audience": 3, "total": 19, "weakest": "N3（novelty 低，适合模式）", "decision": "backup_mode"},
+    {"id": "B9", "title": "假声源：投掷/关灯制造假脚步，敌人前往查看，引开守点", "verb_constraint": "投声源/引开", "gives_up": "一个投掷位/时机；可能引到自己", "method": "跨域类比", "new_this_version": false, "origin": "T-034 seed", "novelty": 4, "depth": 4, "clarity": 4, "feasibility": 4, "audience": 3, "total": 19, "weakest": "A3；依赖敌人「查证」AI", "decision": "branch_b_pivot_candidate"},
+    {"id": "B10", "title": "单格投保：花回响点为一格投保，阵亡后该格保留（保费随价值涨）", "verb_constraint": "投保/精算", "gives_up": "回响点；背包格", "method": "约束卡", "new_this_version": false, "origin": "T-034 seed", "novelty": 3, "depth": 4, "clarity": 4, "feasibility": 4, "audience": 3, "total": 18, "weakest": "N3/A3", "decision": "backup"},
+    {"id": "N1", "title": "受击归因面板 / 死亡复盘卡：当场+结算说清哪格中弹、哪件挡下、怎么死（S1 O1）", "verb_constraint": "读归因/复盘", "gives_up": "无（纯信息层）→ 并入 B2 的 H4", "method": "反套路/信息结构", "new_this_version": true, "origin": "S1 candidate", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 4, "total": 18, "weakest": "N3；单独立项偏信息小便利", "decision": "absorbed_into_B2_H4"},
+    {"id": "N2", "title": "一键整理 + 受击覆盖预览：装包界面直接看各方向第 1 发命中格（S1 O2）", "verb_constraint": "整理/预览", "gives_up": "手动排列的繁琐；策略仍要自己判断", "method": "组合矩阵", "new_this_version": true, "origin": "S1 candidate", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 4, "total": 18, "weakest": "N3", "decision": "absorbed_or_v0.2"},
+    {"id": "N3", "title": "损失分级：阵亡点留回收信标，下一局可取回 1 件（单机版，S1 O3）", "verb_constraint": "回收/冒险回取", "gives_up": "部分损失；要冒险回去拿", "method": "跨域类比", "new_this_version": true, "origin": "S1 candidate", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 3, "total": 17, "weakest": "A3/N3；pickup.gd 可复用", "decision": "L0_later"},
+    {"id": "N4", "title": "多撤离路径：固定/条件/任务撤离可读可选（S1 O4，含 B4）", "verb_constraint": "选撤离路径", "gives_up": "单一保底；要判断冒险还是保底", "method": "反套路/信息结构", "new_this_version": true, "origin": "S1 candidate", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 3, "audience": 4, "total": 17, "weakest": "F3", "decision": "L0_later"},
+    {"id": "N5", "title": "首局 30 秒引导 + 死亡归因前置：把教学放进第一局（搜/打/撤/装包各一次，S1 O6）", "verb_constraint": "局内教学", "gives_up": "无教程自由（对新手是收益）", "method": "反套路/信息结构", "new_this_version": true, "origin": "S1 candidate", "novelty": 2, "depth": 2, "clarity": 5, "feasibility": 4, "audience": 4, "total": 17, "weakest": "<=2 书面说明: N2/D2 是 onboarding 层不是玩法创新 → 不单独立项，并入 B2 H4 与 Onboarding Checklist", "decision": "absorbed_into_B2_H4"},
+    {"id": "N6", "title": "意图公开：敌人开火前 0.5s 亮出将命中的背包格，玩家用站位/转身决定哪格挨打", "verb_constraint": "站位/转身改判受击格；预告 0.5s", "gives_up": "不能既不吃伤害又保住贵重品；要主动让位", "method": "跨域类比", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 4, "clarity": 4, "feasibility": 3, "audience": 4, "total": 19, "weakest": "F3（依赖 B2 判格；预告 UI）", "decision": "top3_v0.2_branch_a"},
+    {"id": "N7", "title": "背包不暂停：删掉 Tab 暂停世界的豁免，整理=在火力下赌时间", "verb_constraint": "实时整理", "gives_up": "安全整理与暂停思考", "method": "约束卡/减法", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 3, "clarity": 3, "feasibility": 4, "audience": 3, "total": 17, "weakest": "C3；与 S1 P3 整理繁琐冲突", "decision": "defer_taste"},
+    {"id": "N8", "title": "弹药占格：弹药堆叠占背包格，换弹从背包扣（弹匣不再独立计）", "verb_constraint": "换弹×背包格", "gives_up": "背包格给弹药 vs 战利品/防御", "method": "组合矩阵", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 3, "total": 18, "weakest": "A3/D3", "decision": "backup_v0.2_plus"},
+    {"id": "N9", "title": "手电电池占一格：光照电量来自背包电池，被打中会坏（SDF 手电×背包）", "verb_constraint": "电池占格/供电", "gives_up": "一格+电池 vs 防弹/战利品", "method": "跨域类比", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 3, "total": 18, "weakest": "A3；与 B2 共用背包经济→双变量", "decision": "backup_v0.2_plus"},
+    {"id": "N10", "title": "濒死献祭：HP 归零瞬间自动碎掉受击面一件物品抵命（每局 1 次）", "verb_constraint": "物品抵命（每局 1 次）", "gives_up": "该件物品价值；越贵越心疼", "method": "反套路", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 4, "total": 19, "weakest": "D3；是 B2 简化变体（重叠）", "decision": "defer_v0.2"},
+    {"id": "N11", "title": "敌人拾取掉落：玩家丢/掉的物品被附近敌人捡走，击破可夺回", "verb_constraint": "夺回/回收", "gives_up": "随手丢东西的安全感", "method": "跨域类比", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 3, "clarity": 3, "feasibility": 3, "audience": 3, "total": 16, "weakest": "F3/A3；与 B7 重叠", "decision": "defer_taste"},
+    {"id": "N12", "title": "背包可视化在角色身上：把 6×4 格以贴身护甲层画在角色周围", "verb_constraint": "受击体积可见化", "gives_up": "画面简洁；信息密度上升", "method": "反套路/信息结构", "new_this_version": true, "origin": "S2 new", "novelty": 3, "depth": 2, "clarity": 5, "feasibility": 4, "audience": 4, "total": 18, "weakest": "<=2 书面说明: D2 是 B2 的反馈层不是独立机制 → 进 S3a 作为视觉表达候选", "decision": "B2_feedback_candidate"},
+    {"id": "N13", "title": "箱子预览：先看后拿，再决定拿哪些（查看耗时/发声）", "verb_constraint": "预览/取舍", "gives_up": "无脑全拿的爽感；搜箱盲盒", "method": "反套路/信息结构", "new_this_version": true, "origin": "S2 new", "novelty": 2, "depth": 2, "clarity": 5, "feasibility": 4, "audience": 4, "total": 17, "weakest": "<=2 书面说明: N2/D2 是 QoL/信息便利，不产生新取舍，不命中 P1-P4", "decision": "defer_taste"},
+    {"id": "N14", "title": "回响预演：每局 1 次 3 秒回溯（消耗一件稀有物品）", "verb_constraint": "回溯（每局 1 次）", "gives_up": "稀有物品；回溯位置可能更差", "method": "跨域类比", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 3, "clarity": 4, "feasibility": 3, "audience": 3, "total": 17, "weakest": "F3/A3；与风险张力冲突（S1 P1）", "decision": "defer_taste"},
+    {"id": "N15", "title": "大厅受击覆盖预览：装包界面显示 4 向第 1 发命中格", "verb_constraint": "覆盖预览", "gives_up": "无（信息层）", "method": "组合矩阵", "new_this_version": true, "origin": "S2 new", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 4, "total": 18, "weakest": "D3", "decision": "absorbed_or_v0.2"},
+    {"id": "N16", "title": "噪声环 + 敌人听觉态：脚步/枪声/搜箱声可视化为扩散环，敌人朝声源调查（S1 O5）", "verb_constraint": "控噪/读噪", "gives_up": "跑/搜的节奏；要控制噪声", "method": "组合矩阵", "new_this_version": true, "origin": "S2 new", "novelty": 4, "depth": 4, "clarity": 4, "feasibility": 3, "audience": 4, "total": 19, "weakest": "F3；与 B1/B9 同线", "decision": "backup_v0.2_plus"},
+    {"id": "N17", "title": "搜箱噪声：搜箱 0.85s 期间发噪声环，260px 内巡逻敌人被引来", "verb_constraint": "搜箱时机/顺序", "gives_up": "搜箱时机/顺序；要先清场", "method": "组合矩阵", "new_this_version": true, "origin": "S2 new", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 4, "audience": 4, "total": 18, "weakest": "N3", "decision": "backup_sound_line"},
+    {"id": "N18", "title": "背包旋转：背包有朝向、可旋转，受击面随朝向变；旋转需 0.5s 不能移动", "verb_constraint": "旋转背包朝向", "gives_up": "操作负担；要算朝向", "method": "约束卡", "new_this_version": true, "origin": "S2 new", "novelty": 3, "depth": 3, "clarity": 4, "feasibility": 3, "audience": 3, "total": 16, "weakest": "F3/A3；与 B2 2 方向重叠", "decision": "defer_taste"},
+    {"id": "N19", "title": "敌人全图可见：开局显示全部敌人位置（反搜查，转向路线/资源管理）", "verb_constraint": "读全图/规划路线", "gives_up": "未知探索的紧张感", "method": "反套路/信息结构", "new_this_version": true, "origin": "S2 new", "novelty": 3, "depth": 3, "clarity": 5, "feasibility": 4, "audience": 3, "total": 18, "weakest": "D3/A3", "decision": "backup"}
+  ],
+  "main_hypothesis": {
+    "id": "B2",
+    "one_line": "把 6×4 背包从容量变成真实受击体积——物品按格挡子弹、计耐久，受击格高亮，结算显示挡下的子弹。",
+    "single_variable": "背包格是否成为受击体积（命中判定：玩家圆形 → 先判背包受击半区物品格）",
+    "gives_up": "容量/价值/防御三者不能全要；贵重品放受击面会被打碎；急救凝胶既是药也是盾",
+    "enabler_not_new_variable": ["受击格高亮 1.5s", "结算挡下/损毁账本", "demo API + smoke 断言"],
+    "scope_not_in_v0_1": ["N6 意图公开", "N12 贴身护甲层", "N15 覆盖预览", "N10 濒死献祭", "N18 背包旋转", "N8/N9 背包经济改造"],
+    "acceptance": [
+      "A1 smoke: EXTRACTION_SMOKE_OK checks>=316 failures=0（旧 286 全过 + 新逻辑/场景断言>=30）; cmd: godot --headless --path godot-extraction-raid -s tools/smoke_extraction.gd",
+      "A2 headless: godot --headless --path godot-extraction-raid --quit-after 600 -> 0 ERROR / 0 WARNING",
+      "A3 autoplay: EXTRACTION_AUTOPLAY_OK 20/20 全过 + >=1 步挡弹演示; cmd: godot --path godot-extraction-raid --resolution 1280x720 -s tools/autoplay_extraction.gd",
+      "A4 perf: avg>=30 FPS 且 >=45.9（基线 51.04 x0.90）; P95<=33.33ms 且 <=31.3ms（基线 28.46 x1.10）; dc max<=280 [提案]; cmd: godot --path godot-extraction-raid --resolution 1280x720 -s tools/perf_extraction.gd -> docs/perf.json（记录 loadavg）",
+      "A5 挡弹判定: 正面/背侧各>=1条（物品格挡弹->HP不变/耐久-1; 耐久0->损毁移除; 半区全空->原伤害; 近战不挡; 三连发逐发重扫）; 新断言>=30",
+      "A6 受击可读: 每次挡弹 1.5s 内高亮命中格; 结算显示「挡下 N 发 / 损毁 M 件」; QA 记录「受击无法归因」=0",
+      "A7 视觉: S6 加权>=7.0 且 P0=0; 有同机位 before/after 图 + 10s GIF（docs/team/v0.1.0/shots/，GIF<=8MB）",
+      "A8 S7 可感知: perceivable_delta=true; 一句话<=40字「背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹」; 体验分 Δ>=+0.5（vs v0.0.0 同 rubric 补算）",
+      "A9 无回归: 旧核心循环（搜箱/交火/撤离/结算/存档/升级/潜行）全过; P0=0; P1 不增"
+    ],
+    "kill_criteria": [
+      "K1 不可读: 5人中>=3人 60 秒内说不出「背包挡子弹/哪格中弹」，或 QA「受击无法归因」>0 -> kill/回退",
+      "K2 空包最优: 空包 10 发受击期望伤害 <= 任意典型装包 -> 机制方向错误 -> kill/回炉",
+      "K3 整理税: 装包平均 >30 秒，或背包操作步数 > 战斗操作步数 -> 迭代/kill",
+      "K4 做不完/不稳定: 本版周期内做不出可玩 10 分钟，或 smoke 新断言 <30/不稳定，或 P95>33.33ms / avg<30 经 1 轮修复未解决 -> kill",
+      "K5 单一最优解: 某一物品或某一布局永远占优（>=4/5 模拟玩家同一选择且说不出理由）；调参 1 轮无改善 -> kill",
+      "K6 无差异/换皮: 10s GIF 展示不出「子弹被背包物品挡住」，或 S7 判无与上一版可感知差异 -> 不计 positive",
+      "K7 范围爆炸: 成立需要 >1 个新系统（全物理/新物品表/新敌人/新地图）-> 回 S2 缩范围或 kill"
+    ]
+  },
+  "acceptance": [
+    "A1 smoke: EXTRACTION_SMOKE_OK checks>=316 failures=0（旧 286 全过 + 新逻辑/场景断言>=30）; cmd: godot --headless --path godot-extraction-raid -s tools/smoke_extraction.gd",
+    "A2 headless: godot --headless --path godot-extraction-raid --quit-after 600 -> 0 ERROR / 0 WARNING",
+    "A3 autoplay: EXTRACTION_AUTOPLAY_OK 20/20 全过 + >=1 步挡弹演示; cmd: godot --path godot-extraction-raid --resolution 1280x720 -s tools/autoplay_extraction.gd",
+    "A4 perf: avg>=30 FPS 且 >=45.9（基线 51.04 x0.90）; P95<=33.33ms 且 <=31.3ms（基线 28.46 x1.10）; dc max<=280 [提案]; cmd: godot --path godot-extraction-raid --resolution 1280x720 -s tools/perf_extraction.gd -> docs/perf.json（记录 loadavg）",
+    "A5 挡弹判定: 正面/背侧各>=1条（物品格挡弹->HP不变/耐久-1; 耐久0->损毁移除; 半区全空->原伤害; 近战不挡; 三连发逐发重扫）; 新断言>=30",
+    "A6 受击可读: 每次挡弹 1.5s 内高亮命中格; 结算显示「挡下 N 发 / 损毁 M 件」; QA 记录「受击无法归因」=0",
+    "A7 视觉: S6 加权>=7.0 且 P0=0; 有同机位 before/after 图 + 10s GIF（docs/team/v0.1.0/shots/，GIF<=8MB）",
+    "A8 S7 可感知: perceivable_delta=true; 一句话<=40字「背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹」; 体验分 Δ>=+0.5（vs v0.0.0 同 rubric 补算）",
+    "A9 无回归: 旧核心循环（搜箱/交火/撤离/结算/存档/升级/潜行）全过; P0=0; P1 不增"
+  ],
+  "kill_criteria": [
+    "K1 不可读: 5人中>=3人 60 秒内说不出「背包挡子弹/哪格中弹」，或 QA「受击无法归因」>0 -> kill/回退",
+    "K2 空包最优: 空包 10 发受击期望伤害 <= 任意典型装包 -> 机制方向错误 -> kill/回炉",
+    "K3 整理税: 装包平均 >30 秒，或背包操作步数 > 战斗操作步数 -> 迭代/kill",
+    "K4 做不完/不稳定: 本版周期内做不出可玩 10 分钟，或 smoke 新断言 <30/不稳定，或 P95>33.33ms / avg<30 经 1 轮修复未解决 -> kill",
+    "K5 单一最优解: 某一物品或某一布局永远占优（>=4/5 模拟玩家同一选择且说不出理由）；调参 1 轮无改善 -> kill",
+    "K6 无差异/换皮: 10s GIF 展示不出「子弹被背包物品挡住」，或 S7 判无与上一版可感知差异 -> 不计 positive",
+    "K7 范围爆炸: 成立需要 >1 个新系统（全物理/新物品表/新敌人/新地图）-> 回 S2 缩范围或 kill"
+  ],
+  "h1_h4": [
+    {"id": "H1", "hypothesis": "玩家会为了挡弹调整背包/布局", "measure": "首局记录（demo/QA 脚本）+ S7 模拟画像；v0.3 真人复测", "pass": ">=4/5 首局至少一次", "fail": "从不调整"},
+    {"id": "H2", "hypothesis": "玩家说得出装包/站位策略", "measure": "访谈原话（S7 模拟；v0.3 真人）", "pass": ">=3/5 说得出 >=1 条", "fail": "只说「随便塞」"},
+    {"id": "H3", "hypothesis": "想再来一局", "measure": "结束问句", "pass": ">=3/5", "fail": "<2/5"},
+    {"id": "H4", "hypothesis": "可读/不烦", "measure": "计时 + 原话", "pass": "装包 <30s；0 次「不知道哪格中弹」；首操作 <=60s", "fail": "整理比战斗久 / 说不清哪格中弹"}
+  ],
+  "visual_delta": true,
+  "visual_delta_reason": "受击格高亮 1.5s（背包面板 6×4 + HUD）、物品耐久可视化与损毁反馈、结算「挡弹账本」→ 走 S3a→S3b→S6 美术链（≥7.0 且无 P0）",
+  "tech_refs": [
+    {"id": "GT-T01", "path": "game-tech/SOLUTIONS/tools/T01-skill-routing-task-delivery.md", "use": "任务调度 / 资产库 / README 媒体 / QA 门禁流程（沿用）"}
+  ],
+  "project_tech_refs": [
+    "godot-extraction-raid/docs/TECH.md §1 逻辑/视图分离（inventory/items/player/enemy_bullet 可 headless 直测）",
+    "godot-extraction-raid/docs/TECH.md §4 player hitscan / hurt / 受击无敌 0.40s / aim",
+    "godot-extraction-raid/docs/TECH.md §5 3 敌人参数 / 前摇 0.58s / warden 三连发 8×3 间隔 0.12s / 弹速",
+    "godot-extraction-raid/docs/TECH.md §6 物品表 / 占格 1×1、2×1、2×2 / 稀有度色",
+    "godot-extraction-raid/docs/TECH.md §7 6×4 背包 / 堆叠 / 使用 / 丢弃",
+    "godot-extraction-raid/docs/TECH.md §8.3 结算转移",
+    "godot-extraction-raid/docs/TECH.md §12 smoke 286 / autoplay 20 / screenshot / perf 工具链"
+  ],
+  "asset_ids": [],
+  "reuse_new": {
+    "reuse": ["inventory.gd 6×4 网格", "items.gd 9 物品表与占格", "player.gd hitscan/受击/瞄准方向", "enemy.gd 3 敌人与前摇", "enemy_bullet.gd 步进弹丸", "result_screen.gd", "raid_rules.gd", "game_state.gd", "demo API 模式", "smoke/autoplay/screenshot/capture/perf 工具"],
+    "new": ["B2 命中判定（半区投影 + 扫描顺序 + 耐久/损毁）", "受击格高亮与耐久可视化（S3b）", "结算挡弹账本（S4 数据 + S3b 视觉）", ">=30 条 smoke 断言", ">=1 步 autoplay 挡弹演示", "HUD/背包提示文案（原创）"],
+    "not_doing": ["全物理弹道/布娃娃", "新枪/新敌人/新地图/新物品表", "多人/网络", "音频系统", "AI 实时判定"],
+    "game_tech_scan": "game-tech/INDEX.md 24 条（R01-R17 渲染、G01-G03 玩法、S01-S03 资产、T01 流程）中无「背包受击体积/受击高亮」可直接复用条目 → 只新增 B2 判定/反馈层"
+  },
+  "file_ownership": {
+    "game-designer": ["godot-extraction-raid/docs/team/v0.1.0/S2_design.md", "godot-extraction-raid/docs/team/v0.1.0/S2_design.json", "docs/game-team/taste-rejections.md (append)"],
+    "game-art-director": ["godot-extraction-raid/docs/team/v0.1.0/S3a_art_brief.*", "godot-extraction-raid/docs/team/v0.1.0/S6_art_review.*"],
+    "game-artist": ["scripts/item_art.gd", "scripts/ui_theme.gd", "scripts/hit_feedback.gd (新增纯视觉脚本，如需要)", "docs/team/v0.1.0/shots/after_*.png", "docs/team/v0.1.0/shots/demo.gif", "docs/team/v0.1.0/S3b_art.*", "README.md 媒体段落"],
+    "game-engineer": ["scripts/inventory.gd", "scripts/items.gd", "scripts/player.gd", "scripts/enemy.gd", "scripts/enemy_bullet.gd", "scripts/hud.gd", "scripts/backpack_panel.gd", "scripts/result_screen.gd", "scripts/main.gd", "tools/*", "docs/TECH.md", "docs/迭代记录.md", "docs/perf.json", "docs/team/v0.1.0/S4_engineer.*"],
+    "game-qa-lead": ["godot-extraction-raid/docs/team/v0.1.0/S5_qa.*", "godot-extraction-raid/docs/verification.txt", "godot-extraction-raid/docs/team/v0.1.0/shots/qa_*.png"],
+    "read_only_for_all": ["docs/game-team/state.json", "docs/game-team/versions.json", "docs/game-team/versions.html", "docs/game-team/VERSIONS.md", "其他 stage .json", "已发布版本目录"],
+    "concurrency": "GTL 单 in-flight（同一时刻 1 个 team worker）；S3a→S3b→S4→S5 串行；若 S3b/S4 都需触达 hud.gd，以 S4 为准，S3b 只交视觉参数/纯视觉脚本"
+  },
+  "state_hypothesis_check": {
+    "state_hypothesis_id": null,
+    "iterate_required": false,
+    "action": "no_iterate_constraint"
+  },
+  "baseline_facts": {
+    "smoke_checks": 286,
+    "autoplay": "20/20",
+    "perf_raid": {"fps_avg": 51.04, "p95_ms": 28.46, "dc_max": 230, "loadavg": "{ 6.57 5.83 6.26 }"},
+    "perf_base": {"fps_avg": 68.09, "p95_ms": 35.96, "dc": 402},
+    "raid_seconds": 300,
+    "inventory": "6x4 = 24 格；占格 1x1 / 2x1 / 2x2；9 类物品",
+    "gates": "avg>=30 FPS; P95<=33.33ms; 相对上一版退化<=10%; 美术>=7.0 且 P0=0; 体验分 Δ>=+0.5"
+  },
+  "taste_rejections_added": 10,
+  "next_hypothesis": "v0.2.0 候选：若 v0.1 positive → N6 意图公开（敌人开火前亮出将命中的背包格，B2 单变量扩展）；若 v0.1 非 positive → B9 假声源（GTL Branch B）",
+  "relative_to_parent": {
+    "parent": "T-20261219-008",
+    "new": [
+      "29 个一句话方案 × 五项评分（本版新产 19：S1 N1-N5 + S2 N6-N19）",
+      "Top 3 一页 brief：B2 / N6 / B9",
+      "B2 评分 19→20（F3→F4，证据=当前基线 6×4/占格/hitscan/步进弹丸/demo API/286 smoke）；B3 18→17（F4→F3，基线无迷雾）",
+      "B2 规则规格 / Economy [PLACEHOLDER] 表 / Onboarding Checklist / H1–H4 / acceptance A1–A9 / kill K1–K7 / file_ownership / tech_refs",
+      "visual_delta=true → 触发 S3a→S3b→S6 美术链",
+      "taste-rejections.md 追加 10 条；WebSearch 1 次（竞品空白）记入 SOURCES.md"
+    ]
+  },
+  "note": "本 stage 无图片/GIF/视频产物；未调用 cc-connect send。未改 state.json / versions.* / VERSIONS.md / 其他 stage json / 已发布版本目录 / 工程代码 / 资产。"
+}

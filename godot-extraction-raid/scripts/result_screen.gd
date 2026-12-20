@@ -7,6 +7,7 @@ signal base_requested()
 const UI = preload("res://scripts/ui_theme.gd")
 const ItemsScript = preload("res://scripts/items.gd")
 const ItemArt = preload("res://scripts/item_art.gd")
+const HitFeedback = preload("res://scripts/hit_feedback.gd")
 
 const CARD_RECT := Rect2(210, 64, 860, 592)
 const DEPLOY_RECT := Rect2(238, 568, 292, 58)
@@ -85,7 +86,7 @@ func _draw() -> void:
 		list = summary.get("lost", [])
 	if list.is_empty():
 		UI.draw_text(self, Vector2(left_x, 284), "空手而归，但人还活着。" if success else "背包里空空如也。", 14, UI.DIM)
-	var max_rows := 7
+	var max_rows: int = HitFeedback.MAX_ITEM_ROWS
 	for i in range(mini(list.size(), max_rows)):
 		var e: Dictionary = list[i]
 		var item: Dictionary = ItemsScript.get_item(str(e["id"]))
@@ -100,7 +101,7 @@ func _draw() -> void:
 		UI.draw_text(self, Vector2(left_x + 190, row_y + 22), "%s ×%d" % [ItemsScript.rarity_name(rarity), int(e["count"])], 13, rcol)
 		UI.draw_text_right(self, Rect2(left_x + 292, row_y + 4, 108, 24), "%d 回响" % (int(item["value"]) * int(e["count"])), 13, UI.DIM, true)
 	if list.size() > max_rows:
-		UI.draw_text(self, Vector2(left_x, 262.0 + float(max_rows) * 38.0 + 10.0), "…… 另有 %d 项" % (list.size() - max_rows), 12, UI.DIM)
+		HitFeedback.draw_result_items_header(self, list.size() - max_rows)
 
 	# 右列：回响结算
 	var rx := 692.0
@@ -143,6 +144,9 @@ func _draw() -> void:
 	_draw_button(DEPLOY_RECT, "再次部署  →", UI.MINT, true)
 	_draw_button(BASE_RECT, "返回基地", Color("2a2942"), false)
 	UI.draw_text_right(self, Rect2(810, 584, 224, 24), "ENTER 再次部署 · ESC 返回基地", 11, UI.DIM)
+
+	# B2 结算「背包挡弹」账本（成功 / 失败同结构；0.4s ease-out 淡入）
+	HitFeedback.draw_result_ledger(self, info.get("b2", {}), HitFeedback.ledger_alpha(_t))
 
 
 func _draw_button(rect: Rect2, text: String, color: Color, primary: bool) -> void:

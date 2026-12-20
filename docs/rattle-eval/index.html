@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Anthropic 开源 Rattle：AI 代码能数学证明吗？ · 视频拆解与核实</title>
+<meta name="description" content="B 站 BV18yUVz8E1z 拆解 + GitHub anthropics/rattle 官方核实：Rust 风格依赖类型语言、AnTT 证明助手、x86/Linux 模型；保证什么/不保证什么、数字口径表、对 AI 代码验收的 8 条可借鉴做法。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0D12'/%3E%3Crect x='5' y='6' width='22' height='5' rx='1.5' fill='%23F5C542'/%3E%3Crect x='5' y='14' width='14' height='5' rx='1.5' fill='%235FD8C9'/%3E%3Crect x='5' y='22' width='9' height='4' rx='1.5' fill='%239AA8B5'/%3E%3C/svg%3E">
+<style>
+:root[data-theme="dark"]{
+  --paper:#0A0D12; --paper-2:#0E1219; --card:#111722; --card-2:#0D131C;
+  --ink:#E9EEF3; --ink-soft:#9AA8B5; --ink-faint:#61707F;
+  --line:rgba(160,190,220,.14); --line-strong:rgba(160,190,220,.28);
+  --gold:#F5C542; --gold-ink:#1A1405; --gold-dim:rgba(245,197,66,.12);
+  --teal:#5FD8C9; --teal-dim:rgba(95,216,201,.12);
+  --warn:#FF7A59; --warn-dim:rgba(255,122,89,.12); --ok:#6FE39B; --ok-dim:rgba(111,227,155,.12);
+  --grid:rgba(160,190,220,.045);
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 20px 44px -30px rgba(0,0,0,.95);
+}
+:root[data-theme="light"]{
+  --paper:#F4F0E4; --paper-2:#EAE5D6; --card:#FCFAF2; --card-2:#F6F2E7;
+  --ink:#17222B; --ink-soft:#51616D; --ink-faint:#8595A0;
+  --line:rgba(23,34,43,.14); --line-strong:rgba(23,34,43,.28);
+  --gold:#A66B1E; --gold-ink:#FFF8E6; --gold-dim:rgba(166,107,30,.10);
+  --teal:#0E7A70; --teal-dim:rgba(14,122,112,.10);
+  --warn:#B4441F; --warn-dim:rgba(180,68,31,.10); --ok:#1B7A4A; --ok-dim:rgba(27,122,74,.10);
+  --grid:rgba(23,34,43,.05);
+  --shadow:0 1px 0 rgba(23,34,43,.04), 0 16px 34px -26px rgba(23,34,43,.55);
+}
+:root{
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:96px 96px,96px 96px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 420px at 82% -8%,var(--gold-dim),transparent 62%),radial-gradient(760px 380px at 8% 8%,var(--teal-dim),transparent 60%)}
+.wrap{position:relative;z-index:2}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));z-index:60;transition:width .12s linear}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);backdrop-filter:blur(10px);transition:.2s}
+.theme-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+.theme-toggle svg{width:19px;height:19px}
+header.hero{padding:clamp(44px,6.6vw,84px) clamp(20px,5vw,56px) 22px;max-width:var(--maxw);margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,.78fr);gap:clamp(22px,4vw,52px);align-items:center}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--gold-dim)}
+h1{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(32px,5.2vw,58px);line-height:1.1;margin:.3em 0 .16em}
+h1 .u{color:var(--gold)} h1 .g{color:var(--teal)}
+.sub{font-size:clamp(15px,1.6vw,17.5px);color:var(--ink-soft);max-width:70ch;margin:0 0 16px}
+.sub b{color:var(--ink);font-weight:600}
+.caption-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.caption-strip .cap{font-family:var(--serif);font-weight:700;font-size:clamp(17px,2.2vw,23px);color:var(--gold);background:var(--gold-dim);border:1px solid color-mix(in srgb,var(--gold) 34%,var(--line));border-radius:10px;padding:5px 14px;line-height:1.4}
+.caption-strip .tc{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);letter-spacing:.08em}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+.stat b{color:var(--ink);font-weight:600}
+.src-line{font-size:12.5px;color:var(--ink-faint);margin-top:16px;max-width:78ch}
+.src-line a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal)}
+.hero-card{border:1px solid var(--line-strong);border-radius:18px;background:linear-gradient(160deg,var(--card),var(--card-2));padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--gold-dim),transparent 66%);pointer-events:none}
+.hero-card-h{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:12px}
+.tldr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tldr li{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.tldr li:last-child{border-bottom:none}
+.tldr .k{font-family:var(--mono);font-size:10.5px;color:var(--gold);letter-spacing:.05em;padding-top:3px}
+.tldr .t{font-size:13.6px;color:var(--ink);line-height:1.55}
+.tldr .t b{color:var(--teal);font-weight:600}
+.hero-card-f{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+nav.toc{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--paper) 86%,transparent);border-bottom:1px solid var(--line)}
+nav.toc .inner{max-width:var(--maxw);margin:0 auto;padding:8px clamp(18px,4vw,48px);display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.toc .inner::-webkit-scrollbar{display:none}
+nav.toc a{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;padding:7px 9px;border-radius:8px;white-space:nowrap;border:1px solid transparent;transition:.2s}
+nav.toc a:hover{color:var(--ink);background:var(--card);border-color:var(--line)}
+nav.toc a.active{color:var(--ink);border-color:var(--line-strong);background:var(--card)}
+main{max-width:var(--maxw);margin:0 auto;padding:clamp(22px,4vw,44px) clamp(18px,5vw,56px) 80px}
+section{margin:0 0 clamp(44px,6vw,74px);scroll-margin-top:82px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--ink-faint)}
+h2{font-family:var(--serif);font-size:clamp(23px,3vw,32px);margin:0;font-weight:700}
+.sec-note{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+h3{font-family:var(--serif);font-size:clamp(18px,2vw,22px);margin:1.1em 0 .4em;font-weight:700}
+h4{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink-faint);text-transform:uppercase;margin:0 0 6px}
+p{margin:0 0 .9em}
+.lead{font-size:clamp(15px,1.6vw,17px);color:var(--ink-soft)}
+.lead b{color:var(--ink)}
+.callout{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:clamp(18px,3vw,26px);margin:14px 0 18px}
+.callout .big{font-family:var(--serif);font-size:clamp(20px,2.6vw,28px);line-height:1.42;margin:0 0 8px;font-weight:700}
+.callout .big em{font-style:normal;color:var(--gold)}
+.callout p{color:var(--ink-soft);margin:0;font-size:14.5px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--teal);border:1px solid var(--teal-dim);background:var(--teal-dim);border-radius:6px;padding:2px 7px;margin-right:4px;white-space:nowrap}
+.tag.gold{color:var(--gold);border-color:var(--gold-dim);background:var(--gold-dim)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,var(--line));background:var(--warn-dim)}
+.tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,var(--line));background:var(--ok-dim)}
+.tag.mute{color:var(--ink-soft);border-color:var(--line);background:var(--paper-2)}
+.grid{display:grid;gap:10px}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 17px;box-shadow:var(--shadow);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-strong)}
+.brief{position:relative;padding-top:14px}
+.brief .no{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.12em}
+.brief h3{font-family:var(--serif);font-size:17.5px;margin:2px 0 6px;line-height:1.45}
+.brief p{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px}
+.brief .meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+/* pipeline explorer */
+.pipe-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.pstep{position:relative;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 14px;cursor:pointer;color:var(--ink);font-family:inherit;transition:.2s;box-shadow:var(--shadow)}
+.pstep:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.pstep.active{border-color:var(--gold);background:linear-gradient(160deg,var(--card),var(--card-2));box-shadow:0 0 0 2px var(--gold-dim),var(--shadow)}
+.pstep .n{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--gold)}
+.pstep .l{font-family:var(--serif);font-size:17px;font-weight:700;margin:2px 0 3px}
+.pstep .d{font-size:12px;color:var(--ink-soft);line-height:1.5}
+.pstep .arrow{position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-family:var(--mono);font-size:14px;z-index:2}
+.pstep:last-child .arrow{display:none}
+.pdetail{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:16px 18px;margin-bottom:14px}
+.pdetail .pd-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.pdetail .pd-h h3{margin:0;font-size:19px}
+.pdetail p{font-size:13.8px;color:var(--ink-soft);margin:0 0 8px}
+.pdetail p b{color:var(--ink)}
+.pdetail .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.pdetail .mini{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
+.pdetail .mini h4{margin-bottom:4px}
+.pdetail .mini ul{margin:0;padding-left:17px}
+.pdetail .mini li{font-size:12.8px;color:var(--ink-soft);margin:3px 0}
+.pdetail .mini.ok-m h4{color:var(--ok)} .pdetail .mini.trust-m h4{color:var(--warn)}
+.tcb{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.tcb .t{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
+.tcb .t .k{font-family:var(--mono);font-size:10.5px;color:var(--warn);letter-spacing:.06em}
+.tcb .t h4{font-family:var(--serif);font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0;margin:1px 0 3px}
+.tcb .t p{font-size:12.5px;color:var(--ink-soft);margin:0}
+/* verdict flip cards */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.vcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 15px;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);transition:.2s;box-shadow:var(--shadow);position:relative}
+.vcard:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.vcard .q{font-family:var(--serif);font-size:15.5px;font-weight:700;line-height:1.45;padding-right:64px;display:block}
+.vcard .hint{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:7px;display:block}
+.vcard .ans{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.8px;color:var(--ink-soft);line-height:1.6}
+.vcard .ans b{color:var(--ink)}
+.vcard.open .ans{display:block}
+.vcard.open .hint{display:none}
+.vcard .badge{position:absolute;right:12px;top:12px;font-family:var(--mono);font-size:10.5px;border-radius:999px;padding:3px 9px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-faint);letter-spacing:.03em}
+.vcard.open .badge{display:none}
+.vcard[data-v="yes"].open{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.vcard[data-v="no"].open{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.vcard[data-v="cond"].open{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+/* claims filter table */
+.filterbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{font-family:var(--mono);font-size:12px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--line-strong)}
+.chip.active{color:var(--gold-ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+:root[data-theme="light"] .chip.active{color:#FFF8E6}
+.chip .cnt{opacity:.65;margin-left:4px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.ptable{width:100%;border-collapse:collapse;font-size:12.8px;min-width:860px}
+.ptable th,.ptable td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.ptable th{font-family:var(--mono);font-size:10.6px;color:var(--ink-faint);background:var(--card-2);font-weight:500;letter-spacing:.04em;white-space:nowrap;position:sticky;top:0}
+.ptable tr:last-child td{border-bottom:none}
+.ptable tr.hidden{display:none}
+.ptable td b{color:var(--ink)}
+.ptable .no{font-family:var(--mono);color:var(--gold);font-size:11px}
+.ptable .src{font-family:var(--mono);font-size:10.6px;color:var(--ink-faint);display:block;margin-top:3px}
+/* ai answer */
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.layer{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;box-shadow:var(--shadow)}
+.layer .lv{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-faint)}
+.layer h3{font-size:17px;margin:2px 0 5px}
+.layer p{font-size:13px;color:var(--ink-soft);margin:0}
+.layer.yes{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.layer.no{border-color:color-mix(in srgb,var(--warn) 38%,var(--line))}
+.quote{border-left:3px solid var(--gold);padding:8px 0 8px 14px;margin:12px 0;color:var(--ink-soft);font-family:var(--serif);font-size:15.5px;line-height:1.65}
+.quote .who{display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:5px}
+.factlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px}
+.fact{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px}
+.fact h4{color:var(--teal);margin-bottom:4px}
+.fact p{font-size:12.8px;color:var(--ink-soft);margin:0}
+/* actions */
+.plan-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:16px 18px;margin-bottom:12px}
+.plan-head .num{font-family:var(--serif);font-size:34px;line-height:1;font-weight:700;color:var(--gold)}
+.plan-head .num small{font-family:var(--mono);font-size:12px;color:var(--ink-faint);font-weight:400}
+.plan-head .meter{flex:1;min-width:180px}
+.bar{height:8px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .3s}
+.plan-head .legend{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:6px}
+.btn{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.2s}
+.btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.btn.primary{color:var(--gold-ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.method{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:15px 16px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
+.method.hidden{display:none}
+.method .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.method .id{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.08em}
+.method h3{font-family:var(--serif);font-size:17px;margin:0;line-height:1.4}
+.method .how{font-size:13.2px;color:var(--ink-soft);margin:0}
+.method .how b{color:var(--ink)}
+.method .ev{font-family:var(--mono);font-size:10.6px;color:var(--ink-faint);border-top:1px dashed var(--line);padding-top:7px;margin-top:auto}
+.method .ev b{color:var(--teal);font-weight:500}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin:5px 0;cursor:pointer;line-height:1.55}
+.chk input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid var(--line-strong);border-radius:4px;background:var(--paper-2);margin:3px 0 0;flex:none;cursor:pointer;position:relative;transition:.15s}
+.chk input:checked{background:var(--teal);border-color:var(--teal)}
+.chk input:checked::after{content:"";position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid var(--paper);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.chk input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chk.done{color:var(--ink-faint);text-decoration:line-through}
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}
+.term{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
+.term h4{font-family:var(--serif);font-size:15.5px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0 0 3px}
+.term p{font-size:12.6px;color:var(--ink-soft);margin:0}
+.term .where{font-family:var(--mono);font-size:10.3px;color:var(--ink-faint);margin-top:6px}
+/* sources */
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.src-grid .card p{font-size:13px;color:var(--ink-soft);margin:0 0 6px}
+.src-grid .card p:last-child{margin-bottom:0}
+.src-grid a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal);word-break:break-word}
+.src-grid .mono{font-family:var(--mono);font-size:10.6px;color:var(--ink-faint)}
+.prompt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{max-width:var(--maxw);margin:0 auto;padding:20px clamp(18px,5vw,56px) 46px;border-top:1px solid var(--line);color:var(--ink-faint);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .progress{transition:none}
+}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .pipe-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pstep .arrow{display:none}
+}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .sec-note{margin-left:0;width:100%}
+  .plan-head .num{font-size:28px}
+  .tldr li{grid-template-columns:48px 1fr}
+}
+@media print{
+  body{background:#fff;color:#000}
+  body::before,body::after,.progress,nav.toc,.theme-toggle,.filterbar,.btn,.hero-card,.prompt{display:none!important}
+  header.hero{padding:0 0 12px}
+  main{padding:0}
+  section{margin-bottom:22px}
+  .card,.method,.layer,.fact,.vcard,.t,.plan-head,.pdetail,.tbl-wrap{box-shadow:none;border-color:#bbb;background:#fff}
+  .reveal{opacity:1;transform:none}
+  a{color:#000}
+  .tbl-wrap{overflow:visible}
+  .ptable{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<button class="theme-toggle" id="themeToggle" aria-label="切换深色/浅色主题" title="切换主题">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path id="themeIcon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+</button>
+
+<div class="wrap">
+<header class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker"><span class="dot"></span>ANTHROPIC · RATTLE 研究预览<span>·</span>B 站 BV18yUVz8E1z 拆解<span>·</span>2026-12-19</div>
+      <h1>AI 代码能<span class="u">数学证明</span>吗？<br>先看懂 <span class="g">Rattle</span></h1>
+      <p class="sub">Rattle 能证明的，是「<b>实现符合契约</b>、一路到 x86-64 字节」；它证明不了「<b>契约符合你的意图</b>」，更证明不了「没有证明的 AI 代码」。<b>10× / &lt;100ms / O3 对标 LLVM 是官方目标或口径，未独立复现</b>；它是 Apache-2.0 的<b>研究预览</b>：不维护、不收贡献、未安全审计。</p>
+      <div class="caption-strip">
+        <span class="cap">它像 Rust，却多了一身数学证明：代码对不对，一路验到 x86 机器码字节。</span>
+        <span class="tc">视频 00:05–00:11 · 画面烧录字幕</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat"><b>11,119★</b> @12/19 12:38 CST（视频画面）</span>
+        <span class="stat"><b>13,723★</b> @12/19 16:59 CST（我们抓的 API）</span>
+        <span class="stat">创建 → 快照 <b>37h 27m</b></span>
+        <span class="stat"><b>Apache-2.0</b> · 单 commit · 0 release</span>
+        <span class="stat">视频 <b>70.8s</b> · 字幕 OCR 142 帧</span>
+      </div>
+      <p class="src-line">来源：<a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">github.com/anthropics/rattle</a>（commit <code>3237c14</code>，2026-12-17）、<a href="https://www.bilibili.com/video/BV18yUVz8E1z" target="_blank" rel="noopener">B 站 BV18yUVz8E1z</a>（UP _旅程_，70.8 s，2026-12-19 13:05:37 CST）。访问/抓取时间 2026-12-19 CST；参考帧与浅克隆只在 <code>/tmp/</code>，未入库。</p>
+    </div>
+    <aside class="hero-card" aria-label="五句话看懂">
+      <div class="hero-card-h">五句话看懂 · TL;DR</div>
+      <ul class="tldr">
+        <li><span class="k">是什么</span><span class="t">Rust 风格 + 依赖类型语言（Apache-2.0，研究预览）；<b>rattle</b> + <b>AnTT</b> 证明助手 + <b>x86/Linux 形式模型</b>，外加 2 个给 AI 的 Agent Skill。</span></li>
+        <li><span class="k">多可信</span><span class="t"><b>信任基座成立时</b>：任意输入/线程调度无 UB、满足 <code>main</code> 契约、total 则终止；但<b>栈溢出即可满足任何契约</b>，不保时间/内存/侧信道。</span></li>
+        <li><span class="k">能证明</span><span class="t">MIR 及以下实现<b>符合契约</b>并保持语义到 x86-64 字节（在形式模型上）。</span></li>
+        <li><span class="k">不能证明</span><span class="t"><b>契约=意图？</b>前端/AnTT 内核/模型无 bug？FFI 正确？没证明的代码？——都不能。</span></li>
+        <li><span class="k">值不值</span><span class="t"><b>值得关注与借鉴，不值得现在上生产</b>：自举 4–6h，仅 x86-64 Linux 无 glibc，不维护，未审计。</span></li>
+      </ul>
+      <div class="hero-card-f">交互：点下方 <b>验证链 4 步</b> · 翻 <b>11 张保证/不保证卡</b> · 筛 <b>口径表</b> · 勾 <b>L1–L8 自检</b></div>
+    </aside>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="inner">
+    <a href="#pipeline">01 验证链与信任基座</a>
+    <a href="#guarantees">02 保证 / 不保证</a>
+    <a href="#claims">03 数字口径表</a>
+    <a href="#ai">04 AI 代码能证明吗</a>
+    <a href="#actions">05 对我们的 L1–L8</a>
+    <a href="#glossary">06 术语速读卡</a>
+    <a href="#sources">07 来源与证据</a>
+    <a href="README.md">MD 全文 ↗</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- 01 PIPELINE -->
+<section id="pipeline" class="reveal">
+  <div class="sec-head"><span class="sec-num">01</span><h2>端到端验证链：每一步「验了什么」与「还得信什么」</h2><span class="sec-note">点 4 步看细节 · 视频 00:00–00:11</span></div>
+  <p class="lead">Rattle 的卖点是「端到端」：从 <b>Rust 风格源码 + 契约</b> 到 <b>x86-64 机器码字节</b>。但官方 THREAT_MODEL 的要点恰恰是：<b>链条每一环都有一段「已验证」和一段「必须信任」</b>。点下面 4 步。</p>
+  <div class="pipe-steps" id="pipeSteps">
+    <button class="pstep active" data-step="0"><span class="n">01 · SOURCE</span><span class="l">Rust 风格源码</span><span class="d">requires / ensures 契约，用 AnTT 写</span><span class="arrow">→</span></button>
+    <button class="pstep" data-step="1"><span class="n">02 · PROOF</span><span class="l">MIR + 证明义务</span><span class="d">证明是关于 MIR 的；AnTT 检查</span><span class="arrow">→</span></button>
+    <button class="pstep" data-step="2"><span class="n">03 · BACKEND</span><span class="l">验证后端（自托管 O3）</span><span class="d">证明保持程序语义</span><span class="arrow">→</span></button>
+    <button class="pstep" data-step="3"><span class="n">04 · BYTES</span><span class="l">x86-64 字节</span><span class="d">Linux 用户态单进程，在形式上验证到机器码</span><span class="arrow">→</span></button>
+  </div>
+  <div class="pdetail" id="pipeDetail" aria-live="polite"></div>
+
+  <h3>信任基座（TCB）· THREAT_MODEL「What is trusted」</h3>
+  <div class="tcb">
+    <div class="t"><div class="k">01 · 仍可信</div><h4>AnTT 内核 + elaborator + 缓存</h4><p>新代码；「no person has read the kernel line by line」；缓存被自认最弱环节。</p></div>
+    <div class="t"><div class="k">02 · 仍可信</div><h4>Rattle 前端（源码 → MIR）</h4><p>证明是关于 MIR 的；前端 bug ⇒ 验错程序；官方承认会静默 miscompile。</p></div>
+    <div class="t"><div class="k">03 · 仍可信</div><h4>定义（语义 / 逻辑 / 定理陈述 / 标准库契约）</h4><p>契约误导、std 契约才是排除堆溢出/UAF 的关键。</p></div>
+    <div class="t"><div class="k">04 · 仅模型</div><h4>x86 / Linux 形式模型</h4><p>Lean + AnTT 双版；测试过，不是证明与真机一致；假设无 CPU/内核 bug、无 debugger、/proc 不被改。</p></div>
+    <div class="t"><div class="k">05 · 仍可信</div><h4>driver / rattle 可执行文件</h4><p>可执行文件本身未验证：静态链接 AnTT 与 musl，还有 bootstrap。</p></div>
+    <div class="t"><div class="k">06 · 仍可信</div><h4>构建：Bazel / 规则 / 缓存 / SHA-256</h4><p>不防恶意构建文件与伪造缓存；不要共享缓存。</p></div>
+    <div class="t"><div class="k">07 · 公理</div><h4>FFI 契约 · LEM / 选择公理</h4><p>外来函数契约当公理——「one false axiom voids every guarantee」，验证程序打印 <code>verdict.axioms</code>。</p></div>
+    <div class="t"><div class="k">08 · 成本</div><h4>自举 4–6 小时 / 12 核 / 32 GiB</h4><p>仅 x86-64 Linux（AVX2）无 glibc；测试 ≈90+45 分钟、100 GB 磁盘。</p></div>
+  </div>
+</section>
+
+<!-- 02 GUARANTEES -->
+<section id="guarantees" class="reveal">
+  <div class="sec-head"><span class="sec-num">02</span><h2>保证什么 / 不保证什么：点卡片翻判定</h2><span class="sec-note" id="vCount">已翻 0 / 11</span></div>
+  <p class="lead">每一张都是「<b>信任基座成立时</b>」的官方口径（THREAT_MODEL「What a verified build guarantees」/「What isn't claimed」/ README）。<b>绿色 = 保证；金色 = 有条件；红色 = 不保证或不防；灰 = 官方目标或口径、未独立复现</b>。</p>
+  <div class="vrow"><button class="btn primary" id="vAll">全部翻开</button><button class="btn" id="vReset">全部收起</button></div>
+  <div class="vgrid" id="vgrid">
+    <button class="vcard" data-v="yes"><span class="badge">点击翻牌</span><span class="q">任意输入、任意线程调度下：无未定义行为</span><span class="hint">THREAT_MODEL · guarantees</span><span class="ans"><b>保证（有条件：基座成立）。</b>「Has no undefined behavior, for any input and any thread schedule.」— THREAT_MODEL「What a verified build guarantees」。</span></button>
+    <button class="vcard" data-v="yes"><span class="badge">点击翻牌</span><span class="q">满足 <code>main</code> 的契约；契约声明不 panic 就不 panic</span><span class="hint">THREAT_MODEL · guarantees</span><span class="ans"><b>保证（有条件）。</b>「Meets <code>main</code>'s contract, including never panicking if the contract says so.」</span></button>
+    <button class="vcard" data-v="cond"><span class="badge">点击翻牌</span><span class="q">若 <code>main</code> 是 total 则终止（无线程饥饿 + Linux 响应调用）</span><span class="hint">THREAT_MODEL · guarantees</span><span class="ans"><b>有条件保证。</b>「Terminates if main is total, no thread is starved, and Linux answers the runtime's calls.」系统调用可能阻塞，所以 total 程序不做 IO。</span></button>
+    <button class="vcard" data-v="no"><span class="badge">点击翻牌</span><span class="q">资源耗尽（栈/堆/线程）也不会崩</span><span class="hint">THREAT_MODEL · 栈溢出</span><span class="ans"><b>不保证。</b>「can still abort by running out of a resource」「a stack overflow at any call … a program that overflows its stack immediately satisfies any contract」——所以仍需实际运行才知道它在推进。</span></button>
+    <button class="vcard" data-v="no"><span class="badge">点击翻牌</span><span class="q">时间、内存占用、侧信道</span><span class="hint">THREAT_MODEL · no claims</span><span class="ans"><b>不保证。</b>「We make no claims about time, memory usage or side channels」；liveness / 常量时间 / 侧信道在 Open questions 里。</span></button>
+    <button class="vcard" data-v="no"><span class="badge">点击翻牌</span><span class="q">FFI 调用的外来函数也符合规格</span><span class="hint">THREAT_MODEL · foreign code</span><span class="ans"><b>不是。</b>每个外来函数契约变成<b>公理</b>；「one false axiom voids every guarantee, including memory safety」；这些程序只验证到 MIR，链接器/libc 也信任。</span></button>
+    <button class="vcard" data-v="no"><span class="badge">点击翻牌</span><span class="q">没有证明就构建的程序（<code>--unproved</code>）</span><span class="hint">THREAT_MODEL · unproved</span><span class="ans"><b>零保证。</b>「Rattle makes no guarantees for a program that's built without proofs, where even safe code can corrupt memory.」</span></button>
+    <button class="vcard" data-v="no"><span class="badge">点击翻牌</span><span class="q">恶意构建文件 / 伪造缓存 / 构建机上的攻击者</span><span class="hint">THREAT_MODEL · no claims</span><span class="ans"><b>不防。</b>「We don't defend against hostile source code, dependencies or build files, or against an attacker on the build machine.」不要共享 AnTT / Bazel 缓存。</span></button>
+    <button class="vcard" data-v="no"><span class="badge">点击翻牌</span><span class="q">「验证通过」= 源码（你读到的那份）就是被验的程序</span><span class="hint">THREAT_MODEL · front end</span><span class="ans"><b>不是。</b>证明关于 MIR；前端可信且「best effort」，已知会静默 miscompile（如选错方法），仍可被验证通过——因为证明描述的是前端产出的 MIR。另有 3 个第三方 parser 反例（见 04）。</span></button>
+    <button class="vcard" data-v="cond"><span class="badge">点击翻牌</span><span class="q">debug 构建比 Rust 快 10×；增量编译 &lt;100ms</span><span class="hint">README · aims for（官方目标）</span><span class="ans"><b>官方目标·未验证。</b>README 原文是「aims for 10x faster debug builds than Rust … less than 100ms … in incremental mode」；仓库无 benchmark 表，未见独立复现。视频也标了「官方目标，需独立复现」。</span></button>
+    <button class="vcard" data-v="cond"><span class="badge">点击翻牌</span><span class="q">全验证 O3 后端对标 LLVM O3；zlib 快 1.5× libdeflate</span><span class="hint">README · 官方口径 / 初步 benchmark</span><span class="ans"><b>官方口径 + 官方初步 benchmark。</b>「fully verified, self-hosted O3 backend that is competitive with LLVM O3」无对比数据；zlib「about 1.5x as fast as libdeflate」对应 AMD EPYC 9R45 暖进程 held-out 42 文件的<b>解压</b>：0.85 / 1.51 / 1.56×（lean-zip 移植 / faster / assembly），fresh 1.28–1.31×。</span></button>
+  </div>
+</section>
+
+<!-- 03 CLAIMS -->
+<section id="claims" class="reveal">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Demo 与数字口径表：官方说的 / 视频说的 / 核实到的</h2><span class="sec-note">点标签筛选 · 全表见 README §4</span></div>
+  <p class="lead">判定分五类：<span class="tag ok">官方事实</span><span class="tag gold">官方目标·未验证</span><span class="tag">官方初步 benchmark</span><span class="tag warn">官方红线</span><span class="tag mute">第三方</span>。数据访问日 2026-12-19 CST。</p>
+  <div class="filterbar" id="claimFilter" role="tablist" aria-label="口径筛选">
+    <button class="chip active" data-cat="all">全部 <span class="cnt">14</span></button>
+    <button class="chip" data-cat="fact">官方事实 <span class="cnt">9</span></button>
+    <button class="chip" data-cat="goal">官方目标·未验证 <span class="cnt">2</span></button>
+    <button class="chip" data-cat="bench">官方初步 benchmark <span class="cnt">2</span></button>
+    <button class="chip" data-cat="third">第三方 <span class="cnt">1</span></button>
+    <button class="chip" data-cat="video">视频说法 <span class="cnt">12</span></button>
+  </div>
+  <div class="tbl-wrap">
+  <table class="ptable" id="claimsTable">
+    <thead><tr><th>#</th><th>口径</th><th>视频怎么说（时间码）</th><th>官方原文 / 仓库数据</th><th>独立核实 / 旁证</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr data-cat="fact video"><td class="no">01</td><td><b>星数与 37 小时</b></td><td>「11,119★ · 591 forks · 70 issues · 12/19 12:38 CST · 开源约 37 小时」（00:00–00:11 画面）</td><td><code>created_at</code> 2026-12-17 15:10:54 UTC → 12-19 12:38 CST = <b>37h27m</b></td><td>我们 API 16:52→16:59 CST：13,643→13,723★、797→805 forks、118 issues；12-18 第三方 3,379★</td><td><span class="tag ok">官方事实</span><span class="src">一致；历史时点不可回放</span></td></tr>
+      <tr data-cat="goal video"><td class="no">02</td><td><b>10× debug 构建 / &lt;100ms 增量</b></td><td>「官方目标…需独立复现」（00:12–00:27）</td><td>README：<b>aims for</b> 10x faster debug builds than Rust … less than 100ms … in incremental mode</td><td>仓库无 benchmark 表；未见独立复现</td><td><span class="tag gold">官方目标·未验证</span></td></tr>
+      <tr data-cat="goal video"><td class="no">03</td><td><b>全验证 O3 后端对标 LLVM O3</b></td><td>「全验证后端 对标 LLVM O3 · 官方口径」（00:22–00:27）</td><td>README：fully verified, self-hosted O3 backend that is competitive with LLVM O3</td><td>仓库无 clang/LLVM 对比数据；未见独立复现</td><td><span class="tag gold">官方目标·未验证</span></td></tr>
+      <tr data-cat="fact video"><td class="no">04</td><td><b>验证编译器 exprc</b></td><td>「定理是一句话——Linux 跑出的字节打印解释器返回值」（00:28–00:33）</td><td><code>examples/exprc</code>：spec=解释器；<code>ensures { Prints result (twin.interpret expr) }</code>；<code>#![total]</code></td><td>仓库可读；与 Lean 版 x86-demo 对应</td><td><span class="tag ok">官方事实</span><span class="src">演示</span></td></tr>
+      <tr data-cat="bench video"><td class="no">05</td><td><b>验证 zlib ≈1.5× libdeflate</b></td><td>「解压初步对标 libdeflate；三个实现满足同一份 500 行规格，连内联 AVX-512 汇编也证明」（00:28–00:33）</td><td>README：about 1.5x as fast as libdeflate (preliminary)；benchmark README：held-out 42 文件、AMD EPYC 9R45、解码/libdeflate = <b>0.85 / 1.51 / 1.56</b>（lean-zip / faster / assembly）；fresh 0.84 / 1.28 / 1.31；Intel 0.82 / 1.41 / 1.45</td><td>gihyo：1,880 vs 1,179 MiB/s（≈1.59×）；无独立复现</td><td><span class="tag">官方初步 benchmark</span><span class="src">仅解压、两个优化版、暖进程、Zen 5</span></td></tr>
+      <tr data-cat="bench video"><td class="no">06</td><td><b>验证光线追踪</b></td><td>「从实数物理证明到浮点、SIMD 与线程；百万级形体初步对标行业光追」（00:28–00:33）</td><td><code>examples/ray_tracer</code>：规格=渲染方程；大场景 0.9×–1.0× Embree 耗时，小场景 1.2×–1.6×；preliminary，较早编译器，benchmark 不在仓库</td><td>无独立复现；数据不在仓库</td><td><span class="tag">官方初步 benchmark</span></td></tr>
+      <tr data-cat="fact video"><td class="no">07</td><td><b>Mathlib 23 万+ 定理</b></td><td>「Mathlib 23 万定理翻译检查」（00:28–00:33；01:00 速读卡）</td><td>「over 230,000 theorems」；<code>antt/mathlib/README.md</code>：all but 88 of the <b>230,940</b> theorems；冷检查 16 核 ≈6 分钟（preliminary）</td><td>仓库可读</td><td><span class="tag ok">官方事实</span></td></tr>
+      <tr data-cat="fact video"><td class="no">08</td><td><b>Levent 的 GRH 证明 → 1.4GB 证明项</b></td><td>「Levent 广义黎曼猜想 Lean 证明 → 1.4GB AnTT 证明项（未同行评审）」（00:28–00:33）</td><td>README：existing Lean proof of GRH, based on <b>Levent Alpöge's proof with Claude</b>, translated into <b>1.4 GB</b> of AnTT proof terms and checked；<b>not peer-reviewed</b>；「None of this is new mathematics」；credit：Lean text written by Claude (AI)；依赖 LEM + choice 两条公理</td><td>第三方亦指出是「翻译检查」不是独立确认数学</td><td><span class="tag ok">官方事实</span><span class="src">翻译+检查，非新数学</span></td></tr>
+      <tr data-cat="fact video"><td class="no">09</td><td><b>四条红线</b></td><td>「研究预览 / 不维护·不接收贡献 / 未安全审计 / 别用于部署·不可信或恶意代码」（00:34–00:40）</td><td>README L3–L6 原话逐条对应</td><td>一致</td><td><span class="tag warn">官方红线</span></td></tr>
+      <tr data-cat="fact video"><td class="no">10</td><td><b>信任边界 4 项</b></td><td>「AnTT 内核+elaborator / 前端→MIR / x86·Linux 模型 / Rust·Bazel·musl」（00:40–00:45）</td><td>THREAT_MODEL「What is trusted」逐条对应</td><td>一致</td><td><span class="tag ok">官方事实</span></td></tr>
+      <tr data-cat="fact video"><td class="no">11</td><td><b>保证 3 条 + 资源耗尽</b></td><td>「任意输入·线程调度无 UB / 满足 main 契约 / total 则终止；资源耗尽仍可能中止」（00:46–00:51）</td><td>THREAT_MODEL 原文逐条；并补充「栈溢出立即满足任何契约」</td><td>一致（视频未引「栈溢出」原话）</td><td><span class="tag ok">官方事实</span></td></tr>
+      <tr data-cat="fact video"><td class="no">12</td><td><b>不保证 4 条 + FFI 公理</b></td><td>「时间·内存·侧信道 / 恶意构建·伪造缓存 / 没证明的构建 / 仅 x86-64 Linux；一个假公理可让全部保证失效」（00:52–00:58）</td><td>THREAT_MODEL 原文逐条对应</td><td>一致</td><td><span class="tag ok">官方事实</span></td></tr>
+      <tr data-cat="fact"><td class="no">13</td><td><b>构建成本（视频未提）</b></td><td>—</td><td>x86-64 Linux+AVX2、16 GiB 内存、~10 GB 磁盘；<b>自举 4–6 小时</b>（12 核/32 GiB）；重建 ~45 分钟；测试 90+45 分钟、100 GB 磁盘；AnTT 构建 ~15 分钟</td><td>—</td><td><span class="tag ok">官方事实</span></td></tr>
+      <tr data-cat="third"><td class="no">14</td><td><b>第三方找 bug</b></td><td>—</td><td>—</td><td>Modestas Valauskas 2026-12-19：3 个「parser 符合规格但规格不合意图」的反例（HN 458 分 / 107 评论）；HN 主帖 647 分 / 381 评论</td><td><span class="tag mute">第三方</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 04 AI ANSWER -->
+<section id="ai" class="reveal">
+  <div class="sec-head"><span class="sec-num">04</span><h2>「AI 代码能数学证明吗」：三层问题，只证明得了第一层</h2><span class="sec-note">正面回答 · 详见 README §6</span></div>
+  <div class="callout">
+    <p class="big">能证明「<em>实现 ⊨ 契约</em>」；<br>证明不了「<em>契约 ⊨ 你的意图</em>」，也证明不了「<em>没有证明的 AI 代码</em>」。</p>
+    <p>Rattle 把信任从「读完每一行实现」转移到「<b>审契约 + 审信任基座</b>」。而这两件事，目前主要仍是人的活——或者像这份仓库一样，是 AI 红队 + 人类最后拍板。</p>
+  </div>
+  <div class="layers">
+    <div class="layer yes"><div class="lv">LAYER 1 · 能</div><h3>实现 ⊨ 契约</h3><p>Rattle 源码 + AnTT 契约 → MIR 证明义务 → 验证后端（语义保持）→ x86-64 字节；在 x86/Linux 形式模型上成立。<b>有条件的数学定理</b>：信任基座成立时，任意输入/线程调度无 UB、满足 main 契约。</p></div>
+    <div class="layer no"><div class="lv">LAYER 2 · 不能</div><h3>契约 ⊨ 你的意图</h3><p>THREAT_MODEL：「You still need to review the contracts and specifications」「misleading contracts」；第三方 3 个 parser bug 就是活例：parser 被证明与规格一致，但规格写错了 → 合法程序被拒。</p></div>
+    <div class="layer no"><div class="lv">LAYER 3 · 不能</div><h3>没有证明的代码 / 时间·内存·侧信道 / 资源耗尽</h3><p><code>--unproved</code> 零保证；FFI 契约是公理；栈溢出立即满足任何契约；时间/内存/侧信道不保；「验证通过」也管不了前端 miscompile 与 AnTT 内核漏洞。</p></div>
+  </div>
+  <blockquote class="quote">「Formal verification proves that a parser does what its specification says. It can't prove that the specification says what its authors meant.」<span class="who">— Modestas Valauskas《Three bugs in Anthropic's verified Rattle parser》，2026-12-19（HN 458 分）</span></blockquote>
+  <h3>这份仓库里 AI 实际做了什么（可核查）</h3>
+  <div class="factlist">
+    <div class="fact"><h4>GRH 的 Lean 文本是 Claude 写的</h4><p>grh-lean credit：「The proof is Levent Alpöge's, with Claude.」「The Lean text in this repository was written by Claude (AI).」→ 翻译成 1.4 GB AnTT 项并由 AnTT 检查；未同行评审；不是新数学。</p></div>
+    <div class="fact"><h4>AnTT 新内核 / elaborator 由 AI agents 写（2026-12）</h4><p>soundness-record：「AI agents wrote it in December 2026」；5 次 wrong yes（含 4 次闭证明 ⊥，均已修）；4,710/7,081 planted faults 被测试捕获；「no person has read it line by line」。</p></div>
+    <div class="fact"><h4>AI 红队读了几乎整棵 rattle 树</h4><p>不含 AnTT 与 x86 模型。无 foreign code 时未发现 verified backend miscompile；但找出约 40 个前端 bug、约 10 个 FFI bug、12+ 种契约误导——「Every search has found something, so expect more」。</p></div>
+    <div class="fact"><h4>Rattle 明确为 agent 而设</h4><p>README：「smarter models can assist with mechanizing the proofs」；AnTT：「primarily agent-authored code」；repo 自带 2 个 Agent Skill，并写死反作弊条款（见 05 L7）。</p></div>
+  </div>
+  <h3>所以谁写证明？</h3>
+  <p class="lead">人、AI 或两者都可以写契约与证明项——<b>检查靠小内核（AnTT kernel）</b>；但内核本身是新代码、AI 参与、没人逐行读过，<b>规格是否说到位</b>要人审。对「AI 代码」而言：<b>证明是对「代码 + 契约」的，不是对「AI」的</b>；对普通 AI 生成的 Python/TS/GDScript 代码，Rattle 今天帮不上忙——能做的是契约化验收测试、独立 oracle、显式不变量和红队（下一节）。</p>
+</section>
+
+<!-- 05 ACTIONS -->
+<section id="actions" class="reveal">
+  <div class="sec-head"><span class="sec-num">05</span><h2>对我们的意义：不必上 Rattle，先抄它的 8 个工程习惯</h2><span class="sec-note">点标签筛选 · 勾选做自检</span></div>
+  <p class="lead">Rattle 是「研究预览 + 方法论样板」，不是工具选型。真正能今天落地的是下面 8 条（<b>推断</b>，映射到我们的 worker / QA / 文档流程）；勾选你所在项目<b>已经做到</b>的项，看右下角得分。</p>
+  <div class="plan-head">
+    <div class="num" id="scoreNum">0<small>%</small></div>
+    <div class="meter"><div class="bar"><i id="scoreBar"></i></div><div class="legend" id="scoreLevel">状态：等待勾选（0 / 8）</div></div>
+    <button class="btn" id="checkReset">重置勾选</button>
+  </div>
+  <div class="filterbar" id="actionFilter" role="tablist" aria-label="方法筛选">
+    <button class="chip active" data-cat="all">全部 <span class="cnt">8</span></button>
+    <button class="chip" data-cat="spec">契约 / 验收 <span class="cnt">2</span></button>
+    <button class="chip" data-cat="verify">验证 / 测试 <span class="cnt">4</span></button>
+    <button class="chip" data-cat="audit">审计 / 流程 <span class="cnt">2</span></button>
+  </div>
+  <div class="methods" id="methods">
+    <div class="method" data-cat="spec"><div class="top"><span class="id">L1</span><span class="tag gold">契约 / 验收</span></div><h3>契约先行：验收 = 可判定断言</h3><p class="how">Rattle 每函数 <code>requires</code>/<code>ensures</code>。我们：task JSON 的 <code>acceptance</code> 写成「<b>输入 → 可判定断言</b>」+ <code>verify_cmd</code>，不写死步骤。</p><p class="ev">出处：<b>README Vec::at 示例；zlib compress/decompress 契约</b></p><label class="chk"><input type="checkbox" data-check="L1"> 我们的任务有 3–5 条可判定验收 + 可执行验证命令</label></div>
+    <div class="method" data-cat="spec"><div class="top"><span class="id">L2</span><span class="tag gold">契约 / 验收</span></div><h3>独立 oracle 差分测试</h3><p class="how">exprc 用解释器定义编译器正确性；zlib 用 500 行参考解码器，再对拍真实 zlib。我们：golden / 参考实现 / 参考帧逐帧对照、同种子双跑。</p><p class="ev">出处：<b>examples/exprc · zlib/format · tests/against_zlib.js</b></p><label class="chk"><input type="checkbox" data-check="L2"> 关键产出有独立参考实现 / golden 对拍，而不只是「跑通不报错」</label></div>
+    <div class="method" data-cat="audit"><div class="top"><span class="id">L3</span><span class="tag ok">审计 / 流程</span></div><h3>把假设与公理逐条打印</h3><p class="how">Rattle 输出 <code>NAME.verdict.axioms</code>，并声明「no proof ⇒ no guarantee」。我们：每份 result 固定「已验证 / 未验证 / 依赖假设」三栏。</p><p class="ev">出处：<b>THREAT_MODEL「With foreign code / With axioms in proofs」</b></p><label class="chk"><input type="checkbox" data-check="L3"> 交付里显式列出未验证项与假设（证据三档标注）</label></div>
+    <div class="method" data-cat="verify"><div class="top"><span class="id">L4</span><span class="tag warn">验证 / 测试</span></div><h3>AI 红队审计制度化 + 错题回归</h3><p class="how">AI agents 用 26,000 个程序对拍独立编译器、backend fuzz、190 个契约反例、1000+ 假命题；「Every search has found something, so expect more」。我们：QA / game-red-team 独立验收 + 错题即考题。</p><p class="ev">出处：<b>THREAT_MODEL_DETAILS「How it has been tested」</b></p><label class="chk"><input type="checkbox" data-check="L4"> 每个任务有独立 QA / 红队，打回一次就 +1 条回归题</label></div>
+    <div class="method" data-cat="verify"><div class="top"><span class="id">L5</span><span class="tag ok">验证 / 测试</span></div><h3>写 THREAT_MODEL 式小节</h3><p class="how">保证什么 / 不保证什么 / 信任基座 / 已知漏洞 / 已测未测。第三方 temperature2 也认为这是整份仓库最该读的一页。我们：TECH / 对照文档加「保证·不保证·依赖」。</p><p class="ev">出处：<b>rattle/docs/THREAT_MODEL.md</b></p><label class="chk"><input type="checkbox" data-check="L5"> 项目文档有「保证什么 / 不保证什么 / 已知限制」段</label></div>
+    <div class="method" data-cat="audit"><div class="top"><span class="id">L6</span><span class="tag gold">审计 / 流程</span></div><h3>口径分离：目标 ≠ 实测 ≠ 已验证</h3><p class="how">README 用 aims for；benchmark 标 preliminary；THREAT_MODEL 单列 What isn't claimed。我们：官方事实 / 官方口径 / 视频说法 / 第三方 / 推断 分开标。</p><p class="ev">出处：<b>README「aims for / preliminary」；本页口径表</b></p><label class="chk"><input type="checkbox" data-check="L6"> 对外摘要区分「官方口径 / 实测 / 推断」，不把目标当结果</label></div>
+    <div class="method" data-cat="verify"><div class="top"><span class="id">L7</span><span class="tag gold">验证 / 测试</span></div><h3>给 AI 的 skill 写死反作弊条款</h3><p class="how">「Never get a pass by weakening a contract, strengthening a <code>requires</code>, or adding <code>proved = False</code>, <code>unproved</code> or <code>axioms</code>, unless you were asked to. If a claim can't be proved, say which goal is open and why.」→ 不许改验收标准/删测试来过关。</p><p class="ev">出处：<b>skills/rattle/SKILL.md「The loop」</b></p><label class="chk"><input type="checkbox" data-check="L7"> worker prompt / QA 门禁禁止「改验收口径来通过」并检查 diff</label></div>
+    <div class="method" data-cat="verify"><div class="top"><span class="id">L8</span><span class="tag">验证 / 测试</span></div><h3>形式化的适用边界</h3><p class="how">只对窄、关键、规格稳定的内核（parser、codec、算法、内存安全边界）考虑形式化；游戏 Demo / GDScript / JS 用轻量替代：类型标注 + property-based test + 差分测试 + 不变量断言。</p><p class="ev">出处：<b>仓库示例只到 exprc / zlib / ray_tracer + Mathlib/GRH</b></p><label class="chk"><input type="checkbox" data-check="L8"> 我们只在「值得形式化」的小内核上做重验证，其余用轻量替代</label></div>
+  </div>
+  <h3>别忽略的局限（别误用）</h3>
+  <div class="grid g2">
+    <div class="card"><h4>成本 · 平台</h4><p style="font-size:13px;color:var(--ink-soft);margin:0">自举 4–6 小时 / 12 核 / 32 GiB；仅 x86-64 Linux 无 glibc、单用户态进程；无包管理 / registry；Bazel monorepo；标准库缺 <code>mmap</code>/<code>io_uring</code>/起进程；缺 <code>asm!</code>/proc macro/<code>static mut</code>。</p></div>
+    <div class="card"><h4>不是产品</h4><p style="font-size:13px;color:var(--ink-soft);margin:0">0 release / 0 tag、单 commit、不维护、不收 PR、未安全审计；118 个 open issue；第三方已在「验证过的 parser」找到 3 个 bug。</p></div>
+    <div class="card"><h4>证明 ≠ 省事</h4><p style="font-size:13px;color:var(--ink-soft);margin:0">契约要人审；FFI 无定理；时间/内存/侧信道不保；资源耗尽仍可能崩；前端可信；AI 写的内核/elaborator 没人逐行读过。</p></div>
+    <div class="card"><h4>10× / &lt;100ms / O3</h4><p style="font-size:13px;color:var(--ink-soft);margin:0">没有公开数据；zlib 1.5× 只在特定机器、暖进程、两个优化版、解压路径成立（lean-zip 移植版 0.85×）。</p></div>
+  </div>
+</section>
+
+<!-- 06 GLOSSARY -->
+<section id="glossary" class="reveal">
+  <div class="sec-head"><span class="sec-num">06</span><h2>术语速读卡</h2><span class="sec-note">12 张卡 · 详见 README §8</span></div>
+  <div class="gloss">
+    <div class="term"><h4>依赖类型 · dependent type</h4><p>类型可以依赖值（「长度为 n 的数组」），让规格写得下。</p><div class="where">Rattle 契约的底层类型论 · AnTT</div></div>
+    <div class="term"><h4>契约 · requires / ensures</h4><p>函数前置/后置条件；<code>#[total]</code> = 已证终止且不 panic。</p><div class="where">rattle/docs/GUIDE.md</div></div>
+    <div class="term"><h4>证明义务 · proof obligation</h4><p>编译器把契约提升为关于 MIR 的待证目标，交由 AnTT + tactic / 手写证明消解。</p><div class="where">rattle/README.md「How it works」</div></div>
+    <div class="term"><h4>MIR</h4><p>编译器中间表示；Rattle 语义定义在 MIR 上——<b>证明是关于 MIR 的</b>，所以前端必须被信任。</p><div class="where">README「Overview」</div></div>
+    <div class="term"><h4>AnTT</h4><p>Anthropic 的依赖类型论 + 证明助手（Cartesian cubical type theory，Agda 风格，Rust 实现，读「ant」）；也是 Rattle 的自举工具。</p><div class="where">antt/README.md</div></div>
+    <div class="term"><h4>内核 / elaborator</h4><p>kernel 重检每个项（小、可信）；elaborator 把源文本变成项（复杂，也在 TCB）。</p><div class="where">antt/README.md「Trusted base」</div></div>
+    <div class="term"><h4>证明项 · proof term</h4><p>证明就是项，由内核检查；Rattle 程序证明不能有洞、不能自加公理。</p><div class="where">THREAT_MODEL 首段</div></div>
+    <div class="term"><h4>公理 · axiom</h4><p>未经证明的假设（FFI 契约、LEM/choice）；<code>NAME.verdict.axioms</code> 会列出——一条假公理作废全部保证。</p><div class="where">THREAT_MODEL「With foreign code」</div></div>
+    <div class="term"><h4>TCB 信任基座</h4><p>为保证成立必须信任的全部东西：内核、前端、定义、模型、driver、可执行文件、构建。</p><div class="where">THREAT_MODEL「What is trusted」</div></div>
+    <div class="term"><h4>refinement · 语义保持</h4><p>证明低层（后端/字节）与高层（MIR）语义一致。</p><div class="where">compiler/backend/refinement/README.md</div></div>
+    <div class="term"><h4>Lean / Mathlib</h4><p>Lean 4 证明助手 + 其数学库；本仓库把 230,940 个定理中除 88 个外全部翻到 AnTT，并翻译 GRH 证明（1.4 GB）。</p><div class="where">antt/mathlib/README.md</div></div>
+    <div class="term"><h4>SMT</h4><p>用 SMT 求解器（如 Z3）自动验证的路线；<b>Rattle/AnTT 不是 SMT 路线</b>，是「证明项 + 小内核 + 内建 tactic（rw/simp/omega/grind）」。</p><div class="where">对照概念</div></div>
+  </div>
+</section>
+
+<!-- 07 SOURCES -->
+<section id="sources" class="reveal">
+  <div class="sec-head"><span class="sec-num">07</span><h2>来源清单、访问日期与证据分级</h2><span class="sec-note">访问 2026-12-19 CST · commit 3237c14</span></div>
+  <div class="src-grid">
+    <div class="card"><h4>官方 · GitHub（Apache-2.0）</h4><p><a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">anthropics/rattle</a> · <a href="https://github.com/anthropics/rattle/blob/main/README.md" target="_blank" rel="noopener">README</a> · <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noopener">THREAT_MODEL</a> · <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md" target="_blank" rel="noopener">THREAT_MODEL_DETAILS</a> · <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md" target="_blank" rel="noopener">antt/README</a> · <a href="https://github.com/anthropics/rattle/blob/main/antt/mathlib/README.md" target="_blank" rel="noopener">mathlib/README</a> · <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/soundness-record.md" target="_blank" rel="noopener">soundness-record</a></p><p class="mono">浅克隆 /tmp/rattle_repo · 未入库</p></div>
+    <div class="card"><h4>官方 · API 与示例</h4><p><code>api.github.com/repos/anthropics/rattle</code>（16:52–16:59 CST 快照：13,643→13,723★）· <code>/releases</code>=[] · <code>/tags</code>=[] · <code>/languages</code> · <code>/issues</code>（118 open）· <code>examples/{exprc,zlib,ray_tracer}</code> · <code>zlib/benchmark/README.md</code> · <code>skills/{rattle,antt}/SKILL.md</code></p></div>
+    <div class="card"><h4>视频 · B 站</h4><p><a href="https://www.bilibili.com/video/BV18yUVz8E1z" target="_blank" rel="noopener">BV18yUVz8E1z</a>《Anthropic 开源 Rattle：AI 代码能数学证明吗？》UP _旅程_ · 70.8 s · 2026-12-19 13:05:37 CST · 简介自述「含 AI 生成内容」· 无 CC 字幕（<code>subtitles: []</code>）→ 2 fps 142 帧 OCR</p><p class="mono">参考帧 / OCR 只在 /tmp/rattle_ref/，未入库</p></div>
+    <div class="card"><h4>第三方（旁证，不作事实依据）</h4><p><a href="https://news.ycombinator.com/item?id=50953345" target="_blank" rel="noopener">HN 主帖</a> 647 分 / 381 评论 · <a href="https://news.ycombinator.com/item?id=50958822" target="_blank" rel="noopener">HN parser bug</a> 458 分 / 107 评论 · <a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/" target="_blank" rel="noopener">modulovalue.com</a>（M. Valauskas，12-19）· <a href="https://gihyo.jp/article/2026/12/rattle-research-preview" target="_blank" rel="noopener">gihyo.jp</a>（12-19）· <a href="https://temperature2.com/p/2026-12-18-anthropic-rattle-proves-down-to-x86/" target="_blank" rel="noopener">temperature2.com</a>（12-18）</p></div>
+    <div class="card"><h4>证据标注</h4><p><span class="tag ok">官方事实</span> 仓库/API 可复核 · <span class="tag gold">官方目标·未验证</span> aims for / 官方口径 · <span class="tag">官方初步 benchmark</span> 有表格未独立复现 · <span class="tag warn">视频说法</span> 已对回官方 · <span class="tag mute">第三方</span> 旁证 · 推断 = 本文分析（L1–L8 映射）</p></div>
+    <div class="card"><h4>未确认 / 取证限制</h4><p>12/19 12:38 CST 的历史星数快照（11,119★）无法独立回放（GitHub stargazers 列表接口需鉴权）；用 <code>created_at</code>（37h27m）+ 当前 API（13.6–13.7k）+ 第三方 12-18 的 3,379★ 交叉印证，判「一致」。字幕时间码 ±0.5 s。</p></div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <p class="big">一句话带走</p>
+    <p>Rattle 证明了「代码对契约」可以做到 x86 字节；它没有、也不能证明「契约对意图」。AI 代码的验收，短期学它的习惯（契约、oracle、公理清单、红队、口径分离、反作弊 skill），长期再谈形式化。<button class="btn" id="copyLine" style="margin-left:8px">复制</button></p>
+  </div>
+</section>
+
+</main>
+<footer>
+  <span>docs/rattle-eval/index.html · 拆解对象：B 站 BV18yUVz8E1z + GitHub anthropics/rattle（Apache-2.0，短引用）· 访问 2026-12-19 CST</span>
+  <span><a href="README.md">Markdown 全文</a> · <a href="shots/verification.json">自检 verification.json</a> · <a href="#top">回到顶部 ↑</a></span>
+</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(s,r){return (r||document).querySelector(s);};
+  var $all=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+  var root=document.documentElement;
+
+  /* theme */
+  try{var saved=localStorage.getItem('rattleEvalTheme');if(saved==='light'||saved==='dark')root.setAttribute('data-theme',saved);}catch(e){}
+  var themeToggle=$('#themeToggle'),themeIcon=$('#themeIcon');
+  var sun='M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-15v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4';
+  var moon='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z';
+  function syncIcon(){themeIcon.setAttribute('d',root.getAttribute('data-theme')==='light'?sun:moon);}
+  syncIcon();
+  themeToggle.addEventListener('click',function(){
+    var next=root.getAttribute('data-theme')==='light'?'dark':'light';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('rattleEvalTheme',next);}catch(e){}
+    syncIcon();
+  });
+
+  /* progress + toc active */
+  var progress=$('#progress');
+  var tocLinks=$all('nav.toc a[href^="#"]');
+  var sections=$all('main section[id]');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    var y=max>0?(h.scrollTop||document.body.scrollTop)/max:0;
+    progress.style.width=(y*100).toFixed(2)+'%';
+    var cur='';
+    sections.forEach(function(s){
+      var top=s.getBoundingClientRect().top;
+      if(top<=140)cur=s.id;
+    });
+    tocLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+cur);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+
+  /* reveal */
+  var revs=$all('.reveal');
+  if('IntersectionObserver' in window && !(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+    },{rootMargin:'0px 0px -8% 0px',threshold:.04});
+    revs.forEach(function(el){io.observe(el);});
+  }else{revs.forEach(function(el){el.classList.add('in');});}
+
+  /* pipeline explorer */
+  var PIPE=[
+    {title:'01 SOURCE · Rust 风格源码 + 契约',tag:'视频 00:00–00:11 · README「Overview」',
+     body:'Rattle 函数用 <code>requires</code> / <code>ensures</code> 写契约（用 AnTT 表达）；<code>#[total]</code> 表示已证终止且不 panic；<code>unsafe</code> 块也要验证；Rust dialect 允许从普通 Rust 起步先拿内存安全证明。',
+     ok:['函数级前置/后置契约（AnTT）','<code>#[total]</code>：终止 + 不 panic','无 foreign code 的已验证程序无 UB'],
+     trust:['<b>surface language 目前没有定义语义</b>（README 原话）','契约文本由前端读取——读错契约=验错语句','前端不在证明内（见第 2 步）']},
+    {title:'02 PROOF · MIR + 证明义务（AnTT）',tag:'README「Overview」· rattle/README「How it works」',
+     body:'编译器把每个函数的契约提升为关于 <b>MIR</b> 的证明义务；borrow checker 顺带解决例行目标，其余交给默认 tactic 或手写证明（<code>proofs/*.antt</code>）。<b>borrow checker 与 proof generator 不被信任</b>——AnTT 检查它们的输出。证明不能有洞、不能自加公理，规格不能依赖 <code>proofs/</code>。',
+     ok:['证明义务由 AnTT 内核重检','例行目标自动消解，其余 tactic / 手写','验证程序打印 <code>NAME.verdict.axioms</code>'],
+     trust:['<b>AnTT 内核 + elaborator + 缓存</b>：新代码，「no person has read the kernel line by line」','缓存被自认最弱环节（历史上多次接受假命题）','FFI 契约 = 公理；一条假公理作废全部保证']},
+    {title:'03 BACKEND · 验证后端（自托管 O3）',tag:'README「Fast binaries」· compiler/backend/refinement',
+     body:'后端证明「语义保持」：把 MIR 的语义一路保到可执行文件；官方称有一个<b>完全验证、自托管</b>的 O3 后端，「competitive with LLVM O3」（官方口径，仓库无对比数据）。编译器自身用 Rattle 写，并用 AnTT 引导自举：最后两个 O3 构建<b>逐字节一致</b>。',
+     ok:['后端 refinement 定理（MIR → 机器码语义保持）','自举：AnTT → 小编译器 → 真编译器 → 多次自举','后端证明可单独用 AnTT 重检（bootstrap/recheck）'],
+     trust:['<b>最终 rattle 可执行文件本身未验证</b>：静态链接 AnTT + musl，还依赖 bootstrap','<b>10× debug / &lt;100ms 增量 / O3 对标 LLVM</b>：aims for / 官方口径，未独立复现','自举 4–6 小时 · 12 核 · 32 GiB']},
+    {title:'04 BYTES · x86-64 字节（Linux 用户态）',tag:'x86-model/README · x86-examples/README',
+     body:'证明止步于 <b>x86/Linux 的形式模型</b>（Lean 与 AnTT 双版；指令语义来自 Intel/AMD 手册 + 实验数据综合；x86-TSO 内存模型）。模型上能跑 Linux 7.0（4 核，5,200 万步，≈9 分钟）、Doom、GCC、OpenJDK、nginx、CPython、Lean 自身。官方强调：<b>跑起来只说明模型能执行它，不说明程序正确</b>。',
+     ok:['「信任基座成立时」：任意输入/线程调度无 UB','满足 <code>main</code> 契约；<code>main</code> total 则终止','在形式模型上从 MIR 验到机器码字节'],
+     trust:['<b>模型 ≠ 真机</b>：测试过，不是证明；假设无 CPU/内核 bug、无 debugger、<code>/proc</code> 不被改','模型漏掉一些罕见执行；举例程序是模型的弱测试','仅 x86-64 Linux 无 glibc、单用户态进程；不保时间/内存/侧信道；资源耗尽仍可能中止']}
+  ];
+  var pipeDetail=$('#pipeDetail');
+  function renderPipe(i){
+    var p=PIPE[i];
+    pipeDetail.innerHTML='<div class="pd-h"><h3>'+p.title+'</h3><span class="tag mute">'+p.tag+'</span></div>'+
+      '<p>'+p.body+'</p>'+
+      '<div class="split">'+
+        '<div class="mini ok-m"><h4>✓ 这一步被证明 / 验证的</h4><ul>'+p.ok.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+        '<div class="mini trust-m"><h4>⚠ 这一步还得信任的</h4><ul>'+p.trust.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'+
+      '</div>';
+    $all('.pstep').forEach(function(b){b.classList.toggle('active',+b.getAttribute('data-step')===i);});
+  }
+  $all('.pstep').forEach(function(b){
+    b.addEventListener('click',function(){renderPipe(+b.getAttribute('data-step'));});
+  });
+  renderPipe(0);
+
+  /* verdict flip cards */
+  var vcards=$all('.vcard');
+  var vCount=$('#vCount');
+  function syncV(){
+    var n=vcards.filter(function(c){return c.classList.contains('open');}).length;
+    vCount.textContent='已翻 '+n+' / '+vcards.length;
+  }
+  vcards.forEach(function(c){
+    c.addEventListener('click',function(){c.classList.toggle('open');syncV();});
+  });
+  $('#vAll').addEventListener('click',function(){vcards.forEach(function(c){c.classList.add('open');});syncV();});
+  $('#vReset').addEventListener('click',function(){vcards.forEach(function(c){c.classList.remove('open');});syncV();});
+  syncV();
+
+  /* claims filter */
+  var claimChips=$all('#claimFilter .chip'),claimRows=$all('#claimsTable tbody tr');
+  claimChips.forEach(function(ch){
+    ch.addEventListener('click',function(){
+      claimChips.forEach(function(c){c.classList.remove('active');});
+      ch.classList.add('active');
+      var cat=ch.getAttribute('data-cat');
+      claimRows.forEach(function(r){
+        var cats=(r.getAttribute('data-cat')||'').split(/\s+/);
+        r.classList.toggle('hidden',cat!=='all'&&cats.indexOf(cat)<0);
+      });
+    });
+  });
+
+  /* actions filter + checklist */
+  var actionChips=$all('#actionFilter .chip'),methods=$all('.method');
+  actionChips.forEach(function(ch){
+    ch.addEventListener('click',function(){
+      actionChips.forEach(function(c){c.classList.remove('active');});
+      ch.classList.add('active');
+      var cat=ch.getAttribute('data-cat');
+      methods.forEach(function(m){
+        m.classList.toggle('hidden',cat!=='all'&&m.getAttribute('data-cat')!==cat);
+      });
+    });
+  });
+  var checks=$all('input[data-check]');
+  var scoreNum=$('#scoreNum'),scoreBar=$('#scoreBar'),scoreLevel=$('#scoreLevel');
+  var state={};
+  try{state=JSON.parse(localStorage.getItem('rattleEvalCheck')||'{}')||{};}catch(e){state={};}
+  function save(){try{localStorage.setItem('rattleEvalCheck',JSON.stringify(state));}catch(e){}}
+  function updateScore(){
+    var n=0;
+    checks.forEach(function(b){
+      var k=b.getAttribute('data-check');
+      b.checked=!!state[k];
+      b.closest('.chk').classList.toggle('done',b.checked);
+      if(b.checked)n++;
+    });
+    var score=Math.round(n/checks.length*100);
+    scoreNum.innerHTML=score+'<small>%</small>';
+    scoreBar.style.width=score+'%';
+    var level;
+    if(score===0){level='状态：等待勾选（0 / '+checks.length+'）';}
+    else if(score<40){level='状态：靠人盯 · 先补 L1（可判定验收 + verify_cmd）与 L3（列假设）';}
+    else if(score<70){level='状态：有验收雏形 · 还缺独立 oracle（L2）与红队/回归（L4）';}
+    else if(score<90){level='状态：有门控 · 去补口径分离（L6）与反作弊条款（L7）';}
+    else{level='状态：可自我改进 · 保持红队与回归题换血（'+n+' / '+checks.length+'）';}
+    scoreLevel.textContent=level;
+  }
+  checks.forEach(function(b){
+    b.addEventListener('change',function(){
+      state[b.getAttribute('data-check')]=b.checked;
+      save();updateScore();
+    });
+  });
+  $('#checkReset').addEventListener('click',function(){state={};save();updateScore();});
+  updateScore();
+
+  /* copy button */
+  var copyBtn=$('#copyLine');
+  if(copyBtn){
+    copyBtn.addEventListener('click',function(){
+      var text='Rattle 证明了「代码对契约」可以做到 x86 字节；它没有、也不能证明「契约对意图」。AI 代码的验收，短期学它的习惯（契约、oracle、公理清单、红队、口径分离、反作弊 skill），长期再谈形式化。';
+      function done(){var old=copyBtn.textContent;copyBtn.textContent='已复制';setTimeout(function(){copyBtn.textContent=old;},1400);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,function(){fallback(text,done);});
+      }else{fallback(text,done);}
+    });
+  }
+  function fallback(text,done){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done();}catch(e){}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>

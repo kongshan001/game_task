@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>外部开源 Agent 库调研 · 游戏团队 Agent 选型与整合方案</title>
+<meta name="description" content="T-20261219-005：agency-agents / agency-agents-zh / wshobson/agents / VoltAgent 等外部 Agent 库调研；6 个现有 game-* agent 的缺口；推荐 10 节模板与 7 角色整合方案；许可与风险。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0D12'/%3E%3Crect x='5' y='6' width='8' height='8' rx='2' fill='%23F5C542'/%3E%3Crect x='16' y='6' width='8' height='8' rx='2' fill='%235FD8C9'/%3E%3Crect x='5' y='17' width='8' height='8' rx='2' fill='%235FD8C9'/%3E%3Crect x='16' y='17' width='8' height='8' rx='2' fill='%23F5C542'/%3E%3C/svg%3E">
+<style>
+:root[data-theme="dark"]{
+  --paper:#0A0D12; --paper-2:#0E1219; --card:#111722; --card-2:#0D131C;
+  --ink:#E9EEF3; --ink-soft:#9AA8B5; --ink-faint:#61707F;
+  --line:rgba(160,190,220,.14); --line-strong:rgba(160,190,220,.28);
+  --gold:#F5C542; --gold-ink:#1A1405; --gold-dim:rgba(245,197,66,.12);
+  --teal:#5FD8C9; --teal-dim:rgba(95,216,201,.12);
+  --warn:#FF7A59; --warn-dim:rgba(255,122,89,.12); --ok:#6FE39B; --ok-dim:rgba(111,227,155,.12);
+  --grid:rgba(160,190,220,.045);
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 20px 44px -30px rgba(0,0,0,.95);
+}
+:root[data-theme="light"]{
+  --paper:#F4F0E4; --paper-2:#EAE5D6; --card:#FCFAF2; --card-2:#F6F2E7;
+  --ink:#17222B; --ink-soft:#51616D; --ink-faint:#8595A0;
+  --line:rgba(23,34,43,.14); --line-strong:rgba(23,34,43,.28);
+  --gold:#A66B1E; --gold-ink:#FFF8E6; --gold-dim:rgba(166,107,30,.10);
+  --teal:#0E7A70; --teal-dim:rgba(14,122,112,.10);
+  --warn:#B4441F; --warn-dim:rgba(180,68,31,.10); --ok:#1B7A4A; --ok-dim:rgba(27,122,74,.10);
+  --grid:rgba(23,34,43,.05);
+  --shadow:0 1px 0 rgba(23,34,43,.04), 0 16px 34px -26px rgba(23,34,43,.55);
+}
+:root{
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:96px 96px,96px 96px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 420px at 82% -8%,var(--gold-dim),transparent 62%),radial-gradient(760px 380px at 8% 8%,var(--teal-dim),transparent 60%)}
+.wrap{position:relative;z-index:2}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);backdrop-filter:blur(10px);transition:.2s}
+.theme-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+.theme-toggle svg{width:19px;height:19px}
+header.hero{padding:clamp(40px,6vw,76px) clamp(20px,5vw,56px) 22px;max-width:var(--maxw);margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(280px,.82fr);gap:clamp(22px,4vw,52px);align-items:center}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--gold-dim)}
+h1{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(31px,5vw,56px);line-height:1.12;margin:.3em 0 .16em}
+h1 .u{color:var(--gold)} h1 .g{color:var(--teal)}
+.sub{font-size:clamp(15px,1.6vw,17.5px);color:var(--ink-soft);max-width:70ch;margin:0 0 16px}
+.sub b{color:var(--ink);font-weight:600}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+.stat b{color:var(--ink);font-weight:600}
+.src-line{font-size:12.5px;color:var(--ink-faint);margin-top:16px;max-width:78ch}
+.src-line a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal)}
+.hero-card{border:1px solid var(--line-strong);border-radius:18px;background:linear-gradient(160deg,var(--card),var(--card-2));padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--gold-dim),transparent 66%);pointer-events:none}
+.hero-card-h{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:12px}
+.tldr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tldr li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.tldr li:last-child{border-bottom:none}
+.tldr .k{font-family:var(--mono);font-size:10.5px;color:var(--gold);letter-spacing:.05em;padding-top:3px}
+.tldr .t{font-size:13.4px;color:var(--ink);line-height:1.55}
+.tldr .t b{color:var(--teal);font-weight:600}
+nav.toc{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--paper) 86%,transparent);border-bottom:1px solid var(--line)}
+nav.toc .inner{max-width:var(--maxw);margin:0 auto;padding:8px clamp(18px,4vw,48px);display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.toc .inner::-webkit-scrollbar{display:none}
+nav.toc a{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;padding:7px 9px;border-radius:8px;white-space:nowrap;border:1px solid transparent;transition:.2s}
+nav.toc a:hover{color:var(--ink);background:var(--card);border-color:var(--line)}
+nav.toc a.active{color:var(--ink);border-color:var(--line-strong);background:var(--card)}
+main{max-width:var(--maxw);margin:0 auto;padding:clamp(22px,4vw,44px) clamp(18px,5vw,56px) 80px}
+section{margin:0 0 clamp(42px,6vw,70px);scroll-margin-top:82px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--ink-faint)}
+h2{font-family:var(--serif);font-size:clamp(22px,3vw,31px);margin:0;font-weight:700}
+.sec-note{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+h3{font-family:var(--serif);font-size:clamp(17px,2vw,21px);margin:1.1em 0 .4em;font-weight:700}
+h4{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink-faint);text-transform:uppercase;margin:0 0 6px}
+p{margin:0 0 .9em}
+.lead{font-size:clamp(15px,1.6vw,17px);color:var(--ink-soft)}
+.lead b{color:var(--ink)}
+.callout{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:clamp(18px,3vw,26px);margin:14px 0 18px}
+.callout .big{font-family:var(--serif);font-size:clamp(19px,2.5vw,27px);line-height:1.45;margin:0 0 8px;font-weight:700}
+.callout .big em{font-style:normal;color:var(--gold)}
+.callout p{color:var(--ink-soft);margin:0;font-size:14.5px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--teal);border:1px solid var(--teal-dim);background:var(--teal-dim);border-radius:6px;padding:2px 7px;margin-right:4px;white-space:nowrap}
+.tag.gold{color:var(--gold);border-color:var(--gold-dim);background:var(--gold-dim)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,var(--line));background:var(--warn-dim)}
+.tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,var(--line));background:var(--ok-dim)}
+.tag.mute{color:var(--ink-soft);border-color:var(--line);background:var(--paper-2)}
+.grid{display:grid;gap:10px}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 17px;box-shadow:var(--shadow);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-strong)}
+.brief{position:relative;padding-top:14px}
+.brief .no{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.12em}
+.brief h3{font-family:var(--serif);font-size:17.5px;margin:2px 0 6px;line-height:1.45}
+.brief p{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px}
+.brief .meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kv span{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--paper-2)}
+.lib-head{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.lib-card h3{font-family:var(--mono);font-size:14.5px;letter-spacing:0;margin:2px 0 4px;word-break:break-all}
+.lib-card .stars{font-family:var(--mono);font-size:12px;color:var(--gold);margin-bottom:6px}
+.lib-card p{font-size:13.2px;color:var(--ink-soft);margin:0 0 8px}
+.lib-card .verdict{font-size:12.5px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+/* filter */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.chip{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--line-strong);color:var(--ink)}
+.chip.active{border-color:var(--gold);color:var(--ink);background:var(--gold-dim);box-shadow:0 0 0 2px var(--gold-dim)}
+.chip .n{color:var(--ink-faint);margin-left:4px}
+.rrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px;box-shadow:var(--shadow)}
+.rrow[hidden]{display:none}
+.rrow .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.rrow .role{font-family:var(--mono);font-size:13.5px;color:var(--ink);font-weight:600}
+.rrow .cn{font-size:12.5px;color:var(--ink-soft)}
+.rrow .cand{font-family:var(--mono);font-size:12px;color:var(--teal);word-break:break-all;line-height:1.6}
+.rrow .eval{font-size:13.5px;color:var(--ink-soft);margin-top:5px}
+.rrow .eval b{color:var(--ink);font-weight:600}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab-btn{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:10px;padding:7px 11px;cursor:pointer;transition:.2s}
+.tab-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.tab-btn.active{border-color:var(--gold);color:var(--ink);background:var(--gold-dim)}
+.panel{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:18px 19px;box-shadow:var(--shadow)}
+.panel h3{margin-top:0}
+.panel .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.panel .col{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px}
+.panel .col h4{margin-bottom:5px}
+.panel .col ul{margin:0;padding-left:18px;font-size:13.2px;color:var(--ink-soft);line-height:1.65}
+.panel .col li b{color:var(--ink);font-weight:600}
+.panel .budget{font-family:var(--mono);font-size:11.5px;color:var(--gold);margin-top:10px}
+pre.code{border:1px solid var(--line-strong);border-radius:14px;background:var(--card-2);padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--ink);margin:0 0 12px;white-space:pre;tab-size:2}
+pre.code .c{color:var(--ink-faint)}
+/* checklist */
+.checklist{border:1px solid var(--line-strong);border-radius:16px;background:var(--card);padding:14px 16px;box-shadow:var(--shadow)}
+.check-item{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.6px}
+.check-item:last-of-type{border-bottom:none}
+.check-item input{margin-top:4px;accent-color:var(--gold);width:16px;height:16px}
+.check-item code{font-family:var(--mono);font-size:11.5px;color:var(--teal);background:var(--teal-dim);border-radius:4px;padding:1px 5px}
+.check-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:11px;margin-top:6px}
+.check-score{font-family:var(--mono);font-size:13px;color:var(--gold)}
+.btn{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line-strong);background:var(--paper-2);color:var(--ink-soft);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn:hover{color:var(--ink);border-color:var(--gold)}
+.risk-card h3{font-family:var(--serif);font-size:16.5px;margin:2px 0 5px}
+.risk-card p{font-size:13.2px;color:var(--ink-soft);margin:0 0 6px}
+.risk-card .fix{font-size:12.8px;color:var(--ink);border-top:1px dashed var(--line);padding-top:7px;margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:13.3px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-faint);text-transform:uppercase;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td code{font-family:var(--mono);font-size:11.5px;color:var(--teal);word-break:break-all}
+footer{border-top:1px solid var(--line);padding:20px clamp(18px,5vw,56px) 40px;max-width:var(--maxw);margin:0 auto;font-size:12.5px;color:var(--ink-faint)}
+footer a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:760px){
+  .hero-grid{grid-template-columns:1fr}
+  .tldr li{grid-template-columns:44px 1fr}
+  .pstep .arrow{display:none}
+  nav.toc .inner{padding:7px 14px}
+  main{padding-left:16px;padding-right:16px}
+  .sec-note{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker"><span class="dot"></span><span>T-20261219-005</span><span>·</span><span>AGENT LIBRARY SURVEY</span><span>·</span><span>2026-12-19 CST</span></div>
+      <h1>不自造轮子，<br>也<span class="u">不整库照搬</span>。</h1>
+      <p class="sub">用 <b>agency-agents（MIT，283 个 agent）</b>的结构做外壳，挑 <b>12 个</b>与游戏团队最相关的外部 agent 做参考/改编；内核保留我们的 <b>22 条复刻沉淀</b>——证据三档 E0/E1/E2、真实 GPU 截图、角色不越界、fail-closed、tech_refs/asset_ids、许可/IP、媒体与独立评审。本轮只出方案，未改 <code>.claude/agents/</code>。</p>
+      <div class="stat-row">
+        <span class="stat"><b>5</b> 外部库 + 1 已 vendor 技能包</span>
+        <span class="stat"><b>283 + 328 + 199</b> agent 已核数</span>
+        <span class="stat"><b>12</b> 外部参考文件</span>
+        <span class="stat"><b>6+1</b> 角色（名称冻结）</span>
+        <span class="stat"><b>10</b> 节统一模板 · ≤10 KB</span>
+      </div>
+      <p class="src-line">数据源：GitHub API 与内容 API 原文（2026-12-19 CST）；采样文件只落 <code>/tmp</code>、未入库。详见 <a href="README.md">README.md</a> · <a href="CREDITS.md">CREDITS.md</a>。</p>
+    </div>
+    <aside class="hero-card" aria-label="结论先行">
+      <div class="hero-card-h">结论先行 · TL;DR</div>
+      <ul class="tldr">
+        <li><span class="k">01 基座</span><span class="t">“Agent C Agent” = <b>agency-agents</b>（MIT）：<b>176,871★</b>，18 部门、<b>283 个 agent</b>；中文版当前 <b>328</b> 个（261 译 + 67 原创），只当措辞参考。</span></li>
+        <li><span class="k">02 选型</span><span class="t">采用并改编 <b>5</b> 个主力（Godot Scripter、Technical Artist、Evidence Collector、Reality Checker、UI Finish-Gate）+ 市场调研 <b>4</b> 个 + 参考 <b>3</b> 个；不整库安装。</span></li>
+        <li><span class="k">03 缺口</span><span class="t">3 个 agent 还硬编码在旧项目《废墟花园》；全部缺统一骨架 / GTL gate 契约 / <b>tech_refs·asset_ids</b>；game-market-researcher 开工时缺、T-004 刚落地 9,589 B（旧结构）待升级。</span></li>
+        <li><span class="k">04 模板</span><span class="t">10 节中文模板（身份→使命→边界→输入→规则→工作流→交付物→指标→沟通→自检交接），<b>4–8 KB</b>/个；长清单留共享文档只引用。</span></li>
+        <li><span class="k">05 兼容</span><span class="t"><b>agent 名冻结</b>（6 个 + game-market-researcher）；<code>name</code> = 文件名 slug；不加 <code>model:</code> / <code>services:</code>。</span></li>
+        <li><span class="k">06 许可</span><span class="t">MIT 留版权/许可（CREDITS + 文件尾注释）；<b>hesreallyhim 是 CC BY-NC-ND</b>，只贴 URL 不复制。</span></li>
+      </ul>
+    </aside>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <div class="inner">
+    <a href="#tldr" class="active">结论</a>
+    <a href="#libraries">外部库</a>
+    <a href="#rolemap">角色映射</a>
+    <a href="#template">模板</a>
+    <a href="#integrate">整合要点</a>
+    <a href="#checklist">T-006 自检</a>
+    <a href="#risks">风险</a>
+    <a href="#sources">许可来源</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="tldr">
+  <div class="sec-head"><span class="sec-num">01</span><h2>不自造轮子的具体做法</h2><span class="sec-note">structure from outside · gates from us</span></div>
+  <div class="callout">
+    <p class="big">结构抄外部 · 内容用我们的 · <em>门禁一条不丢</em></p>
+    <p>外部 agent 的长板是「一个角色长什么样、怎么工作、交什么、怎样算成功」；我们的长板是「什么才算证据、谁能签字、怎么复用、许可边界」。两者不冲突：把外部 8 段骨架翻译成 10 节中文模板，把我们的 22 条经验清单塞进「边界 / 规则 / 交付物 / 成功指标 / 自检」五节。</p>
+  </div>
+  <div class="grid g3">
+    <div class="card brief"><div class="no">STEP 1</div><h3>借骨架，不借噪音</h3><p>取 agency-agents 的 Identity &amp; Memory / Core Mission / Critical Rules / Deliverables / Workflow / Communication Style / Success Metrics；删掉「10 年老兵」「production-ready」「A+ / 80% accuracy」与 Unity/HLSL/Playwright/Laravel 示例。</p></div>
+    <div class="card brief"><div class="no">STEP 2</div><h3>复用已有资产，不重复造</h3><p>24 个激活 skill（来自已 vendor 的 79 个 Apache-2.0 技能）+ <code>game-tech</code> 24 条方案 + <code>game-assets</code> MANIFEST。agent 里只写「先走 gamedev-router / 先查 game-tech / 先查 game-assets」，不塞引擎教程。</p></div>
+    <div class="card brief"><div class="no">STEP 3</div><h3>7 个角色，名称冻结</h3><p><code>game-designer</code> · <code>game-engineer</code> · <code>game-qa-lead</code> · <code>game-art-director</code> · <code>game-artist</code> · <code>game-red-team</code> + 新增 <code>game-market-researcher</code>（GTL T-004）。<code>name</code> 必须 = 文件名 slug，否则 <code>claude -p --agent</code> 找不到。</p></div>
+  </div>
+</section>
+
+<section id="libraries">
+  <div class="sec-head"><span class="sec-num">02</span><h2>外部库速览（2026-12-19 API）</h2><span class="sec-note">star / fork / license / 规模</span></div>
+  <div class="grid g3">
+    <div class="card lib-card">
+      <div class="lib-head"><span class="tag gold">主基座</span><span class="tag ok">MIT</span></div>
+      <h3>msitarzewski/agency-agents</h3>
+      <div class="stars">★ 176,871 · forks 28,924 · issues 303 · commit dca2ec4dfad6（12-03）</div>
+      <p>18 部门、<b>283 个 agent</b>（<code>game-development/</code> 21：Godot 3 / Unity 4 / Unreal 4 / Roblox 3 / Blender 1 / 跨引擎 6）。单文件 5–35 KB；8 段标准骨架；带 <code>strategy/</code> playbook、handoff 模板、<code>examples/</code>。</p>
+      <div class="kv"><span>© 2025 AgentLand Contributors</span><span>330 .md</span><span>README badge 230+</span></div>
+      <div class="verdict">→ 只借结构与 12 个文件的方法；不整库安装；去掉 <code>services:</code> 第三方链接。</div>
+    </div>
+    <div class="card lib-card">
+      <div class="lib-head"><span class="tag">中文措辞参考</span><span class="tag ok">MIT</span></div>
+      <h3>jnMetaCode/agency-agents-zh</h3>
+      <div class="stars">★ 22,826 · forks 3,632 · issues 4 · commit 4a84e211b225（12-17）</div>
+      <p>当前 <b>328 个</b> = 261 翻译 + 67 中国原创，22 部门（不是 266）。上游基线 2026-10-20 <code>4e3ac3c</code>，<code>UPSTREAM-AUDIT.md</code> 自认部分译文落后/精简；frontmatter 中文名、无 <code>tools</code>。</p>
+      <div class="kv"><span>© 2025 Michael Sitarzewski</span><span>© 2026 jnMetaCode</span><span>21 game-development</span></div>
+      <div class="verdict">→ 只对中文术语（核心使命 / 关键规则 / 身份与记忆）；不能直接当 <code>--agent</code> 用。</div>
+    </div>
+    <div class="card lib-card">
+      <div class="lib-head"><span class="tag">对照/少量模式</span><span class="tag ok">MIT</span></div>
+      <h3>wshobson/agents</h3>
+      <div class="stars">★ 43,937 · forks 4,642 · issues 20 · commit ec7a90c03fcb（12-14）</div>
+      <p>94 plugins（92 本地 + 2 外部）、199 agents / 186 skills / 103 commands。相关：<code>game-development</code> 只有 Unity + 2 个 Godot skill（与已有 vendor 重叠）；<code>ship-mate</code>（QA 边界 + 验收表）、<code>agent-teams</code>（多维度评审去重）、<code>review-agent-governance</code>（人工审批）。</p>
+      <div class="kv"><span>© 2024 Seth Hobson</span><span>plugins 包制</span><span>多 harness 生成</span></div>
+      <div class="verdict">→ 只借 ship-mate 边界 / agent-teams 去重 / 人工审批思想。</div>
+    </div>
+    <div class="card lib-card">
+      <div class="lib-head"><span class="tag">对照</span><span class="tag ok">MIT</span></div>
+      <h3>VoltAgent/awesome-claude-code-subagents</h3>
+      <div class="stars">★ 27,409 · forks 3,144 · issues 6 · commit d58092ecba03（12-13）</div>
+      <p>README 称 161+，目录实测 <b>182 个 agent .md</b>、10 类；有 <code>game-developer</code>、<code>qa-expert</code>、<code>market-researcher</code>、<code>agent-organizer</code>。固定模板、言必称 <code>Query context manager</code>、<code>model: sonnet/haiku</code>。</p>
+      <div class="kv"><span>© 2025 VoltAgent</span><span>5–7 KB/个</span><span>10 categories</span></div>
+      <div class="verdict">→ 只借 <code>agent-organizer</code>「只出计划不执行 / 不虚构运行时指标」的诚实条款。</div>
+    </div>
+    <div class="card lib-card">
+      <div class="lib-head"><span class="tag warn">不用</span><span class="tag warn">CC BY-NC-ND 4.0</span></div>
+      <h3>hesreallyhim/awesome-claude-code</h3>
+      <div class="stars">★ 60,331 · forks 5,102 · issues 1,665 · commit 5fa460c3fc44（12-19）</div>
+      <p>是「资源清单」不是 agent 库（无 agent 定义）；LICENSE 为 <b>CC BY-NC-ND 4.0</b>（NoDerivatives / NonCommercial）。</p>
+      <div class="kv"><span>© 2026 hesreallyhim</span><span>37 MB</span><span>不复制</span></div>
+      <div class="verdict">→ 只贴 URL 当索引入口；不复制、不改写、不 vendor。</div>
+    </div>
+    <div class="card lib-card">
+      <div class="lib-head"><span class="tag mute">已 vendor</span><span class="tag ok">Apache-2.0</span></div>
+      <h3>third_party/awesome-gamedev-agent-skills</h3>
+      <div class="stars">上游 ★ 16,481 · 本仓库固定 c6ca6c41c839（11-12） · 上游 main 47ad654288b1（12-18）</div>
+      <p>79 个游戏 skill + router；本仓库激活 <b>24 个</b>到 <code>.claude/skills/</code>（router 1 + Godot 7 + three.js 3 + disciplines 8 + genres 3 + workflows 2）。</p>
+      <div class="kv"><span>LICENSE / NOTICE 已保留</span><span>skill ≠ agent</span></div>
+      <div class="verdict">→ 已有资产，不重复；agent 里只写「先走 gamedev-router 选 2–3 个 skill」。</div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:12px">邻近参考：<code>Donchitos/Claude-Code-Game-Studios</code>（MIT，43,693★）已在我们的 <code>art-agent-prompt-pack.md</code> 引过（art director 骨架），本轮不新增依赖。</p>
+</section>
+
+<section id="rolemap">
+  <div class="sec-head"><span class="sec-num">03</span><h2>角色映射：我们 → 外部候选 → 动作</h2><span class="sec-note">点击筛选 · 所有外部文件均为中文改写、不原样复制</span></div>
+  <div class="filter-bar" id="roleFilter" role="group" aria-label="按动作筛选">
+    <button class="chip active" data-filter="all">全部 <span class="n">9</span></button>
+    <button class="chip" data-filter="adopt">采用并改编 <span class="n">6</span></button>
+    <button class="chip" data-filter="ref">参考结构 <span class="n">1</span></button>
+    <button class="chip" data-filter="skip">不用 <span class="n">2</span></button>
+    <span class="sec-note" id="roleCount" style="margin-left:auto">显示 9 / 9</span>
+  </div>
+  <div id="roleRows"></div>
+  <p class="lead" style="font-size:13px;margin-top:10px">动作定义：<b>采用并改编</b> = 该角色主要外部结构/方法来源；<b>参考结构</b> = 借骨架/模板；<b>不用</b> = 明确不拿（含理由）。短引用逐条见 <a href="CREDITS.md">CREDITS.md</a> §3。</p>
+</section>
+
+<section id="template">
+  <div class="sec-head"><span class="sec-num">04</span><h2>推荐的「我们的 agent 文件模板」</h2><span class="sec-note">4–8 KB · 硬上限 10 KB · frontmatter 兼容 dispatcher</span></div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card">
+      <h4>frontmatter（保持最小）</h4>
+<pre class="code">---
+name: game-xxx          <span class="c"># 必须 = 文件名 slug（ASCII）</span>
+description: 一句话中文：角色 + 职责 + 何时用
+tools: Read, Grep, Glob, Bash, Write  <span class="c"># 按角色裁剪</span>
+---</pre>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0"><b>不要</b> <code>model:</code>（dispatcher 单独传 <code>--model deepseek-flash</code>）；<b>不要</b> <code>services:</code>；<code>emoji/color/vibe</code> 可不加；<code>description</code> 含冒号时加引号避免 YAML 解析失败。</p>
+    </div>
+    <div class="card">
+      <h4>长清单不要塞进 agent</h4>
+      <p style="font-size:13px;color:var(--ink-soft)">playbook / game-team-loop / game-tech / templates 是单一事实源；agent 里只写<b>路径引用</b>。否则 7 个文件会膨胀到 100 KB+，且每次上游/门禁变更要改 7 处。</p>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0">体量预算：designer 6–8 · engineer 6–8 · qa 6–8 · AD 7–9 · artist 5–7 · red-team 4–6 · market 6–8（KB）。</p>
+    </div>
+  </div>
+<pre class="code"># &lt;角色中文名&gt;（&lt;English role&gt;）
+
+## 0. 一句话身份
+&lt;角色 + 立场，2 行；只写对工作有影响的"人设"，不写 10 年老兵式吹嘘&gt;
+
+## 1. 身份与记忆（Identity &amp; Memory）      <span class="c">← 外部：Identity &amp; Memory</span>
+角色 / 性格立场 / 记忆（引用 docs/experience/ 与 game-tech/ 路径）/ 不假设固定项目
+
+## 2. 核心使命（Core Mission）               <span class="c">← 外部：Core Mission</span>
+3–5 条「做到什么算完成」
+
+## 3. 边界：做 / 不做 / 文件所有权            <span class="c">← 我们专属</span>
+做 / 不做 / R-W 路径 / 并行先声明 / 谁签字（你不给自己签）
+
+## 4. 上下文与输入（Context &amp; Inputs）      <span class="c">← 我们专属</span>
+必读：game-replication-playbook.md · game-team-loop.md · game-tech/INDEX.md · game-assets/MANIFEST.json · 上一步 stage.*
+缺输入写 NOT ASSESSED 并列出缺什么；不靠猜
+
+## 5. 核心规则（Critical Rules）             <span class="c">← 外部 + 我们的门禁</span>
+E0/E1/E2 证据 · 真实 GPU 截图 · 不编造 +【事实/推断/提案】· 先查 game-tech(tech_refs)/game-assets(asset_ids)
+许可/IP（参考帧 /tmp，不复制角色/UI/素材/商标）· fail-closed（P0 一票否决）
+
+## 6. 工作流（Workflow）                     <span class="c">← 外部：Workflow Process + GTL stage</span>
+读输入 → 3–6 步计划（每步验证）→ 执行 → 自测 → 交付；对应 S?_xxx 与 gate json
+
+## 7. 交付物标准（Deliverables）              <span class="c">← 外部：Technical Deliverables</span>
+写入路径 &lt;proj&gt;/docs/team/&lt;ver&gt;/S?_*.md/.json · gate json 字段 · 报告结构
+媒体 1–3 图 + GIF/MP4（README 效果展示相对路径；cc-connect 发 1–3 个）
+result 末行：关键 skills / 工具：...
+
+## 8. 成功指标（Success Metrics）            <span class="c">← 外部指标改写成硬阈值</span>
+可测：QA PASS 且 P0=0 · P95 ≤33.3ms · 每 P0 有 before/after + 参数 + 验收
+
+## 9. 沟通风格（Communication Style）         <span class="c">← 外部：Communication Style</span>
+中文 · 结论先行 · 先列失败项/风险 · 每个判断带证据或参数 · 引用给来源+日期+许可
+
+## 10. 自检清单与交接（Checklist &amp; Handoff）  <span class="c">← 我们专属</span>
+6–10 条门禁自检 · 下一棒是谁、交什么、未解决项</pre>
+  <p class="lead" style="font-size:13px">完整 10 节骨架与「外部节 → 我们的节」映射表见 <a href="README.md">README.md</a> §6。</p>
+</section>
+
+<section id="integrate">
+  <div class="sec-head"><span class="sec-num">05</span><h2>7 个 agent 的整合要点</h2><span class="sec-note">T-20261219-006 执行清单 · 点击角色切换</span></div>
+  <div class="tabs" id="roleTabs" role="tablist" aria-label="角色整合要点">
+    <button class="tab-btn active" data-role="designer" role="tab" aria-selected="true">game-designer</button>
+    <button class="tab-btn" data-role="engineer" role="tab" aria-selected="false">game-engineer</button>
+    <button class="tab-btn" data-role="qa" role="tab" aria-selected="false">game-qa-lead</button>
+    <button class="tab-btn" data-role="artdirector" role="tab" aria-selected="false">game-art-director</button>
+    <button class="tab-btn" data-role="artist" role="tab" aria-selected="false">game-artist</button>
+    <button class="tab-btn" data-role="redteam" role="tab" aria-selected="false">game-red-team</button>
+    <button class="tab-btn" data-role="market" role="tab" aria-selected="false">game-market-researcher</button>
+    <button class="tab-btn" data-role="common" role="tab" aria-selected="false">全体通用</button>
+  </div>
+  <div class="panel" id="rolePanel" role="tabpanel"></div>
+</section>
+
+<section id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>T-20261219-006 整改自检清单</h2><span class="sec-note">勾选看进度（仅页面内，不存储）</span></div>
+  <div class="checklist" id="checkBoxes">
+    <div class="check-item"><input type="checkbox" id="c1"><label for="c1">开工前读 <code>docs/agent-library-survey/README.md</code> §6/§7 与 <code>CREDITS.md</code></label></div>
+    <div class="check-item"><input type="checkbox" id="c2"><label for="c2">确认 T-20261219-004 已落地 <code>game-market-researcher</code>（9,589 B，17:34 已见）→ 在其上按 10 节模板升级，保留 S1/S7/gate 契约；不存在再按 <code>game-team-loop.md</code> §1.2 新建</label></div>
+    <div class="check-item"><input type="checkbox" id="c3"><label for="c3">7 个 agent：frontmatter YAML 可解析；<code>name</code> = 文件名 slug；<code>tools</code> 保留/明确；无 <code>model:</code> / <code>services:</code></label></div>
+    <div class="check-item"><input type="checkbox" id="c4"><label for="c4">每个 agent ≤10 KB（目标 4–8 KB）；删掉所有《废墟花园》/ <code>godot-garden/</code> 硬编码</label></div>
+    <div class="check-item"><input type="checkbox" id="c5"><label for="c5">每角色按 §7 补齐：外部结构 + 我们门禁（E0/E1/E2、fail-closed、tech_refs/asset_ids、许可、媒体、交接）</label></div>
+    <div class="check-item"><input type="checkbox" id="c6"><label for="c6">统一 10 节模板 + <code>关键 skills / 工具</code> 末行 + gate json 契约（S1–S8）</label></div>
+    <div class="check-item"><input type="checkbox" id="c7"><label for="c7"><code>CREDITS.md</code> 加「T-006 落地记录」；改写外部段落的文件尾加 MIT 归属注释</label></div>
+    <div class="check-item"><input type="checkbox" id="c8"><label for="c8">校验脚本：名称集合 / 体积 / 相对链接 / YAML；跑通后再 commit</label></div>
+    <div class="check-foot">
+      <span class="check-score" id="checkScore">已勾 0 / 8 · 0%</span>
+      <button class="btn" id="checkReset" type="button">重置</button>
+      <span class="sec-note" style="margin-left:auto">来源：README §7 / §10</span>
+    </div>
+  </div>
+</section>
+
+<section id="risks">
+  <div class="sec-head"><span class="sec-num">07</span><h2>风险与对策</h2><span class="sec-note">最大风险：风格/口径漂移 + 体量膨胀</span></div>
+  <div class="grid g3" id="riskGrid"></div>
+</section>
+
+<section id="sources">
+  <div class="sec-head"><span class="sec-num">08</span><h2>许可与来源</h2><span class="sec-note">2026-12-19 CST · 短引用清单见 CREDITS.md</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>来源</th><th>固定 commit</th><th>License</th><th>版权行</th><th>用法</th></tr></thead>
+      <tbody>
+        <tr><td><code>msitarzewski/agency-agents</code></td><td><code>dca2ec4dfad6</code></td><td>MIT</td><td>© 2025 AgentLand Contributors</td><td>主结构 + 12 文件方法；中文改写</td></tr>
+        <tr><td><code>jnMetaCode/agency-agents-zh</code></td><td><code>4a84e211b225</code></td><td>MIT</td><td>© 2025 Michael Sitarzewski / © 2026 jnMetaCode</td><td>中文措辞参考</td></tr>
+        <tr><td><code>wshobson/agents</code></td><td><code>ec7a90c03fcb</code></td><td>MIT</td><td>© 2024 Seth Hobson</td><td>少量模式参考（QA 边界 / 评审去重 / 人工审批）</td></tr>
+        <tr><td><code>VoltAgent/awesome-claude-code-subagents</code></td><td><code>d58092ecba03</code></td><td>MIT</td><td>© 2025 VoltAgent</td><td>少量条款参考（只出计划不执行）</td></tr>
+        <tr><td><code>hesreallyhim/awesome-claude-code</code></td><td><code>5fa460c3fc44</code></td><td><b>CC BY-NC-ND 4.0</b></td><td>© 2026 hesreallyhim</td><td><b>未使用</b>（仅 URL 索引）</td></tr>
+        <tr><td><code>gamedev-skills/awesome-gamedev-agent-skills</code>（已 vendor）</td><td><code>c6ca6c41c839</code></td><td>Apache-2.0</td><td>见 <code>third_party/…/NOTICE</code></td><td>已有 79 skill / 激活 24 个</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="lead" style="font-size:13px;margin-top:10px">MIT 标准许可文本、13 条短引用原句、T-006 文件尾署名模板 → <a href="CREDITS.md">CREDITS.md</a>。完整数字口径、经验清单 22 条、逐角色整合 → <a href="README.md">README.md</a>。</p>
+</section>
+
+</main>
+
+<footer>
+  <p>T-20261219-005 · 外部开源 Agent 库调研 → 游戏团队 agent 选型与整合方案 · 只调研出方案，未改 <code>.claude/agents/</code>（落地：T-20261219-006）。</p>
+  <p>数据访问日期 2026-12-19（CST）· 单文件无外链 · <a href="README.md">README.md</a> · <a href="CREDITS.md">CREDITS.md</a> · <a href="#top">回到顶部</a></p>
+</footer>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题" title="切换深色/浅色">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+</button>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 角色映射数据 ----------
+  var ROWS = [
+    {role:"game-designer", cn:"策划", action:"ref", label:"参考结构 + 改编",
+     cand:"agency-agents game-development/game-designer.md（8,433 B）+ agency-agents-zh game-designer.md（7,575 B）· economy-designer 按需",
+     eval:"<b>8 段骨架 + Core Loop / Mechanic Spec / Onboarding / Economy 模板最接近</b>；zh 版可对术语；PM（22.7 KB）太大且偏 SaaS。动作：只借骨架与模板，玩法创新主流程（≥20 发散 / 五项评分 / kill / playtest）仍用我们的。"},
+    {role:"game-engineer", cn:"全栈程序", action:"adopt", label:"采用并改编",
+     cand:"agency-agents game-development/godot/godot-gameplay-scripter.md（15,724 B）+ godot-shader-developer.md（13,493 B）",
+     eval:"<b>Godot 4 类型 / typed signals / 组合 / autoload / Resource 规则质量最高</b>；shader 示例是 Forward+ 需改写为 GL Compatibility；wshobson godot skill 与已有 vendor 重叠、VoltAgent 太泛 → 不用。"},
+    {role:"game-qa-lead", cn:"QA", action:"adopt", label:"采用并改编",
+     cand:"agency-agents testing/testing-evidence-collector.md（8,910 B）+ testing-reality-checker.md（10,854 B）+ wshobson ship-mate/agents/qa-tester.md（5,732 B）",
+     eval:"<b>证据心态 + 自动失败触发器 + 默认 NEEDS WORK 最契合</b>；Playwright/Laravel 示例换成我们的 Godot probe / headless / 真实 GPU 截图；补 E0/E1/E2、G1–G5 fail-closed、未覆盖范围。"},
+    {role:"game-art-director", cn:"美术总监", action:"adopt", label:"采用并改编",
+     cand:"agency-agents design/design-ui-finish-gate-reviewer.md（8,988 B）+ game-development/technical-artist.md（11,390 B）",
+     eval:"<b>Design Contract + PASS/HOLD + Evidence before Opinion 与 9 维 rubric 互补</b>；预算表 / 资产交接协议可用；去掉 services: uizze.com 与 Web 组件化措辞；保留我们 §0–§10 全部硬门槛。"},
+    {role:"game-artist", cn:"美术 / 技术美术", action:"adopt", label:"采用并改编",
+     cand:"agency-agents game-development/technical-artist.md（11,390 B）+ godot-shader-developer.md（13,493 B）+ design/design-ui-designer.md（13,436 B）",
+     eval:"<b>Asset Budget Spec / Handoff Protocol / VFX 审计骨架可用</b>，数值改 2D / Godot；删 Unity / HLSL / BC7 / ASTC / LOD0–3 硬数值；补 Tripo 规则、asset_ids、GL fallback、字体子集、VFX 尺寸等事故教训。"},
+    {role:"game-red-team", cn:"红队", action:"adopt", label:"采用并改编",
+     cand:"agency-agents testing/testing-reality-checker.md + testing-evidence-collector.md + security/security-ai-generated-code-auditor.md（17,126 B）",
+     eval:"<b>默认 NEEDS WORK + 完美分=红旗 + “假设为 demo 抄了近路” + read-only</b>；CWE / RLS / prompt-injection 等 Web 安全内容不纳入；补“QA 与 AD 签字之后”时机、GTL 反刷分 7 项、统一问题格式。"},
+    {role:"game-market-researcher", cn:"市场调研（新）", action:"adopt", label:"采用并改编",
+     cand:"agency-agents product/product-trend-researcher.md（10,493 B）+ research/research-synthesist.md（10,739 B）+ product-feedback-synthesizer.md + design/design-ux-researcher.md",
+     eval:"<b>四文件拼出「品类趋势 + 来源权重 + 差评痛点 + 画像/可用性」</b>；删 SaaS 工具清单与 “80% accuracy” 等不可验证指标；按 GTL §1.2 加体验分 6 维 + Δ≥+0.5 + S1/S7。T-004 已于 17:34 落地 9,589 B 旧结构版本 → T-006 在其上升级，保留 S1/S7/gate 契约。"},
+    {role:"编排 / 项目管理（非独立 agent）", cn:"task_dispatcher + game_team_loop + 主 Agent", action:"skip", label:"不用（仅参考）",
+     cand:"agency-agents specialized/agents-orchestrator.md（15,725 B）+ project-management/*（7 个）+ strategy/coordination/handoff-templates.md（10,073 B）",
+     eval:"<b>LLM 编排者会与我们的确定性调度 / 路由冲突</b>（它会 spawn / 等待子 agent、自跑流水线）；只借 handoff 字段（From/To/Phase/Context/Acceptance/Evidence）与 VoltAgent 的「只出计划不执行、不虚构运行时指标」条款。"},
+    {role:"不用的部门 / 角色", cn:"—", action:"skip", label:"不用",
+     cand:"Unity/Unreal/Roblox/Blender 角色 · product/product-manager.md（22,687 B）· marketing / sales / finance / support · hesreallyhim/awesome-claude-code（CC BY-NC-ND 4.0）",
+     eval:"引擎不匹配、体量过重 / 偏 SaaS、与游戏团队无关、许可禁止派生；VoltAgent 多数文件还有不存在的 Query context manager 与 model: sonnet/haiku 冲突。"}
+  ];
+
+  var rowWrap = document.getElementById("roleRows");
+  function tagCls(a){ return a === "adopt" ? "ok" : (a === "ref" ? "gold" : "warn"); }
+  ROWS.forEach(function(r){
+    var el = document.createElement("div");
+    el.className = "rrow";
+    el.setAttribute("data-action", r.action);
+    el.innerHTML =
+      '<div class="top"><span class="role">' + r.role + '</span>' +
+      '<span class="cn">' + r.cn + '</span>' +
+      '<span class="tag ' + tagCls(r.action) + '" style="margin-left:auto">' + r.label + '</span></div>' +
+      '<div class="cand">' + r.cand + '</div>' +
+      '<div class="eval">' + r.eval + '</div>';
+    rowWrap.appendChild(el);
+  });
+
+  var filter = document.getElementById("roleFilter");
+  var roleCount = document.getElementById("roleCount");
+  filter.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button[data-filter]") : null;
+    if(!btn) return;
+    var f = btn.getAttribute("data-filter");
+    var chips = filter.querySelectorAll("button[data-filter]");
+    for(var i=0;i<chips.length;i++){
+      chips[i].classList.toggle("active", chips[i] === btn);
+    }
+    var shown = 0, total = 0;
+    var rows = rowWrap.querySelectorAll(".rrow");
+    for(var j=0;j<rows.length;j++){
+      total++;
+      var hit = (f === "all") || (rows[j].getAttribute("data-action") === f);
+      if(hit){ rows[j].removeAttribute("hidden"); shown++; } else { rows[j].setAttribute("hidden",""); }
+    }
+    roleCount.textContent = "显示 " + shown + " / " + total;
+  });
+
+  // ---------- 整合要点 tabs ----------
+  var PANELS = {
+    designer: {title:"game-designer · 策划", budget:"目标 6–8 KB（现 9,471 B）", cols:[
+      {h:"保留（我们的长板）", items:["§1 玩法创新：体验支柱 / 核心动词 / 三层循环；<b>≥20 发散</b>（3 方法）；五项评分与门槛；top3 brief；taste 否决 ≥5；playtest 5 人×2 轮；kill 条件；IP 边界；不自我批准","评审 6 问 + 交付前自检"]},
+      {h:"从外部拿（MIT，中文改写）", items:["<b>8 段骨架</b>（Identity &amp; Memory / Core Mission / Critical Rules / Deliverables / Workflow / Communication Style / Success Metrics）","交付物模板：Core Loop 文档（0–30s / 5–30min / 长期）、Mechanic Spec（Purpose / Inputs / Outputs / Failure / Edge / Tuning）、Onboarding Checklist、Economy 表（可选）","约定：<code>[PLACEHOLDER]</code> 标未验证数值；先定义 broken 再 playtest；Problem / Goals / Non-Goals","沟通三句：lead with player experience · document assumptions · quantify feel；zh 版术语"]},
+      {h:"补我们的", items:["GTL <b>S2_design.md/.json</b>：1 个主假设、验收、kill、<code>visual_delta</code>、<code>tech_refs</code>","输入：game-team-loop.md · docs/design/ · taste 否决清单 · 上版 VERSION","<code>docs/复刻来源与效果对照.md</code> ·【事实/推断/提案】· 关键 skills / 工具 末行 · handoff"]},
+      {h:"删 / 避免", items:["“10 年老兵 / shipped across genres” 人设吹嘘","F2P whale / dolphin 变现段（非当前范围）","Advanced Capabilities 整段"]}
+    ]},
+    engineer: {title:"game-engineer · 全栈程序", budget:"目标 6–8 KB（现 2,082 B，改动最大）", cols:[
+      {h:"删除", items:["<b>全部《废墟花园》/ godot-garden 硬编码</b>（garden_scene.gd、probe_patrol.gd…）","改为：项目路径 / 引擎版本 / 平台 / 命令来自 task JSON 与 context_paths"]},
+      {h:"从外部拿（Godot Gameplay Scripter 为主）", items:["静态类型 GDScript、typed signals + 注释规范、Typed Array、显式类型（结合我们的坑：<code>:=</code> 对 Variant 容器 Parse Error）","组合优于继承、autoload / EventBus 规则、Resource-based data、scene tree 生命周期、safe node access","信号命名约定","shader 规则（Renderer Compatibility / Performance）改 GL Compatibility 版；引用 R17 fallback"]},
+      {h:"补我们的", items:["E0/E1/E2 · 自测命令模板（headless --quit-after 600 · smoke · 真实 GPU probe）","性能口径：P50/P95/P99 + dc + loadavg · fresh 进程 · 重场景最后跑 · 固定逻辑步长","<code>tech_refs</code> 先查 game-tech + 完成后 G7 抽取 · <code>asset_ids</code> / import_asset.py","README 效果展示 + 媒体 · commit_paths/sync · <b>S4_engineer.md/.json</b>","Godot 4.6 GL Compatibility 默认（例外要写）；Trail3D 4.8+、GL depth 恒 0 等版本坑","文件所有权（视觉归 artist）；gamedev-router 选 2–3 skill"]},
+      {h:"删 / 避免", items:["C# 整合段（纯 GDScript）","外部大段示例代码（引用 .claude/skills/godot-*）"]}
+    ]},
+    qa: {title:"game-qa-lead · QA", budget:"目标 6–8 KB（现 2,102 B）", cols:[
+      {h:"删除", items:["《废墟花园》/ godot-garden 硬编码与旧路径；命令泛化为 <code>&lt;proj&gt;</code>"]},
+      {h:"从外部拿（MIT，中文改写）", items:["Evidence Collector：Screenshots don't lie / default to finding issues / prove everything；<b>截图只证状态，行为要断言</b>；自动失败触发器","Reality Checker：<b>默认 NEEDS WORK</b>；完美分 = 红旗；逐条交叉核对上一份报告与真实文件/输出","Ship-mate：Strict Boundaries（只测不改生产代码）+ Acceptance Criteria 表 + Bug 严重度","ui-ux-tester：扮演受挫用户走查（一条）"]},
+      {h:"补我们的", items:["<b>E0 / E1 / E2 三层证据</b> + 门禁 G1–G5 + fail-closed（P0 红 → 整体 REJECT）","真实 GPU 截图 + 同机位 before/after + 25% / 剪影；性能口径（P95/dc/loadavg/fresh/重场景最后/截图 FPS 不算）","PASS/FAIL/BLOCKED + 复现步骤 / 期望-实际 / 日志片段；<b>未覆盖范围必须写</b>","QA 可加探针但注明；不改游戏逻辑；S5_qa.md/.json（gate.checks[]）","tech_refs 复用检查；README / 媒体 / commit_paths 检查；关键 skills / 工具"]},
+      {h:"删 / 避免", items:["Playwright / Laravel / accordion / dark-mode 等 Web 示例","“A+” / “luxury” 措辞"]}
+    ]},
+    artdirector: {title:"game-art-director · 美术总监", budget:"目标 7–9 KB（现 7,865 B，已强，增量改）", cols:[
+      {h:"保留", items:["§1–§10：9 维 rubric + 锚点 · P0–P2 五段式 · 证据工具箱 · 参数工具箱 · 输出格式 · 研究规范 · 硬门槛 · 反模式"]},
+      {h:"从外部拿（Finishing Gate + Tech Artist）", items:["<b>Design Contract</b>（S3a 美术 brief 即合同）：产品/玩家、最高频流程、领域对象、主动选择的视觉决策、禁止的通用默认、可观察的验收条件","<b>Evidence Before Opinion</b>：无证据不说 clean / premium / modern","<b>Finish Gate 表</b>（S6）：PASS / HOLD + Evidence / Required before PASS / Keep / PASS criteria","Technical Artist：Asset Budget Spec（2D 版）+ Asset Handoff Protocol（in-engine 评审）"]},
+      {h:"补我们的", items:["Identity / Mission / Rules / Deliverables / Communication / Success Metrics 外壳","明写<b>真实 GPU 截图</b>；<b>must-keep 逐视图</b>；单一决策人","GTL <b>S3a_art_brief.* / S6_art_review.*</b> + gate json（加权分、verdict、P0 数）","输入加 game-team-loop.md · game-assets/MANIFEST.json · game-tech/INDEX.md","关键 skills / 工具 + handoff；保持只读（不改代码/资产）"]},
+      {h:"删 / 避免", items:["<code>services: uizze.com</code>","Web/mobile 界面专用措辞"]}
+    ]},
+    artist: {title:"game-artist · 美术 / 技术美术", budget:"目标 5–7 KB（现 3,079 B）", cols:[
+      {h:"保留", items:["角色边界（不做玩法 / 不自评 / 不做 QA）· 文件所有权 · Tripo 3D 管线与 key 规则 · 真实 GPU 自检 · before/after · 媒体 1–3 · 输出"]},
+      {h:"从外部拿", items:["<b>Asset Budget Spec</b>（2D 版：sprite 尺寸 / atlas / draw call / VFX 同屏粒子上限 / 纹理最大边）","<b>Asset Handoff Protocol</b>（目标光照 + 目标尺寸入引擎评审才算过；坏 UV / 轴心 / 过滤在导入拦住）","VFX Performance Audit Checklist（同屏 / 叠加层 / overdraw）","Godot shader 规则（2D CanvasItem / Spatial、mobile-safe 变体、性能审计）","UI Designer 的 token（主/辅/点缀 + 字号阶梯 + 间距）+ 无障碍（对比度 / 点击区）"]},
+      {h:"补我们的", items:["10 节模板 + <code>skills</code> 复用（gamedev-router → create-game-assets / game-ui-ux / godot-shaders）","<code>asset_ids</code> / game-assets MANIFEST / import_asset.py；<code>tech_refs</code>（R15/R16/R17）","事故教训：GL fallback · sun_energy 不传 bool · 夜景等 90 帧 · 字体子集重建 · VFX 0.5–0.8× · 截图躲状态窗口","GTL <b>S3b_art.md/.json</b>；关键 skills / 工具 + handoff；许可（参考素材不进 Tripo）"]},
+      {h:"删 / 避免", items:["Unity / HLSL / BC7 / ASTC / LOD0–3 硬数值改“3D 按需”或挪 game-tech","Advanced Capabilities 长代码"]}
+    ]},
+    redteam: {title:"game-red-team · 红队", budget:"目标 4–6 KB（现 2,150 B）", cols:[
+      {h:"删除", items:["《废墟花园》/ godot-garden / 旧 docs/agency/<cycle>/06-red-team.md 硬编码；输出路径由 task 指定（默认 <code>&lt;proj&gt;/docs/team/&lt;ver&gt;/S0_red_team.*</code>）"]},
+      {h:"从外部拿", items:["Reality Checker：<b>默认 NEEDS WORK</b>；完美分 / 零问题 = 红旗；交叉核对每个断言与真实文件/截图/JSON","AI-code auditor 立场：<b>假设实现者为演示抄了近路</b>；<b>Read-only by default</b>；scan → triage → fix → rescan","Evidence Collector 自动失败触发器（无覆盖范围 / 无 rubric 分数 / 截图早于代码…）","team-reviewer：严重度校准 / 同一 file:line 合并去重（可选）"]},
+      {h:"补我们的", items:["结构化 7 节（Identity / Mission / Rules / Workflow / Deliverables / Success / Communication）","<b>时机：QA 与美术复评签字之后</b>；6 攻击面 + 真实命令","<b>GTL 反刷分 7 项</b>：rubric 冻结 · append-only · 对比上一版 · 单主假设 · 无感知 delta 不算版本 · 改口径/换基线 · 重复计分","统一问题格式：严重度 → 证据 → 期望 vs 实际 → 影响 → 最小修复建议","≥3 条复现（找不到写未发现 + 覆盖范围）；不改代码；S0 + 关键 skills / 工具"]},
+      {h:"删 / 避免", items:["CWE / Supabase RLS / prompt-injection 等 Web 安全内容"]}
+    ]},
+    market: {title:"game-market-researcher · 市场调研（新）", budget:"目标 6–8 KB · T-004 已于 17:34 落地 9,589 B（沿旧 6 个 §0–§5 风格，S1/S7/gate 已对齐 GTL）→ 在其上按 10 节模板升级", cols:[
+      {h:"规格来源（先读）", items:["<code>docs/workflows/game-team-loop.md</code> §1.2：frontmatter / 分工边界 / 输入输出 / <code>S1_market.*</code> / <code>S7_player_review.*</code> / 不做什么 / 文件所有权","tools：Read, Grep, Glob, WebSearch, WebFetch, Write"]},
+      {h:"从外部拿（MIT，中文改写）", items:["Trend Researcher：Identity / Core Capabilities / Decision Framework / Research Methodologies / Insight Delivery → 品类版图、top 游戏、机会评估","Research Synthesist：来源评估表 · 引用溯源 · 证据权重 · 置信度 → 每条痛点必须带<b>来源 + URL + 日期</b>；同一来源转载只算 1 条","Feedback Synthesizer：差评痛点 Top N（原话 + 来源 + 日期）+ 定量优先级","UX Researcher：2–3 人设 + 5 人 playtest 协议","VoltAgent market/competitive：只借框架名词"]},
+      {h:"补我们的", items:["GTL 体验分 6 维（20/15/20/15/15/15）+ delta；<b>Δ≥+0.5</b> 正反馈判定","不伪造真人试玩 / 评论原话；5 类模拟玩家标【模拟】","只借抽象结构，不复制竞品素材 / 界面 / 文案 / 数值表达","不做设计规格、不做 QA/AD 放行；交接：机会清单 → designer；体验分 → 看板"]},
+      {h:"删 / 避免", items:["SEMrush / Ahrefs / 专利 / 投资等 SaaS 工具清单","“80% accuracy / 15+ sources” 等不可验证成功指标","T-004 已落地 9,589 B：保留其 S1/S7/gate 契约并升级，不要重写两份；仅在文件不存在时按 GTL §1.2 新建"]}
+    ]},
+    common: {title:"全体通用（7 个 agent 都加）", budget:"共享规则只写一份，agent 引用路径", cols:[
+      {h:"头部必读（按角色裁剪）", items:["docs/workflows/game-replication-playbook.md · game-team-loop.md","game-tech/INDEX.md · game-assets/MANIFEST.json","docs/design/ · docs/experience/ 相关条目 · 上一步 stage.*"]},
+      {h:"核心规则", items:["不编造 · 【事实】【推断】【提案】· 不复制参考素材 · 参考帧 /tmp","结果写回原项目 docs/ · commit_paths 声明 · 失败续跑五段式（最后状态 / 已落盘 / 命令 / 残留 / 下一步）","result 末行：关键 skills / 工具：..."]},
+      {h:"交接与署名", items:["交接：下一棒是谁、交哪些文件、未解决项；gate json 最小字段（status / gate.pass / checks[] / artifacts[] / next）","文件尾 MIT 归属注释（若改写外部段落）→ 并在 CREDITS.md 登记"]},
+      {h:"为什么", items:["7 个文件共享同一份规则；单一事实源在 playbook / GTL；agent 只引用不复制，避免 100 KB+ 膨胀与维护漂移"]}
+    ]}
+  };
+
+  var tabsWrap = document.getElementById("roleTabs");
+  var panel = document.getElementById("rolePanel");
+  function renderPanel(key){
+    var p = PANELS[key];
+    var html = '<h3 id="rolePanelTitle">' + p.title + '</h3><div class="cols">';
+    p.cols.forEach(function(c){
+      html += '<div class="col"><h4>' + c.h + '</h4><ul>';
+      c.items.forEach(function(it){ html += '<li>' + it + '</li>'; });
+      html += '</ul></div>';
+    });
+    html += '</div><div class="budget">' + p.budget + '</div>';
+    panel.innerHTML = html;
+  }
+  renderPanel("designer");
+  tabsWrap.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button[data-role]") : null;
+    if(!btn) return;
+    var btns = tabsWrap.querySelectorAll("button[data-role]");
+    for(var i=0;i<btns.length;i++){
+      var on = btns[i] === btn;
+      btns[i].classList.toggle("active", on);
+      btns[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    renderPanel(btn.getAttribute("data-role"));
+  });
+
+  // ---------- 自检清单 ----------
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#checkBoxes input[type=checkbox]"));
+  var score = document.getElementById("checkScore");
+  function updateScore(){
+    var n = boxes.filter(function(b){ return b.checked; }).length;
+    var pct = Math.round(n / boxes.length * 100);
+    score.textContent = "已勾 " + n + " / " + boxes.length + " · " + pct + "%";
+  }
+  boxes.forEach(function(b){ b.addEventListener("change", updateScore); });
+  document.getElementById("checkReset").addEventListener("click", function(){
+    boxes.forEach(function(b){ b.checked = false; });
+    updateScore();
+  });
+
+  // ---------- 风险卡 ----------
+  var RISKS = [
+    ["R1 体量 / 上下文成本","外部单文件 7–35 KB；283 + 328 + 199 个 agent；整库安装会推高每次 --agent 的定义体积。","只改 7 个文件；每个 ≤8 KB（硬上限 10 KB）；长清单留共享文档；T-006 加体积检查。"],
+    ["R2 风格漂移","外部：“10+ years shipped”“production-ready”“A+ / 98/100”“80% accuracy”，与我们的证据文化冲突。","只留 8 段骨架；身份/成功指标改写成可测阈值；保留「无证据不断言」；逐文件删吹嘘句。"],
+    ["R3 引擎 / 技术漂移","Unity / HLSL / BC7 / ASTC / LOD0–3 / Forward+ CompositorEffect / Playwright / Laravel / Query context manager / model: sonnet。","删除或改写为 Godot 4.6 GL Compatibility；引用 game-tech R15–R17 与 .claude/skills/godot-*；不带 model:/services: 与外部 MCP 假设。"],
+    ["R4 权限 / 越界漂移","外部 UI designer / technical artist / orchestrator 会写代码、改文件、自跑流水线，破坏「一任务一角色、实现者不自审」。","保留 tools 最小权限；AD/QA/red-team 只读；编排留给 dispatcher + game_team_loop；不引入 LLM orchestrator。"],
+    ["R5 中文适配","zh 版 name 是中文、无 tools、译文偶有滞后/精简（trend-researcher 5.3 vs 10.5 KB）；直接拿来会破坏 --agent。","中文版只作措辞参考；agent 由我们中文重写；name 必须 ASCII slug。"],
+    ["R6 dispatcher 兼容","claude -p --agent <task.agent>；若 name 改成 Game Designer/中文或 YAML 解析失败（description 冒号未引号）→ 派发失败。","7 个名称冻结；YAML 解析 + name == 文件名 stem + tools 存在；禁 model:；T-006 加脚本校验。"],
+    ["R7 许可 / 第三方内容","MIT 需保留版权+许可；hesreallyhim 是 CC BY-NC-ND；外部 services: 与赞助链接。","不复制 CC BY-NC-ND；MIT 写 CREDITS + 文件尾署名 + 完整许可；删 services:/sponsor 链接。"],
+    ["R8 安全 / 不可信文本","第三方 agent 文本可能带外部 URL、services、脚本建议；其 install.sh / npx 未审计。","只通过 API 读原文；不运行外部安装脚本；review 后改写；不加入外部 URL 触发动作。"],
+    ["R9 维护漂移 / 质量参差","上游更新快（agency-agents 12-03 push；303 open issues；28,924 forks）；zh 有落后审计。","CREDITS 记录 commit SHA；不自动同步；需要时人工复审；只依赖少量文件。"],
+    ["R10 与现有 skills / tech 重叠","wshobson godot-gdscript-patterns 与外部 Godot 教程，和 .claude/skills/godot-*、game-tech 重复。","agent 只写「先走 gamedev-router / 先查 game-tech」；不复制引擎教程；G7 抽取保持单一来源。"],
+    ["R11 与 GTL T-004 并发","game-market-researcher 由 T-20261219-004 落地——调研收尾时已见 9,589 B 旧结构版本（17:34）；T-006 若与 T-004 重叠可能互相覆盖。","T-006 依赖 T-004；开工先核对文件：存在则按 §7.7 升级并保留 S1/S7/gate 契约；不存在则按 GTL §1.2 新建；只改一份文件。"],
+    ["R12 过度设计 / 文件膨胀","10 节 + 全经验都塞进去 → 每个 15 KB+、维护困难。","每节 ≤8 行；重复内容只在一处维护；agent 只引用；10 KB 上限 +「删一个旧段才加一个新段」。" ]
+  ];
+  var riskGrid = document.getElementById("riskGrid");
+  RISKS.forEach(function(r){
+    var el = document.createElement("div");
+    el.className = "card risk-card";
+    var sp = r[0].indexOf(' ');
+    var code = sp > 0 ? r[0].slice(0, sp) : '';
+    var name = sp > 0 ? r[0].slice(sp + 1) : r[0];
+    el.innerHTML = '<h4>' + code + '</h4><h3>' + name + '</h3><p>' + r[1] + '</p><div class="fix">→ ' + r[2] + '</div>';
+    riskGrid.appendChild(el);
+  });
+
+  // ---------- 主题切换 ----------
+  var root = document.documentElement;
+  var toggle = document.getElementById("themeToggle");
+  try {
+    var saved = window.localStorage && localStorage.getItem("agent-survey-theme");
+    if(saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  } catch(e) {}
+  toggle.addEventListener("click", function(){
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { window.localStorage && localStorage.setItem("agent-survey-theme", next); } catch(e) {}
+  });
+
+  // ---------- TOC 高亮（滚动） ----------
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+  var sections = tocLinks.map(function(a){ return document.querySelector(a.getAttribute("href")); });
+  function onScroll(){
+    var y = window.scrollY + 110;
+    var idx = 0;
+    for(var i=0;i<sections.length;i++){
+      if(sections[i] && sections[i].offsetTop <= y) idx = i;
+    }
+    tocLinks.forEach(function(a, i){ a.classList.toggle("active", i === idx); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

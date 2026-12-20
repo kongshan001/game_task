@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-12-19T09:23:26+08:00
-- 来源：`kongshan001/modelfw_demo` @ `250a47470af36e593ffb594c00b8bc42a07c2cc6`（`feat/ai-slice`，短 SHA `250a474`）
-- 文件数：9800；工作树体积：2.6 GiB
+- 生成时间：2026-12-20T09:24:02+08:00
+- 来源：`kongshan001/modelfw_demo` @ `c19139b05c6835379281902c0af552aba512e588`（`feat/ai-slice`，短 SHA `c19139b`）
+- 文件数：10001；工作树体积：2.7 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -45,7 +45,7 @@
 | `godot-dream-parry` | Godot 4.6 demo | 51 | 梦隙 · 残响（Dreamrift Vestige） |
 | `godot-dusk-garden` | Godot 4.6 demo | 43 | 暮色回廊 · Dusk Cloister |
 | `godot-emberhold-3d` | Godot 4.6 demo | 61 | 余烬堡 3D · Emberhold 3D |
-| `godot-extraction-raid` | Godot 4.6 demo | 99 | 残响中继站 · Afterwave Relay |
+| `godot-extraction-raid` | Godot 4.6 demo | 172 | 残响中继站 · Afterwave Relay |
 | `godot-feralui-scene` | Godot 4.6 demo | 67 | 苔光浮庭 · Mosslight Isle |
 | `godot-flowfield` | Godot 4.6 demo | 40 | 流场寻路 · Flow Field |
 | `godot-fog-atmosphere` | Godot 4.6 demo | 76 | 雾林微光 · Fogwood |
@@ -115,11 +115,11 @@
 
 ## 2. 文档、工作流与工具
 
-- `docs/`：505 个文件（art-review 68、qa-review 110、shots 97、experience 19、design 21）
+- `docs/`：630 个文件（art-review 68、qa-review 110、shots 97、experience 25、design 21）
 - 工作流：[`docs/workflows/agent-routing.md`](docs/workflows/agent-routing.md)
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
-- `docs/task-plans/`：5 个规划文件（任务索引见第 4 节）
-- `tools/`：25 个脚本（含 `tools/sync_game_task.py`）
+- `docs/task-plans/`：6 个规划文件（任务索引见第 4 节）
+- `tools/`：27 个脚本（含 `tools/sync_game_task.py`）
 - `game-tech/`：30 个文件（通用技术方案库，见 [`game-tech/INDEX.md`](game-tech/INDEX.md)）
 - `CLAUDE.md`：项目工作规则
 
@@ -130,6 +130,7 @@
   - `.claude/agents/game-artist.md`
   - `.claude/agents/game-designer.md`
   - `.claude/agents/game-engineer.md`
+  - `.claude/agents/game-market-researcher.md`
   - `.claude/agents/game-qa-lead.md`
   - `.claude/agents/game-red-team.md`
 - Skills：
@@ -166,9 +167,10 @@
 | --- | ---: | --- |
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 17 | T-20261213-001、T-20261215-002、T-20261216-002 |
 | [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 191 | T-20261218-003、T-20261218-004、T-20261218-005 |
+| [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 5 | T-20261219-011、T-20261219-012、T-20261219-013 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 1 | T-20261215-015 |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 14 | T-20261212-002、T-20261217-002、T-20261218-001 |
-| [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 32 | T-20261216-003、T-20261216-005、T-20261216-006 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 18 | T-20261219-004、T-20261219-006、T-20261219-007 |
+| [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 36 | T-20261219-002、T-20261219-005、T-20261219-009 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。
 

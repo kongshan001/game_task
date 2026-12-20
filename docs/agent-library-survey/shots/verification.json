@@ -1,0 +1,113 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/docs/agent-library-survey/index.html",
+  "generated": "2026-12-19T09:40:19.159Z",
+  "checks": {
+    "title": "外部开源 Agent 库调研 · 游戏团队 Agent 选型与整合方案",
+    "h1": "不自造轮子， 也不整库照搬。",
+    "sections": [
+      "tldr",
+      "libraries",
+      "rolemap",
+      "template",
+      "integrate",
+      "checklist",
+      "risks",
+      "sources"
+    ],
+    "counts": {
+      "libCards": 6,
+      "roleRows": 9,
+      "tabs": 8,
+      "checks": 8,
+      "risks": 12,
+      "tocLinks": 8
+    },
+    "overflow_1440": {
+      "sw": 1440,
+      "iw": 1440,
+      "bodySw": 1440,
+      "ok": true
+    },
+    "roleFilter": {
+      "all": {
+        "visible": 9,
+        "total": 9,
+        "label": "显示 9 / 9",
+        "active": "all"
+      },
+      "adopt": {
+        "visible": 6,
+        "total": 9,
+        "label": "显示 6 / 9",
+        "active": "adopt"
+      },
+      "ref": {
+        "visible": 1,
+        "total": 9,
+        "label": "显示 1 / 9",
+        "active": "ref"
+      },
+      "skip": {
+        "visible": 2,
+        "total": 9,
+        "label": "显示 2 / 9",
+        "active": "skip"
+      },
+      "ok": true
+    },
+    "roleTabs": {
+      "first": "game-designer · 策划",
+      "clickedEngineer": "game-engineer · 全栈程序",
+      "clickedMarket": "game-market-researcher · 市场调研（新）",
+      "ok": true
+    },
+    "checklist": {
+      "initial": "已勾 0 / 8 · 0%",
+      "after3": "已勾 3 / 8 · 38%",
+      "afterReset": "已勾 0 / 8 · 0%",
+      "ok": true
+    },
+    "themeToggle": {
+      "before": "dark",
+      "toggled": "light",
+      "reverted": "dark",
+      "ok": true
+    },
+    "localLinks": [
+      "README.md",
+      "CREDITS.md",
+      "#tldr",
+      "#libraries",
+      "#rolemap",
+      "#template",
+      "#integrate",
+      "#checklist",
+      "#risks",
+      "#sources",
+      "CREDITS.md",
+      "README.md",
+      "CREDITS.md",
+      "README.md",
+      "README.md",
+      "CREDITS.md",
+      "#top"
+    ],
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "pageErrors": 0,
+    "externalRequests": [],
+    "requestCount": 1,
+    "requestHosts": [
+      "file://"
+    ],
+    "overflow_390": {
+      "sw": 390,
+      "iw": 390,
+      "bodySw": 390,
+      "ok": true
+    },
+    "mobileConsoleErrors": 0,
+    "mobilePageErrors": 0
+  },
+  "pass": true
+}

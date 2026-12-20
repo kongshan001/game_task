@@ -1,0 +1,37 @@
+{
+  "url": "http://127.0.0.1:8765/docs/ai-builders-2027/index.html",
+  "generated": "2026-12-19T04:25:00Z",
+  "checks": {
+    "title": "2027，拉开差距的是 AI 之外的 3 种能力 · 视频拆解",
+    "sections": ["brief", "pains", "abilities", "cases", "methods", "promo", "check", "evidence", "sources"],
+    "overflow_1440": {"sw": 1440, "iw": 1440, "ok": true},
+    "overflow_390": {"sw": 390, "iw": 390, "ok": true},
+    "methods": {"total": 10, "acc": 4, "eval": 2, "reg": 3, "obs": 3, "ctx": 3, "pick": 1, "team": 2},
+    "sim": [
+      {"step": 1, "score": "55%", "verdict": "门控：55% ≤ 60% → 不通过，先改提示词"},
+      {"step": 2, "score": "82%", "verdict": "门控：82% > 60% → ✓ 允许 ship（上线）"},
+      {"step": 3, "score": "55%", "verdict": "门控：55% < 60% → ✗ 拦截、打回（看板：哪 3 条、为什么）"}
+    ],
+    "sim_reset": "60%",
+    "self_check": {"checks": 12, "score_4": "33", "score_12": "100", "score_reset": "0"},
+    "themeToggle": {"dark": "dark", "after1": "light", "after2": "dark"},
+    "copyButtons": 3,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "pageErrors": 0,
+    "externalResourceRequests": 0,
+    "mdLocalLinks": 6,
+    "mdLocalLinksMissing": 0,
+    "htmlLocalRefs": ["README.md", "../ai-era-learning/index.html"],
+    "htmlLocalRefsMissing": 0,
+    "shots": [
+      "01-hero-1440.png",
+      "02-experiment-1440.png",
+      "03-methods-1440.png",
+      "04-mobile-390.png",
+      "05-check-1440.png",
+      "demo.gif"
+    ]
+  },
+  "notes": "Playwright (Chromium 150) 自检；页面通过本地 127.0.0.1:8765 静态服务加载（file: 协议被 Playwright 拦截）。演示 GIF 由 5 张交互截图合成（hero → cases → 回归门控 82% → 方法筛选 reg=3 → 自检 67 分）。数据为示意/自检，非课程方数据。"
+}

@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "loop_id": "GTL-20261219-173826",
+  "project": "godot-extraction-raid",
+  "category": "2d-extraction-raid",
+  "category_label": "2D 俯视角搜打撤",
+  "status": "paused",
+  "paused": true,
+  "pause_reason": "init：待人工 --resume 启动",
+  "created_at": "2026-12-19T17:38:26",
+  "updated_at": "2026-12-19T17:38:26",
+  "baseline_version": "v0.0.0",
+  "current_version": "v0.1.0",
+  "version_kind": "minor",
+  "version_state": "in_progress",
+  "stage_order": [
+    "S1_market",
+    "S2_design",
+    "S3a_art_brief",
+    "S3b_art",
+    "S4_engineer",
+    "S5_qa",
+    "S6_art_review",
+    "S7_player_review",
+    "S8_release"
+  ],
+  "current_stage": "S1_market",
+  "stages": {
+    "S1_market": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S1_market.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S2_design": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S2_design.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S3a_art_brief": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S3a_art_brief.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S3b_art": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S3b_art.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S4_engineer": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S4_engineer.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S5_qa": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S5_qa.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S6_art_review": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S6_art_review.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S7_player_review": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S7_player_review.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    },
+    "S8_release": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.1.0/S8_release.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.1.0"
+    }
+  },
+  "hypothesis": {
+    "id": null,
+    "one_line": "",
+    "acceptance": [],
+    "kill_criteria": []
+  },
+  "flags": {
+    "visual_delta": null,
+    "art_skipped": false,
+    "needs_human": false,
+    "iterate_required": false,
+    "fix_context": null
+  },
+  "red_team": {
+    "active": false,
+    "task_id": null,
+    "last_version": null,
+    "status": "idle",
+    "attempt": 0,
+    "gate_file": null
+  },
+  "backlog": [
+    {
+      "id": "B2",
+      "title": "背包即护甲",
+      "score": 19,
+      "status": "open"
+    },
+    {
+      "id": "B9",
+      "title": "假声源",
+      "score": 19,
+      "status": "open"
+    },
+    {
+      "id": "B1",
+      "title": "声音即地图",
+      "score": 18,
+      "status": "open"
+    },
+    {
+      "id": "B7",
+      "title": "敌人也在撤离",
+      "score": 18,
+      "status": "open"
+    }
+  ],
+  "metrics": {
+    "baseline": {
+      "experience": null,
+      "perf": {
+        "fps_avg": 51.04,
+        "p95_ms": 28.46,
+        "dc_max": 230,
+        "loadavg": "{ 6.57 5.83 6.26 }"
+      },
+      "smoke_checks": 286
+    },
+    "versions": {}
+  },
+  "stop_loss": {
+    "no_improve_streak": 0,
+    "threshold": 2,
+    "status": "ok",
+    "iterate_count": 0,
+    "pivot_count": 0,
+    "awaiting_user": false
+  },
+  "budget": {
+    "day": "2026-12-19",
+    "tasks_enqueued_today": 0,
+    "versions_released_today": 0,
+    "week": "2026-W51",
+    "versions_released_week": 0,
+    "consecutive_task_failures": 0,
+    "wall_min_today": 0
+  },
+  "inflight": null,
+  "incidents": [],
+  "history": [],
+  "allocated_ids": [],
+  "notified": {},
+  "last_tick": {
+    "at": null,
+    "action": "none",
+    "note": ""
+  },
+  "config": {
+    "tick_interval_min": 60,
+    "active_hours": [
+      8,
+      23
+    ],
+    "max_in_flight": 1,
+    "max_attempts_per_stage": 2,
+    "max_fix_rounds_per_review": 2,
+    "stage_timeout_min": 45,
+    "exec_timeout_min": 10,
+    "daily_max_stage_tasks": 12,
+    "daily_max_versions": 1,
+    "weekly_max_versions": 5,
+    "daily_time_budget_min": 360,
+    "no_improve_threshold": 2,
+    "experience_delta_threshold": 0.5,
+    "perf_p95_limit_ms": 33.33,
+    "perf_avg_min": 30.0,
+    "perf_regression_max_pct": 10,
+    "art_score_min": 7.0,
+    "min_free_disk_gb": 3,
+    "model": "deepseek-flash",
+    "plan_file": "docs/task-plans/game-team.md",
+    "rubric_version": 1,
+    "experience_weights": {
+      "fun": 0.2,
+      "clarity": 0.15,
+      "novelty": 0.2,
+      "depth": 0.15,
+      "polish": 0.15,
+      "replay": 0.15
+    }
+  }
+}

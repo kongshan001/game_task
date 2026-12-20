@@ -1,6 +1,7 @@
 extends RefCounted
 ## 6×4 网格背包（纯逻辑，可 headless 测试）。
-## entries: [{id, count, x, y}]，x/y 为物品左上角格坐标。
+## entries: [{id, count, x, y, dur, dur_max}]，x/y 为物品左上角格坐标；dur/dur_max 为 B2 单局耐久
+## （= max(1, 占格数)，不写入 user:// 存档；判定见 backpack_armor.gd）。
 ## 支持 1×1 / 2×1 / 2×2 占格、堆叠拆分、首格搜索、使用、丢弃与部分放入。
 
 const ItemsScript = preload("res://scripts/items.gd")
@@ -124,7 +125,8 @@ func add_item(id: String, count: int) -> int:
 		if spot.x < 0:
 			break
 		var take := mini(stack_max, remaining)
-		entries.append({"id": id, "count": take, "x": spot.x, "y": spot.y})
+		var dmax := maxi(1, grid.x * grid.y)
+		entries.append({"id": id, "count": take, "x": spot.x, "y": spot.y, "dur": dmax, "dur_max": dmax})
 		remaining -= take
 		added += take
 	return added

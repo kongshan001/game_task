@@ -153,6 +153,18 @@ func _run() -> void:
 	await process_frame
 	_check(not pack.visible and not self.paused, "autoplay: Tab 关闭背包并恢复世界")
 
+	# 4b) B2 背包挡弹演示（真实逻辑路径：正面来袭 → 背包物品挡下；HP 不变 / 不红边）
+	var p_b2 = main.demo_get_player()
+	var inv_b2 = main.demo_get_inventory()
+	var inv_entries_before: int = inv_b2.entries.size()
+	p_b2.demo_aim_at(p_b2.global_position + Vector2(300, 0))
+	var b2_before: int = int(main.demo_b2_get_block_log().get("blocked", 0))
+	var hit_res: Dictionary = main.demo_b2_fire_at_player(Vector2(1, 0), 9.0)
+	_check(bool(hit_res.get("blocked", false)) and inv_entries_before > 0, "autoplay: B2 挡弹演示——正面来袭被背包物品挡下（%s 耐久 %d→%d）" % [str(hit_res.get("item_id", "")), int(hit_res.get("durability_before", 0)), int(hit_res.get("durability_after", 0))])
+	_check(int(main.demo_b2_get_block_log().get("blocked", 0)) == b2_before + 1, "autoplay: 挡弹计数 +1（blocked=%d）" % int(main.demo_b2_get_block_log().get("blocked", 0)))
+	_check(float(main.demo_b2_get_last_hit().get("hurt_flash", 1.0)) == 0.0 and p_b2.hp >= 100.0, "autoplay: 挡弹不触发受伤红边 / HP 不变")
+	_check(not main.hud.b2_toast_ev.is_empty(), "autoplay: 挡弹触发 HUD 受击 toast（mode=%s）" % str(main.hud.b2_toast_ev.get("mode", "")))
+
 	# 5) 撤离：站入升降台 3 秒 → 结算成功
 	main.demo_set_manual_interaction(false)
 	main.demo_teleport(main.demo_get_extraction().global_position)

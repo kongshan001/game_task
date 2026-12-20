@@ -2,6 +2,59 @@
 
 ## 进行中
 
+## T-20261219-007 · 角色自迭代机制：每个团队 Agent 持续外部学习 + 经验沉淀 + 能力升级（T-20261219-004 follow-up）
+- 线程: T-20261219-003/004（持续迭代游戏团队 Game Team Loop）；依赖: T-20261219-004、T-20261219-006
+- 来源: 飞书消息（2026-12-19，用户澄清：“游戏开发团队里每个角色都应该是自己本身就可以做持续迭代、持续吸收外部经验的……开发过程中遇到问题→网上查资料→借鉴好方法→沉淀成自己的经验或提升能力，做成一个持续迭代的过程”）
+- 类型: infra（agent 自迭代 / 经验知识库 / 外部学习循环）
+- 目标: 为 7 个游戏团队 agent 建「自迭代」机制：每个角色有经验知识库（EXPERIENCE/SOURCES/CHANGELOG）；任务中遇到问题→检索外部→验证→沉淀经验条目；agent 定义加「自迭代/经验循环」段；周期性 evolve（角色复盘任务：回顾近期经验/失败 + 外部检索 → 更新经验库与自身能力）；与 Game Team Loop 衔接；种子经验来自我们既有沉淀
+- 交付: `docs/agent-knowledge/<role>/`（7 角色：README/EXPERIENCE/SOURCES/CHANGELOG + 种子条目）；`.claude/agents/game-*.md` 增加自迭代段（name/frontmatter 不变）；`docs/workflows/agent-self-evolution.md` + game-team-loop.md 衔接说明；`tools/agent_evolve.py`（或扩展 loop：status/plan/enqueue/dry-run）；验证记录
+- 约束: agent 名不变；不破坏 dispatcher；有来源+日期的真经验（不编造）；agent md 体积控制（防膨胀）；不自动长期烧 token；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261219-007/result.md
+- 结果: 落地「角色自迭代（Self-Evolving Agents）」：① 7 角色知识库 `docs/agent-knowledge/<role>/`（README 能力档案 / EXPERIENCE 经验 log / SOURCES 外部来源 / CHANGELOG 升级史）+ 总索引 `README.md` + `TEMPLATE.md`，写入 **24 条真实种子经验**（market-researcher 3 / designer 3 / art-director 3 / artist 4 / engineer 4 / qa-lead 3 / red-team 4，全部追溯到 task id / docs/experience / game-tech / design，无编造）；② 7 个 `.claude/agents/game-*.md` 追加 §11「自迭代与经验循环」（开工读自己知识库 → 遇到问题外部检索 → 本任务验证 → ≤3 条经验；无 web 工具角色用 Bash 只读 curl 或 SOURCES 待检索；result 末尾 `经验回流：` 行），frontmatter/name/tools/文件名不变，体积 8,190–10,932 B（≤12 KB）；③ 机制文档 `docs/workflows/agent-self-evolution.md`（三层循环 / 触发 / 质量门槛 / GTL 衔接 / 共享边界 / 工具 / 风险）+ `docs/workflows/game-team-loop.md` §8.2 衔接（不改 `game_team_loop.py`/`state.json`/dispatcher 状态机）；④ 工具 `tools/agent_evolve.py`（`--status [--json]`、`--lint`、`--plan <role|due> [--out] [--enqueue]`，默认 dry-run 写 `/tmp`，显式 `--enqueue` 才走 dispatcher；到期规则 ≥7 天或 ≥2 个已发布版本；未装 cron、未自动入队）；⑤ `docs/experience/2026-12-19-agent-self-evolution.md`。
+- 验证: `python3 tools/agent_evolve.py --lint` → 7 roles / 0 issues / 0 broken links；`--status` → 24 active / 0 superseded / 0 due；PyYAML 7/7 frontmatter 通过（name==文件名、description/tools 合法、无 model:/services:、0–11 节齐全、与 HEAD 完全一致）且体积 ≤12 KB；`--plan game-engineer` dry-run → 生成 `T-YYYYMMDD-NNN` evolve 任务 JSON（category=infra、agent=game-engineer、context_paths=6、evolve 字段、4.2 KB prompt 含近期失败/完成摘要，不写盘/不入队）；隔离入队演练（`AE_ROOT` + `AE_TASKS_DIR` + `AE_ENQUEUE=file`）：pending JSON 正确、plan 块插在 `## 队列` 之前、`AE_TODAY=2026-12-30 --plan due --limit 1` 只选到期 1 个（`age 11d >= 7d`）、真实今天无到期 exit 0 无任务；`python3 -m py_compile tools/agent_evolve.py` 通过。
+
+## T-20261219-006 · 按选型方案升级游戏团队 Agent（外部 agent 参考 + 复刻经验整合）（T-20261219-004/005 依赖）
+- 来源: 同上（用户反馈：外部成熟 agent 拿来用，别从零造；结合过往复刻经验整合到现有 Agent）；依赖: T-20261219-005（选型方案）、T-20261219-004（骨架落地）
+- 类型: infra（agent 定义升级 / 经验整合）
+- 目标: 按 `docs/agent-library-survey/README.md` 方案升级 `.claude/agents/`：参考/采用指定外部 agent（agency-agents 等，MIT 署名）改写 6 个 `game-*` agent + `game-market-researcher`，结构对齐外部好实践（身份/使命/规则/工作流/交付物/成功指标/沟通风格），并整合我们的复刻经验（playbook/experience/game-tech/QA 门禁/媒体/验收/许可）；agent 名不变，不破坏 dispatcher
+- 交付: 更新 `.claude/agents/*.md`；`docs/agent-library-survey/CREDITS.md`；更新 playbook/plan；验证（frontmatter 合法/名称不变/无断链）
+- 约束: 引用外部文本保留 MIT 许可/署名；保持中文语境与角色边界；不破坏 dispatcher；不改其他项目
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261219-006/result.md
+- 结果: 按 `docs/agent-library-survey/README.md` §6–§7 升级 7 个 `.claude/agents/game-*.md`（`game-designer` / `game-engineer` / `game-qa-lead` / `game-art-director` / `game-artist` / `game-red-team` / `game-market-researcher`）：统一 10 节模板（0 一句话身份 → 1 身份与记忆 → 2 核心使命 → 3 边界/文件所有权 → 4 上下文输入 → 5 核心规则 → 6 工作流 → 7 交付物标准 → 8 成功指标 → 9 沟通风格 → 10 自检与交接）；全部中文；**文件名 / `frontmatter.name` / `description` / `tools` 不变**（dispatcher `--agent` 兼容）；删《废墟花园》/`godot-garden/` 硬编码。融入外部方法（agency-agents MIT：godot-gameplay-scripter / godot-shader-developer / technical-artist / testing-evidence-collector / testing-reality-checker / design-ui-finish-gate-reviewer / game-designer / security-ai-generated-code-auditor / product-trend-researcher / product-feedback-synthesizer / design-ux-researcher / research-synthesist；wshobson qa-tester/team-reviewer；VoltAgent ui-ux-tester；中文措辞参考 agency-agents-zh）+ 复刻经验（E0/E1/E2 三档证据、真实 GPU 截图、fail-closed、P95≤33.33ms/avg≥30/loadavg、tech_refs/asset_ids 复用门禁、`gamedev-router` skills、许可/IP、README 效果展示 + 媒体、GTL S1–S8 gate json、`关键 skills / 工具：` 末行、失败续跑五段式）。`docs/agent-library-survey/CREDITS.md` 追加 §7 落地记录（外部源/commit/许可/改写范围 + 7/7 文件尾 MIT HTML 署名）；`docs/workflows/game-replication-playbook.md` §3.1 加 `game-market-researcher` 行 + agent 升级说明 + §7 链接。
+- 验证: PyYAML 解析 7/7 frontmatter 通过（`name`==文件名、description 非空、tools ∈ 8 个合法工具、无 `model:`/`services:`、0–10 节齐全、末行 MIT 注释、体积 6,817–9,684 B 均 ≤10 KB）；旧引用 grep（`godot-garden`/`废墟花园`/`garden_scene`/`probe_patrol`/`uizze`/`services:`/`Query context manager`/`model:`）= 0；agent 内引用仓库路径 0 缺失；CREDITS/playbook 相对链接 0 缺失；`git diff --stat` 10 文件 +506/-380。
+
+## T-20261219-003 · 设计「持续迭代游戏团队」多角色工作流（品类挖掘→策划→美术→程序→QA→玩家复盘，版本化循环）
+- 来源: 飞书消息（2026-12-19，用户构想：创建一个游戏开发团队（游戏策划/全栈程序/QA/市场调研/游戏美术…），围绕特定游戏品类持续挖掘创新点、让用户体验更好；每天执行的工作流、约每小时驱动，版本号发布，能从每个版本效果判断团队是否持续产生正反馈）
+- 类型: infra（团队角色设计 / 持续迭代工作流 / 版本化发布）
+- 目标: 设计可落地的「Game Team Loop」：角色职责（市场调研/深度玩家、策划、美术总监、美术、全栈程序、QA、红队）+ 阶段与产物契约 + 版本号规范与看板（每版 changelog/截图/指标/delta）+ 小时级调度/状态机/预算 + 「正反馈」度量与止损规则 + 首个品类/基线试点计划 + 与现有 dispatcher / cc-connect cron / agents 体系衔接
+- 交付: `docs/workflows/game-team-loop.md`（结论先行 + 角色/RACI + 状态机流程 + 产物与模板 + 版本规范 + 调度/成本 + 指标/验收/止损 + 首试点计划）+ 可选交互 HTML + 截图；更新 playbook 链接 + experience
+- 约束: 本轮只设计不实现（实现另派 follow-up T-20261219-004）；复用现有 6 个 agent 与 dispatcher；不编造；给可执行命令/阈值；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261219-003/result.md
+- 结果: 交付 `docs/workflows/game-team-loop.md`（结论先行：7 角色 + 新增 `game-market-researcher` 规格 + RACI + 8 阶段/9 stage 状态机与 gate json 契约 + `v0.x.y` 版本化与 `versions.html` 看板规格 + 体验分 6 维与 `Δ≥+0.5` 正反馈判定 + 连续 2 版无改进止损/红队/pivot-iterate-stop + cron 每小时 tick/state schema/预算/幂等 + 首个试点 `godot-extraction-raid` v0.1→v0.3 + 16 类风险）；交互版 `docs/workflows/game-team-loop.html`；短经验 `docs/experience/2026-12-19-game-team-loop.md`；playbook §7 模板链接加一行。仅设计，未改代码/工具；实现交 T-20261219-004。
+- 验证: Playwright 自检通过（`docs/game-team/tools/verify_game_team_loop.js` → `docs/game-team/shots/verification.json`：file:// 可开、0 console error/warning、0 page error、0 外部请求、1440 与 390 无横向溢出、图片全部加载、主题切换/9 stage 切换/版本 tab/判定器 4 态断言通过）；截图 9 张在 `docs/game-team/shots/`；`python3 -m json.tool docs/game-team/shots/verification.json` 通过。
+
+## T-20261219-004 · 落地「持续迭代游戏团队」骨架（新 agent + orchestrator + 版本看板 + 调度）（T-20261219-003 依赖）
+- 来源: 同上；依赖: T-20261219-003（设计文档 `docs/workflows/game-team-loop.md`）
+- 类型: infra（工作流实现 / agent 定义 / 状态机调度 / 版本化看板）
+- 目标: 按设计落地：新增 `game-market-researcher` agent；`tools/game_team_loop.py`（state + tick 快速入队/阶段判定/暂停/预测/预算 guard）；`docs/game-team/`（state/VERSIONS/versions.html 版本看板 + 模板）；按设计配 cc-connect cron（注意 2 分钟 SIGKILL → 只做快速 tick）；做一次最小演练验证链路
+- 交付: `.claude/agents/game-market-researcher.md`；`tools/game_team_loop.py`；`docs/game-team/`；cron（如适用）；演练/验证记录；更新 plan + experience
+- 约束: 不破坏现有 dispatcher / git_publisher / 已有 cron（911eeb15、07e5d0de 不动）；不自动长期烧 token（先演练、节奏按设计）；不改其他项目；真实核对；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261219-004/result.md
+- 结果: ① agent：新增 `.claude/agents/game-market-researcher.md`（市场/深度玩家：S1 品类扫描+痛点+机会+画像；S7 6 维体验分+Δ+backlog；不做规格/实现/QA/美术裁决）。② orchestrator：`tools/game_team_loop.py`（9 stage 状态机 + 快速 tick：flock/单 in-flight/adopt orphan/先写 state 再 enqueue 幂等/补发；`--init/--status/--pause/--resume/--decide/--user-verdict/--abandon-version/--reset-budget/tick [--dry-run]/finalize/digest`；预算 guard：日 12 任务/日 1 版/周 5 版/活跃 08:00–23:00/磁盘 3GiB/attempt≤2/fix≤2/连续 3 失败暂停；无自动 resume/pivot/reset-budget）。③ 版本化骨架：`docs/game-team/`（`state.json` 初始 paused、`versions.json`+基线、`versions.html` 由 `versions.template.html` 内联 JSON 生成、`VERSIONS.md`、`backlog.md`、`taste-rejections.md`、`templates/` 12 份、`README.md` 含效果展示、`versions/` 首次 finalize 创建）；`docs/task-plans/game-team.md`。④ cron：新增 `a98047d2`（`7 * * * *`，`cd repo && python3 .../game_team_loop.py tick`，`--timeout-mins 2 --silent`，手动 `cron exec` 实测完成）；原 `911eeb15`/`07e5d0de` 未动；state 保持 paused。⑤ 文档：设计 §8.1 差异 D1–D11 + 顶部落地标注；experience `docs/experience/2026-12-19-game-team-loop-impl.md`；README 记录命令/演练/差异/风险。
+- 演练: `python3 docs/game-team/tools/drill_game_team_loop.py` → **106/106 checks PASS**（隔离 tmp + `GTL_ENQUEUE=file`，不调 LLM/不碰真实 state 与 ~/.cc-connect/tasks）：init paused→tick no-op；resume→dry-run 打印 S1 task JSON（不写盘）→tick 入队 1 个；重复 tick 幂等 + orphan adopt；running/done 无 git 等待；gate 缺失→attempt2→failed→blocked+paused；pause/resume/abandon；预算 guard + reset-budget；v0.2 全链 S1→S2→S3a→S3b→S4→S5(REJECT→fix→PASS)→S6→S7→S8 exec finalize（positive Δ+0.9、基线回填、VERSION/metrics/看板、幂等）；日版本预算 + 跨天 rollover；`--user-verdict` 重算 streak；v0.3 flat→streak1→用户改判→streak2→止损→S0_red_team→awaiting_user；`--decide iterate`（需 --hypothesis/仅 1 次）/pivot（streak 归零）/stop（永久 no-op）。
+- 验证: `python3 -m py_compile tools/game_team_loop.py docs/game-team/tools/drill_game_team_loop.py` 通过；`NODE_PATH=$(npm root -g) node docs/game-team/tools/verify_versions_html.js` → `pass: true`（`docs/game-team/shots/versions_verification.json`：file:// 可开、0 console error/warning、0 page error、0 外部请求、1440/390 无横向溢出、空占位可见、mock 2 卡/趋势 SVG/Δ 徽标/裁定命令按钮/图片加载/主题切换）；真实仓库 `--init` 后 `tick --dry-run` 与 `tick` 均为 paused skip（0.1s），无 pending 入队；`cc-connect cron list` = 3 条（911eeb15、07e5d0de、a98047d2）。
+- 与设计差异: 见 `docs/workflows/game-team-loop.md` §8.1（D1 G9 未过仍按当前版本号记 internal 下一版递增 minor；D2 user negative 记 negative；D3 iterate 不重置 streak / pivot 用 streak_reset_index；D4 commit_paths 过滤不存在路径防 git add rc=128；D6 日版本预算在开新版本时检查；D8 finalize 自身推进+last_finalize；D9 看板模板+内联；D10 parent=last_done_task_id；D11 visual_delta 缺省 true）。
+- 未做: 未 `--resume` 真实运行首个 stage（保持 paused，不烧 token）；未装每日 digest cron；未单独建 `versions/.gitkeep`。
+- 后续: T-20261219-007（角色自迭代机制：每个 role 持续外部学习 + 经验沉淀 + 能力升级）
+
 ## T-20261218-001 · 只保留 game_task：归档 modelfw_demo / modelfw-tasks + 发布链切换
 - 来源: 飞书消息（2026-12-18，“按你推荐处理吧，实际是我想只保留 GameTask”）
 - 类型: infra（Git 仓库收敛 / 发布链路 / 归档）

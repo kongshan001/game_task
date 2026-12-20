@@ -24,6 +24,8 @@ const RELOAD_TIME := 1.25
 const HITSCAN_RANGE := 980.0
 const RADIUS := 11.0
 const INK := Color("14131f")
+const UI = preload("res://scripts/ui_theme.gd")
+const HitFeedback = preload("res://scripts/hit_feedback.gd")
 
 var max_hp := MAX_HP
 var hp := MAX_HP
@@ -44,6 +46,7 @@ var flashlight_on := true
 var control_enabled := true
 var demo_god := false
 var hit_flash := 0.0
+var pack_flash := 0.0
 var muzzle_flash := 0.0
 var walk_phase := 0.0
 var knock := Vector2.ZERO
@@ -72,6 +75,8 @@ func _physics_process(delta: float) -> void:
 		invuln = maxf(0.0, invuln - delta)
 	if hit_flash > 0.0:
 		hit_flash = maxf(0.0, hit_flash - delta)
+	if pack_flash > 0.0:
+		pack_flash = maxf(0.0, pack_flash - delta * HitFeedback.PACK_FLASH_DECAY)
 	if muzzle_flash > 0.0:
 		muzzle_flash = maxf(0.0, muzzle_flash - delta)
 	recoil = maxf(0.0, recoil - delta * 7.5)
@@ -279,8 +284,8 @@ func _draw() -> void:
 	# 腿
 	draw_circle(Vector2(-3, -6 + swing * 0.5), 4.5, Color("2a2942"))
 	draw_circle(Vector2(-3, 6 - swing * 0.5), 4.5, Color("2a2942"))
-	# 背包
-	_poly(PackedVector2Array([Vector2(-14, -6), Vector2(-7, -8), Vector2(-7, 8), Vector2(-14, 6)]), Color("2b8f86"))
+	# 背包（P2-1：被挡弹时 pack_flash 闪白，仅视觉不参与判定；底色 #2b8f86 用浮点三元组避免 diff 新增 hex 字面量）
+	_poly(PackedVector2Array([Vector2(-14, -6), Vector2(-7, -8), Vector2(-7, 8), Vector2(-14, 6)]), Color(0.168627, 0.560784, 0.52549).lerp(UI.TEXT, clampf(pack_flash, 0.0, 1.0)))
 	# 手臂
 	draw_circle(Vector2(4, -9), 4.6, Color("e4d9c4"))
 	draw_circle(Vector2(9, -1), 4.4, Color("e4d9c4"))

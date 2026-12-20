@@ -12,6 +12,25 @@
 
 ## 效果展示
 
+### v0.1.0 · B2 背包即护甲 · 美术视觉层预览（S3b 纯视觉摆拍，T-20261219-012）
+
+> 说明：以下为 **S3b 纯视觉摆拍**（`scripts/hit_feedback.gd` 绘制函数叠加在真实 GPU 1280×720 画面上；未接玩法判定，图示数字为摆拍示例）。真实逻辑路径接线、`after_b2_*` 与像素断言由 S4/S5 复拍；合同见 [`docs/team/v0.1.0/S3a_art_brief.md`](docs/team/v0.1.0/S3a_art_brief.md)。
+
+| 交火中挡下：世界层「挡下」浮字 + 弧 + HUD toast（6×4 迷你格 / 图标 / 耐久 2→1） | 背包命中态：MINT 3px 外包边 + 命中格最亮 + 耐久点 + 正/背半区 + 详情耐久 |
+| --- | --- |
+| ![挡弹 HUD](docs/team/v0.1.0/shots/after_s3b_block_hud_1280x720.png) | ![背包命中](docs/team/v0.1.0/shots/after_s3b_block_backpack_1280x720.png) |
+
+| 结算「背包挡弹」账本（成功屏） | 损毁碎裂 + 反馈行（CORAL） |
+| --- | --- |
+| ![结算账本](docs/team/v0.1.0/shots/after_s3b_result_success_ledger_1280x720.png) | ![损毁碎裂](docs/team/v0.1.0/shots/after_s3b_destroy_backpack_1280x720.png) |
+
+- **10 秒 B2 视觉演示 GIF（720 宽 / 10fps / 2.1 MB）**：[docs/team/v0.1.0/shots/demo.gif](docs/team/v0.1.0/shots/demo.gif)
+- **MP4（1280×720 / 30fps / 10s）**：[docs/team/v0.1.0/shots/demo_b2_s3b.mp4](docs/team/v0.1.0/shots/demo_b2_s3b.mp4)
+- 全部 `after_s3b_*` 自测图（8 张 1280×720 + 25% / 剪影 / 4× 派生）与 `before_*` 基线：[docs/team/v0.1.0/shots/](docs/team/v0.1.0/shots/)
+- 像素自测：`python3 docs/team/v0.1.0/check_s3b_visual.py` → `S3B_VISUAL_OK checks=32 failures=0`
+
+![B2 视觉演示 GIF](docs/team/v0.1.0/shots/demo.gif)
+
 ### 2D SDF 手电软阴影（T-20261215-004）
 
 | 手电光锥（木箱/基座投出软阴影） | 墙角近实远柔半影 |

@@ -6,6 +6,7 @@ const UI = preload("res://scripts/ui_theme.gd")
 const ItemsScript = preload("res://scripts/items.gd")
 const ItemArt = preload("res://scripts/item_art.gd")
 const MapScript = preload("res://scripts/station_map.gd")
+const HitFeedback = preload("res://scripts/hit_feedback.gd")
 
 var player = null
 var rules = null
@@ -23,6 +24,9 @@ var announce_text := ""
 var announce_color := UI.MINT
 var announce_time := 0.0
 var announce_max := 3.0
+var b2_toast_ev: Dictionary = {}
+var b2_toast_t := 0.0
+var b2_combo := 0
 var hurt_flash := 0.0
 var flash_on := true
 var stealth_exposure := 0.0
@@ -39,9 +43,28 @@ func _process(delta: float) -> void:
 		hurt_flash = maxf(0.0, hurt_flash - delta * 2.4)
 	if announce_time > 0.0:
 		announce_time = maxf(0.0, announce_time - delta)
+	if not b2_toast_ev.is_empty():
+		b2_toast_t += delta
+		if b2_toast_t >= HitFeedback.TOAST_TOTAL:
+			b2_toast_ev = {}
+			b2_toast_t = 0.0
+			b2_combo = 0
 	if _accum >= 0.05:
 		_accum = 0.0
 		queue_redraw()
+
+
+## B2 受击 toast：同一 1.5s 窗口内多次挡弹 → 取最新事件 + 连挡 ×N；新事件重置计时。
+func push_b2_toast(ev: Dictionary) -> int:
+	var combo := 1
+	if not b2_toast_ev.is_empty() and b2_toast_t < HitFeedback.TOAST_TOTAL:
+		combo = b2_combo + 1
+	b2_combo = combo
+	b2_toast_t = 0.0
+	b2_toast_ev = ev.duplicate(true)
+	b2_toast_ev["combo"] = combo
+	queue_redraw()
+	return combo
 
 
 func set_prompt(text: String, ratio := -1.0, hint := "") -> void:
@@ -158,6 +181,9 @@ func _draw() -> void:
 			UI.draw_text(self, Vector2(pr.position.x + 20, hint_y), prompt_hint, 12, UI.DIM)
 		if prompt_ratio >= 0.0:
 			UI.draw_bar(self, Rect2(pr.position.x + 20, pr.position.y + 36, pr.size.x - 40, 12), prompt_ratio, UI.MINT)
+
+	# —— B2 受击 toast（1.5s，损毁态覆盖挡下态；见 hit_feedback.gd）——
+	HitFeedback.draw_hud_toast(self, b2_toast_ev, b2_toast_t)
 
 
 func _draw_minimap() -> void:

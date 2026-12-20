@@ -1,0 +1,5 @@
+.tick.lock
+*.bak
+*.tmp
+PAUSED
+__pycache__/

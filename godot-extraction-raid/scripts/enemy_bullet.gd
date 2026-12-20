@@ -8,12 +8,14 @@ signal expired()
 var vel := Vector2.ZERO
 var damage := 9.0
 var life := 2.4
+var origin := Vector2.ZERO
 var player: CharacterBody2D = null
 var _dead := false
 
 
 func setup(from: Vector2, dir: Vector2, p_damage: float, p_speed: float, p_player) -> void:
 	global_position = from
+	origin = from
 	vel = dir.normalized() * p_speed
 	damage = p_damage
 	player = p_player

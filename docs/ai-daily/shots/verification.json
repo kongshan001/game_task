@@ -1,0 +1,103 @@
+{
+  "url": "http://127.0.0.1:8768/docs/ai-daily/2026-12-19-ep614.html",
+  "generated": "2026-12-19T11:33:33Z",
+  "checks": {
+    "title": "AI 日报 614 · 12 月 19 日 · 总结与核实",
+    "h1": "11 条 AI 资讯， 今天值得记住的 3 条",
+    "sections": [
+      "top3",
+      "items",
+      "fs3",
+      "claims",
+      "tiers",
+      "doubt",
+      "sources"
+    ],
+    "counts": {
+      "items": 11,
+      "steps": 5,
+      "statbox": 8,
+      "claimRows": 14,
+      "tiers": 4,
+      "doubts": 9,
+      "srcCards": 13,
+      "tocLinks": 8,
+      "detailButtons": 11
+    },
+    "overflow_1440": {
+      "sw": 1440,
+      "iw": 1440,
+      "bodySw": 1440,
+      "ok": true
+    },
+    "itemFilter": {
+      "all": 11,
+      "headline": 3,
+      "news": 6,
+      "lookahead": 2,
+      "verified": 10,
+      "leak": 1
+    },
+    "itemCountText": "显示 11 / 11 条",
+    "itemExpand": {
+      "openedAfterAll": 11,
+      "detailVisible": 11
+    },
+    "fsSteps": [
+      "00:03–00:24 · 发布 「DeepSeek 发布并开源新版高性能分布式文件系统」",
+      "00:25–00:46 · 训练与推理 训练要带宽，推理要复用上下文（KV 缓存）",
+      "00:47–00:57 · vnext 纠删码 + 专用 KVCache 客户端",
+      "00:59–01:15 · 首次披露 V4 系列 KV 缓存一周命中率：95.0% / 97.6%",
+      "01:15–01:40 · 规模与账本 1 EiB 总存储、100 PiB KV 池、95→99% 再省 ~57%"
+    ],
+    "claimFilter": {
+      "all": 14,
+      "verified": 9,
+      "note": 3,
+      "infer": 2
+    },
+    "themeToggle": {
+      "start": "dark",
+      "after1": "light",
+      "after2": "dark",
+      "persisted": "dark"
+    },
+    "overflow_390": {
+      "sw": 390,
+      "iw": 390,
+      "bodySw": 390,
+      "ok": true
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "pageErrors": 0,
+    "externalResourceRequests": 0,
+    "consoleErrorSamples": [],
+    "externalSamples": [],
+    "shots": [
+      "01-hero-1440.png",
+      "02-items-1440.png",
+      "03-3fs-1440.png",
+      "04-claims-1440.png",
+      "05-mobile-390.png",
+      "06-light-hero-1440.png",
+      "demo.gif"
+    ],
+    "gifBytes": 817660,
+    "localRefs": [
+      "2026-12-19-ep614.html",
+      "shots/01-hero-1440.png",
+      "shots/02-items-1440.png",
+      "shots/03-3fs-1440.png",
+      "shots/04-claims-1440.png",
+      "shots/05-mobile-390.png",
+      "shots/06-light-hero-1440.png",
+      "shots/demo.gif",
+      "shots/verification.json",
+      "shots/verification.json"
+    ],
+    "localRefsMissing": [],
+    "localRefsPendingMissing": []
+  },
+  "pass": true
+}

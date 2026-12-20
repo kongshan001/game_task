@@ -19,6 +19,11 @@ const VIOLET := Color("c678ff")
 const GREEN := Color("7be08b")
 const INK := Color("14131f")
 
+# —— B2「背包即护甲」语义色（S3b T-20261219-012 · 仅注释：新增 0 hex，常量值不变）——
+# 挡下 = MINT；损毁 / 受损耐久 = CORAL；完整耐久 = TEXT；空耐久槽 / 迷你格空位 = BORDER_SOFT；
+# 受伤红边（hud.gd）只属于 HP 扣减，挡弹不触发红边 / 震屏；层序：命中 > 选中 > 稀有度 > 普通。
+# 实现见 scripts/hit_feedback.gd；合同见 docs/team/v0.1.0/S3a_art_brief.md §3.5。
+
 static var _font: SystemFont
 static var _bold_font: SystemFont
 

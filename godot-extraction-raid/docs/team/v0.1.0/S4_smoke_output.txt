@@ -1,0 +1,388 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+— 1. 物品表与掉落 —
+PASS  共 9 类原创战利品
+PASS  战利品类别 ≥ 8
+PASS  9 类物品字段完整（name/rarity/value/stack_max/grid/kind/desc）
+PASS  稀有度均在 0..3
+PASS  kind 仅 currency/consumable/material
+PASS  急救凝胶可消耗并回复 45
+PASS  回响晶片为货币类
+PASS  便携示波器占 2×1
+PASS  主控母盘占 2×2
+PASS  至少 2 类多格物品
+PASS  稀有度颜色区分
+PASS  稀有度命名
+PASS  同种子箱子掉落一致
+PASS  普通箱掉落 id/数量合法且合并同类
+PASS  精英箱 39 个样本均保底稀有及以上
+— 2. 6×4 网格背包 —
+PASS  背包 6×4 = 24 格
+PASS  新背包为空
+PASS  1×1 物品入包
+PASS  堆叠上限 5：拆成 5+2
+PASS  先补满已有堆叠再开新堆叠
+PASS  第二堆叠补到 5 后开第三堆叠
+PASS  2×1 物品占 2 格
+PASS  2×2 物品占 4 格
+PASS  2×2 物品避开已占用的 2×1 首格
+PASS  格坐标可反查物品条目
+PASS  空格返回 -1
+PASS  6 个 2×2 母盘填满 24 格
+PASS  满包拒绝新物品
+PASS  满包拒绝多格物品
+PASS  移除母盘后空出 4 格
+PASS  add_loot 部分放入并返回 missed
+PASS  碎片空格无法容纳 2×2 母盘
+PASS  added + missed = 总请求数
+PASS  missed 保留剩余物资明细
+PASS  首个条目为急救凝胶
+PASS  使用急救凝胶返回 45 治疗
+PASS  使用后数量减 1
+PASS  非消耗品不能使用
+PASS  丢弃整组返回 id/count
+PASS  丢弃后条目移除
+PASS  remove_at 支持部分移除
+PASS  1 个急救凝胶被移除后条目清空
+PASS  越界索引返回失败
+PASS  未知 id 拒绝加入
+— 3. 补给箱 —
+PASS  箱子初始化有战利品
+PASS  搜索 0.4s 进度约 47%
+PASS  未完成前不发放物资
+PASS  cancel_search 清零进度
+PASS  累计 0.9s 完成搜索
+PASS  首次搜索标记 first
+PASS  装备能装下的物资进入背包
+PASS  装不下的物资留在箱内
+PASS  first 只在第一次完成搜索时返回 true
+PASS  空箱返回 empty
+PASS  测试满包构造正确（24 格）
+PASS  满背包搜索：全部留给箱子
+PASS  满背包时箱内物资数量不变
+PASS  精英箱 tier=1
+PASS  同 index/tier 箱子掉落确定
+— 4. 单局规则 —
+PASS  规则常量 300s / 90s / 3s
+PASS  89.9s 撤离点未激活
+PASS  90s 自动激活撤离点
+PASS  圈内 1.5s 进度 50%
+PASS  1.5s 尚未撤离
+PASS  离开撤离圈进度清零
+PASS  重新累计 2.0s 尚未撤离
+PASS  累计 3 秒撤离成功
+PASS  成功 reason 文案
+PASS  结束后 tick 不再改变结果
+PASS  搜 1 箱不激活
+PASS  搜 2 箱激活撤离点
+PASS  chests_searched 计数
+PASS  300s 超时失败
+PASS  超时 reason 与 time_left=0
+PASS  force_progress 设置进度
+PASS  force_progress 后 0.9s 完成撤离
+— 5. 器材柜 / 升级 / 存档 —
+PASS  新档为空
+PASS  基础值 20 格 / 1 凝胶 / 17 伤害
+PASS  升级价格表
+PASS  回响不足拒绝购买
+PASS  购买扩容扣款并升级
+PASS  扩容后容量 20→26
+PASS  扩容可升到 3 级
+PASS  满级容量 20→38
+PASS  满级后拒绝
+PASS  凝胶配额 +1 / 伤害 +3
+PASS  未知升级拒绝
+PASS  4 个回响晶片 = 88 回响点
+PASS  带出 4 件非货币物资入库
+PASS  撤离把货币换算进回响点
+PASS  仓库条目（母盘 1 + 磁带 1 + 凝胶 1）
+PASS  撤离统计 +1
+PASS  存档可读
+PASS  新实例 load_save 成功
+PASS  读档后回响点与仓库一致
+PASS  读档后升级与统计一致
+PASS  仓库满 20 格后溢出按面值折现
+PASS  溢出折现计入回响点
+PASS  阵亡返回遗失摘要
+PASS  阵亡不动回响点/升级/仓库
+PASS  阵亡统计 +1
+PASS  回收仓库按单价结算
+PASS  回收后仓库清空、回响点到账
+PASS  损坏 JSON 按空档启动
+PASS  坏档重复读取仍安全
+— 5b. SDF 距离场 / 软阴影参数（纯逻辑） —
+PASS  SDF 障碍 = 33 墙 + 20 掩体 + 9 箱 = 62
+PASS  半影锐度 k clamp 到 [2,48]
+PASS  步数 clamp 到 [8,64]
+PASS  光锥半角 clamp 到 [0.15,1.2]
+PASS  光锥射程 clamp 到 [120,900]
+PASS  中画质预设 384×240 / 32 步
+PASS  潜行常量：半影隐身阈值 0.35 / 关灯侦测 ×0.55
+PASS  默认距离场分辨率 384×240
+PASS  距离场网格尺寸 92160
+PASS  距离场记录障碍数 62
+PASS  距离场构建耗时有记录且 <3s（321.1 ms）
+PASS  距离场纹理已创建 384×240
+PASS  外墙/墙内为负距离
+PASS  掩体内部为负距离
+PASS  补给箱计入 SDF（箱内为负）
+PASS  玩家出生点为空地正距离
+PASS  中庭开阔处为正距离
+PASS  正距离上界 ≈ MAX_DIST
+PASS  R8 编码量化步长 ≤ 2px
+PASS  同点可见度 = 1
+PASS  开阔地两点可见度 ≈ 1
+PASS  穿过竖墙可见度 = 0
+PASS  墙内起点可见度 = 0
+PASS  中庭基座遮挡可见度 = 0
+PASS  墙角擦边半影可见度 ∈ (0.05, 0.35)（0.142）
+PASS  k 越大半影越锐（k=6 0.071 ≤ k=12 0.142 ≤ k=24 0.284）
+PASS  k 对可见度有可测影响
+PASS  低画质距离场 192×120 / 23040 格
+PASS  低画质纹理 192 宽
+PASS  低画质构建耗时有记录（81.2 ms）
+PASS  低画质距离场符号一致
+— 5c. B2 背包即护甲（纯逻辑） —
+PASS  B2 耐久公式：1×1 = 1
+PASS  B2 耐久公式：2×1 = 2
+PASS  B2 耐久公式：2×2 = 4
+PASS  B2 入包即带耐久 dur=dur_max=2（2×1）
+PASS  B2 入包即带耐久 dur=dur_max=4（2×2）
+PASS  B2 snapshot() 形状不变（不含单局耐久）
+PASS  B2 半区：θ=0° → 正面
+PASS  B2 半区：θ=180° → 背侧
+PASS  B2 半区：θ=90° 边界 → 正面
+PASS  B2 半区：θ>90° → 背侧
+PASS  B2 正面扫描顺序：行 0→1 / 列 0→5 首个占用格 (0,0)=scope_mini
+PASS  B2 背侧扫描顺序：行 3→2 首个占用格 (2,3)=master_plate
+PASS  B2 正面第 1 发：scope_mini 在 (0,0) 挡下
+PASS  B2 第 1 发耐久 2→1 不损毁
+PASS  B2 第 1 发后 scope_mini 仍在包内且 dur=1
+PASS  B2 正面第 2 发：scope_mini 耐久 1→0 损毁
+PASS  B2 损毁后从背包移除（占格立即变空）
+PASS  B2 损毁记录 scope_mini ×1（168 回响）
+PASS  B2 正面第 3 发逐发重扫 → (2,0) medgel
+PASS  B2 堆叠 ×3 整条损毁：medgel ×3（78 回响）
+PASS  B2 正面第 4 发：signal_core (4,0)
+PASS  B2 signal_core ×2 损毁记 464 回响
+PASS  B2 半区全空 → 未挡下（调用方走原伤害）
+PASS  B2 背侧第 1 发：(2,3) master_plate 4→3
+PASS  B2 背侧第 4 发打碎 master_plate（4 耐久耗尽移除）
+PASS  B2 背侧第 5 发：重扫到 (0,2) tape_reel
+PASS  B2 背侧全空 → 未挡下
+PASS  B2 固定序列可复现（两次结果一致）
+PASS  B2 背侧半区空（只有正面物品）→ 不算挡下
+PASS  B2 同一物品在正面半区可挡下
+— 6. 整场景：地图 / 输入 / 战斗 / AI / 背包 / 撤离 / 结算 —
+PASS  启动进入基地大厅
+PASS  基地界面已创建
+PASS  点击回收按钮：仓库清空换回响点
+PASS  点击升级按钮：扩容升到 1 级并扣款
+PASS  扩容在基地生效
+PASS  升级点击后立即写盘
+PASS  点击部署进入行动
+PASS  行动世界已建立
+PASS  地图 9 个补给箱
+PASS  地图 8 个敌人
+PASS  敌人 3 类：猎犬 4 / 哨兵 3 / 守夜人 1
+PASS  地图 4 个搜刮区
+PASS  行动 5 分钟计时启动
+PASS  无升级时初始 1 支急救凝胶
+PASS  无升级时武器伤害 17
+PASS  玩家初始 HP/弹匣/备弹
+PASS  9 个补给箱位置均不在障碍内
+PASS  8 个敌人出生点与全部巡逻点均无碰撞
+PASS  玩家出生点无碰撞
+PASS  撤离点中心无碰撞
+PASS  3 个精英补给箱
+PASS  地图结构墙 + 掩体数量固定
+PASS  按住 D 向右移动
+PASS  按住 W 向上移动
+PASS  Shift 触发冲刺：无敌与冷却生效
+PASS  冲刺位移明显大于普通行走
+PASS  鼠标左键射击消耗弹匣
+PASS  射击触发后坐力
+PASS  R 触发换弹
+PASS  换弹完成并消耗备弹
+PASS  空弹匣开火自动触发换弹
+PASS  备弹不足时只装填剩余 6 发
+PASS  hitscan 命中敌人造成伤害
+PASS  命中触发闪白计时
+PASS  命中进入 STAGGER 硬直
+PASS  命中生成飞溅粒子
+PASS  连续命中可击破猎犬
+PASS  击杀计数增加
+PASS  阵亡敌人淡出后清理
+PASS  隔墙时敌人视野被 raycast 遮挡
+PASS  隔墙时敌人保持巡逻
+PASS  无遮挡且在探测半径内可见玩家
+PASS  发现玩家进入警觉/追击
+PASS  警觉触发 ! 提示计时
+PASS  ALERT 0.38s 后进入 CHASE/ATTACK
+PASS  警觉信号传播给 260px 内的友军
+PASS  丢失视线 3.2 秒后回到 PATROL
+PASS  哨兵进入攻击循环
+PASS  哨兵生成敌方弹丸
+PASS  敌方弹丸命中玩家扣血
+PASS  受击触发 HUD 红边
+PASS  猎犬近战前摇后造成伤害
+PASS  猎犬单次近战伤害 14
+PASS  受击无敌帧内第二次伤害被忽略
+PASS  精英守夜人定义
+PASS  守夜人 3 连发 + 高血量
+PASS  demo 前摇提示进入 ATTACK
+PASS  Tab 打开背包并暂停世界
+PASS  I 关闭背包并恢复世界
+PASS  再次打开背包
+PASS  方向键移动背包选中格
+PASS  背包内 U 使用急救凝胶回复 45
+PASS  使用后凝胶从背包扣除
+PASS  测试用铜线已加入背包
+PASS  背包内 X 丢弃整组物资
+PASS  丢弃后在地面生成拾取物
+PASS  ESC 关闭背包并解除暂停
+PASS  0.6 秒后自动拾回丢弃物资
+PASS  靠近补给箱显示按住 E 提示
+PASS  按住 E 显示搜索进度
+PASS  按住 E 0.85 秒完成搜箱
+PASS  搜箱物资进入背包（或箱内余量）
+PASS  搜箱计数 +1
+PASS  搜箱后提示更新
+PASS  demo_search_chest 累积进度
+PASS  demo_search_chest 完成第二次搜箱
+PASS  搜完 2 个箱子激活撤离点
+PASS  撤离激活播报
+PASS  越界箱子索引安全返回
+PASS  空箱显示空补给箱提示
+PASS  站入撤离圈显示倒计时与进度
+PASS  站入 3 秒后完成撤离进入结算
+PASS  结算后冻结玩家控制
+PASS  结算记录 success=true
+PASS  结算 reason=撤离成功
+PASS  撤离后当局背包清空
+PASS  撤离结算带回物资/回响
+PASS  回响点或仓库增加
+PASS  结算界面已创建
+PASS  背包价值统计可用
+PASS  撤离后存档可读
+PASS  重开档回响点/仓库一致
+PASS  结算页 Enter 再次部署
+PASS  再次部署重新发放初始凝胶
+PASS  HP 归零触发死亡
+PASS  阵亡进入结算
+PASS  阵亡结算记录 reason=阵亡
+PASS  阵亡后当局背包清空
+PASS  阵亡不动仓库与回响点
+PASS  阵亡不动升级
+PASS  阵亡遗失摘要包含随身物资
+PASS  结算页 ESC 返回基地
+PASS  升级后再次部署携带 2 支凝胶
+PASS  升级后武器伤害 20
+— 7. SDF 手电 / 软阴影 / 潜行集成 —
+PASS  行动中 SDF 距离场已生成
+PASS  默认光照模式 = SDF 手电软阴影
+PASS  默认显示 SDF 叠加层、隐藏旧暮色层
+PASS  新 shader 为 sdf_flashlight.gdshader
+PASS  旧 dusk_overlay shader 保留可 A/B
+PASS  SDF 构建耗时已记录
+PASS  默认半影锐度 k=12
+PASS  默认每像素步数 32
+PASS  默认光锥半角 0.60
+PASS  默认射程 500
+PASS  距离场纹理已绑定到 shader
+PASS  手电默认开启
+PASS  F 键关闭手电
+PASS  HUD 手电状态同步关闭
+PASS  shader flash_on=0
+PASS  关灯播报
+PASS  再按 F 重新打开手电
+PASS  shader flash_on=1
+PASS  开手电时 220px 开阔处哨兵可见
+PASS  关手电后侦测范围 ×0.55 → 220px 不可见
+PASS  关灯有效侦测范围 = detect×0.86×0.55
+PASS  重新开灯恢复可见
+PASS  墙角半影深处（SDF vis<0.35）即使射线擦边也隐身
+PASS  同一位置去掉 SDF 遮挡会被判定可见（证明是软影判定）
+PASS  F2 切到经典暮色（A/B）
+PASS  F2 切回 SDF 手电软阴影
+PASS  F3 切到 SDF 距离场调试
+PASS  F3 循环到软阴影可见度调试
+PASS  F3 循环到光锥半影调试
+PASS  F3 循环回正常视图
+PASS  调试视图自动切回 SDF 模式
+PASS  参数 k/步数上限 clamp
+PASS  参数半角/射程上限 clamp
+PASS  参数 k/步数下限 clamp
+PASS  参数半角/射程下限 clamp
+PASS  clamp 后 shader uniform 同步
+PASS  低画质预设 → 192×120 / 16 步
+PASS  低画质重建纹理并同步步数
+PASS  重建耗时记录 / 构建计数递增
+PASS  恢复中画质预设 → 384×240 / 32 步
+PASS  中画质纹理宽度恢复 384
+PASS  进入哨兵视线后潜行 seen=true
+PASS  HUD 暴露条随发现上升（1.00）
+PASS  HUD 潜行状态与暴露度同步
+PASS  demo_set_flashlight 同步 HUD/shader
+— 8. B2 背包即护甲（整场景：挡弹 / 损毁 / 反馈 / 账本） —
+PASS  B2 新一局挡弹账本清零
+PASS  B2 开局 0.0s 播 B2 首局文案
+PASS  B2 demo_b2_set_layout 摆好 L1 布局（5 条）
+PASS  B2 L1 布局耐久 = max(1,占格数)（2 / 4 / 1）
+PASS  B2 正面第 1 发：scope_mini (0,0) 挡下，耐久 2→1
+PASS  B2 挡弹 HP 不变（100）
+PASS  B2 挡弹计数 blocked=1
+PASS  B2 last_hit：blocked / item_id / hurt_flash=0
+PASS  B2 挡弹不触发 HUD 受伤红边（hurt_flash=0）
+PASS  B2 挡弹触发玩家背包闪白 pack_flash>0
+PASS  B2 HUD toast：block 事件 / 命中格 (0,0) / 连挡 ×1
+PASS  B2 toast 计时从 0 起（1.5s 窗口）
+PASS  B2 背包命中高亮激活（hit_cell=(0,0)）
+PASS  B2 世界层：『挡下』浮字 + 弧已生成
+PASS  B2 未损毁时不生成损毁环
+PASS  B2 正面第 2 发：scope_mini 耐久 1→0 损毁
+PASS  B2 损毁那一发仍不扣 HP / 不红边
+PASS  B2 损毁态 toast 覆盖 + 连挡 ×2（同 1.5s 窗口）
+PASS  B2 损毁后背包/布局不含 scope_mini
+PASS  B2 账本：blocked=2 / destroyed=[scope_mini ×1 168]
+PASS  B2 背包：损毁切到碎裂态（无命中高亮）
+PASS  B2 背包反馈行：『便携示波器 损毁！』CORAL
+PASS  B2 损毁生成 CORAL 环
+PASS  B2 第 3 发逐发重扫 → medgel 整叠损毁
+PASS  B2 损毁按 id 聚合：追加 medgel ×3（78）
+PASS  B2 第 4 发：signal_core 损毁
+PASS  B2 正面行 0–1 全空 → 第 5 发未挡下
+PASS  B2 未挡下 → 原伤害 9 与受伤红边
+PASS  B2 未挡下不计入 blocked（仍 4）
+PASS  B2 背侧第 1 发：master_plate (2,3) 4→3
+PASS  B2 背侧挡弹 HP 不变
+PASS  B2 θ=90° 边界归正面 → scope_mini (0,0)
+PASS  B2 暂停：打开背包世界暂停
+PASS  B2 暂停期间 HUD toast 计时继续走（0.00→0.20）
+PASS  B2 暂停期间背包命中高亮计时继续走
+PASS  B2 关闭背包恢复世界
+PASS  B2 1.5s 后 toast 消失且连挡清零
+PASS  B2 1.5s 后背包命中高亮消失
+PASS  B2 1.5s 后背包反馈行到期
+PASS  B2 0.5s 后碎裂态消失（b2_shatter 空）
+PASS  B2 真实弹丸：哨兵生成敌方弹丸
+PASS  B2 真实弹丸命中 → 被正面物品 (0,0) 挡下（blocked+1）
+PASS  B2 真实弹丸挡下 → HP 仍 100
+PASS  B2 三连发逐发重扫：3 发全部被挡（blocked+3）
+PASS  B2 三连发全挡 → HP 仍 100（挡弹不触发 0.40s 无敌帧）
+PASS  B2 三连发逐发重扫：scope→medgel 依次损毁、signal_core 尚存
+PASS  B2 三连发各记损毁（损毁账本价值 +168 scope +26 medgel）
+PASS  B2 第 3 发 last_hit = medgel 损毁
+PASS  B2 近战不挡：猎犬近战 -14 直接扣 HP（HP=86）
+PASS  B2 近战不挡：blocked 不变且物品耐久未减
+PASS  B2 失败结算 run_info['b2'] == block log（blocked=2 / 损毁 scope_mini）
+PASS  B2 失败结算界面拿到 b2 账本
+PASS  B2 新一局 0.0s 仍播 B2 首局文案
+PASS  B2 新一局账本清零
+PASS  B2 首局第二段 3.2s 后接回原行动文案
+PASS  B2 成功结算 run_info['b2'] 与 block log 一致（medgel ×3 78）
+PASS  B2 损毁物品不计入撤离/仓库（stored_count=0）
+PASS  B2 不改 user:// 存档 schema（5 键，无 b2/dur）
+PASS  场景测试收尾
+checks=374 failures=0
+EXTRACTION_SMOKE_OK checks=374 failures=0

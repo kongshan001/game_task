@@ -1,0 +1,825 @@
+{
+  "stage": "S1_market",
+  "version": "v0.1.0",
+  "task_id": "T-20261219-008",
+  "generated_at": "2026-12-19T19:20:00",
+  "status": "pass",
+  "gate": {
+    "name": "G1_market",
+    "pass": true,
+    "checks": [
+      {
+        "id": "top_games",
+        "pass": true,
+        "value": "8/8 ≥5（名称/玩法标签/平台/来源+访问日期/抽象借鉴）"
+      },
+      {
+        "id": "pain_points",
+        "pass": true,
+        "value": "9/9 ≥5（原话+来源 URL+日期+置信度+频次/严重度+玩家感知变化）"
+      },
+      {
+        "id": "opportunities",
+        "pass": true,
+        "value": "8/8 ≥5（痛点映射+玩家感知变化+只借抽象结构+seed 映射或新增）"
+      },
+      {
+        "id": "profiles",
+        "pass": true,
+        "value": "3/3（2–3 人设，标【推断】非真人访谈）"
+      },
+      {
+        "id": "sources_dated",
+        "pass": true,
+        "value": "全部条目带 URL + 访问日期 2026-12-19；同源去重（17173 多篇计 1 源 / Steam 按 app 计 1 源）"
+      },
+      {
+        "id": "no_ip_copy",
+        "pass": true,
+        "value": "只借抽象结构；无素材/角色/UI/文案/商标/数值表达复制；无 shots/ 媒体产物"
+      },
+      {
+        "id": "quote_provenance",
+        "pass": true,
+        "value": "WebFetch 被本机域名安全校验拦截（所有测试域名失败）→ 原话来自 WebSearch 摘要；置信度上限=中，已在 notes 与 source_notes 标注待复核"
+      }
+    ],
+    "notes": "WebFetch 本机不可用：steamcommunity.com / store.steampowered.com / rockpapershotgun.com / polygon.com / news.17173.com / metacritic.com 均返回 'Unable to verify if domain ... is safe to fetch'。所有原话来自 WebSearch 返回的页面/评论摘要（URL+访问日期 2026-12-19 已记），置信度上限=中；S2 引用关键原话前建议人工复核。未修改 state.json / versions.json / versions.html / VERSIONS.md / 其他 stage json / 已发布版本目录；未写设计规格/代码/资产；未做 QA/美术放行；未伪造真人试玩。"
+  },
+  "artifacts": [
+    "godot-extraction-raid/docs/team/v0.1.0/S1_market.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S1_market.json"
+  ],
+  "next": "S2_design",
+  "top_games": [
+    {
+      "id": "G1",
+      "name": "Escape from Tarkov",
+      "cn_name": "逃离塔科夫",
+      "developer": "Battlestate Games",
+      "platform": "PC（Steam 1.0 2025-11-15）",
+      "tags": ["硬核拟真", "第一人称", "PvPvE", "搜打撤鼻祖"],
+      "layer": "3D PvPvE 头部",
+      "snapshot": "IGN 6/10（2025-12-02）；Steam 首发 ~30% 好评（简中一度 6%），后 ~49% Mixed；Metacritic 媒体 73",
+      "source_url": "https://www.ign.com/articles/escape-from-tarkov-review",
+      "extra_sources": [
+        "https://www.kitguru.net/gaming/matthew-wilson/escape-from-tarkov-launches-to-mixed-reviews-on-steam/",
+        "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm"
+      ],
+      "date": "2025-12-02（IGN）；访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "风险-回报循环、网格背包+仓库、任务/保险、撤离点压力（只借抽象结构，不借素材/UI/商标/数值）"
+    },
+    {
+      "id": "G2",
+      "name": "ARC Raiders",
+      "cn_name": "ARC Raiders",
+      "developer": "Embark Studios / Nexon",
+      "platform": "PC / PS5 / Xbox Series X|S（2025-10-30）",
+      "tags": ["第三人称", "PvPvE", "科幻", "可单可组", "外来 AI 威胁"],
+      "layer": "3D PvPvE 头部",
+      "snapshot": "累计 1700 万套（Nexon Q3 2026）；Steam 峰值 ~50 万 → 3.5–3.8 万（2026-09）；Metacritic 用户 7.3；PvE 测试 86% 受访者想保留",
+      "source_url": "https://www.eurogamer.net/arc-raiders-pve-returns-permanent-map",
+      "extra_sources": [
+        "https://www.163.com/dy/article/LBD43S010526K1KN.html",
+        "https://criticalhits.com.br/games/arc-raiders-chega-a-17-milhoes-de-unidades-mas-vendas-desaceleram/",
+        "https://extraction-compass.com/en/player-counts/",
+        "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc"
+      ],
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "外部 AI 威胁 + 玩家合作/冲突；PvE 选项需求；gear fear 张力（只借抽象结构）"
+    },
+    {
+      "id": "G3",
+      "name": "Delta Force",
+      "cn_name": "三角洲行动",
+      "developer": "Team Jade / TiMi（腾讯）",
+      "platform": "PC / 移动（国服 2024-09 起）",
+      "tags": ["免费", "PvPvE 搜打撤（烽火地带）", "大战场"],
+      "layer": "3D PvPvE 头部",
+      "snapshot": "DAU 5000 万级（2026 H1，GameLook 转述）；Steam 57–58% Mixed（~20 万评）；2025-10 撤离点超载更新引信任危机",
+      "source_url": "http://www.gamelook.com.cn/2026/08/600454/",
+      "extra_sources": [
+        "https://steamdb.com/en/tools/steam-charts/delta-force",
+        "https://www.163.com/dy/article/KBHD7JS9051481US.html",
+        "https://news.17173.com/content/10212025/152537543.shtml"
+      ],
+      "date": "2026-08（GameLook）；访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "多撤离点 / 任务撤离点 / 保险箱；教训：惩罚对称、别「教玩家玩」（只借抽象结构）"
+    },
+    {
+      "id": "G4",
+      "name": "Escape from Duckov",
+      "cn_name": "逃离鸭科夫",
+      "developer": "Team Soda / 碳酸小队",
+      "platform": "PC（2025-10-16）",
+      "tags": ["2D 俯视角", "单机 PvE", "卡通", "搜打撤"],
+      "layer": "2D 俯视角 PvE 单机（主要对标）",
+      "snapshot": "~10.5 万评 84–85% Very Positive；峰值 299,126 CCU（2025-10-27）；首月 300 万套；2025-12 MOD 事件后近期 ~56% Mixed、在线 30 万→1 万",
+      "source_url": "https://news.17173.com/content/01282026/105357370.shtml",
+      "extra_sources": [
+        "https://news.17173.com/content/04102026/164702552.shtml",
+        "https://technode.com/2025/10/19/bilibilis-duck-themed-extraction-shooter-escape-from-duckov-sells-over-300000-copies-within-three-days/",
+        "https://mefmobile.org/solo-extraction-shooter-alternatives-to-incursion-red-river-7-games-ranked/",
+        "https://steamcommunity.com/app/3167020/negativereviews/?l=english&p=1&browsefilter=mostrecent"
+      ],
+      "date": "2026-01-28 / 2026-04-10（17173）；访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "2D 俯视角单机可行性；死亡回收（墓标）；可调难度；任务驱动（只借抽象结构，不借名称/UI/数值）"
+    },
+    {
+      "id": "G5",
+      "name": "ZERO Sievert",
+      "cn_name": "零希沃特",
+      "developer": "CABO Studio",
+      "platform": "PC（1.0 2024-10-23）",
+      "tags": ["2D 像素俯视角", "单机 PvE", "枪械改装", "基地升级"],
+      "layer": "2D 俯视角 PvE 单机（主要对标）",
+      "snapshot": "~1.5 万评 85% Very Positive；60 万+ 套；2026 年仍在更新（Locked and Loaded / Overload）",
+      "source_url": "https://mefmobile.org/solo-extraction-shooter-alternatives-to-incursion-red-river-7-games-ranked/",
+      "extra_sources": [
+        "https://steamstat.io/app/1782120",
+        "https://worthit.games/games/1782120-zero-sievert",
+        "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated"
+      ],
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "2D + 多图 + 基地升级；反面：教程弱 / 后期 grind / UI 繁琐（只借抽象结构）"
+    },
+    {
+      "id": "G6",
+      "name": "Hunt: Showdown 1896",
+      "cn_name": "猎杀：对决 1896",
+      "developer": "Crytek",
+      "platform": "PC / 主机（1896 引擎升级 2024）",
+      "tags": ["第一人称", "PvPvE 赏金撤离", "恐怖"],
+      "layer": "3D PvPvE 头部",
+      "snapshot": "1896 更新后 Steam 差评潮（UI / 卡顿 / 外挂）；24h 在线约 2 万",
+      "source_url": "https://www.metacritic.com/game/hunt-showdown/user-reviews/?platform=pc",
+      "extra_sources": [
+        "https://steamcommunity.com/app/594650/negativereviews",
+        "https://steamstat.io/pl/app/594650"
+      ],
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "赏金目标驱动的撤离；声音线索的抽象原则（只借抽象结构）"
+    },
+    {
+      "id": "G7",
+      "name": "Quasimorph",
+      "cn_name": "Quasimorph",
+      "developer": "Magnum Scriptum",
+      "platform": "PC（1.0）",
+      "tags": ["回合制", "2D 俯视角", "搜打撤", "Roguelike"],
+      "layer": "2D 俯视角 PvE 单机（主要对标）",
+      "snapshot": "~7–9 千评 82–83%；近期 Mostly Positive",
+      "source_url": "https://steamstat.io/app/2059170",
+      "extra_sources": [
+        "https://worthit.games/games/2059170-quasimorph",
+        "https://steamyze.com/games/2059170/quasimorph/"
+      ],
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "回合制 + 网格背包 + 撤离电梯；反面：重复 / 教程差 / RNG（只借抽象结构）"
+    },
+    {
+      "id": "G8",
+      "name": "Arena Breakout: Infinite",
+      "cn_name": "暗区突围：无限",
+      "developer": "MoreFun / TiMi（腾讯）",
+      "platform": "PC（Steam 正式版 2025-09-15）",
+      "tags": ["硬核", "PvPvE", "免费", "身体部位伤害"],
+      "layer": "3D PvPvE 头部",
+      "snapshot": "Mostly Positive 73–78%（2.1–9 万评）；30 日均 ~25.4k CCU（2026-10-27）",
+      "source_url": "https://extraction-compass.com/en/player-counts/",
+      "extra_sources": [
+        "https://gamechosis.com/en/topics/extraction-shooter/",
+        "https://steamcommunity.com/app/2073620/"
+      ],
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "abstract_structure": "身体部位 / 保险 / 伪装潜入 / 任务撤离点（只借抽象结构）"
+    }
+  ],
+  "pain_points": [
+    {
+      "id": "P1",
+      "title": "死亡惩罚过重 → 越玩越穷 / gear fear 两级失衡",
+      "quotes": [
+        {
+          "text": "…private trophies…; antithetical to the spirit of the game; a misstep.",
+          "attribution": "Polygon（论 ARC Raiders 远征设计让玩家囤枪）",
+          "url": "https://www.polygon.com/arc-raiders-gear-fear-expeditions/"
+        },
+        {
+          "text": "Game has 0 gear fear and it kinda sucks. / nothing feels like it has any significant meaning / everything is abundant / all risk, no reward for those who bring crafted items",
+          "attribution": "Steam 讨论帖（ARC Raiders）",
+          "url": "https://steamcommunity.com/app/1808500/discussions/0/669474588663707765/"
+        },
+        {
+          "text": "撤离失败一把，前两把收益清零",
+          "attribution": "NGA 玩家帖（三角洲行动「越打越弱」）",
+          "url": "https://ngabbs.com/read.php?tid=47515180"
+        },
+        {
+          "text": "一旦破产就很难翻身",
+          "attribution": "NGA 玩家帖（暗区突围）",
+          "url": "https://ngabbs.com/read.php?tid=45284538"
+        },
+        {
+          "text": "even on relaxed settings, if you die once, you have to grind lower level areas",
+          "attribution": "Steam 差评（Escape From Duckov）",
+          "url": "https://steamcommunity.com/app/3167020/negativereviews/?l=english&p=1&browsefilter=mostrecent"
+        },
+        {
+          "text": "it makes the grind feel worse, the equipment less useful, and the enemies more overpowered. everything feels tedious",
+          "attribution": "Steam 高赞差评（ZERO Sievert，101–203 helpful）",
+          "url": "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated"
+        }
+      ],
+      "source": "polygon.com; steamcommunity.com/app/1808500; ngabbs.com tid=47515180; ngabbs.com tid=45284538; steamcommunity.com/app/3167020; steamcommunity.com/app/1782120",
+      "url": "https://www.polygon.com/arc-raiders-gear-fear-expeditions/",
+      "date": "访问 2026-12-19（NGA/Steam 单帖日期未取得）",
+      "confidence": "中",
+      "frequency": "跨 6 源 / 5 作品（三角洲 / 暗区 / 鸭科夫 / ZERO Sievert / ARC Raiders）",
+      "severity": "高",
+      "perception_shift": "从「输一局就白玩两局」→ 需要「失败可解释、损失有上限、下一局仍想开」；同时不能变成「0 gear fear 没张力」",
+      "transferable_to_2d_pve": "可迁移"
+    },
+    {
+      "id": "P2",
+      "title": "新手门槛高 / 系统不解释 / 死了不知道为什么",
+      "quotes": [
+        {
+          "text": "hands-off approach to onboarding; beat their heads against its unforgiving mechanics for dozens of hours before claiming even a single victory; why I died instantly in one raid but survived getting shot 20 times in the next; atrociously organized, as if they were designed specifically to offend you; absolutely atrocious UI",
+          "attribution": "IGN《Escape From Tarkov Review》6/10（Travis Northup，2025-12-02）",
+          "url": "https://www.ign.com/articles/escape-from-tarkov-review"
+        },
+        {
+          "text": "you don't actually get a tutorial and the opening is cold and not clear / just an image with text",
+          "attribution": "Gertlush Gaming 评测（ZERO Sievert）",
+          "url": "https://gertlushgaming.co.uk/zero-sievert-review-steam/"
+        },
+        {
+          "text": "fails to explain these mechanics and it is unfairly difficult for new players",
+          "attribution": "Movies Games and Tech 评测（ZERO Sievert，2023-04-10）",
+          "url": "https://moviesgamesandtech.com/2023/04/10/review-zero-sievert/"
+        },
+        {
+          "text": "does very little to introduce you to its many mechanics and systems",
+          "attribution": "Steam 长评（Placenta Salad，ZERO Sievert）",
+          "url": "https://steamcommunity.com/id/PlacentaSalad/recommended/1782120/"
+        },
+        {
+          "text": "When players are discovering core mechanics by accident rather than through intentional guidance, it's a sign we need to communicate better.",
+          "attribution": "ZERO Sievert 开发者回复 Steam 评论",
+          "url": "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated"
+        },
+        {
+          "text": "the genre has a significant onboarding issue",
+          "attribution": "CBR（ARC Raiders 文章）",
+          "url": "https://www.cbr.com/arc-raiders-extraction-shooter-not-miserable/"
+        }
+      ],
+      "source": "ign.com; gertlushgaming.co.uk; moviesgamesandtech.com; steamcommunity.com/app/1782120; cbr.com; worthit.games",
+      "url": "https://www.ign.com/articles/escape-from-tarkov-review",
+      "date": "2025-12-02（IGN）；访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 4 作品 + 1 聚合（Tarkov / ZERO Sievert / Quasimorph / ARC Raiders；WorthIt 统计 ~1 in 4 条 Quasimorph 差评提教程）",
+      "severity": "高",
+      "perception_shift": "从「死得不明不白」→「每次死亡我能说出是哪一发、哪一步、哪个决定」",
+      "transferable_to_2d_pve": "可迁移"
+    },
+    {
+      "id": "P3",
+      "title": "背包 / 仓库 / UI 操作繁琐",
+      "quotes": [
+        {
+          "text": "The UI and the menus are clunky as hell, nothing goes smooth or intuitively",
+          "attribution": "Steam 差评（ZERO Sievert）",
+          "url": "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated"
+        },
+        {
+          "text": "Not having a 'grab all' button, and, worst of all, not being able to sort all stash tabs at once is a deal breaker.",
+          "attribution": "WorthIt.games 引用 ZERO Sievert 差评",
+          "url": "https://worthit.games/games/1782120-zero-sievert"
+        },
+        {
+          "text": "fumbling in the menu trying to drop a battery",
+          "attribution": "CBR（ARC Raiders）",
+          "url": "https://www.cbr.com/arc-raiders-extraction-shooter-not-miserable/"
+        },
+        {
+          "text": "waiting 15–30 minutes while squadmates fiddle with menus, crafting, and loadouts",
+          "attribution": "The Escapist（ARC Raiders）",
+          "url": "https://www.escapistmagazine.com/news-arc-raiders-good-but-extraction-shooters-boring/"
+        },
+        {
+          "text": "repetitive and boring（inventory management 相关）",
+          "attribution": "Metacritic 用户评（ARC Raiders）",
+          "url": "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc"
+        }
+      ],
+      "source": "steamcommunity.com/app/1782120; worthit.games; cbr.com; escapistmagazine.com; metacritic.com; steamstat.io; ngabbs.com tid=45387423",
+      "url": "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated",
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 4 作品；WorthIt「Clunky inventory and UI ~1 in 8 negative reviews」/ Steamyze「32/432 条」为二手聚合",
+      "severity": "中",
+      "perception_shift": "从「整理 5 分钟、开打 30 秒」→「整理本身是有意义的取舍，不是操作税」",
+      "transferable_to_2d_pve": "可迁移"
+    },
+    {
+      "id": "P4",
+      "title": "后期重复 / 刷 / 难度陡增（留存断崖）",
+      "quotes": [
+        {
+          "text": "boring… very repetitive; 95% going to a place and at best shooting someone",
+          "attribution": "Steam 差评（ZERO Sievert）",
+          "url": "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated"
+        },
+        {
+          "text": "Excessive grind（17/120 条英文差评）；late-game enemies overturned, broken ballistics mechanic, unfair difficulty spike（29 条）",
+          "attribution": "SteamStat / Steamyze 二手聚合统计（ZERO Sievert）",
+          "url": "https://steamstat.io/app/1782120"
+        },
+        {
+          "text": "Extremely repetitive; 10% fighting enemies and 90% looting every single container and corpse; The mission modes are way too repetitive; 50+ hours of repetitive scenarios for one playthrough",
+          "attribution": "Steam 差评（Quasimorph，SteamStat / Steamyze 引用）",
+          "url": "https://steamstat.io/app/2059170"
+        },
+        {
+          "text": "后期明显难度激增",
+          "attribution": "NGA 玩家帖（逃离鸭科夫）",
+          "url": "https://ngabbs.com/read.php?tid=45387423"
+        },
+        {
+          "text": "under the hood... a grind-heavy rogue-like",
+          "attribution": "Steam 差评（Escape From Duckov）",
+          "url": "https://steamcommunity.com/app/3167020/negativereviews/?l=english&p=1&browsefilter=mostrecent"
+        },
+        {
+          "text": "after a week of raiding, there is simply no 'wow factor' left to justify the grind; Easily gets boring if playing solo after a bit",
+          "attribution": "Metacritic 用户评（ARC Raiders）",
+          "url": "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc"
+        },
+        {
+          "text": "后期重复刷、作业感重",
+          "attribution": "17173《逃离鸭科夫》口碑报道（2026-01-28）",
+          "url": "https://news.17173.com/content/01282026/105357370.shtml"
+        }
+      ],
+      "source": "steamstat.io; steamyze.com; worthit.games; steamcommunity.com/app/1782120; steamcommunity.com/app/2059170; steamcommunity.com/app/3167020; metacritic.com; ngabbs.com tid=45387423; news.17173.com",
+      "url": "https://steamstat.io/app/1782120",
+      "date": "2026-01-28（17173）；访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 5 作品（ZERO Sievert / Quasimorph / 鸭科夫 / ARC Raiders / 三角洲「越打越弱」）",
+      "severity": "高",
+      "perception_shift": "从「后面都是同一件事」→「每局/每张图都有一个还没试过的新变量（目标/对手/信息）」",
+      "transferable_to_2d_pve": "可迁移"
+    },
+    {
+      "id": "P5",
+      "title": "任务 / 目标不透明，要查 wiki",
+      "quotes": [
+        {
+          "text": "Endless quest grinds; players must rely on the wiki just to understand objectives",
+          "attribution": "塔科夫 Steam/Metacritic 差评摘要（新快报综合）",
+          "url": "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm"
+        },
+        {
+          "text": "vague mission/exit descriptions; no in-game map showing your position or extraction points",
+          "attribution": "IGN《Escape From Tarkov Review》（2025-12-02）",
+          "url": "https://www.ign.com/articles/escape-from-tarkov-review"
+        },
+        {
+          "text": "no tool tips no waypoint marker nothing",
+          "attribution": "Bungie.net 论坛帖（Marathon）",
+          "url": "https://www.bungie.net/zh-cht/Forums/Post/265192118"
+        },
+        {
+          "text": "barrage of items and proper nouns",
+          "attribution": "VGC《Marathon Launch Review》",
+          "url": "https://www.videogameschronicle.com/review/marathon-review/"
+        },
+        {
+          "text": "killing '矮鸭' twice didn't complete the quest（任务条件击杀被称「坐牢」）",
+          "attribution": "NGA 玩家帖归纳（逃离鸭科夫）",
+          "url": "https://ngabbs.com/read.php?tid=45387423"
+        }
+      ],
+      "source": "news.ycwb.com; ign.com; bungie.net; videogameschronicle.com; ngabbs.com tid=45387423",
+      "url": "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm",
+      "date": "2025-12-02（IGN）；2025-11-19（新快报）；访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 3 作品（Tarkov / Marathon / 鸭科夫）",
+      "severity": "中",
+      "perception_shift": "从「不知道下一步去哪 / 查 wiki」→「进局前 10 秒就知道这局目标与路线选项」",
+      "transferable_to_2d_pve": "可迁移"
+    },
+    {
+      "id": "P6",
+      "title": "外挂 / 匹配不公 / 老鼠与撤离点蹲守（PvP 环境信任）",
+      "quotes": [
+        {
+          "text": "unmitigated plague（外挂）；评测者因外挂转 PvE；玩家自报 ~every third raid a cheater（玩家估计，非核实）",
+          "attribution": "IGN《Escape From Tarkov Review》（2025-12-02）",
+          "url": "https://www.ign.com/articles/escape-from-tarkov-review"
+        },
+        {
+          "text": "the absolute worst menu I've ever seen; like navigating a maze designed by someone who hates players; newest update just screwed the SBMM",
+          "attribution": "Steam 差评摘要（Hunt: Showdown 1896）",
+          "url": "https://steamcommunity.com/app/594650/negativereviews"
+        },
+        {
+          "text": "all risk, no reward for those who bring crafted items; ratting; exfil camping",
+          "attribution": "Metacritic 用户评（ARC Raiders）+ Game*Spark 转述 Reddit",
+          "url": "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc"
+        },
+        {
+          "text": "撤离点大逃杀; 官方教我玩游戏; B 站公告评论 55.5 万; 10 月 10 日集体罢游",
+          "attribution": "163《三角洲行动》国庆翻车 + 17173（2025-10-21）",
+          "url": "https://www.163.com/dy/article/KBHD7JS9051481US.html"
+        },
+        {
+          "text": "土豆雷、阴狙、手雷炸撤离点; 你都不让我撤了那我卸载",
+          "attribution": "暗区突围 玩家评论摘要（NGA / TapTap / Steam）",
+          "url": "https://ngabbs.com/read.php?tid=45284538"
+        }
+      ],
+      "source": "ign.com; steamcommunity.com/app/594650; metacritic.com; gamespark.jp; 163.com; news.17173.com; ngabbs.com tid=45284538",
+      "url": "https://www.163.com/dy/article/KBHD7JS9051481US.html",
+      "date": "2025-10-21（17173）；访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 5 作品（Tarkov / Hunt / ARC Raiders / 三角洲 / 暗区）",
+      "severity": "高（PvP 专属）",
+      "perception_shift": "从「输给更强的对手」→「输给不透明/不公平的系统」→ 信任崩塌；反证：公平/透明是 PvE 的天然优势",
+      "transferable_to_2d_pve": "不直接迁移（只作反面论据）"
+    },
+    {
+      "id": "P7",
+      "title": "掉线 / 服务器 / 技术问题导致装备与进度丢失",
+      "quotes": [
+        {
+          "text": "From items disappearing, quests not completing, raid disconnects... it can be a nightmare.（简中好评一度 6%）",
+          "attribution": "新快报《“搜打撤”始祖十年磨一剑 逃离塔科夫遭遇差评狂潮》（2025-11-19）",
+          "url": "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm"
+        },
+        {
+          "text": "frame drops, stuttering, random crashes, memory leaks; hit registration issues; literally unplayable",
+          "attribution": "Steam 差评摘要（Hunt: Showdown 1896）",
+          "url": "https://steamcommunity.com/app/594650/negativereviews"
+        },
+        {
+          "text": "脚步音频 bug 一年未修; MOD 安全漏洞（Scav 模式恶意代码事件）",
+          "attribution": "17173《鸭科夫到底怎么了？》（2026-01-28）",
+          "url": "https://news.17173.com/content/01282026/105357370.shtml"
+        },
+        {
+          "text": "隐形敌人 bug",
+          "attribution": "9game 资讯（暗区突围）",
+          "url": "https://www.9game.cn/aqtw/11239327.html"
+        }
+      ],
+      "source": "news.ycwb.com; steamcommunity.com/app/594650; news.17173.com; 9game.cn",
+      "url": "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm",
+      "date": "2025-11-19（新快报）；2026-01-28（17173）；访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 4 作品（Tarkov / Hunt 1896 / 鸭科夫 / 暗区）",
+      "severity": "高",
+      "perception_shift": "从「不是输给游戏，是输给 bug/服务器」→ 任何失败都必须可归因、不吞进度",
+      "transferable_to_2d_pve": "部分迁移（单机=崩溃/丢档/不可复现 bug）"
+    },
+    {
+      "id": "P8",
+      "title": "规则收紧 / 惩罚不对称 → 不信任「官方教我玩游戏」",
+      "quotes": [
+        {
+          "text": "官方教我玩游戏; 撤被掰成单选题; 10 月 10 日集体罢游; 撤离点超载 5 人限制",
+          "attribution": "163《三角洲行动》国庆翻车 + 17173（2025-10-21）",
+          "url": "https://www.163.com/dy/article/KBHD7JS9051481US.html"
+        },
+        {
+          "text": "装备是搜打撤，地图却按大逃杀要求清图; 越打越弱",
+          "attribution": "NGA 玩家帖（三角洲行动）",
+          "url": "https://ngabbs.com/read.php?tid=47515180"
+        },
+        {
+          "text": "avoiding combat is usually the easiest way to succeed; If you're well-geared, that's just more to lose.",
+          "attribution": "The Escapist（ARC Raiders）",
+          "url": "https://www.escapistmagazine.com/news-arc-raiders-good-but-extraction-shooters-boring/"
+        },
+        {
+          "text": "exfil camping commonplace",
+          "attribution": "Polygon（MW4 DMZ 预览）",
+          "url": "https://www.polygon.com/mw4-modern-warfare-4-dmz-impressions/"
+        }
+      ],
+      "source": "163.com; news.17173.com; ngabbs.com tid=47515180; escapistmagazine.com; polygon.com",
+      "url": "https://www.163.com/dy/article/KBHD7JS9051481US.html",
+      "date": "2025-10 / 访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "1 起主要事件（三角洲 2025-10-05 更新）+ 2 佐证",
+      "severity": "中",
+      "perception_shift": "从「我想怎么玩就怎么玩」→「系统在逼我按策划意图玩，且惩罚不对称」；单机对应：规则改动要可读、可预期",
+      "transferable_to_2d_pve": "部分迁移（单机=难度/规则透明度）"
+    },
+    {
+      "id": "P9",
+      "title": "PvPvE 强制 / 单人 PvE 供给缺口",
+      "quotes": [
+        {
+          "text": "nearly half of all raids were played in PvE; 86% of surveyed players asked for it to stay; 51% expressed interest in a dedicated PvE option",
+          "attribution": "Eurogamer（ARC Raiders PvE 回归）+ Embark 调研",
+          "url": "https://www.eurogamer.net/arc-raiders-pve-returns-permanent-map"
+        },
+        {
+          "text": "近 70% 玩家只玩 PvE（制作人 Nikita Buyanov 投票，媒体转述，未独立核实）",
+          "attribution": "新快报（2025-11-19）",
+          "url": "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm"
+        },
+        {
+          "text": "Escape from Duckov：2D 单机 PvE，峰值 299,126 CCU（2025-10-27），~10.5 万评 84–85%",
+          "attribution": "TechNode（2025-10-19）+ mefmobile（2026）",
+          "url": "https://technode.com/2025/10/19/bilibilis-duck-themed-extraction-shooter-escape-from-duckov-sells-over-300000-copies-within-three-days/"
+        },
+        {
+          "text": "Easily gets boring if playing solo after a bit（反面注脚：纯 PvE 不能只是删掉 PvP）",
+          "attribution": "Metacritic 用户评（ARC Raiders）",
+          "url": "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc"
+        }
+      ],
+      "source": "eurogamer.net; news.ycwb.com; technode.com; mefmobile.org; metacritic.com",
+      "url": "https://www.eurogamer.net/arc-raiders-pve-returns-permanent-map",
+      "date": "访问 2026-12-19",
+      "confidence": "中",
+      "frequency": "跨 3 来源（ARC 调研 / Tarkov 转述 / Duckov 事实）",
+      "severity": "中",
+      "perception_shift": "从「想玩搜打撤但不想被挂/被队友/被 PvP 节奏绑住」→「我一个人 10 分钟也能完整享受风险-回报」",
+      "transferable_to_2d_pve": "直接支持定位"
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "O1",
+      "maps_to_pain_points": ["P2", "P1", "P7"],
+      "direction": "受击 / 死亡归因可读化：把「为什么掉血 / 哪一格中弹 / 哪件物品挡下 / 失败原因」做成当场可读 + 结算复盘（只给方向，不给机制）",
+      "perception_change": "从「死得不明不白」→「我能说出是哪一格、哪一发、哪个决定」",
+      "seed_mapping": "B2 背包即护甲（19）为主 + 新增（归因面板 / 复盘卡）",
+      "seed_type": "existing_seed_plus_new",
+      "borrow_abstract_only": "借 Into the Breach「公开意图 → 失败可归因」的抽象信息原则 + Tarkov 反例；不复制任何 UI / 文案 / 图标 / 数值",
+      "source_urls": [
+        "https://www.ign.com/articles/escape-from-tarkov-review",
+        "https://www.videogameschronicle.com/review/marathon-review/"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O2",
+      "maps_to_pain_points": ["P3", "P1"],
+      "direction": "背包 / 仓库整理轻量化：少点击、多决策（一键整理 / 对比读值 / 受击覆盖预览等方向）",
+      "perception_change": "从「整理 5 分钟、开打 30 秒」→「装包本身就是玩法」",
+      "seed_mapping": "B2 背包即护甲补强 + 新增（整理 UX）",
+      "seed_type": "existing_seed_plus_new",
+      "borrow_abstract_only": "借 ARC Raiders「one-button stash unloading」、ZERO Sievert 玩家诉求「grab all / sort all stash tabs」的抽象 UX 原则；不复制界面布局 / 图标 / 文案",
+      "source_urls": [
+        "https://www.cbr.com/arc-raiders-extraction-shooter-not-miserable/",
+        "https://worthit.games/games/1782120-zero-sievert"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O3",
+      "maps_to_pain_points": ["P1", "P9"],
+      "direction": "失败可承受的损失分级（单机版）：可回收掉落点 / 单格投保 / 局外回收等「损失上限」方向",
+      "perception_change": "从「输一局白玩两局」→「输了还有下一次，且我知道能拿回什么」",
+      "seed_mapping": "新增；可与 B8 单局契约（19）组合",
+      "seed_type": "new",
+      "borrow_abstract_only": "借 Duckov「死亡地点留墓标可捡回」、ARC Raiders「Safe Pocket / Loot Kit」的抽象「损失上限」原则；不复制名称 / 道具 / 数值 / UI",
+      "source_urls": [
+        "https://steamcommunity.com/app/3167020/negativereviews/?l=english&p=1&browsefilter=mostrecent",
+        "https://www.cbr.com/arc-raiders-extraction-shooter-not-miserable/"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O4",
+      "maps_to_pain_points": ["P8", "P4", "P5"],
+      "direction": "多解撤离 / 目标路径（不做单选题）：固定撤离 + 条件撤离 + 任务撤离等可读路径，冒险还是保底由玩家自己选",
+      "perception_change": "从「被系统逼清图 / 蹲点」→「我选的是冒险还是保底」",
+      "seed_mapping": "B4 移动撤离点（18）+ B8 单局契约（19）+ 新增（多路径可读呈现）",
+      "seed_type": "existing_seed_plus_new",
+      "borrow_abstract_only": "借暗区「固定 + 随机 + 任务撤离点」的抽象结构 + Delta Force 超载事件教训；不复制地图 / 名物 / 数值",
+      "source_urls": [
+        "https://www.163.com/dy/article/KBHD7JS9051481US.html",
+        "https://steamcommunity.com/app/2073620/"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O5",
+      "maps_to_pain_points": ["P2", "P4", "P1"],
+      "direction": "可读的「声音 / 信息」层（无音频也能成立）：脚步 / 枪声 / 搜箱声 → 可视化噪声环 / 图标 / 敌人听觉态，让「制造声音 vs 安静」成为可读取舍",
+      "perception_change": "从「敌人像开了天眼」→「我在控制我能被听到多少」",
+      "seed_mapping": "B1 声音即地图（18）、B9 假声源（19）",
+      "seed_type": "existing_seed",
+      "borrow_abstract_only": "借 Hunt: Showdown「声音暴露位置」的抽象原则 + 品类通用噪音传播；不复制其音效 / 怪物 / 图标 / UI",
+      "source_urls": [
+        "https://www.metacritic.com/game/hunt-showdown/user-reviews/?platform=pc",
+        "docs/design/gameplay-innovation-research.md"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O6",
+      "maps_to_pain_points": ["P2", "P5"],
+      "direction": "首局 30 秒可教 + 死亡归因前置：把教学放进第一局（搜 / 打 / 撤 / 装包各一次），第一次受击就给可读解释，不做长教程",
+      "perception_change": "从「读文档 / 查 wiki」→「30 秒看懂、打一局懂」",
+      "seed_mapping": "新增；挂 B2 的 H4（「装包 <30s 且无『不知道哪格中弹』」）",
+      "seed_type": "new",
+      "borrow_abstract_only": "借 ZERO Sievert 开发者回应（「靠意外发现机制 = 沟通失败」）与 CBR「onboarding issue」的抽象 UX 原则；不复制其教程 / 文本",
+      "source_urls": [
+        "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated",
+        "https://www.cbr.com/arc-raiders-extraction-shooter-not-miserable/"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O7",
+      "maps_to_pain_points": ["P4"],
+      "direction": "局内「敌人也在做事」的变化源（反重复）：给 PvE 局加一个会变化的目标 / 事件（例如 NPC 搜刮者带着战利品走向撤离）",
+      "perception_change": "从「每局都一样」→「这局我遇到的是另一个想撤的人 / 事」",
+      "seed_mapping": "B7 敌人也在撤离（18）",
+      "seed_type": "existing_seed",
+      "borrow_abstract_only": "借 Lethal Company「配额压力」与品类 NPC 搜刮者的通用概念；不复制其角色 / 怪物 / 素材 / 数值",
+      "source_urls": [
+        "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc",
+        "https://news.17173.com/content/01282026/105357370.shtml"
+      ],
+      "status": "proposal_for_S2"
+    },
+    {
+      "id": "O8",
+      "maps_to_pain_points": ["P9", "P6"],
+      "direction": "单人 PvE 短局定位（无外挂、无匹配、无队友拖累）：6–10 分钟一局、可暂停、可重开；用 PvE 自己的压力源（AI 威胁 / 时限 / 资源）替代 PvP 紧张感",
+      "perception_change": "从「搜打撤必须组队 / 被挂打」→「我一个人 10 分钟也能爽一把」",
+      "seed_mapping": "新增（定位机会）；基线 godot-extraction-raid 本身就是 2D 单人 PvE",
+      "seed_type": "new",
+      "borrow_abstract_only": "借 Tarkov 媒体转述「~70% 玩家 PvE-only」、ARC Raiders PvE 测试「86% 想保留」的抽象需求结论；不复制任何游戏内容",
+      "source_urls": [
+        "https://www.eurogamer.net/arc-raiders-pve-returns-permanent-map",
+        "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm"
+      ],
+      "status": "proposal_for_S2"
+    }
+  ],
+  "profile": [
+    {
+      "id": "U1",
+      "name": "「碎片时间 PvE 独狼」阿澈（28 岁，上班族）",
+      "label": "模拟推断",
+      "scenario": "工作日 21:00–23:00，每次 30–60 分钟，周末偶尔连玩；PC / 掌机；常开 10 分钟以内的游戏",
+      "motivation": "想体验「搜刮 → 紧张 → 撤离成功」的短循环；不想被 PvP 外挂、匹配和队友拖累；喜欢单机进度（仓库 / 升级）",
+      "core_needs": "10 分钟一局、可暂停、失败有可理解复盘、别让我查 wiki、别让我整理 5 分钟背包",
+      "blockers": "新手期被硬核系统劝退（P2）；死了不知道原因（P2）；死亡惩罚太重（P1）；任务看不懂（P5）",
+      "pain_points": ["P2", "P1", "P5", "P9"],
+      "evidence": "CBR onboarding 论点；IGN 塔科夫 onboarding；ARC PvE 需求 86%；Duckov 2D 单机成功；新快报 PvE-only 转述"
+    },
+    {
+      "id": "U2",
+      "name": "「搜打撤品类老玩家」老 K（32 岁，硬核）",
+      "label": "模拟推断",
+      "scenario": "PC 键鼠；玩过 Tarkov / 暗区 / 三角洲 / ARC Raiders / Duckov / ZERO Sievert；每个赛季回坑数周",
+      "motivation": "追求风险-回报、装包 / 构筑、可讨论的策略与「10 秒可感知的新约束」；对换皮 + 堆数值高度敏感",
+      "core_needs": "新动词 / 新约束而非新枪新图；每局 3–5 个有意义取舍；后期有变化；规则改动可预期",
+      "blockers": "后期重复 / 难度陡增（P4）；gear fear 失衡（P1）；官方反复改规则消耗信任（P8）",
+      "pain_points": ["P4", "P1", "P8", "P6"],
+      "evidence": "Polygon gear fear 文；Steam「Game has 0 gear fear」讨论；Metacritic ARC「no 'wow factor' left」；NGA 三角洲「越打越弱」"
+    },
+    {
+      "id": "U3",
+      "name": "「背包整理 / 构筑分享者」小鹿（24 岁，轻中度 + 内容传播）",
+      "label": "模拟推断",
+      "scenario": "PC；喜欢网格背包、枪械改装、属性对比；会截图分享「防弹背包布局」「这把枪怎么配」",
+      "motivation": "整理与布局本身就是乐趣；想要「哇我这个布局挡住两发」的可截图瞬间；在社媒 / 群里发 GIF",
+      "core_needs": "整理动作轻快、受击覆盖可预览、对比读值清晰、10 秒 GIF 能看懂的传播瞬间",
+      "blockers": "UI 笨、缺对比信息、整理比战斗久（P3）；受击判定不可读就不知道布局有没有用（P2 / O1）",
+      "pain_points": ["P3", "P2", "P1"],
+      "evidence": "ZERO Sievert「grab all / sort stash」诉求；ARC「one-button stash unloading」；SteamStat「clunky inventory/UI ~1 in 8」；B2 brief 10 秒展示"
+    }
+  ],
+  "backlog_suggestions": [
+    {
+      "id": "S2-v0.1",
+      "priority": 1,
+      "suggestion": "v0.1.0 主假设维持 B2 背包即护甲（19，GTL §6.2 已预注册）；把 O1/O2/O6 写成 B2 的验收可读性条件（并入 H4：受击 1.5 秒内可说出哪一格被击中 / 哪件物品挡下；装包 <30s；无「不知道哪格中弹」），不新增第二个机制",
+      "maps_to": ["B2", "O1", "O2", "O6"],
+      "type": "proposal_for_S2"
+    },
+    {
+      "id": "S2-v0.2",
+      "priority": 2,
+      "suggestion": "v0.2.0 候选（v0.1 positive 分支）：B9 假声源（19）/ B1 声音即地图（18）→ O5 可视噪声环（无音频依赖）；或按 GTL Branch A 做「B2 可读化 + 可构筑」",
+      "maps_to": ["B9", "B1", "O5"],
+      "type": "proposal_for_S2"
+    },
+    {
+      "id": "N1",
+      "priority": 3,
+      "suggestion": "新增候选 backlog（先由 S2 五项评分）：受击归因面板 / 死亡复盘卡（O1）",
+      "maps_to": ["O1", "P2", "P1"],
+      "type": "new_candidate"
+    },
+    {
+      "id": "N2",
+      "priority": 3,
+      "suggestion": "新增候选 backlog：一键整理 + 受击覆盖预览（O2）",
+      "maps_to": ["O2", "P3"],
+      "type": "new_candidate"
+    },
+    {
+      "id": "N3",
+      "priority": 4,
+      "suggestion": "新增候选 backlog：损失分级——单机版回收 / 单格投保（O3）",
+      "maps_to": ["O3", "P1"],
+      "type": "new_candidate"
+    },
+    {
+      "id": "N4",
+      "priority": 4,
+      "suggestion": "新增候选 backlog：多撤离路径——固定 / 条件 / 任务（O4，可与 B4 移动撤离点合并评分）",
+      "maps_to": ["O4", "B4", "P8"],
+      "type": "new_candidate"
+    },
+    {
+      "id": "N5",
+      "priority": 4,
+      "suggestion": "新增候选 backlog：首局 30 秒引导 + 死亡归因前置（O6）",
+      "maps_to": ["O6", "P2", "P5"],
+      "type": "new_candidate"
+    },
+    {
+      "id": "NEG",
+      "priority": 9,
+      "suggestion": "不建议进 backlog：PvP / 多人 / 外挂治理类（P6 不可迁移、超 L1 范围）；单纯加枪 / 加地图 / 加敌人（不命中痛点，违反「结构 > 内容量」）",
+      "maps_to": ["P6"],
+      "type": "anti_suggestion"
+    }
+  ],
+  "source_notes": {
+    "accessed": "2026-12-19",
+    "method": "WebSearch 公开检索（每轮 4 条并行）；WebFetch 在本机被域名安全校验拦截（所有测试域名返回 'Unable to verify if domain ... is safe to fetch'），原话取自搜索结果摘要，未直接抓取页面原文",
+    "confidence_ceiling": "中（关键原话建议 S2 引用前人工复核）",
+    "dedup": "同一媒体多篇只计 1 源（17173 鸭科夫系列 2 篇合并）；Steam 评论按 app id 计 1 源；多语言转载不重复计；SteamStat / Steamyze / WorthIt 百分比统计标为二手聚合，不计作原话",
+    "player_self_reported_numbers": "外挂率（每三局一个挂 / 80%）、好评率区间、在线数、流水为玩家 / 媒体转述或第三方聚合快照，口径不一，不作为精确事实",
+    "license_boundary": "只记录公开事实与抽象结构；未复制素材 / 角色 / UI / 文案 / 商标 / 数值表达；未下载图片 / 视频帧（S1 无 shots/ 产物）；参考帧只存 /tmp 的规则本轮未触发",
+    "not_modified": [
+      "docs/game-team/state.json",
+      "docs/game-team/versions.json",
+      "docs/game-team/versions.html",
+      "docs/game-team/VERSIONS.md",
+      "其他 stage 的 json",
+      "已发布版本目录"
+    ],
+    "unknowns": [
+      "WebFetch 不可用 → 各页面原文未逐字复核",
+      "部分 NGA / Steam 帖日期未取得（按访问日期 2026-12-19 记）",
+      "ARC / Tarkov 的玩家占比数字为媒体 / 玩家转述，非官方数据",
+      "无真人 playtest 数据（S1 不做试玩）；profile 为【推断】非真人访谈"
+    ],
+    "primary_sources": [
+      "https://www.ign.com/articles/escape-from-tarkov-review",
+      "https://news.ycwb.com/ikinvjjtjb/content_53802832.htm",
+      "https://news.17173.com/content/01282026/105357370.shtml",
+      "https://news.17173.com/content/04102026/164702552.shtml",
+      "https://www.eurogamer.net/arc-raiders-pve-returns-permanent-map",
+      "https://www.polygon.com/arc-raiders-gear-fear-expeditions/",
+      "https://www.escapistmagazine.com/news-arc-raiders-good-but-extraction-shooters-boring/",
+      "https://www.163.com/dy/article/KBHD7JS9051481US.html",
+      "https://steamcommunity.com/app/3167020/negativereviews/?l=english&p=1&browsefilter=mostrecent",
+      "https://steamcommunity.com/app/1782120/negativereviews?l=english&browsefilter=toprated",
+      "https://steamcommunity.com/app/2059170/negativereviews/?l=spanish&browsefilter=toprated",
+      "https://steamcommunity.com/app/594650/negativereviews",
+      "https://steamcommunity.com/app/1808500/discussions/0/669474588663707765/",
+      "https://ngabbs.com/read.php?tid=47515180",
+      "https://ngabbs.com/read.php?tid=45284538",
+      "https://ngabbs.com/read.php?tid=45387423",
+      "https://ngabbs.com/read.php?tid=47476487",
+      "https://mefmobile.org/solo-extraction-shooter-alternatives-to-incursion-red-river-7-games-ranked/",
+      "https://extraction-compass.com/en/player-counts/",
+      "https://steamstat.io/app/1782120",
+      "https://worthit.games/games/1782120-zero-sievert",
+      "https://steamyze.com/games/1782120/zero-sievert/",
+      "https://steamstat.io/app/2059170",
+      "https://worthit.games/games/2059170-quasimorph",
+      "https://www.metacritic.com/game/escape-from-tarkov/user-reviews/?platform=pc",
+      "https://www.metacritic.com/game/arc-raiders/user-reviews/?platform=pc",
+      "https://www.metacritic.com/game/hunt-showdown/user-reviews/?platform=pc",
+      "https://technode.com/2025/10/19/bilibilis-duck-themed-extraction-shooter-escape-from-duckov-sells-over-300000-copies-within-three-days/",
+      "http://www.gamelook.com.cn/2026/08/600454/",
+      "https://steamdb.com/en/tools/steam-charts/delta-force"
+    ]
+  }
+}
