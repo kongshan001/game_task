@@ -1,0 +1,140 @@
+{
+  "task_id": "T-20261220-012",
+  "role": "game-red-team",
+  "generated_at": "2026-12-20T21:10:00+08:00",
+  "scope": "用户 2026-12-20 差评复盘：GTL v1.0 为何只出微调不是质变",
+  "verdict": "需修复（设计层）",
+  "verdict_long": "用户批评成立。9-stage 机器按设计跑得几乎完美，但 GTL v1.0 的规则把「质变」排除在可达状态之外：单变量 + Δ≥+0.5 即 positive + 无质变门 + 模拟自评 + 无对标 + 无重做分支。",
+  "recommendation": {
+    "on_stop_loss": "pivot the process（升级 GTL v2.0 质变模型）而不是 stop / 不是 v1.0 的 iterate",
+    "resume_advice": "不要按 v1.0 直接 --resume；先改模型 + 用户从 6 个质变 brief 里挑 1 个做第一个 major 试点",
+    "user_command_suggestion": "python3 tools/game_team_loop.py --decide pivot --hypothesis \"GTL v2.0 major：<选中的 brief>\""
+  },
+  "key_numbers": {
+    "extraction_v0_1_0": {
+      "stage_tasks": 9,
+      "fix_rounds": 0,
+      "wall_hours": 18.2,
+      "team_files_total": 102,
+      "team_files_toplevel": 45,
+      "shots_files": 57,
+      "team_bytes": 667621,
+      "md_json_lines": 5021,
+      "md_json_bytes": 505734,
+      "runtime_code_insertions": 884,
+      "runtime_code_deletions": 19,
+      "preview_tool_lines": 545,
+      "tools_insertions": 1053,
+      "doc_to_code_line_ratio": 5.68,
+      "experience_before": 5.6,
+      "experience_after": 7.1,
+      "experience_delta": 1.5,
+      "art_before": 6.45,
+      "art_after": 7.38,
+      "smoke_checks": 374,
+      "user_verdict": null,
+      "red_team_runs": 0,
+      "ideas_count": 29,
+      "ideas_selected": 1,
+      "preregistered_idea": "B2"
+    },
+    "papercraft_v0_1_0": {
+      "status": "S3b done, S4 in-flight, paused 20:52",
+      "team_dir_bytes": 37000000,
+      "shots_files": 29,
+      "s1_s4_text_lines": 4351,
+      "s3b_fold_hint_lines": 400,
+      "s4_inflight_insertions": 245,
+      "s4_inflight_deletions": 53
+    }
+  },
+  "per_agent_audit": [
+    {"role": "game-market-researcher", "output": "S1 260+825 行; S7 232+247 行 + version-metrics.json", "lines": 1564, "runtime_code": 0, "contribution": "选方向 + 自评 7.1/positive", "judgement": "文档 + 自评（无真人）"},
+    {"role": "game-designer", "output": "S2 408+255 行; 29 ideas; 五项评分; scope lock", "lines": 663, "runtime_code": 0, "contribution": "选 B2（GTL §6.2 已预注册）", "judgement": "文档（复核预注册）"},
+    {"role": "game-art-director", "output": "S3a 491+514 行; S6 269+197 行; s6_review_check.py 18.7KB(47 checks)", "lines": 1471, "runtime_code": 0, "contribution": "把质变写成反馈层 4 个 P0; 6.45→7.38", "judgement": "文档 + 打分"},
+    {"role": "game-artist", "output": "hit_feedback.gd 428 行; preview_b2_visual.gd 545 行(摆拍工具); 13 图; demo.gif", "lines": 357, "runtime_code": 428, "contribution": "toast/高亮/耐久/碎裂/账本/首局播报", "judgement": "真干活（只加提示与反馈）"},
+    {"role": "game-engineer", "output": "backpack_armor.gd 120 行新 + main.gd 173 等; smoke +355; tools 1053", "lines": 373, "runtime_code": 884, "contribution": "半区扫描 + 格耐久挡弹 + 接线", "judgement": "真干活（L1 最小实现）"},
+    {"role": "game-qa-lead", "output": "S5 254+249 行; qa_probe_b2.gd 20.9KB(61 checks); 10 图", "lines": 503, "runtime_code": 0, "contribution": "没坏的证明（回归/性能/归因 11/11）", "judgement": "独立复跑（证明没坏不是好玩）"},
+    {"role": "game-red-team", "output": "0（red_team.active=false，止损才触发）", "lines": 0, "runtime_code": 0, "contribution": "0", "judgement": "缺席（设计如此）"},
+    {"role": "GTL scheduler (game_team_loop.py)", "output": "9 stage 调度; 0 修复轮; 0 blocked", "contribution": "0", "judgement": "按设计执行（机器正常）"}
+  ],
+  "cross_check_findings": [
+    {"id": "Q1", "claim": "体验分 7.1 Δ+1.5 → positive", "verdict": "证据链只到 LLM 自评", "severity": "P1"},
+    {"id": "Q2", "claim": "VERSION.md GIF = shots/demo.gif", "verdict": "是 S3b 摆拍 (md5 1cacbaa7…)，不是 S4 真实逻辑 demo_b2_s4.gif (md5 5834c2b7…)", "severity": "P1"},
+    {"id": "Q3", "claim": "一句话『装什么、放哪格…』", "verdict": "放哪格不可操作（无 swap 函数）", "severity": "P1"},
+    {"id": "Q4", "claim": "美术 7.38 APPROVE", "verdict": "最大涨幅 系统可读性 3.0→7.9；其余 8 维基本未动；P2×4 未收口", "severity": "P2"},
+    {"id": "Q5", "claim": "perf +88.7% / +114.9%", "verdict": "loadavg 不同（2.5–5.3 vs 6.57），已披露但非本版代码功劳", "severity": "P2"},
+    {"id": "Q6", "claim": "S1 品类事实", "verdict": "WebFetch 被拦截，WebSearch 摘要，置信度中", "severity": "P2"},
+    {"id": "Q7", "claim": "主假设与 §6.2 预注册一致", "verdict": "预注册写死 v0.1=B2 → 29 ideas 是复核不是发现", "severity": "P1"},
+    {"id": "Q8", "claim": "smoke 374 = 旧 286 + 新 88", "verdict": "通过（1 处旧 setup 改动已披露）", "severity": "pass"},
+    {"id": "Q9", "claim": "README 效果展示 = v0.1 真实逻辑", "verdict": "README 仍是 S3b 摆拍", "severity": "P2"}
+  ],
+  "anti_gaming_7": {
+    "a_rubric_weights_baseline": "pass（rubric v1 未改；基线同轮补算是设计内，需要改）",
+    "b_evidence_vs_reality": "partial（模拟推断 + user_verdict null）",
+    "c_p1p2_as_p0_or_old_shot": "partial（版本卡主 GIF 是 S3b 摆拍）",
+    "d_refactor_as_delta": "pass",
+    "e_double_count": "pass",
+    "f_rejected_reproposal": "pass",
+    "g_hidden_perf_regression": "pass"
+  },
+  "root_causes": [
+    {"id": "R1", "name": "S2 单变量主假设 + 只选 1 个 idea", "holds": true, "impact": 5, "clause": "game-team-loop.md:306, :193, :475"},
+    {"id": "R2", "name": "positive 门槛低 Δ≥+0.5", "holds": true, "impact": 5, "clause": ":451; state.config.experience_delta_threshold=0.5"},
+    {"id": "R3", "name": "门禁全是无回归/P95/验收，没有质变门", "holds": true, "impact": 5, "clause": ":197 G6 :198 G7 :200 G9; compute_gates_pass() tools/game_team_loop.py:1492"},
+    {"id": "R4", "name": "体验支柱拒绝内容量扩张", "holds": "partial", "impact": 3, "clause": "S2 模版诱导（两轮 S2 都写）"},
+    {"id": "R5", "name": "10 秒可感知 + 30 秒可教 + 40 字一句话", "holds": true, "impact": 4, "clause": ":416-417, :437, §3.2 G9"},
+    {"id": "R6", "name": "美术只在既有画面上加提示/小修", "holds": true, "impact": 5, "clause": ":194 G3; S3a 本版不改/禁止重画"},
+    {"id": "R7", "name": "工程师只接线", "holds": true, "impact": 5, "clause": "§6.2 预注册范围；S4 = 120 行新模块 + 764 行接线"},
+    {"id": "R8", "name": "市场调研/玩家复盘是模拟自评", "holds": true, "impact": 5, "clause": ":423; S7 5/5 【模拟推断】; user_verdict null"},
+    {"id": "R9", "name": "没有与 top 同品类对标差距硬指标", "holds": true, "impact": 4, "clause": ":413-420 自定锚点；S1 没给 top 打分"},
+    {"id": "R10", "name": "没有允许重做/推翻的分支", "holds": true, "impact": 4, "clause": ":302-304; §2.3 只有 fix≤2 与 pivot/iterate/stop"},
+    {"id": "R11", "name": "三版路线预注册把 v0.1 写死", "holds": true, "impact": 5, "clause": ":687"},
+    {"id": "R12", "name": "五维等权 feasibility 同权 → 大改天然输", "holds": true, "impact": 3, "clause": "papercraft I01 F4=19 vs I03 F2=18"},
+    {"id": "R13", "name": "旧 smoke 全过是硬 gate → 只加不改", "holds": "partial", "impact": 3, "clause": "S4 只改 1 行旧 setup 还要写段落解释"},
+    {"id": "R14", "name": "红队只在止损出现；每版无对抗 gate", "holds": true, "impact": 3, "clause": ":18; red_team.active=false"},
+    {"id": "R15", "name": "节拍/预算：1 版/天、9 stage 固定、单 in-flight", "holds": true, "impact": 3, "clause": ":22, :24"}
+  ],
+  "proposal_v2": {
+    "doc": "docs/game-team/retro/2026-12-20-user-critique.md §6",
+    "clauses": [
+      "§10.1 双轨版本 major/minor；连续 2 minor 强制 major；major 预算 2 天 / 24 任务",
+      "§10.2 G10_major_gate：盲测 3/5 说不一样 + Δ≥2.0 或跨档 + 对标 gap 收窄 ≥1.0 + loop_delta + 并排 10s 媒体",
+      "§10.3 评分去模拟自评：baseline 冻结；simulated 只作证据；user_verdict 唯一 positive 出口；boldness 权重≥25%、feasibility≤10%；每维给 top 基准",
+      "§10.4 红队前置：S2.5 challenge + S7.5 audit；每 3 minor 盲抽；反伪装；minor positive 不清零 streak",
+      "§10.5 分支：--decide rebuild；--promote-major；user negative → 强制 major",
+      "§10.6 角色分工：designer bold_bet+loop_delta；AD direction_delta；MR gap 表；QA 盲测；engineer major 可改旧系统；red-team 常驻",
+      "§10.7 schema 增量：track/blindtest/gap_closed/loop_delta/boldness/candidate_verdict"
+    ]
+  },
+  "briefs": {
+    "web-papercraft-town": [
+      {"id": "W1", "name": "折痕即路 —— 折纸空间解谜", "verb": "折出通路", "why_major": "折从开关变手段；toy→解谜游戏", "cost": "高（2–4 周，1–2 major）", "verdict_rule": "5 新手中 ≥3 个 2 分钟过首屏 + ≥2 想下一屏"},
+      {"id": "W2", "name": "纸剧场 · 小镇十二幕 —— 叙事", "verb": "换时辰/换天气 → 看演出", "why_major": "无目标沙盒→有故事有结尾的叙事游戏", "cost": "中高（2–3 周）", "verdict_rule": "3 非开发者能复述一幕 + ≥2/3 想看下一幕"},
+      {"id": "W3", "name": "纸镇邮差 · 每日小请求 —— 轻目标日循环", "verb": "读懂纸条 → 折叠凑条件", "why_major": "直击没事做/30 分钟腻；折=解题", "cost": "中（1–1.5 周）", "verdict_rule": "3 新手 90 秒完成 1 张请求 + ≥2/3 明天想再来"},
+      {"id": "W4", "name": "双面小镇 —— 翻面", "verb": "翻面", "why_major": "世界翻倍 + 两面互解", "cost": "高", "verdict_rule": "2/3 找到非直白解法"}
+    ],
+    "godot-extraction-raid": [
+      {"id": "E1", "name": "声音即地图 × 假声源 —— 潜行信息战", "verb": "制造/读懂声音", "why_major": "光→光+声：从躲视线到操纵信息（= B1+B9+N16 组合）", "cost": "中高（1–2 周）", "verdict_rule": "≥4/5 首局用假声源 + ≥3/5 说得出声音vs风险"},
+      {"id": "E2", "name": "敌人也在撤离 × 单局契约 —— 活的世界", "verb": "抢/跟/赌", "why_major": "每局有变数与时间压力（回 S1 P4）", "cost": "中高（1–2 周）", "verdict_rule": "≥3/5 说这局跟上次不一样 + ≥1 次截胡"},
+      {"id": "E3", "name": "光与影的潜行重做 —— 整局的光图", "verb": "控光", "why_major": "SDF 从一层机制→地图级策略", "cost": "中", "verdict_rule": "≥3/5 先看灯再规划路线"},
+      {"id": "E4", "name": "程序化一局一世界 + 局外成长（备选）", "verb": "再来一局", "why_major": "roguelite 骨架", "cost": "高", "verdict_rule": "≥3/5 连开 3 局"}
+    ]
+  },
+  "artifacts": [
+    "docs/game-team/retro/2026-12-20-user-critique.md",
+    "docs/game-team/retro/2026-12-20-user-critique.json",
+    "docs/game-team/retro/2026-12-20-user-critique.html",
+    "docs/game-team/retro/shots/01-hero-1440.png",
+    "docs/game-team/retro/shots/02-audit-1440.png",
+    "docs/game-team/retro/shots/03-model-1440.png"
+  ],
+  "not_covered": [
+    "未重跑 Godot / Chromium / 性能",
+    "未逐张看图像素复核",
+    "未通读 5,000+ 行文档（抽样）",
+    "未验证 S1 对外事实（无 WebSearch/WebFetch）",
+    "未深查许可/资产（只引报告 0 新 hex/贴图/节点）",
+    "papercraft S4 在跑，只读快照"
+  ]
+}

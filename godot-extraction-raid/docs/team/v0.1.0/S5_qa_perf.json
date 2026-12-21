@@ -1,0 +1,91 @@
+{
+	"b2_active": {
+		"blocked_delta": 12,
+		"bursts": 4,
+		"draw_calls": {
+			"avg": 222.4,
+			"max": 254
+		},
+		"note": "同 raid 场景 + demo_stage_combat；每 1.5s 一次 3 连发挡弹（0.12s 间隔），真实触发 HUD toast / 背包高亮 / 碎裂 / 世界层 FX；5s 采样",
+		"sample_s": 5.0,
+		"shots": 12,
+		"stats": {
+			"fps_1pct_low": 53.29,
+			"fps_avg": 87.92,
+			"fps_median": 84.27,
+			"fps_worst_frame": 49.87,
+			"frame_ms_avg": 11.37,
+			"frame_ms_p50": 11.87,
+			"frame_ms_p95": 15.53,
+			"frame_ms_p99": 16.89,
+			"frames": 440
+		}
+	},
+	"base": {
+		"fps_1pct_low": 39.27,
+		"fps_avg": 99.35,
+		"fps_median": 171.97,
+		"fps_worst_frame": 38.67,
+		"frame_ms_avg": 10.07,
+		"frame_ms_p50": 5.82,
+		"frame_ms_p95": 23.02,
+		"frame_ms_p99": 24.33,
+		"frames": 299
+	},
+	"baseline_v0_0_0": {
+		"dc_max": 230,
+		"fps_avg": 51.04,
+		"loadavg": "{ 6.57 5.83 6.26 }",
+		"p95_ms": 28.46
+	},
+	"checks": {
+		"avg_ge_30": true,
+		"avg_ge_base_90pct": true,
+		"b2_active_avg_ge_30": true,
+		"b2_active_p95_le_33_33": true,
+		"p95_le_33_33": true,
+		"p95_le_base_110pct": true
+	},
+	"cpu": "Intel(R) Core(TM) i7-5650U CPU @ 2.20GHz",
+	"engine": "Godot 4.6-stable (official)",
+	"gpu": "Intel(R) HD Graphics 6000",
+	"loadavg": "{ 2.51 5.32 4.46 }",
+	"loadavg_after": "{ 2.51 5.32 4.46 }",
+	"loadavg_before": "{ 2.43 5.50 4.50 }",
+	"max_fps": 0,
+	"measured_at": "2026-12-20T02:25:22",
+	"node_count": 117,
+	"objects_in_frame": 615,
+	"passed": true,
+	"probe": "S5 QA 独立性能探针（T-20261220-001 · game-qa-lead）",
+	"project": "godot-extraction-raid",
+	"raid": {
+		"fps_1pct_low": 61.16,
+		"fps_avg": 96.29,
+		"fps_median": 88.95,
+		"fps_worst_frame": 53.83,
+		"frame_ms_avg": 10.38,
+		"frame_ms_p50": 11.24,
+		"frame_ms_p95": 14.32,
+		"frame_ms_p99": 15.37,
+		"frames": 964
+	},
+	"raid_draw_calls": {
+		"avg": 198.5,
+		"max": 232
+	},
+	"renderer": "GL Compatibility",
+	"sample_s": 10.0,
+	"thresholds": {
+		"avg_min": 30.0,
+		"avg_min_vs_base_90pct": 45.94,
+		"b2_active_avg_min": 30.0,
+		"b2_active_p95_max": 33.333,
+		"dc_max": 280,
+		"p95_max": 33.333,
+		"p95_max_vs_base_110pct": 31.31
+	},
+	"vsync": "off",
+	"warmup_s": 2.0,
+	"window": "1280x720"
+}

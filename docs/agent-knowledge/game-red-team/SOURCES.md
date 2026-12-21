@@ -12,6 +12,8 @@
 | `agency-agents` `testing/testing-evidence-collector.md` | 同上 | MIT | 2026-12-19 | 自动红旗触发器、证据心态 |
 | `agency-agents` `security/security-ai-generated-code-auditor.md` | 同上 | MIT | 2026-12-19 | “假设助手为 demo 抄近路”立场、只读默认（CWE/Web 内容不纳入） |
 | `wshobson/agents` `plugins/agent-teams/agents/team-reviewer.md` + `skills/multi-reviewer-patterns/SKILL.md` | <https://github.com/wshobson/agents>（commit `ec7a90c03fcb`） | MIT · © 2024 Seth Hobson | 2026-12-19 | 同根因合并去重、严重度校准 |
+| awesome-gamedev-agent-skills v3.0.1 `skills/workflows/game-loop/SKILL.md`（Gotchas）+ `references/playtesting.md`、`skills/web-engines/web-game-playtest/SKILL.md`（Gotchas） | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-001：「好截图、坏游戏」、bot 绕过/完美时机、测试没动状态、声称做不到的试玩 |
+| awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/performance-optimization/SKILL.md`、`skills/disciplines/game-visuals/SKILL.md`、`evals/GAME-LOOP.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-002：≥3 runs / spread / 噪声；A/B 同相机/曝光/时间/种子；eval 方法自述（batched 非 held-out） |
 
 ## 仓库内依据（非外部）
 

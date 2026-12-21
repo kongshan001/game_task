@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-12-20T09:24:02+08:00
-- 来源：`kongshan001/modelfw_demo` @ `c19139b05c6835379281902c0af552aba512e588`（`feat/ai-slice`，短 SHA `c19139b`）
-- 文件数：10001；工作树体积：2.7 GiB
+- 生成时间：2026-12-21T09:24:12+08:00
+- 来源：`kongshan001/modelfw_demo` @ `64debe95fd47d8659bc829b6059ae9dcc4a25857`（`feat/ai-slice`，短 SHA `64debe9`）
+- 文件数：10088；工作树体积：2.7 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -45,7 +45,7 @@
 | `godot-dream-parry` | Godot 4.6 demo | 51 | 梦隙 · 残响（Dreamrift Vestige） |
 | `godot-dusk-garden` | Godot 4.6 demo | 43 | 暮色回廊 · Dusk Cloister |
 | `godot-emberhold-3d` | Godot 4.6 demo | 61 | 余烬堡 3D · Emberhold 3D |
-| `godot-extraction-raid` | Godot 4.6 demo | 172 | 残响中继站 · Afterwave Relay |
+| `godot-extraction-raid` | Godot 4.6 demo | 212 | 残响中继站 · Afterwave Relay |
 | `godot-feralui-scene` | Godot 4.6 demo | 67 | 苔光浮庭 · Mosslight Isle |
 | `godot-flowfield` | Godot 4.6 demo | 40 | 流场寻路 · Flow Field |
 | `godot-fog-atmosphere` | Godot 4.6 demo | 76 | 雾林微光 · Fogwood |
@@ -104,7 +104,7 @@
 | `godot-wfc` | Godot 4.6 demo | 45 | 坍缩花园 · Wave Function Collapse |
 | `godot-wukong-ultimate` | Godot 4.6 demo | 58 | 齐天大圣 · 极意 — 极意试炼场 |
 | `portable-core` | 跨引擎核心层 | 11 | Portable Core — 跨引擎核心层 |
-| `third_party` | 其他 | 262 | — |
+| `third_party` | 其他 | 280 | — |
 | `threejs-cinderwatch-sandbox` | Three.js 场景 | 33 | 微光沙盘 · Glimmer Diorama |
 | `threejs-face-illusions` | Three.js 场景 | 30 | 谁在看着你？· 空心脸 × 蒙娜丽莎效应 |
 | `threejs-lighting-layers` | Three.js 场景 | 45 | 十层光影 · 河谷光照对照 |
@@ -115,7 +115,7 @@
 
 ## 2. 文档、工作流与工具
 
-- `docs/`：630 个文件（art-review 68、qa-review 110、shots 97、experience 25、design 21）
+- `docs/`：643 个文件（art-review 68、qa-review 110、shots 97、experience 27、design 21）
 - 工作流：[`docs/workflows/agent-routing.md`](docs/workflows/agent-routing.md)
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
 - `docs/task-plans/`：6 个规划文件（任务索引见第 4 节）
@@ -138,7 +138,9 @@
   - `.claude/skills/create-game-assets/SKILL.md`
   - `.claude/skills/game-docs/SKILL.md`
   - `.claude/skills/game-feel/SKILL.md`
+  - `.claude/skills/game-loop/SKILL.md`
   - `.claude/skills/game-ui-ux/SKILL.md`
+  - `.claude/skills/game-visuals/SKILL.md`
   - `.claude/skills/gamedev-router/SKILL.md`
   - `.claude/skills/gameplay-innovation/SKILL.md`
   - `.claude/skills/godot-2d-movement/SKILL.md`
@@ -160,16 +162,17 @@
   - `.claude/skills/threejs-materials-lighting/SKILL.md`
   - `.claude/skills/threejs-scene-setup/SKILL.md`
   - `.claude/skills/tower-defense/SKILL.md`
+  - `.claude/skills/web-game-playtest/SKILL.md`
 
 ## 4. 任务规划索引
 
 | 规划文件 | 任务数 | 最近任务 ID |
 | --- | ---: | --- |
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 17 | T-20261213-001、T-20261215-002、T-20261216-002 |
-| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 191 | T-20261218-003、T-20261218-004、T-20261218-005 |
-| [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 5 | T-20261219-011、T-20261219-012、T-20261219-013 |
+| [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 192 | T-20261218-004、T-20261218-005、T-20261220-012 |
+| [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 14 | T-20261220-008、T-20261220-009、T-20261220-011 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 1 | T-20261215-015 |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 18 | T-20261219-004、T-20261219-006、T-20261219-007 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 20 | T-20261219-007、T-20261220-002、T-20261220-010 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 36 | T-20261219-002、T-20261219-005、T-20261219-009 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。

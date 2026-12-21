@@ -1,0 +1,247 @@
+{
+  "stage": "S7_player_review",
+  "version": "v0.1.0",
+  "task_id": "T-20261220-004",
+  "generated_at": "2026-12-20T12:35:00",
+  "role": "game-market-researcher",
+  "status": "pass",
+  "gate": {
+    "name": "G8_player_review",
+    "pass": true,
+    "checks": [
+      {"id": "dims_evidence", "pass": true, "value": "6/6 维有证据（fun/clarity/novelty/depth/polish/replay）；无 NOT ASSESSED 维度；未触发 6.0 封顶"},
+      {"id": "weights_frozen", "pass": true, "value": "rubric v1：fun .20 / clarity .15 / novelty .20 / depth .15 / polish .15 / replay .15 = state.config.experience_weights（冻结未改）"},
+      {"id": "score_math", "pass": true, "value": "Σ 权重×分 = 1.36+1.095+1.56+0.96+1.095+0.99 = 7.06 → total 7.1；基线 1.10+0.87+1.06+0.84+0.93+0.81 = 5.61 → 5.6；Δ = 7.1 − 5.6 = +1.5（未取整 +1.47）"},
+      {"id": "baseline_experience", "pass": true, "value": "v0.0.0 同 rubric 补算 5.6（fun 5.5 / clarity 5.8 / novelty 5.3 / depth 5.6 / polish 6.2 / replay 5.4）；依据 before_* 12 张 + v0.0.0 perf 51.04/28.46ms/230 + smoke 286 + autoplay 20/20 + S6 基线 6.45"},
+      {"id": "perceivable_delta", "pass": true, "value": "true；one_line_change 31 字（≤40）：『背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹』；无「重构/优化」字样"},
+      {"id": "media_bound", "pass": true, "value": "shots/demo_b2_s4.gif 3,645,971 B（≤8MB，10.0s/100 帧/720×405）+ s6_review_before_after_block_hud.png（before_04b_combat ↔ after_b2_block_hud）+ before_* 12 张 / after_b2_* 13 张 / qa_* 10 张 / s6_review_* 5 张 均存在（S7 glob 实测 after_b2_* = 13；S5 记 14 为计数口径差，不阻断）"},
+      {"id": "simulated_personas", "pass": true, "value": "5/5 类（硬核 7 / 轻中度 7 / 新人 6 / 品类老玩家 8 / 美术向 7；均值 7.0）全部标【模拟推断】；无真人数据冒充实测"},
+      {"id": "replay_intent", "pass": true, "value": "【模拟推断】3/5 想马上再来一局（硬核/轻中度/品类老玩家）→ H3 阈值 ≥3/5 恰达线"},
+      {"id": "h1_h4_simulated", "pass": true, "value": "【模拟推断】H1 4/5（限定：只能丢弃/使用/拾取顺序）· H2 4/5 · H3 3/5 · H4 模拟 pass：装包 5–10s（真人计时 NA）+ QA 归因 11/11=0 + 首操作代理 901ms；真人 NOT ASSESSED（v0.3）"},
+      {"id": "kill_criteria", "pass": true, "value": "K1/K2/K4/K6/K7 未触发（QA 归因 0/11；K2 代理 空包 90 vs L1 正 54 / 背 45 / 满 24×1×1 0；smoke 新 88 稳定；GIF 可证；1 机制）；K3/K5 NOT ASSESSED（无真人计时 / 无平衡枚举 sim）→ 不判 kill；K5 中风险列 backlog #4/#6"},
+      {"id": "objective_gates", "pass": true, "value": "S5 QA PASS（P0=0 P1=0 smoke 374 autoplay 24 probe 61 归因 0/11 headless 0/0）；S6 7.38 APPROVE（P0=0 P1=0 P2=4）；perf QA 96.29 / 14.32ms / dc 232 / loadavg {2.51 5.32 4.46}（vs v0.0.0 51.04 / 28.46 / 230）；回归 pass"},
+      {"id": "verdict_rule", "pass": true, "value": "gates_pass=true ∧ perceivable=true ∧ Δ +1.5 ≥ +0.5 → auto_verdict=positive（GTL §4.3）；user_verdict=null（用户裁定可覆盖，S7 不代替）"},
+      {"id": "next_backlog", "pass": true, "value": "7 条（≥3）：①背包内换格（把已装物品移到指定格） ②N6 方向性受击预告 ③S6 P2×4 收口 ④耐久/堆叠调参 ⑤真人 5 人 K1/K3 ⑥K2/K5 平衡 sim ⑦README 真实逻辑产物"},
+      {"id": "next_hypothesis", "pass": true, "value": "可证伪：v0.2 Branch A（背包内换格 + 防弹板 + N6 预告）→ ≥4/5 说出并执行 ≥1 条策略、归因 ≥90%、Δ ≥ +0.5；<3/5 或 Δ < +0.5 判不成立"},
+      {"id": "scope_guard", "pass": true, "value": "未改 state.json / versions.* / VERSIONS.md / 其他 stage .json / 工程代码 / 资产 / README / docs/perf.json；只写 S7_player_review.{md,json}、version-metrics.json（+ 本角色知识库 EXPERIENCE.md，不在 commit_paths）"}
+    ],
+    "notes": "① S8 隐患（S7 只读未改）：tools/game_team_loop.py collect_media() 按 sorted(shots) 取首个 .gif → shots/demo.gif（S3b 摆拍 2.10MB）字典序早于 shots/demo_b2_s4.gif（真实逻辑 3.65MB）→ finalize 版本卡 GIF 会指向摆拍；before[] 前 3 = before_02_map_1280x720 / before_04b_combat_1280x720 / before_04b_combat_25pct，after[] 前 3 = after_b2_block_backpack_1280x720 / after_b2_block_backpack_4x / after_b2_block_hud_1280x720（含派生图）→ 建议 S8 前重命名/清理或调 finalize 选取规则，并换 README 效果展示（S6 P2-4）。② 本 worker 无 shell 工具：未重跑 Godot/GPU/ffmpeg；数值引自 S4/S5/S6 已落盘原始输出（S5、S6 各自独立复跑）。③ S7 新发现：backpack_panel.gd 无背包内换格、inventory._find_spot 首格自动落位 → 「放哪格」只能靠拾取顺序/使用/丢弃间接控制（depth 扣分 + next_backlog #1，不阻断本版 positive）；K5 中风险（固定扫描序 + 1 格 1 发 → 最便宜 1×1 放最前格）；堆叠整叠 1 耐久（medgel ×3 一发全毁）；finalize gif 字典序隐患。④ 外部来源沿用 S1（访问 2026-12-19，WebSearch 摘要，置信度上限=中）；本轮未做新外部检索。⑤ 真人 playtest（K1/K3/H1–H4 真人）→ v0.3；模拟部分全部标【模拟推断】。⑥ backlog #1「背包内换格」指把已装物品移到指定格，非被否的 N18 背包朝向旋转（N18 仍在 taste 否决/暂缓，不重提）。⑦ 计数口径：S5_qa.json 记 after_b2_* 14 张，S7 glob 实测 13 张（12×1280×720 + 1×4×）——非阻断差异，本文件按实测 13 写（F5）。"
+  },
+  "experience": {
+    "total": 7.1,
+    "dims": {"fun": 6.8, "clarity": 7.3, "novelty": 7.8, "depth": 6.4, "polish": 7.3, "replay": 6.6},
+    "weights": {"fun": 0.2, "clarity": 0.15, "novelty": 0.2, "depth": 0.15, "polish": 0.15, "replay": 0.15},
+    "weighted_sum_unrounded": 7.06,
+    "delta_vs_prev": 1.5,
+    "delta_vs_prev_unrounded": 1.47,
+    "rubric_version": 1,
+    "cap_applied": false,
+    "not_assessed_dims": []
+  },
+  "baseline_experience": {
+    "version": "v0.0.0",
+    "total": 5.6,
+    "dims": {"fun": 5.5, "clarity": 5.8, "novelty": 5.3, "depth": 5.6, "polish": 6.2, "replay": 5.4},
+    "weighted_sum_unrounded": 5.61,
+    "delta_per_dim": {"fun": 1.3, "clarity": 1.5, "novelty": 2.5, "depth": 0.8, "polish": 1.1, "replay": 1.2},
+    "evidence_basis": "同 rubric v1 补算（v0.0.0 从未做过 S7，versions.json baseline experience.total=null；GTL §6.1 约定在 v0.1 S7 补算，finalize 回填）。依据：shots/before_* 12 张（before_02_map / before_04b_combat / before_05_backpack / before_07_result_success / before_08_result_death + 25%/剪影/4×）、docs/extraction_demo.gif、docs/stealth_demo.gif、README 核心循环/内容表、state.metrics.baseline（perf 51.04 / 28.46ms / dc 230 / loadavg 6.57；smoke 286）、docs/迭代记录.md §7.3（autoplay 20/20、headless 0/0）、S6_art_review.json baseline_v0_0_0=6.45。"
+  },
+  "dim_evidence": {
+    "fun": {
+      "score": 6.8,
+      "baseline": 5.5,
+      "anchor": "5–6 能玩；7–8 首 60 秒想继续；9–10 主动想再开",
+      "evidence": [
+        "shots/demo_b2_s4.gif（10s 五事件：开局播报 → 1.5–2.3s 挡下 toast/世界浮字/MINT 弧 → 开包命中 → 碎裂 → 6.0–6.9s 损毁 toast → 9–10s 结算账本）",
+        "shots/s6_review_before_after_block_hud.png（before 只有挨打无通道 → after 有挡弹三通道：世界浮字+弧 / HUD toast / 背包高亮）",
+        "首 60 秒：0.0s 首局播报「背包格会替你挡子弹 · 受击先打最靠边的物品格」3.2s（S6 V15：0.5s MINT 3079 → 3.5s 2998 / diff 20.1）→ 前 1–3 分钟第一次挡弹",
+        "S5_qa_autoplay_output.txt L16–19：autoplay 4 步挡弹（medgel 1→0 挡下、blocked+1、无红边 HP 不变、HUD toast）",
+        "基线：before_02/04b/05/07/08 + README 核心循环 + autoplay 20/20（能玩但无 B2 之外的独特钩子）"
+      ]
+    },
+    "clarity": {
+      "score": 7.3,
+      "baseline": 5.8,
+      "anchor": "5–6 试一局懂；8–10 30 秒内懂核心动词与下一步",
+      "evidence": [
+        "shots/after_b2_raid_start_announce_1280x720.png（「背包格会替你挡子弹 · 受击先打最靠边的物品格」）",
+        "shots/s6_review_crop_toast_4x.png（6×4 迷你格命中格 MINT 实心 + 图标 +「挡下 · 便携示波器」+「耐久 2→1」）",
+        "shots/after_b2_block_backpack_1280x720.png（正/背字标 + 分隔线 y=319 + 3px 命中框 + 底部提示「受击半区：行 0–1 正 / 行 2–3 背」+ 反馈行）",
+        "shots/s6_review_crop_ledger_4x.png / shots/after_b2_result_success_ledger_1280x720.png（结算账本「挡下 3 发 · 损毁 2 件」）",
+        "S5_qa.json：attribution_unattributable=0 / attribution_total=11；first_action_ms_proxy=901；QA 探针：0.3s toast/高亮仍在、~1.7s 消失",
+        "扣分：正/背半区与 aim_dir 的关系只在背包底部小字；「连挡 ×N」无视觉直证；账本「损毁 2 件」量词（S6 P2-1）"
+      ]
+    },
+    "novelty": {
+      "score": 7.8,
+      "baseline": 5.3,
+      "anchor": "1–2 换皮；5–6 有效组合；8–10 新动词/新约束 10 秒可感知",
+      "evidence": [
+        "与 S1 品类抽象对照（S1_market.md §2/§4，访问 2026-12-19）：2D 搜打撤（Duckov / ZERO Sievert / Quasimorph）为「网格背包=容量 + 护甲/安全箱」；本版把格子变成受击体积（新约束）",
+        "S2_design.json：B2 idea novelty=5/5；§4 WebSearch 2026-12-19 未发现同类实现；灰盒测试（S2 §3）仍成立：子弹→背包格→耐久−1→空位打中玩家→账本",
+        "10 秒可感知：shots/demo_b2_s4.gif 1.5–2.3s 挡下、6.0–6.9s 损毁、9–10s 账本",
+        "只借抽象结构：0 新 hex / 0 新贴图 / 素材·UI·文案原创（S6 V10 / MK-6）",
+        "扣分：L1 简化（2 半区 + 投影扫描，非全物理）；未到 9–10"
+      ]
+    },
+    "depth": {
+      "score": 6.4,
+      "baseline": 5.6,
+      "anchor": "1–2 无选择；5–6 每局 3–5 个取舍；8–10 多层组合/流派",
+      "evidence": [
+        "取舍：容量/价值/防御不能全要（S2 §1）；耐久=max(1,占格数)（1×1=1 / 2×1=2 / 2×2=4，QA 61/61 覆盖 9 物品）；急救凝胶既是药也是盾；堆叠整叠 1 耐久（medgel ×3 一发全毁，S4 §8）",
+        "正/背半区由 from_dir·aim_dir 决定（θ=90°→front / dot<0→back / 旋转坐标系，QA 61/61）→ 转身/走位可改受击半区",
+        "K2 代理：10 发期望伤害 空包 90 vs L1 正 54 / 背 45 / 满 24×1×1 0（S5_qa_probe_b2_output.txt L19）",
+        "三连发逐发重扫（守夜人 8×3@0.12s：scope 2→1→损毁 + medgel 损毁，QA 61/61）",
+        "扣分 F1：backpack_panel.gd 仅 选中/使用/丢弃（_unhandled_input 无换格）；inventory._find_spot 按 y→x 首格自动落位 →「放哪格」只能靠拾取顺序/使用/丢弃间接控制；未到多层流派"
+      ]
+    },
+    "polish": {
+      "score": 7.3,
+      "baseline": 6.2,
+      "anchor": "1–2 不可玩；5–6 可玩 demo；8–10 无 P0、反馈可读、无回归",
+      "evidence": [
+        "S5_qa.json：verdict=PASS P0=0 P1=0；smoke 374/374（旧 286 + 新 88，2 连跑一致）；autoplay 24/24；QA 探针 61/61；headless 0 ERROR/0 WARNING；归因 0/11",
+        "S6_art_review.json：7.38 APPROVE（P0=0 P1=0 P2=4）；9 维 7.0–8.0；S6 自写 47/47 + 复跑 smoke 374 / autoplay 24 / probe 61 / B2 视觉 36 / S3b 视觉 32",
+        "perf：QA 96.29 / 14.32ms / dc 232 / loadavg {2.51 5.32 4.46}；B2 激活 87.92 / 15.53 / 254；S4 109.67 / 13.12 / 232；vs v0.0.0 51.04 / 28.46 / 230 无退化（大幅改善）",
+        "回归：旧 286 全过（git diff 0 删除行）、旧 autoplay 20、存档 schema 5 键/4 字段不变、0 新 hex、0 shader 改",
+        "扣分：S6 P2×4（账本量词 / 世界层浮字 4.85:1 / V16 口径 / README 摆拍）+「连挡 ×N」无视觉直证"
+      ]
+    },
+    "replay": {
+      "score": 6.6,
+      "baseline": 5.4,
+      "anchor": "1–2 不想再开；5–6 可能；8–10 想马上再来/试别的构筑",
+      "evidence": [
+        "【模拟推断】5 类玩家 3/5 想马上再来一局（硬核 / 轻中度 / 品类老玩家）；H3 阈值 ≥3/5 恰达线",
+        "结算账本「挡下 3 发 · 损毁 2 件」→「下一局换一套装包」钩子（S6 V7/V8；S2 §7.1 30 分钟循环）",
+        "扣分：同一地图 9 箱 8 敌（无新内容）；「换布局」受限于无换格（F1）；无真人再开数据"
+      ]
+    }
+  },
+  "perceivable_delta": true,
+  "one_line_change": "背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹",
+  "one_line_change_len": 31,
+  "evidence": [
+    {"kind": "gif", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.gif", "value": "720×405 / 10fps / 100 帧 / 10.0s / 3,645,971 B（3.48 MiB ≤8MB）；序列：播报 → 挡下 1.5–2.3s → 开包命中 → 碎裂 → 损毁 toast 6.0–6.9s → 结算账本"},
+    {"kind": "mp4", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.mp4", "value": "1280×720 / 30fps / 300 帧 / 10.0s / 741,328 B"},
+    {"kind": "before_after", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_before_after_block_hud.png", "value": "同场景同画幅同 HUD 版式：before_04b_combat（只有挨打）↔ after_b2_block_hud（挡下浮字+MINT 弧+HUD toast）"},
+    {"kind": "before", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/before_04b_combat_1280x720.png", "value": "v0.0.0 基线交火帧（无挡弹通道）"},
+    {"kind": "after", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_hud_1280x720.png", "value": "v0.1.0 挡下帧（世界层「挡下」+ MINT 弧 + HUD toast 迷你格）"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_toast_4x.png", "value": "HUD toast 4×：迷你格命中格 MINT 实心 / 图标 / 「挡下 · 便携示波器」/「耐久 2→1」"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_backpack_4x_full_vs_block.png", "value": "背包 4×：未受击 vs 命中（3px MINT 框 / 命中格最亮 / 1 红点 + 1 空槽 / 2 白点）"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_ledger_4x.png", "value": "结算账本 4×：「背包挡弹 · 挡下 3 发 · 损毁 2 件」+ 损毁列表（18px 图标）"},
+    {"kind": "screenshot", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_backpack_1280x720.png", "value": "背包命中态：正/背字标 + 3px 命中框 + 耐久 1/2 + 底部提示「受击半区：行 0–1 正 / 行 2–3 背」+ 反馈行"},
+    {"kind": "screenshot", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_destroy_backpack_1280x720.png", "value": "损毁碎裂态：CORAL 框 + 碎片线 + 反馈行「便携示波器 损毁！」+ 损毁 toast"},
+    {"kind": "screenshot", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_result_success_ledger_1280x720.png", "value": "成功结算账本（挡下 3 发 · 损毁 2 件）"},
+    {"kind": "screenshot", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_result_death_ledger_1280x720.png", "value": "失败结算账本（挡下 3 发 · 损毁 1 件）"},
+    {"kind": "screenshot", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_raid_start_announce_1280x720.png", "value": "首局播报「背包格会替你挡子弹 · 受击先打最靠边的物品格」"},
+    {"kind": "qa", "path": "godot-extraction-raid/docs/team/v0.1.0/S5_qa.json", "value": "PASS · P0=0 P1=0 · smoke 374 · autoplay 24 · probe 61 · attribution 0/11 · perf 96.29/14.32ms/232"},
+    {"kind": "qa_probe", "path": "godot-extraction-raid/docs/team/v0.1.0/S5_qa_probe_b2_output.txt", "value": "QA_B2_PROBE_OK checks=61 failures=0；L19 QA_K2_10SHOTS empty=90 l1_front=54 l1_back=45 full_24x1x1=0；QA_ATTRIBUTION total=11 fail=0；QA_FIRST_ACTION_MS=901"},
+    {"kind": "art_review", "path": "godot-extraction-raid/docs/team/v0.1.0/S6_art_review.json", "value": "7.38 APPROVE · P0=0 P1=0 P2=4 · baseline 6.45 · S6 47/47 + 复跑"},
+    {"kind": "perf", "path": "godot-extraction-raid/docs/perf.json", "value": "S4：raid avg 109.67 / P95 13.12ms / dc max 232 / node 117 / loadavg {2.58 2.81 2.70}；previous_task v0.0.0 51.04 / 28.46 / 230"},
+    {"kind": "design", "path": "godot-extraction-raid/docs/team/v0.1.0/S2_design.json", "value": "B2 idea N5 D4 C3 F4 A4=20；H1–H4；A1–A9；K1–K7"},
+    {"kind": "market", "path": "godot-extraction-raid/docs/team/v0.1.0/S1_market.md", "value": "品类抽象：2D 搜打撤=网格背包容量+护甲/安全箱（访问 2026-12-19）；痛点 P1/P2/P3"},
+    {"kind": "code_agency", "path": "godot-extraction-raid/scripts/backpack_panel.gd; godot-extraction-raid/scripts/inventory.gd", "value": "F1 证据：backpack_panel._unhandled_input 仅 选中/使用(U)/丢弃(X)/关闭；inventory._find_spot 按 y→x 首格自动落位（无背包内换格）"}
+  ],
+  "simulated_personas": [
+    {"persona": "硬核", "score": 7, "marker": "【模拟推断】", "replay": "是", "reason": "规则确定性好（θ≤90° 正面、行 0→1 扫、占格=耐久，每发可算清）；但背包内不能主动换格、只能靠先捡谁，最优解可能是正面最前格放最便宜的 1×1——深度停在「谁在最前」；medgel ×3 一发全毁反直觉。"},
+    {"persona": "轻中度", "score": 7, "marker": "【模拟推断】", "replay": "是", "reason": "播报一句话就懂「背包会挡子弹」；掉血变挡弹、toast 迷你格告诉你哪格、结算还告诉你挡了几发；5 分钟一局、可暂停、不查 wiki；第一局不一定想到去调布局。"},
+    {"persona": "新人", "score": 6, "marker": "【模拟推断】", "replay": "否（先消化）", "reason": "首局播报 + 高亮帮我明白为什么这次没掉血；但正/背半区规则藏在背包底部小字、得被哨兵打一次才懂；键位多（WASD/鼠标/F/Tab/E/U/R/Shift）；第一局只顾着活下去。"},
+    {"persona": "品类老玩家", "score": 8, "marker": "【模拟推断】", "replay": "是", "reason": "不是换皮：网格背包当受击体积是品类里没见过的新约束，10 秒 GIF 就能看出子弹被物品挡住；结算「挡下 3 发 · 损毁 2 件」对上「每发可解释」；但只是 L1：2 半区 + 简化投影、不能换格、堆叠整叠一发全毁。"},
+    {"persona": "美术向", "score": 7, "marker": "【模拟推断】", "replay": "不确定（先看下版优化）", "reason": "沿用既有色板（0 新 hex），toast / 账本 / 命中框字大且清晰（WCAG 最低 6.39），S6 7.38；世界层「挡下」浮字被光照压暗（4.85:1，P2-2）、账本「损毁 2 件」量词（P2-1）、角色剪影没变。"}
+  ],
+  "simulated_personas_mean": 7.0,
+  "replay_intent": "【模拟推断】3/5 想马上再来一局（硬核 / 轻中度 / 品类老玩家：试布局 / 看账本）；2/5 需要可构筑性（换格）或更多内容才再开（新人 / 美术向）",
+  "h1_h4_simulated": {
+    "H1": {"threshold": ">=4/5 首局至少一次为挡弹调整背包/布局", "value": "4/5", "pass": true, "marker": "【模拟推断】", "note": "硬核/轻中度/品类老玩家/美术向；新人 1/5 不会。限定：v0.1 可做的「调整」只有 丢弃/使用/拾取顺序（无换格）"},
+    "H2": {"threshold": ">=3/5 说得出 >=1 条装包/站位策略", "value": "4/5", "pass": true, "marker": "【模拟推断】", "note": "「便宜货/急救凝胶放正面、贵重品放背侧」「面向敌人被打正面、背对被打背侧」「占格多的多挡几发」「半区空着直接掉血」"},
+    "H3": {"threshold": ">=3/5 想再来一局", "value": "3/5", "pass": true, "marker": "【模拟推断】", "note": "恰达线（硬核 / 轻中度 / 品类老玩家）"},
+    "H4": {"threshold": "装包 <30s；0 次「不知道哪格中弹」；首操作 <=60s", "value": "装包 5–10s【模拟推断】+ QA 归因 0/11 + 首操作代理 901ms", "pass": true, "marker": "【模拟推断】+ QA 代理", "note": "真人计时与真人首操作 NOT ASSESSED（v0.3）"}
+  },
+  "kill_criteria_review": {
+    "K1": {"triggered": false, "value": "QA 受击无法归因 0/11；【模拟推断】4/5 60 秒内说得出；真人 60 秒测试 NOT ASSESSED（v0.3）"},
+    "K2": {"triggered": false, "value": "QA 信息性代理（每发 9 伤害、忽略无敌帧）：空包 90 vs L1 正 54 / L1 背 45 / 满 24×1×1 0 → 非空包最优；仅 2 种装包，终判见 backlog #6"},
+    "K3": {"triggered": null, "value": "NOT ASSESSED（无真人计时）；【模拟推断】1 次调整 2–3 步 ≈5–10s；无换格 → 操作步数天然少"},
+    "K4": {"triggered": false, "value": "smoke 新 88>=30 且 2 连跑稳定；P95 14.32<=33.33；avg 96.29>=30；autoplay 24/24 完整循环"},
+    "K5": {"triggered": null, "value": "NOT ASSESSED（无平衡枚举 sim / 无真人）；【模拟推断】中风险：固定扫描序 + 每格 1 发 → 正面最前格放最便宜 1×1 可能事实最优；列 backlog #4/#6"},
+    "K6": {"triggered": false, "value": "10s GIF 1.5–2.3s 挡下 / 6.0–6.9s 损毁 / 9–10s 账本 → 可感知差异成立"},
+    "K7": {"triggered": false, "value": "仅 1 个新机制（backpack_armor.gd + 7 文件接线 + 3 工具）；无新敌人/地图/物品表/物理"}
+  },
+  "verdict": {
+    "rule": "GTL §4.3",
+    "gates_pass": true,
+    "gates_pass_basis": "S5 status=pass ∧ QA P0=0 ∧ P95 14.32ms<=33.33 ∧ avg 96.29>=30 ∧ S6 APPROVE 7.38>=7.0 ∧ S6 P0=0 ∧ regression pass",
+    "perceivable": true,
+    "delta": 1.5,
+    "auto_verdict": "positive",
+    "user_verdict": null,
+    "effective_verdict": "positive_pending_user",
+    "note": "用户可在看板 认可/不认可 覆盖 auto_verdict；S7 不代替用户裁定；最终由 finalize 写入 versions.json"
+  },
+  "user_verdict": null,
+  "user_like_verdict": null,
+  "next_backlog": [
+    "① 背包内换格（把已装物品移到指定格，非被否的 N18 背包朝向旋转）：让「放哪格」从首格自动落位变成可操作（backpack_panel.gd 无换格、inventory._find_spot 自动落位；S2 §7.1 成功句「放哪格」）→ v0.2 Branch A 必做；验收：面板内 2 步内把 1 件物品移到指定格 + H1 >=4/5 首局主动改布局",
+    "② 方向性受击预告（N6 意图公开，S2 top3 19 分）：开火前 0.5s 亮出将命中的背包格，配合换格/转身形成「站位改判」→ v0.2 Branch A；验收同 S2 §7.2 H1–H4（>=4/5 主动走位/转身改判；>=3/5 说得出取舍）",
+    "③ S6 P2×4 收口：P2-1 账本「损毁 M 件」→「项」或 Σcount；P2-2 世界层浮字/弧改挂 ui_layer（峰值 >=6:1）；P2-3 V16 口径改「背包多边形区 G 均值差 >=20」；「连挡 ×N」补静态帧/抽帧直证",
+    "④ 耐久/堆叠规则 1 轮调参：堆叠整叠 1 耐久（medgel ×3 一发全毁反直觉）；固定扫描序 + 1 格 1 发 → 「最便宜 1×1 放最前」可能单一最优（K5）→ 5 种典型装包 × 10 发期望 sim；仍非空包最优（K2）",
+    "⑤ 首局真人 5 人 60 秒可读性 + 装包计时（K1/K3）→ v0.3 真人口径：>=4/5 说得出「背包挡子弹/哪格中弹」；装包 <30s；0 次「不知道哪格中弹」",
+    "⑥ K2/K5 平衡 sim（终判）：3 种典型装包（便宜盾/贵重盾/混合）× 10 发期望 + 无敌帧语义；枚举最优布局 → 确认无单一最优解",
+    "⑦ README 效果展示换真实逻辑产物：after_s3b_* + demo.gif → after_b2_block_hud / after_b2_block_backpack / after_b2_result_success_ledger + demo_b2_s4.gif（S6 P2-4 + S7 F4 finalize gif 字典序隐患）→ S8 收口"
+  ],
+  "next_backlog_detail": [
+    {"rank": 1, "title": "背包内换格（把已装物品移到指定格；非 N18 背包朝向旋转）", "owner": "game-designer → game-engineer", "source": "S7 F1 · backpack_panel.gd · inventory._find_spot · S2 §7.1", "accept": "面板内 2 步内把 1 件物品移到指定格；H1 >=4/5 首局主动改布局"},
+    {"rank": 2, "title": "方向性受击预告 N6 意图公开", "owner": "game-designer", "source": "S2 §7.2 · GTL §6.2 Branch A", "accept": ">=4/5 主动走位/转身改判；>=3/5 说得出取舍"},
+    {"rank": 3, "title": "S6 P2×4 收口 + 连挡 ×N 视觉直证", "owner": "game-artist / game-engineer", "source": "S6_art_review.json.p2", "accept": "重拍后 V7/V8/V1/V11/V16 仍过；连挡帧直证"},
+    {"rank": 4, "title": "耐久/堆叠规则 1 轮调参", "owner": "game-designer + game-engineer", "source": "S4 §8 已知限制 · S7 F2/F3 · K5", "accept": "5 种典型装包 × 10 发期望 sim；无 >=4/5 无理由同选；仍非空包最优"},
+    {"rank": 5, "title": "首局真人 5 人 60 秒可读性 + 装包计时（K1/K3）", "owner": "user / game-qa-lead", "source": "GTL §4.1 · S2 §8.5", "accept": ">=4/5 说得出；装包 <30s；0 次「不知道哪格中弹」"},
+    {"rank": 6, "title": "K2/K5 平衡 sim 终判", "owner": "game-engineer / S7", "source": "QA 代理仅 L1 2 种装包（90 vs 54/45/0）", "accept": "空包 10 发期望 >= 任一典型装包；无单一最优"},
+    {"rank": 7, "title": "README 效果展示换真实逻辑产物 + finalize gif 选取", "owner": "S8 / game-artist", "source": "S6 P2-4 · S7 F4", "accept": "相对链接 0 缺失；版本卡 GIF = demo_b2_s4.gif"}
+  ],
+  "next_hypothesis": "v0.2.0（GTL §6.2 Branch A 预注册）：把 B2 从「能用」推进到「能读、可构筑」——加入背包内换格（把已装物品移到指定格，非被否 N18 背包朝向旋转；让「放哪格」可操作）+ 1 件占格「防弹板」+ 敌人开火前 0.5s 亮出将命中的背包格（N6）；若成立，则 >=4/5 模拟/真人玩家能说出 >=1 条「带什么/放哪格/怎么站」策略并首局至少一次主动改布局，送受击归因可读率 >=90%，体验分相对 v0.1.0 Δ >= +0.5；若 <3/5 说得出策略 或 Δ < +0.5 → 该扩展不成立，S2 须换假设（或评估 Branch B · B9 假声源）。",
+  "changed_by_role": {
+    "planner": "S2：B2 背包即护甲（20 分）主假设 + H1–H4 + A1–A9 + K1–K7",
+    "art_director": "S3a brief → S6 独立复评 7.38 APPROVE（P0=0 P1=0 P2=4；基线 6.45）",
+    "artist": "S3b 纯视觉层 hit_feedback.gd（toast/高亮/碎裂/账本/首局文案）",
+    "engineer": "S4：backpack_armor.gd + 7 文件接线 + smoke +88 / autoplay +4 + 3 工具；perf 109.67/13.12/232",
+    "qa": "S5：PASS（P0=0 P1=0，smoke 374，autoplay 24，probe 61，归因 0/11，perf 96.29/14.32/232）",
+    "player_review": "S7：体验分 7.1（基线 5.6，Δ +1.5）· perceivable_delta=true · 5 类模拟玩家 · 7 条 backlog · next_hypothesis"
+  },
+  "findings": [
+    {"id": "F1", "kind": "depth_gap_code", "title": "「放哪格」不可直接操作", "detail": "backpack_panel.gd _unhandled_input 仅 选中/使用(U)/丢弃(X)/关闭（无换格/拖拽）；inventory._find_spot 按 y→x 首格自动落位 → 玩家只能靠拾取顺序/使用/丢弃间接影响布局；S2 §7.1 的「装包/布防」只落地一半"},
+    {"id": "F2", "kind": "balance_risk", "title": "K5 单一最优解中风险", "detail": "固定扫描序（正 行0→1 / 背 行3→2，列 0→5）+ 每格 1 发耐久 → 正面最前格放最便宜的 1×1 可能事实最优；无平衡枚举 sim"},
+    {"id": "F3", "kind": "rule_intuition", "title": "堆叠整叠 1 耐久反直觉", "detail": "medgel ×3 一条目 dur_max=max(1,1×1)=1 → 一发损毁整叠 ×3（S4 §8 已知限制；QA 探针「medgel 整叠损毁」）"},
+    {"id": "F4", "kind": "finalize_media", "title": "collect_media 取首个 .gif 的字典序隐患", "detail": "tools/game_team_loop.py collect_media() 按 sorted(shots) 取首个 .gif → shots/demo.gif（S3b 摆拍）字典序早于 shots/demo_b2_s4.gif（真实逻辑）→ finalize 版本卡 GIF 会指向摆拍；S7 只读未改，交 S8"},
+    {"id": "F5", "kind": "count_discrepancy", "title": "after_b2_* 计数口径差（S5 记 14，实测 13）", "detail": "S5_qa.json 记 after_b2_* 14 张；S7 glob 实测 13 张（12×1280×720 合同图/抽帧 + 1×4× 派生）——非阻断，按实测 13 写，不重写 S5 文件"}
+  ],
+  "not_assessed": [
+    "真人 playtest：5 人 60 秒 K1、装包计时 K3、首操作真人时长、H1–H4 真人 → v0.3（GTL §4.1）",
+    "K5 单一最优解：无布局枚举 / 平衡 sim（仅【模拟推断】中风险）",
+    "10 分钟浸泡稳定性 / 内存泄漏（仅 10s perf + 5s B2 激活采样）",
+    "1920×1080 实机、手柄/触屏、音频（基线已知限制）",
+    "「连挡 ×N」文案的视觉直证（仅 smoke 逻辑断言；S6 已列 NOT ASSESSED）",
+    "「首 60 秒想继续」的真人答案（fun 6.8 含【模拟推断】）",
+    "S7 worker 无 shell：未重跑 Godot/GPU/ffmpeg；数值引自 S4/S5/S6 已落盘输出"
+  ],
+  "evidence_boundary": "本 worker 无 shell 工具 → 未复跑任何 Godot / GPU / ffmpeg 命令；全部数值引自 S4/S5/S6 已落盘原始输出（S5 QA 与 S6 AD 各自独立复跑：smoke 374、autoplay 24、QA 探针 61、B2 视觉 36、S3b 视觉 32、S6 自写 47）。外部来源沿用 S1（访问日期 2026-12-19；WebSearch 摘要，置信度上限=中；WebFetch 当日被拦截）；S7 引用外部仅作品类抽象对照（Duckov / ZERO Sievert / Quasimorph → 网格背包=容量），同源去重后只作 1 条方向证据，不作数值依据。模拟 ≠ 真人：5 类玩家、H1–H4、K1/K5 模拟部分均为【模拟推断】。无新 IP 复制：仅沿用 S1/S2 的抽象结构对照。",
+  "relative_to_parent": {
+    "parent": "T-20261220-003",
+    "new": [
+      "首次 v0.1.0 体验分 7.1（6 维 + 证据）+ v0.0.0 基线同 rubric 补算 5.6 → Δ +1.5 → §4.3 auto_verdict=positive",
+      "首次 perceivable_delta=true + 31 字一句话 + 媒体挂载（A8 通过）",
+      "首次 5 类模拟玩家（7/7/6/8/7，均值 7.0，3/5 想再开）+ H1–H4 模拟/代理 + K1–K7 逐条（K3/K5 NOT ASSESSED）",
+      "首次 version-metrics.json（experience / perceivable_delta / one_line_change / next_hypothesis / next_backlog / perf / smoke_checks）",
+      "新发现 F1 背包内无换格（放哪格不可直接操作）、F2 K5 中风险、F3 堆叠整叠 1 耐久、F4 finalize gif 字典序隐患、F5 after_b2_* 计数差 → 7 条 next_backlog + next_hypothesis",
+      "经验回流 docs/agent-knowledge/game-market-researcher/EXPERIENCE.md +3 条"
+    ]
+  },
+  "artifacts": [
+    "godot-extraction-raid/docs/team/v0.1.0/S7_player_review.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S7_player_review.json",
+    "godot-extraction-raid/docs/team/v0.1.0/version-metrics.json",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.gif",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_before_after_block_hud.png"
+  ],
+  "next": "S8_release"
+}

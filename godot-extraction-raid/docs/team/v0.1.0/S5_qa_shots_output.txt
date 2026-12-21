@@ -1,0 +1,17 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+QA_HUD_HIT blocked=true item=scope_mini cell=(0, 0) dur=2->1
+QA_HUD_FRAME pack_flash=1.000 toast_t=0.000 mode=block hurt_flash=0.000
+SHOT res://docs/team/v0.1.0/shots/qa_01_block_hud_1280x720.png 1280x720
+QA_HUD_AFTER16 toast_t=0.000 toast_empty=true
+SHOT res://docs/team/v0.1.0/shots/qa_05_block_hud_after16_1280x720.png 1280x720
+QA_PACK_HIT_T=0.067
+SHOT res://docs/team/v0.1.0/shots/qa_02_block_backpack_1280x720.png 1280x720
+QA_PACK_SHATTER_T=0.129
+SHOT res://docs/team/v0.1.0/shots/qa_03_destroy_backpack_1280x720.png 1280x720
+QA_RESULT_LOG={"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168},{"count":3,"id":"medgel","value":78}]}
+QA_RESULT_B2={"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168},{"count":3,"id":"medgel","value":78}]}
+SHOT res://docs/team/v0.1.0/shots/qa_04_result_success_ledger_1280x720.png 1280x720
+QA_SHOTS_OK count=5
+exit=0

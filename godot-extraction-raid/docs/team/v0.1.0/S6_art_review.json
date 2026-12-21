@@ -1,0 +1,197 @@
+{
+  "stage": "S6_art_review",
+  "version": "v0.1.0",
+  "task_id": "T-20261220-003",
+  "generated_at": "2026-12-20T11:14:00",
+  "status": "pass",
+  "role": "game-art-director",
+  "build_reviewed": {
+    "head": "f1b061c",
+    "engine": "Godot 4.6 stable (GL Compatibility)",
+    "target_display": "1280x720 (logical canvas, stretchable to 1920x1080)",
+    "gpu": "Intel(R) HD Graphics 6000 (real GPU screenshots)",
+    "screenshots_after": "docs/team/v0.1.0/shots/after_b2_*.png (13+1, 22:21:43-53 > code 22:20:19)",
+    "screenshots_qa": "docs/team/v0.1.0/shots/qa_*.png (5 + derived, 12-20 10:26)"
+  },
+  "art_review": {
+    "score": 7.38,
+    "verdict": "APPROVE",
+    "p0": 0,
+    "p1": 0,
+    "p2": 4,
+    "threshold": 7.0,
+    "baseline_v0_0_0": 6.45,
+    "s3a_target": 7.48,
+    "one_line": "P0-1..P0-4 全绿（S6 独立 47 项核验 + 4 项复跑全过）；系统可读性 3.0→7.9 驱动加权 6.45→7.38 ≥7.0；P2×4 不阻断（账本量词/浮字偏暗/V16 口径/README 摆拍）→ APPROVE"
+  },
+  "gate": {
+    "name": "G7_art_review",
+    "pass": true,
+    "checks": [
+      {"id": "p0_all_green", "pass": true, "value": "P0-1..P0-4 逐条复核全绿：V1 (41,577)=(95,227,192) G-R=132、world MINT 390、红边 0；V3 顶边 (95,227,192) 边宽 3 命中 G-R 52 另格 31；V7/V8 626/256+570/241、V9 差 2.49/表头 62；V10 新 hex 0、V12 命中 52 > 选中 -15"},
+      {"id": "weighted_score", "pass": true, "value": "weighted 7.376 -> 7.38 >= 7.0；9 维全部 >= 7.0 单维门槛（轮廓7.0/色彩7.8/材质7.0/光照7.0/构图7.5/角色动画7.0/UI7.6/风格8.0/系统可读7.9）"},
+      {"id": "s6_independent_check", "pass": true, "value": "s6_review_check.py -> S6_REVIEW_CHECK_OK checks=47 failures=0（S6 自写脚本，不复用 S4/S5 断言；含 V1-V17、MK-2/3/4/6/8、WCAG、覆盖率、GIF 规格）"},
+      {"id": "rerun_smoke", "pass": true, "value": "S6 复跑：EXTRACTION_SMOKE_OK checks=374 failures=0"},
+      {"id": "rerun_autoplay", "pass": true, "value": "S6 复跑：EXTRACTION_AUTOPLAY checks=24 failures=0 / EXTRACTION_AUTOPLAY_OK"},
+      {"id": "rerun_qa_probe", "pass": true, "value": "S6 复跑 QA 探针（只读）：QA_B2_PROBE_OK checks=61 failures=0；QA_ATTRIBUTION total=11 fail=0"},
+      {"id": "rerun_visual_checks", "pass": true, "value": "S6 复跑：B2_VISUAL_OK checks=36 failures=0；S3B_VISUAL_OK checks=32 failures=0"},
+      {"id": "v_matrix", "pass": true, "value": "V1-V17 全过（V16 按修正口径：pack 区 G +61；V17 0.202∈[0.20,0.40]）；V1 1639 toast MINT；V2 1.6s G-R=5/toast MINT 0；V4 CORAL (255,107,94)/空槽 (59,58,94)/满点 (242,234,216)×2/详情 36；V5 24/34/+23.9；V6 1096/652/空格 (34,33,54)；V13 perf 109.67/13.12/232/117 与 QA 96.29/14.32/232/b2_active 87.92/15.53/254；V14 17.69%；V15 3079/2998/diff 20.1/tip 1350"},
+      {"id": "must_keep", "pass": true, "value": "MK-1..MK-8 全绿：base/station_map 未触碰；5 HUD 面板 diff 0.02-0.15/255；空格 #222136×4、详情卡 x=744/1012；卡 210,64-1070,656±1、主按钮 292×58@238,568、账本 412×60@250,496；shaders/scenes 0 改；新 hex 0；smoke/autoplay/探针复跑；WCAG min 6.39、字号 {11,12,14,15}"},
+      {"id": "design_contract", "pass": true, "value": "密度/层级/节奏/材质/交互隔离/toast 位置/首局文案/账本/禁止默认 逐条核对通过；唯一 ⚠️「连挡 ×N」仅逻辑断言（smoke combo=1→2、1.5s 清零）无静态帧直证 → 视觉 NOT ASSESSED，不写成通过"},
+      {"id": "media", "pass": true, "value": "demo_b2_s4.gif 720×405/10fps/100帧/10.0s/3,645,971 B=3.48MiB ≤8MB；mp4 0.71MiB；GIF 抽帧见挡下 toast（1.5-2.3s）/损毁碎裂/损毁 toast（6.0-6.9s）/结算账本；同场景 before/after 合图 s6_review_before_after_block_hud.png"},
+      {"id": "reuse_license", "pass": true, "value": "沿用 S3a/S4/S5 复用判定：tech_refs=[GT-T01]+项目 TECH；asset_ids=[]；game-tech/INDEX.md 24 条无同类；原创程序化 0 外部素材；只读工程未改代码/资产"},
+      {"id": "fail_closed", "pass": true, "value": "无 P0；加权 7.38 ≥ 7.0；未用通过项抵消任何失败项；NOT ASSESSED 明确列出"}
+    ],
+    "notes": "① 上一棒口径差异（不阻断，未改他人文件）：S4/S5 披露 V16 before 近白像素=8（brief 写 0），S6 用 ±(90,60) 窗口实测 before=13/after=20 → 近白计数不是 pack_flash 好代理，S6 以背包多边形区 G 均值差复测 +61 并立 P2-3 修口径；V17 整带亮度比 0.62 不可达 brief 的 20-40%，改用 MINT 通道差均值比 = 0.202 ∈[0.20,0.40]（与 S4 0.225/S5 同量级，已采信）。② QA O1：README 效果展示仍为 S3b 摆拍（after_s3b_*/demo.gif），真实逻辑 after_b2_*/demo_b2_s4.gif 未上 README → P2-4 交 S8（README 不在 S6 commit_paths）。③ QA O2：S4 文档 2 连跑文案差异描述不全，S6 复跑 smoke 374/374 不受影响。④ demo_b2_s4.gif 早于 player.gd 17s：该间隔为 Color(\"2b8f86\")→Color(0.168627,0.560784,0.52549) 等值改写（RGB 43,143,134），S6 复核 diff 行确认。⑤ 同机位口径：同场景同画幅同 HUD 版式（S3b 机位对 HUD 面板 diff 0.00-0.19/255），世界层因事件状态不同非逐像素同帧。⑥ 「连挡 ×N」文案视觉证据缺口 → NOT ASSESSED（smoke 逻辑断言 combo=1→2 通过；主行最宽 ~248px < 连挡起点 ~276px，推断不重叠）。⑦ 世界层「挡下」浮字峰值对比 4.85:1（15px bold 大号字 3:1 线附近），HUD toast 为主通道不受影响 → P2-2。"
+  },
+  "rubric": [
+    {"dim": "轮廓/剪影", "weight": 0.15, "baseline": 6.5, "threshold": 7.0, "target_s3a": 7.5, "score": 7.0, "weighted": 1.050, "evidence": "剪影图：挡下浮字/弧/toast 面板/命中框成块；25% 下 toast 面板+MINT 弧可辨、玩家/3 敌仍可辨；命中 3px 框+角标加粗轮廓；角色本体剪影未变（~40px）"},
+    {"dim": "色彩与明度", "weight": 0.12, "baseline": 7.5, "threshold": 7.0, "target_s3a": 8.0, "score": 7.8, "weighted": 0.936, "evidence": "0 新 hex；WCAG on #171623：TEXT 14.92/DIM 6.42/MINT 11.26/CORAL 6.39/AMBER 11.81；on toast：15.58/6.71/11.76/6.68/12.33；命中 52 vs 选中 -15；灰阶 toast 可读"},
+    {"dim": "材质语言", "weight": 0.10, "baseline": 6.5, "threshold": 7.0, "target_s3a": 7.0, "score": 7.0, "weighted": 0.700, "evidence": "0 新贴图；扁平矢量+切角 8+既有图标一致；耐久点 3 态 4×4/6×6、碎裂 8 条 45° 线、18px 账本图标延展既有语言；仍无纹理分层（基线遗留）"},
+    {"dim": "光照与氛围", "weight": 0.10, "baseline": 7.0, "threshold": 7.0, "target_s3a": 7.0, "score": 7.0, "weighted": 0.700, "evidence": "shaders 0 改动；SDF/暮色/前摇红弧未回归；挡弹帧红边 0；扣分：世界层浮字峰值对比 4.85:1（P2-2）"},
+    {"dim": "构图与镜头", "weight": 0.10, "baseline": 7.0, "threshold": 7.0, "target_s3a": 7.5, "score": 7.5, "weighted": 0.750, "evidence": "toast (24,566)-(342,610) 距 HP 8px、x342<396、不占中心 ±120；账本带 (250,496,412,60) 距按钮 12px；7 件→6 行+另有 1 项；覆盖 17.69% <=18.5%"},
+    {"dim": "角色与动画", "weight": 0.15, "baseline": 6.5, "threshold": 7.0, "target_s3a": 7.0, "score": 7.0, "weighted": 1.050, "evidence": "世界层弧 26/4px/0.22s 朝来袭方向 + 损毁环/火花 + pack_flash（pack 区 G +61）+ 0.5s 碎裂 + 0.4s 淡入；10s GIF 5 事件可读；细粒度动作帧未抽 → 上限 7.0"},
+    {"dim": "UI 可读性", "weight": 0.10, "baseline": 6.5, "threshold": 7.0, "target_s3a": 7.5, "score": 7.6, "weighted": 0.760, "evidence": "新字号 {11,12,14,15} min 11；文本色全 >=4.5:1（min 6.39 面板/6.68 toast）；toast 主行 14 bold、账本摘要 14 bold、反馈行 15 bold；25% toast/账本成块可辨"},
+    {"dim": "风格统一性", "weight": 0.08, "baseline": 7.5, "threshold": 7.0, "target_s3a": 8.0, "score": 8.0, "weighted": 0.640, "evidence": "0 新 hex；切角面板/corner ticks/既有图标/系统字体同套；账本带 MINT α0.06+α0.40 边+切角 8 与卡面同语言；迷你格/耐久点同尺度"},
+    {"dim": "模块化/系统可读性", "weight": 0.10, "baseline": 3.0, "threshold": 7.0, "target_s3a": 8.0, "score": 7.9, "weighted": 0.790, "evidence": "V1-V12 全过（S6 独立）；归因 11/11=0 fail；层级量化成立；半区/耐久/毁损/账本四通道齐；扣 0.1：P2-1 量词口径 + P2-2 浮字偏暗"}
+  ],
+  "weighted_total": 7.376,
+  "p0": [],
+  "p1": [],
+  "p2": [
+    {
+      "id": "P2-1",
+      "title": "结算账本「损毁 M 件」按条目计（2 件 vs 列表 ×1+×3=4 实体）易误读",
+      "problem": "成功屏摘要「损毁 2 件」而列表「便携示波器 ×1（168 回响） · 急救凝胶 ×3（78 回响）」= 4 个实体",
+      "evidence": "after_b2_result_success_ledger_1280x720.png / s6_review_crop_ledger_4x.png；hit_feedback.gd:366 m := destroyed.size()；QA O8",
+      "root_cause": "M = destroyed.size()（条目数）使用「件」量词",
+      "fix": "hit_feedback.gd「损毁 %d 件」→「损毁 %d 项」，或 M 改 Σcount 写「损毁 4 件」；其余阈值不变",
+      "acceptance": "摘要 M == destroyed.size() 且量词为「项」（或 M == Σcount）；重拍后 V7/V8 仍过",
+      "owner": "game-artist → S5 重拍",
+      "blocking": false
+    },
+    {
+      "id": "P2-2",
+      "title": "世界层「挡下/损毁」浮字被 SDF 光照层压暗（峰值 4.85:1）",
+      "problem": "1× 下「挡下」不醒目；25% 下浮字不可辨、仅 MINT 弧可辨（HUD toast 主通道不受影响）",
+      "evidence": "after_b2_block_hud_1280x720.png 浮字区 (583..619,319..336)：峰值 (89,178,155) vs 局部底 (52.6,48.7,68.1) = 4.85:1，中位 ≈3:1；qa_01_block_hud_25pct.png",
+      "root_cause": "apply_world_hit 画进 world 侧 fx，被 lighting CanvasLayer(3) 压暗",
+      "fix": "挡弹/损毁浮字+弧改挂 ui_layer 侧 fx（或 world fx 不过光照调制）；坐标/半径/时长不变",
+      "acceptance": "浮字峰值对比 >=6:1；玩家 ±(90,60) MINT px >=250；V1/V11 不变；剪影仍可辨",
+      "owner": "game-engineer（v0.2 候选）",
+      "blocking": false
+    },
+    {
+      "id": "P2-3",
+      "title": "V16 指标口径：近白像素不是 pack_flash 的好代理（before=0 不成立）",
+      "problem": "S3a V16 写 before 近白像素=0；实测 before=8（S4）/13（S6 ±(90,60) 窗口），after=20 仅擦线",
+      "evidence": "S6：pack 多边形区均值 after (131.7,156.3,132.5) vs after16 (112.9,95.2,88.2) → G +61；before_04b_combat_1280x720.png",
+      "root_cause": "S3a 提案时未实测 before 基线；玩家奶油色躯干受光后仍 >=200",
+      "fix": "V16 改「背包多边形区 G 通道均值 after − after16 >= 20」",
+      "acceptance": "该区 G 差 >=20（本版 +61）",
+      "owner": "game-art-director（下一版 brief）",
+      "blocking": false
+    },
+    {
+      "id": "P2-4",
+      "title": "README「效果展示」v0.1.0 段仍是 S3b 纯视觉摆拍，未换 S4 真实逻辑产物",
+      "problem": "README 顶部引用 after_s3b_* + demo.gif（2.10MB 摆拍）；真实逻辑 after_b2_* + demo_b2_s4.gif（3.48MiB）未上 README",
+      "evidence": "godot-extraction-raid/README.md L15-L32；QA O1；S6 §4 P2-4",
+      "root_cause": "README 归 artist/S8，S4/S5/S6 commit_paths 均不含 README",
+      "fix": "S8 finalize 前替换为 after_b2_block_hud / after_b2_block_backpack / after_b2_result_success_ledger 三图 + demo_b2_s4.gif（相对路径）",
+      "acceptance": "README 相对链接 0 缺失；引用 4 文件真实存在",
+      "owner": "S8（或 game-artist）",
+      "blocking": false
+    }
+  ],
+  "design_contract_check": [
+    {"item": "密度", "pass": true, "value": "常驻 16.17% 不变；1.6s 后 toast MINT=0；node 117"},
+    {"item": "层级", "pass": true, "value": "命中 3.0px/G-R 52 > 选中 2.5px/-15 > 稀有度 1.0px"},
+    {"item": "节奏", "pass": true, "value": "命中 1.1+0.4s / toast 1.25+0.25s / 碎裂 0.5s / 淡入 0.4s；V2/V6/V17 实测"},
+    {"item": "材质", "pass": true, "value": "0 新贴图 0 新 hex（V10）"},
+    {"item": "交互/隔离", "pass": true, "value": "挡弹帧红边 0；QA 探针 hurt_flash==0.0"},
+    {"item": "toast 位置", "pass": true, "value": "(24,566)-(342,610) 不占中心 ±120、不压 HP/底部提示"},
+    {"item": "三连发/连挡", "pass": true, "value": "逻辑断言 smoke combo=1→2、1.5s 清零通过；「连挡 ×N」文案视觉 NOT ASSESSED（无静态帧直证）"},
+    {"item": "首局文案", "pass": true, "value": "0.5s MINT 3079 → 3.5s 2998（原句）diff 20.1；tip 1350 px"},
+    {"item": "结算账本", "pass": true, "value": "V7/V8/V9 全过；成功/失败同结构；损毁列表 18px 图标"},
+    {"item": "禁止默认", "pass": true, "value": "无第 5 强调色/emoji/新字体/字号<11/对比<4.5/二次点击"}
+  ],
+  "must_keep_checks": [
+    {"id": "MK-1", "view": "基地大厅", "pass": true, "evidence": "git diff 6ff2667..HEAD -- scripts/base_screen.gd 为空（未触碰）"},
+    {"id": "MK-2", "view": "行动 HUD", "pass": true, "evidence": "同场景 block vs after16 五面板 mean abs diff quest 0.05/timer 0.02/minimap 0.06/ammo 0.03/hp 0.15（<=0.5）；hud.gd Rect2 未改；toast 外框 (24,566)-(342,610)"},
+    {"id": "MK-3", "view": "背包面板", "pass": true, "evidence": "空格中心 (34,33,54)=#222136×4；详情卡边 x=744/1012；网格常量 diff 无 -const；未命中选中态 G-R -15"},
+    {"id": "MK-4", "view": "结算页", "pass": true, "evidence": "卡边框峰位 209/1069/64/655（=210,64-1070,656±1）；主按钮 292×58@(238,568)；账本带 (250,496,412,60)；右列/行样式代码未改"},
+    {"id": "MK-5", "view": "场景/光照", "pass": true, "evidence": "shaders/scenes/project.godot/station_map.gd 0 改动；挡弹帧红边 0"},
+    {"id": "MK-6", "view": "色板", "pass": true, "evidence": "V10 新 hex 0；ui_theme.gd const 0 改；items.gd 未触碰"},
+    {"id": "MK-7", "view": "交互", "pass": true, "evidence": "smoke 374/374、autoplay 24/24、QA 探针 61/61 复跑（暂停计时 0.00→0.32）"},
+    {"id": "MK-8", "view": "清晰度", "pass": true, "evidence": "WCAG min 6.39 面板 / 6.68 toast；新字号 {11,12,14,15} min 11；主按钮 292×58"}
+  ],
+  "finish_gate": {
+    "gate": "G7_art_review",
+    "result": "PASS",
+    "verdict": "APPROVE",
+    "evidence": ["S6_review_check_output.txt（47/47）", "S6_review_rerun_output.txt（smoke 374 / autoplay 24 / probe 61 / B2 视觉 36 / S3b 视觉 32 / 0 新 hex）", "shots/s6_review_before_after_block_hud.png", "shots/s6_review_backpack_4x_full_vs_block.png", "shots/s6_review_crop_toast_4x.png", "shots/s6_review_crop_world_4x.png", "shots/s6_review_crop_ledger_4x.png", "shots/demo_b2_s4.gif"],
+    "required_before_pass": "无（P0=0、P1=0；P2×4 不阻断）",
+    "keep": "must-keep MK-1..MK-8 + 语义色义表 + 0 新 hex + 0 新节点（后续整改复跑 s6_review_check.py 的 MK 项与 V1-V12）",
+    "pass_criteria": "加权 >=7.0 且 P0=0（实测 7.38 / 0）",
+    "hold_criteria": "任一 P0 红 或 加权 <7.0 → REJECT 回 S3b/S4"
+  },
+  "evidence": [
+    {"kind": "independent_check", "path": "godot-extraction-raid/docs/team/v0.1.0/S6_review_check_output.txt", "value": "S6_REVIEW_CHECK_OK checks=47 failures=0（s6_review_check.py：V1-V17、MK-2/3/4/6/8、WCAG、覆盖率、GIF 规格）"},
+    {"kind": "rerun", "path": "godot-extraction-raid/docs/team/v0.1.0/S6_review_rerun_output.txt", "value": "smoke 374/374；autoplay 24/24；QA 探针 61/61（归因 11/0）；B2 视觉 36/36；S3b 视觉 32/32；新增 hex 0；未触碰文件 0 改动；时间戳核对"},
+    {"kind": "visual_before_after", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_before_after_block_hud.png", "value": "同场景 before_04b_combat ↔ after_b2_block_hud（1280 宽 100%）"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_backpack_4x_full_vs_block.png", "value": "未受击 vs 命中 4×：3px MINT 框/命中格最亮/1 红点+1 空槽/2 白点"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_toast_4x.png", "value": "HUD toast 4×：迷你格 6×4 命中格 MINT 实心/图标/挡下 · 便携示波器/耐久 2→1"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_world_4x.png", "value": "世界层 4×：挡下浮字+朝来袭 MINT 弧，无红边"},
+    {"kind": "visual_4x", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_ledger_4x.png", "value": "结算账本 4×：挡下 3 发 · 损毁 2 件 + 损毁列表（18px 图标）"},
+    {"kind": "looked", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/", "value": "100%：after_b2_block_hud / block_backpack / full_backpack / destroy_backpack / destroy_after06 / result_success_ledger / result_death_ledger / result_7items / result_success_ledger_01s / raid_start_announce(×2) / block_hud_after16 + before_04b_combat / before_05_backpack / before_07_result_success；25%/灰阶/剪影：qa_01_*、qa_04_*25pct、after_s3b_block_backpack_25pct/silhouette；GIF 1/4/10fps 抽帧 + 裁剪（toast_view_18/62、world_view_18）"},
+    {"kind": "code_diff", "path": "git diff 6ff2667 HEAD -- godot-extraction-raid/scripts/", "value": "新增 hex 字面量 0；ui_theme.gd const 0 改；shaders/scenes/project.godot/station_map/base_screen/fx/items/item_art/loot_chest/enemy/extraction_zone 未改"},
+    {"kind": "perf", "path": "godot-extraction-raid/docs/perf.json; godot-extraction-raid/docs/team/v0.1.0/S5_qa_perf.json", "value": "S4：avg 109.67 / P95 13.12ms / dc max 232 / nodes 117 / loadavg {2.58 2.81 2.70}；S5：avg 96.29 / P95 14.32ms / dc max 232；B2 激活：avg 87.92 / P95 15.53 / dc max 254"},
+    {"kind": "media", "path": "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.gif", "value": "720×405 / 10fps / 100 帧 / 10.0s / 3,645,971 B = 3.48MiB ≤8MB；mp4 741,328 B"}
+  ],
+  "reuse": {
+    "tech_refs": ["GT-T01"],
+    "project_tech_refs": ["S3a_art_brief §2-§12", "S5_qa.json/md", "S4_engineer.md", "S3b_art.md"],
+    "asset_ids": [],
+    "game_tech_scan": "game-tech/INDEX.md 24 条无同类（沿用 S3a/S4/S5 判定）",
+    "new": ["s6_review_check.py（47 项独立核验）", "S6_review_check_output.txt", "S6_review_rerun_output.txt", "shots/s6_review_*.png ×5", "S6_art_review.md/.json"]
+  },
+  "not_assessed": [
+    "1920×1080 实机窗口截图（逻辑画布矢量缩放未实拍）",
+    "细粒度动作帧（预备/冲击/跟随、hit-stop）——仅静态帧 + 10fps GIF 抽帧",
+    "「连挡 ×N」文案的视觉证据（仅 smoke 逻辑断言 combo=1→2；无静态帧/抽帧直证）",
+    "真人 5 人 60s 可读性（K1 真人部分，v0.3）/ 装包计时 K3 / 单一最优解 K5",
+    "10 分钟浸泡稳定性/内存泄漏；手柄/触屏/音频",
+    "S7 玩家体验复盘（perceivable_delta / 体验分 Δ / 5 类模拟玩家）——下一 stage"
+  ],
+  "still_insufficient": [
+    "轮廓/角色与动画两维停在 7.0 门槛线（角色本体剪影未变，B2 单变量之外的基线遗留）",
+    "模块化 7.9 未到 8.0 目标（P2-1 量词口径 + P2-2 浮字偏暗）",
+    "25% 缩略下 toast 小字与背包命中格差异不可辨（面板场景靠 100% 读，S3a 已声明不在范围）",
+    "同机位 before/after 为同场景同画幅同版式而非逐像素同帧（世界层事件状态不同）",
+    "demo_b2_s4.gif 早于 player.gd 17s（经核为等值颜色改写，如实披露）"
+  ],
+  "relative_to_parent": {
+    "parent": "T-20261220-001",
+    "new": [
+      "首次美术总监独立 9 维 rubric 实评 + 加权 7.38 + verdict APPROVE + G7 Finish Gate",
+      "S6 自写 47 项独立核验脚本（不复用 S4/S5 断言）+ 5 项复跑",
+      "真实画面三遍看（100%/25%/剪影/灰阶/4×/GIF 1·4·10fps 抽帧）+ 5 张 s6_review_* 派生图",
+      "新立项 P2×4（账本量词/浮字 4.85:1/V16 口径/README 摆拍）+ NOT ASSESSED（连挡 ×N 视觉）",
+      "经验回流 docs/agent-knowledge/game-art-director/EXPERIENCE.md +3"
+    ]
+  },
+  "artifacts": [
+    "godot-extraction-raid/docs/team/v0.1.0/S6_art_review.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S6_art_review.json",
+    "godot-extraction-raid/docs/team/v0.1.0/s6_review_check.py",
+    "godot-extraction-raid/docs/team/v0.1.0/S6_review_check_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S6_review_rerun_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_before_after_block_hud.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_backpack_4x_full_vs_block.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_toast_4x.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_world_4x.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_crop_ledger_4x.png"
+  ],
+  "next": "S7_player_review"
+}

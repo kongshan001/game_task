@@ -1,22 +1,22 @@
 ---
 name: godot-3d-essentials
 description: >
-  Godot 4.7 3D scene setup: Camera3D, lights, WorldEnvironment (sky, ambient, tonemap, fog),
+  Godot 4 3D scene setup: Camera3D, lights, WorldEnvironment (sky, ambient, tonemap, fog),
   StandardMaterial3D, GridMap and local vs global transforms, with a headless scene check. Use
   when a 3D scene renders black or washed out, a mesh is invisible, or a child rotates on the
   wrong axis. Not for spatial shaders (`godot-shaders`), bodies and raycasts (`godot-physics`) or
   camera feel (`camera-systems`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
-> **Project note (Godot 4.6):** this repository runs Godot 4.6. `AreaLight3D` and its dedicated
-> MeshLibrary editor are 4.7-only and are **not available** here; use `OmniLight3D`,
-> `SpotLight3D` or `DirectionalLight3D`. AgX and the rest of the patterns were checked on 4.6.
-
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+> **Project note (Godot 4.6):** upstream targets Godot 4.8; this repository runs Godot 4.6.
+> `AreaLight3D` and its dedicated MeshLibrary editor are 4.7+ and are **not available** here; use
+> `OmniLight3D`, `SpotLight3D` or `DirectionalLight3D`. The 4.8 `Node3D` `_enter_world` change and
+> multi-bounce AO default do not apply. AgX and the rest of the patterns were checked on 4.6.
 
 # Godot 3D Essentials (4.x)
 
 Assemble a 3D scene that shows what it should in the running game: a current camera, real
-lights, an environment, materials and GridMap blockouts. Targets **Godot 4.7**; read
+lights, an environment, materials and GridMap blockouts. Targets **Godot 4.8**; read
 `config/features` and `rendering/renderer/rendering_method` in `project.godot` first,
 because Forward+, Mobile and Compatibility differ in what they draw.
 
@@ -129,6 +129,7 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## Related skills
 
+- `game-visuals` can help choose lighting and reflection techniques for the active renderer.
 - `camera-systems`: orbit, follow and first-person camera feel.
 - `godot-physics`: 3D bodies, CharacterBody3D, areas and raycasts.
 - `godot-shaders`: spatial shaders.
@@ -138,10 +139,21 @@ func build_floor(width: int, depth: int, item_id: int) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference, renderer source and a
-4.7.2 headless and Movie Maker run.
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+`Node3D` no longer calls `_enter_world` or `_exit_world`. Handle
+`NOTIFICATION_ENTER_WORLD` and `NOTIFICATION_EXIT_WORLD` in `_notification` instead.
+
+New 4.8 projects turn on multi-bounce ambient occlusion
+(`rendering/lights_and_shadows/multi_bounce_occlusion/enabled`). It changes how Forward+ scenes
+with SSAO or ambient occlusion maps look, so match the setting before comparing an upgraded
+project with a new one.
+
+Last verified: 2026-12-16 on Godot 4.8-stable: `assets/check_3d_scene.gd` passes the repo's
+headless test, its GDScript snippets were compile-checked on a 4.8 headless binary,
+with errors only for names your project supplies, the notes below match the 4.8 class reference and renderer source, and the
+step 7 `xvfb-run ... --write-movie` command wrote PNG frames.
+
 - `AreaLight3D` and the dedicated MeshLibrary editor are new in 4.7.
 - The AgX tonemapper exists since 4.4.
 - No-environment ambient: Forward+/Mobile fall back to the default clear colour
@@ -149,5 +161,5 @@ Last verified: 2026-11-11 against the Godot 4.7.2 class reference, renderer sour
 - Sources: [Godot releases](https://github.com/godotengine/godot/releases),
   [Godot 4.7 release page](https://godotengine.org/releases/4.7),
   [Environment and post-processing](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html),
-  [render_scene_data_rd.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/renderer_rd/storage_rd/render_scene_data_rd.cpp),
-  [rasterizer_scene_gles3.cpp @ 4.7.2](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/gles3/rasterizer_scene_gles3.cpp).
+  [render_scene_data_rd.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/renderer_rd/storage_rd/render_scene_data_rd.cpp),
+  [rasterizer_scene_gles3.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/drivers/gles3/rasterizer_scene_gles3.cpp).

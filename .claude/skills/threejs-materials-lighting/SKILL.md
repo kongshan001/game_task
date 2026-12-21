@@ -7,10 +7,9 @@ description: >
   (`threejs-scene-setup`), model loading (`threejs-gltf-loading`) or custom shaders
   (`shader-programming`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
 > **Project note (this repository):** local three.js is **r180**; verify r187-only material or
 > renderer options before use. Do not run `npm i` / `npx` by default.
-
 
 # three.js materials and lighting
 
@@ -129,11 +128,10 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 ## Verify
 
 1. `npm run build` (or `npx tsc --noEmit`) passes.
-2. Probe the lighting state in the running page. Expose `renderer` and `scene` on `window`
-   (`Object.assign(window, { renderer, scene })`). Then pass this expression to Playwright's
-   `page.evaluate` as a string, so it runs in the page and not in Node (the smoke script in
-   `threejs-scene-setup` works), or ask the user to paste it into the browser console and
-   report the output:
+2. Probe the running **test build**. Make `renderer` and `scene` available to a temporary
+   test entry point (`Object.assign(window, { renderer, scene })`). After scene loading,
+   run the expression below through Playwright `page.evaluate`. Inspect the returned
+   values alongside a rendered frame. Keep test globals out of the release build.
 
 ```js
 (() => {
@@ -195,8 +193,10 @@ No HDR file? The reference shows `RoomEnvironment` through `PMREMGenerator`.
 
 ## Related skills
 
+- `game-visuals` can help identify which highlight, reflection or shadow the player wants.
 - `threejs-scene-setup`: renderer, camera and loop.
-- `threejs-gltf-loading`: models arrive with PBR materials this skill tunes.
+- For a black imported model, use `threejs-gltf-loading` to inspect the mesh materials in
+  `gltf.scene`. Try a known light and environment before replacing the original textures.
 - `shader-programming`: custom shader effects as a technique.
 
 ## Version notes

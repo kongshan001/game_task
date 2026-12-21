@@ -1,0 +1,16 @@
+{
+  "generated": "2026-12-20T12:59:16.579Z",
+  "checks": {
+    "overflow_1440": 0,
+    "title": "GTL 用户差评复盘 · 红队 · 2026-12-20",
+    "tabs": 6,
+    "overflow_390": 0,
+    "console_errors": 0,
+    "page_errors": 0,
+    "external_requests": 0
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "external_requests": [],
+  "pass": true
+}

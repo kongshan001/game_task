@@ -6,7 +6,7 @@ description: >
   menu, or a drifting stick, WASD on AZERTY, or a dropped press. Not for coyote time
   (`platformer`) or Unity and Unreal input assets (`unity-input-system`, `unreal-enhanced-input`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
 
 # Input systems
 
@@ -44,7 +44,7 @@ navigation rules are `game-ui-ux`.
    time and consumed when they fire.
 6. **Rebinding:** capture the next input, bind the physical key, reject or swap conflicts,
    save, and offer reset to defaults. Keep a way back to the pause menu that cannot be unbound.
-7. **Check it yourself, then ask for the device test** (see "Check it" below).
+7. **Test the binding through the input path.** See “Check it” below.
 
 ## Patterns
 
@@ -209,10 +209,9 @@ share a key; list such pairs instead of deleting the check.
    edge and on a diagonal; a buffered press fires once and expires after the window. Follow
    `godot-gdscript-headless-testing` for the runner and exit codes.
 3. Grep gameplay code for raw key reads again; the count should be zero outside debug tools.
-4. Ask the user to plug in a gamepad, rebind one action to a face button, restart the game and
-   report whether the new binding still works, whether prompts switch between keyboard and pad
-   glyphs, and whether a second pad can use the rebound button. You cannot press buttons
-   yourself, so do not report device behaviour you have not had confirmed.
+4. Rebind an action, relaunch and trigger it through the new binding. Check prompt
+   glyphs while switching inputs and a second device if present. Virtual devices can
+   catch binding and persistence bugs. Report physical-device checks separately.
 
 ## Gotchas
 

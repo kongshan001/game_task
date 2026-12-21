@@ -13,6 +13,8 @@
   8 v0.2 全链：S1→S2→S3a→S3b→S4→S5(REJECT→fix→PASS)→S6→S7→S8 exec finalize
   9 --user-verdict 覆盖 → streak 重算；v0.3 flat → streak=2 → 止损 → S0_red_team → awaiting_user
  10 --decide iterate（需新主假设、仅 1 次）/ pivot（streak 归零）/ stop（永久 no-op）
+ 11 wall-time 跨夜回归：S4 22:07 enqueue → 22:24 finished；次日 08:07 tick → wall_min_today≈17（不是 600）、
+    不 skip 且入队 S5；无 finished 按 active_hours 裁剪 + 单任务封顶
 """
 
 import json
@@ -75,6 +77,20 @@ class Drill:
                               env=self.env, capture_output=True, text=True, timeout=120)
         if expect_rc is not None and proc.returncode != expect_rc:
             raise AssertionError(f"cmd {args} rc={proc.returncode} != {expect_rc}\n"
+                                 f"stdout={proc.stdout[-1500:]}\nstderr={proc.stderr[-1500:]}")
+        return proc.stdout
+
+    def run_inline(self, code):
+        """在隔离 env 下执行 import game_team_loop as gtl 的代码片段（可传固定 now 给 tick_run）。"""
+        prefix = (
+            "import sys\n"
+            f"sys.path.insert(0, {str(TOOL.parent)!r})\n"
+            "import game_team_loop as gtl\n"
+        )
+        proc = subprocess.run([sys.executable, "-c", prefix + code], cwd=str(self.root),
+                              env=self.env, capture_output=True, text=True, timeout=120)
+        if proc.returncode != 0:
+            raise AssertionError(f"inline rc={proc.returncode}\n"
                                  f"stdout={proc.stdout[-1500:]}\nstderr={proc.stderr[-1500:]}")
         return proc.stdout
 
@@ -163,20 +179,31 @@ class Drill:
         return t, out
 
 
-def main():
-    keep = "--keep" in sys.argv
-    root = Path(tempfile.mkdtemp(prefix="gtl-drill-"))
-    print(f"[drill] isolated root: {root}")
-    # 项目骨架：perf.json（基线）+ 模板
+def _seed_skeleton(root):
+    """隔离演练骨架：固定 v0.0.0 基线 perf.json（不读真实项目，避免被后续版本改动污染）+ 模板。"""
     (root / PROJECT / "docs").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(REAL_REPO / PROJECT / "docs" / "perf.json", root / PROJECT / "docs" / "perf.json")
+    (root / PROJECT / "docs" / "perf.json").write_text(json.dumps({
+        "raid": {"fps_avg": 51.04, "frame_ms_p95": 28.46},
+        "raid_draw_calls": {"max": 230},
+        "loadavg": "{ 6.57 5.83 6.26 }",
+    }, ensure_ascii=False), encoding="utf-8")
     (root / "docs" / "task-plans").mkdir(parents=True, exist_ok=True)
     shutil.copytree(REAL_REPO / "docs" / "game-team" / "templates", root / "docs" / "game-team" / "templates")
     shutil.copy2(REAL_REPO / "docs" / "game-team" / "versions.template.html",
                  root / "docs" / "game-team" / "versions.template.html")
+
+
+def main():
+    keep = "--keep" in sys.argv
+    root = Path(tempfile.mkdtemp(prefix="gtl-drill-"))
+    print(f"[drill] isolated root: {root}")
+    _seed_skeleton(root)
     d = Drill(root)
     try:
         _run_all(d)
+        root2 = root / "wall-time"
+        _seed_skeleton(root2)
+        _run_wall_time(Drill(root2))
     finally:
         if keep:
             print(f"[drill] kept: {root}")
@@ -185,6 +212,96 @@ def main():
     failed = [c for c in CHECKS if not c[1]]
     print(f"\n[drill] {len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed")
     sys.exit(1 if failed else 0)
+
+
+def _run_wall_time(d):
+    """11. wall-time 跨夜记账回归（T-20261220-002）。
+
+    复现：S4 于 12-19 22:07 enqueue、22:24 完成；23:07 tick 因 active_hours 被 skip；
+    次日 08:07 tick 先 rollover（wall_min_today 归 0）再对账 → 只计 22:07→22:24 的 ~17 分钟，
+    不得把整夜 ~600 分钟计入当天（旧实现 now-enqueued_at → >360 上限 → 当天死锁 skip）。
+    """
+    d.run("--init", "--project", PROJECT, "--category", "2d-extraction-raid",
+          "--category-label", "2D 俯视角搜打撤", "--baseline-smoke", "286")
+    d.run("--resume")
+    d.gate_pass("v0.1.0", "S4_engineer", "G5_engineer")
+    tid = "T-20261219-013"
+    dd = d.tasks / "done" / tid
+    dd.mkdir(parents=True, exist_ok=True)
+    (dd / "task.json").write_text(json.dumps({
+        "id": tid, "created": "2026-12-19T22:07:00",
+        "team": {"loop": d.state()["loop_id"], "version": "v0.1.0", "stage": "S4_engineer", "attempt": 1},
+    }, ensure_ascii=False), encoding="utf-8")
+    (dd / "status.json").write_text(json.dumps({
+        "id": tid, "status": "done", "pid": 1, "finished": "2026-12-19T22:24:00",
+    }, ensure_ascii=False), encoding="utf-8")
+    (dd / "git.json").write_text(json.dumps({
+        "status": "local_committed", "commit": "s4c0ffee", "local": True, "pending_sync": True,
+    }, ensure_ascii=False), encoding="utf-8")
+
+    def setup(st):
+        st["current_version"] = "v0.1.0"
+        st["current_stage"] = "S4_engineer"
+        for k in ("S1_market", "S2_design", "S3a_art_brief", "S3b_art"):
+            st["stages"][k]["status"] = "pass"
+        st["stages"]["S4_engineer"].update({
+            "status": "enqueued", "task_id": tid, "attempt": 1, "enqueued_at": "2026-12-19T22:07:00",
+        })
+        st["inflight"] = {
+            "task_id": tid, "stage": "S4_engineer", "version": "v0.1.0", "attempt": 1,
+            "kind": "stage", "enqueued_at": "2026-12-19T22:07:00", "title": "[GTL v0.1.0 · S4] 程序实现",
+        }
+        # 前一天已被旧实现污染成 600min（>360 上限）：rollover 应清零，再按真实完成记 17
+        st["budget"].update({
+            "day": "2026-12-19", "week": "2026-W51", "tasks_enqueued_today": 0,
+            "versions_released_today": 0, "wall_min_today": 600.0,
+        })
+    d.edit_state(setup)
+
+    out = d.run_inline(
+        "import json\n"
+        "from datetime import datetime\n"
+        "res = gtl.tick_run(dry_run=False, now=datetime(2026, 12, 20, 8, 7))\n"
+        "print('__RES__' + json.dumps(res, ensure_ascii=False))\n"
+    )
+    res = json.loads(out.split("__RES__", 1)[1].strip().splitlines()[0])
+    s = d.state()
+    check("11 wall-time tick not budget-skip", res.get("action") == "enqueued", str(res))
+    check("11 wall-time == ~17min (not 600)", abs(float(s["budget"]["wall_min_today"]) - 17.0) <= 0.1
+          and float(s["budget"]["wall_min_today"]) < 360, str(s["budget"]))
+    check("11 wall-time rollover day", s["budget"]["day"] == "2026-12-20" and s["inflight"]["task_id"] ==
+          d.pending()[0].stem and s["inflight"]["enqueued_at"] == "2026-12-20T08:07:00")
+    check("11 wall-time S4 pass → S5 enqueued", s["current_stage"] == "S5_qa"
+          and s["stages"]["S4_engineer"]["status"] == "pass" and len(d.pending()) == 1
+          and d.task_json(d.pending()[0].stem)["team"]["stage"] == "S5_qa"
+          and d.task_json(d.pending()[0].stem)["team"]["version"] == "v0.1.0")
+
+    # 退化路径：无 finished 按 active_hours 裁剪 + 单任务封顶（均不得出现 600）
+    out = d.run_inline(
+        "import json\n"
+        "from datetime import datetime\n"
+        "def run(inf, now, finished=None):\n"
+        "    st = {'config': {'active_hours': [8, 23], 'stage_timeout_min': 45, 'exec_timeout_min': 10},\n"
+        "          'budget': {'wall_min_today': 0}}\n"
+        "    gtl.accrue_wall(st, inf, now, finished=finished)\n"
+        "    return st['budget']['wall_min_today']\n"
+        "out = {\n"
+        "  'same_window': run({'enqueued_at': '2026-12-19T22:07:00', 'stage': 'S4_engineer'},\n"
+        "                     datetime(2026, 12, 20, 8, 7), datetime(2026, 12, 19, 22, 24)),\n"
+        "  'no_finished_overnight': run({'enqueued_at': '2026-12-19T22:07:00', 'stage': 'S4_engineer'},\n"
+        "                               datetime(2026, 12, 20, 8, 7)),\n"
+        "  'cross_active_end': run({'enqueued_at': '2026-12-19T22:50:00', 'stage': 'S4_engineer'},\n"
+        "                          datetime(2026, 12, 20, 8, 7), datetime(2026, 12, 19, 23, 30)),\n"
+        "  'exec_cap': run({'enqueued_at': '2026-12-19T10:00:00', 'stage': 'S8_release'},\n"
+        "                  datetime(2026, 12, 19, 11, 0), datetime(2026, 12, 19, 10, 30)),\n"
+        "}\n"
+        "print('__RES__' + json.dumps(out))\n"
+    )
+    w = json.loads(out.split("__RES__", 1)[1].strip().splitlines()[0])
+    check("11 wall accrue same-window 17", abs(w["same_window"] - 17.0) <= 0.1, str(w))
+    check("11 wall accrue no-finished clipped+cap 45", abs(w["no_finished_overnight"] - 45.0) <= 0.1, str(w))
+    check("11 wall accrue cross active end only 10", abs(w["cross_active_end"] - 10.0) <= 0.1, str(w))
+    check("11 wall accrue exec cap 10", abs(w["exec_cap"] - 10.0) <= 0.1, str(w))
 
 
 def _run_all(d):

@@ -33,6 +33,8 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 
 先读：`docs/workflows/game-team-loop.md`（S2 契约）、`docs/workflows/game-replication-playbook.md`、项目 README/TECH、`S1_market.*`、上版 `VERSION.md`、`docs/design/` 已有研究、`docs/templates/gameplay-*.md`、`docs/game-team/taste-rejections.md`、`game-tech/INDEX.md`。缺输入写 `NOT ASSESSED` 并列缺什么，不猜。
 
+- **技能路由**：开工先读 `gamedev-router`，按需选 2–3 个 active skill：`game-loop`（"值得演给朋友看的瞬间"；`references/direction.md` 原话→可测实验表）、`prototype-fast`（一页 `BRIEF.md`、one question、vertical slice、无 playtest 标 provisional）、`game-visuals`（玩家对画面/氛围的原话→视觉目标）、`game-docs`、`gameplay-innovation`。不加载未激活技能；版本门禁见 `docs/workflows/game-dev-skill-router.md`。
+
 ## 5. 核心规则（Critical Rules）
 
 - **玩家视角**：每个系统必须回答“玩家感受到什么？在做什么决定？”；写不出“玩家放弃了什么”的方案直接淘汰。

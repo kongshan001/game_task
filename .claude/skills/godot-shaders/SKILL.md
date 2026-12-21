@@ -1,21 +1,22 @@
 ---
 name: godot-shaders
 description: >
-  Godot 4.7 Shading Language syntax and pipeline: canvas_item, spatial and particle shaders,
+  Godot 4 Shading Language syntax and pipeline: canvas_item, spatial and particle shaders,
   built-ins, ShaderMaterial wiring, a headless compile check and 3.x porting. Use for a .gdshader,
   a SHADER ERROR, shader parameters set from GDScript, or an effect that looks washed out or sorts
   wrong. Not for effect maths such as dissolve or outline (`shader-programming`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
-> **Project note (Godot 4.6):** the headless compile check in this file was re-run on the local
-> 4.6 binary against the pool-caustics probe; see `agent-probes/gamedev-skill-router/pool-caustics/`.
-> Treat 4.7-only render modes/built-ins as unverified until checked with 4.6 docs.
-
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+> **Project note (Godot 4.6):** upstream targets Godot 4.8; this repository runs 4.6. The headless
+> compile check in this file was re-run on the local 4.6 binary against the pool-caustics probe;
+> see `agent-probes/gamedev-skill-router/pool-caustics/`. `texture_blit` (4.7+) and the 4.8
+> compositor-depth notes are not available here. Treat 4.7+ render modes/built-ins as unverified
+> until checked with 4.6 docs.
 
 # Godot Shaders (4.x)
 
 Write `.gdshader` files in the Godot Shading Language, wire them to materials, and prove
-they compile. Targets **Godot 4.7** (see Version notes). The effect technique (the maths
+they compile. Targets **Godot 4.8** (see Version notes). The effect technique (the maths
 of a dissolve, outline, toon ramp) lives in `shader-programming`; this skill covers
 Godot's syntax, built-ins and pipeline.
 
@@ -32,7 +33,7 @@ node properties (as opposed to a `particles` shader) are outside this skill.
 
 1. **Pick the shader type** on the first line: `shader_type canvas_item;` for anything
    `CanvasItem` (Sprite2D, TextureRect, Control) or `shader_type spatial;` for 3D meshes.
-   `particles`, `sky` and `fog` exist too.
+   `particles`, `sky`, `fog` and `texture_blit` (4.7+, for `DrawableTexture2D`) exist too.
 2. **Write the output the type expects:** `COLOR` in `canvas_item`; `ALBEDO`, `EMISSION`,
    `ROUGHNESS`, `METALLIC` in `spatial`. `vertex()` moves geometry; `light()` replaces
    lighting.
@@ -63,13 +64,13 @@ node properties (as opposed to a `particles` shader) are outside this skill.
 
      Headless uses a dummy renderer that still runs Godot's shader compiler, so syntax,
      unknown built-ins, wrong output variables and bad hints all show up. It does not run
-     the GPU driver, so ask the user to open the scene with the project's renderer
-     (Forward+, Mobile or Compatibility) and report how it looks and any errors in the
-     Output panel.
+     the GPU driver. When available, run the project's renderer (Forward+, Mobile
+     or Compatibility), compare frames in the same lighting and inspect the renderer log.
+     Label visual checks that still need hardware.
    - If you wired a material in a `.tscn`, also run the `godot-nodes-scenes` skill's
      `scripts/check_godot_project.py <project-dir>` to confirm the `ext_resource` path.
-   - With no Godot binary (`godot`, `godot4` or `$GODOT_BIN`), ask the user to run the
-     command above and paste `shaders.log`.
+   - If the engine is unavailable, verify resource references and identify the
+     uncompiled materials. Include the command above for reproduction.
 
 ## Patterns
 
@@ -192,15 +193,22 @@ by smoke-running that scene (`--scene res://... --quit-after 10`) and grepping t
 
 ## Version notes
 
-Last verified: 2026-11-11 against Godot 4.7.2-stable (released 2026-08-18).
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
+
+For compositor effects after the transparent pass, depth is only resolved
+when `access_resolved_depth` is true. Verify the pass and flag before debugging the shader.
+
+Last verified: 2026-12-16 on a Godot 4.8-stable headless binary: every shader in this skill
+and its reference compiled with Pattern 4 (a deliberately broken control shader printed
+`SHADER ERROR`), and the GDScript example compiles.
 
 - The headless (dummy) renderer compiles shaders with the engine's shader compiler and
   prints `SHADER ERROR:` lines; a `Shader` resource compiles lazily on first use.
-- The render modes and built-ins listed in the reference exist in 4.7.2's
-  `shader_types.cpp`.
+- The render modes and built-ins listed in the reference exist in 4.8's
+  `shader_types.cpp` and `shader_language.cpp`.
 
-Sources: [dummy material_storage.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/dummy/storage/material_storage.cpp),
-[shader.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/scene/resources/shader.cpp),
-[shader_types.cpp @ 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/rendering/shader_types.cpp),
+Sources: [dummy material_storage.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/dummy/storage/material_storage.cpp),
+[shader.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/scene/resources/shader.cpp),
+[shader_types.cpp @ 4.8-stable](https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/shader_types.cpp),
 [Shading language](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html),
 [Upgrading from Godot 3 to 4](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.html).

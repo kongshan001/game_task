@@ -1,0 +1,249 @@
+{
+  "stage": "S5_qa",
+  "version": "v0.1.0",
+  "task_id": "T-20261220-001",
+  "generated_at": "2026-12-20T10:29:00",
+  "status": "pass",
+  "gate": {
+    "name": "G6_qa",
+    "pass": true,
+    "checks": [
+      {
+        "id": "headless",
+        "pass": true,
+        "value": "godot --headless --path godot-extraction-raid --quit-after 600 → exit=0；输出仅 Godot 引擎 banner；ERROR/WARNING=0（S5_qa_headless_output.txt）"
+      },
+      {
+        "id": "smoke",
+        "pass": true,
+        "value": "EXTRACTION_SMOKE_OK checks=374 failures=0（PASS 374 / FAIL 0 / ERROR|WARNING 0）；= 旧 286（未删改）+ 新 B2 88（≥30）；2 连跑 PASS/FAIL 行仅 3 行文案差异（2 处 build_ms 计时 + 1 处暂停计时 0.19/0.20），断言结果一致（S5_qa_smoke_output.txt / S5_qa_smoke_run2_output.txt）"
+      },
+      {
+        "id": "autoplay",
+        "pass": true,
+        "value": "EXTRACTION_AUTOPLAY checks=24 failures=0 / EXTRACTION_AUTOPLAY_OK（旧 20 + 4 步 B2 挡弹演示）；wall≈10s；ERROR/WARNING=0（S5_qa_autoplay_output.txt）"
+      },
+      {
+        "id": "perf",
+        "pass": true,
+        "value": "QA 独立 perf（fresh 进程 / vsync off / max_fps 0 / 预热 2s / 10s 采样 / demo_stage_combat+god）：avg 96.29 FPS / P95 14.32ms / P99 15.37 / 1% low 61.16 / dc avg 198.5 max 232 / nodes 117 / loadavg { 2.51 5.32 4.46 }；阈值 avg≥30 且 ≥45.94 ✓；P95≤33.33 且 ≤31.31 ✓；dc≤280 ✓（S5_qa_perf.json）"
+      },
+      {
+        "id": "perf_no_regression",
+        "pass": true,
+        "value": "vs v0.0.0 基线（avg 51.04 / P95 28.46ms / dc max 230）：avg +88.7%、P95 −49.7%、dc max +2（232≤280）、node 117=基线；相对上一版退化 0%。与 S4 同协议实测（109.67 / 13.12 / loadavg 2.58）差 −12.2% / +9.1%，归因 loadavg 5.32 vs 2.58（同场景负载差 15–50%，已披露；两次数值均过阈值）"
+      },
+      {
+        "id": "perf_b2_active",
+        "pass": true,
+        "value": "[QA 补充采样] B2 反馈激活 5s（4 轮 × 3 连发挡弹 = 12 发 12 挡，真实触发 toast/高亮/碎裂/世界层 FX）：avg 87.92 / P95 15.53ms / P99 16.89 / 1% low 53.29 / dc avg 222.4 max 254（≤280）/ 440 帧；标准 perf 场景 demo_god=true 无挡弹开销，本段补其盲区"
+      },
+      {
+        "id": "b2_logic_a5",
+        "pass": true,
+        "value": "QA 独立探针 qa_probe_b2.gd → QA_B2_PROBE_OK checks=61 failures=0：front/back 各多序列；θ=90°→front；dot<0→back；旋转坐标系；扫描序 正行0→1 背行3→2；耐久 max(1,占格数) 全 9 物品；挡下 HP 不变/耐久−1；耐久 0 损毁移除（计 count/value）；半区全空→原伤害 9+0.40s 无敌帧；三连发逐发重扫；按 id 聚合账本（scope×1 168 / medgel×3 78 / signal_core×2 464）；近战不挡（enemy.gd:334 直调 take_damage；smoke 实测 -14 HP86）"
+      },
+      {
+        "id": "b2_readability_a6",
+        "pass": true,
+        "value": "QA「受击无法归因」= 0：11 个命中事件（9 挡弹 + 2 未挡下）全部三处一致（last_hit.cell+item_id+half / hud.b2_toast_ev.hit_cell / 背包 b2_hit 或 b2_shatter）；挡弹后 0.3s toast+高亮仍在、~1.7s 消失；未挡下→hurt_flash>0 与挡弹 hurt_flash=0 可区分；暂停（开包）时计时仍走（0→0.31）；结算账本 == block log（blocked 3 / destroyed [scope_mini ×1 168, medgel ×3 78]）"
+      },
+      {
+        "id": "b2_visual_e1",
+        "pass": true,
+        "value": "QA 真实 GPU 自拍 5 张 1280×720（qa_01..05）+ 派生 25%/灰阶/剪影/4×；qa_check_shots.py → QA_SHOTS_CHECK_OK checks=14 failures=0（Q1 命中格 (95,227,192) G=227 G-R=132；Q3 红边 CORAL=0；Q5 1.6s 后 G-R=5；Q6/Q7 背包 3px 边；Q8/Q9 命中 52 / 其余 31；Q10/Q11 损毁 CORAL 1172/652；Q12 账本 MINT 626/CORAL 256；Q13 数值一致）；S4 check_b2_visual 重跑 36/36；S3b 重跑 32/32"
+      },
+      {
+        "id": "regression_a9",
+        "pass": true,
+        "value": "旧核心循环全过：smoke 旧 286（git diff 0 删除行，仅 +1 场景 setup aim 行 + 新断言）、autoplay 旧 20、S3b 视觉 32/32、B2 视觉 36/36；存档 schema 5 键 / snapshot 4 字段不变；新一局账本清零；P0=0；P1 0（不增）"
+      },
+      {
+        "id": "playability_checklist",
+        "pass": true,
+        "value": "首操作 901 ms（headless 代理：进程启动→基地可交互）+ 一次真实点击部署进入行动；核心循环 autoplay 24/24（部署→搜 2 箱→交火→Tab 背包→挡弹→撤离倒计时→结算→回基地→存档）；无卡死；重开/存档（读档后回响点/器材柜一致）正常"
+      },
+      {
+        "id": "kill_criteria_qa_proxy",
+        "pass": true,
+        "value": "K1 QA 代理：受击无法归因=0；K2 QA 信息性代理（10 发 9 伤害、忽略无敌帧）：空包 90 vs L1 正面 54 / 背面 45 / 满 24×1×1 = 0 → 非空包最优；K4：新断言 88≥30 稳定 2 连跑、P95 14.32≤33.33、avg 96.29≥30；K7：只增 backpack_armor.gd + 7 文件接线 + 3 工具，无新系统。K3/K5/K6 属 S7/S6（NOT ASSESSED）"
+      },
+      {
+        "id": "reuse",
+        "pass": true,
+        "value": "tech_refs=[GT-T01] + 项目 TECH §1/§4/§5/§6/§7/§8.3/§12/§17；asset_ids=[]；game-tech/INDEX.md 24 条（R01–R17/G01–G03/S01–S03/T01）无「背包受击体积」同类 → 复用 6×4 背包/物品表/弹丸/结算/工具链，未重复造轮子"
+      },
+      {
+        "id": "media",
+        "pass": true,
+        "value": "demo_b2_s4.gif 3,645,971 B（3.65MB ≤8MB；720×405 / 10fps / 100 帧 / 10.0s）；demo_b2_s4.mp4 741,328 B（1280×720 / 30fps / 300 帧 / 10.0s）；shots/ 共 13–14 MB ≤15MB 预算；before_* 12 张 + after_b2_* 14 张 + qa_* 10 张；after_b2_* 时间戳 22:21:43–53 晚于代码最后修改 22:20:19"
+      },
+      {
+        "id": "docs_verification",
+        "pass": true,
+        "value": "docs/verification.txt 已追加 T-20261220-001 段（Q1–Q8 原始输出摘要 + 结论）"
+      }
+    ],
+    "notes": "① 上一棒文档小瑕疵：S4_engineer.md/json 写 smoke「2 连跑仅 build_ms 计时文案不同」，实测另有 1 行暂停计时文案（0.19 vs 0.20）不同，非断言差异；② demo_b2_s4.gif 生成于 22:20:02，早于 player.gd 最后修改 22:20:19（17s）；该修改为 Color(\"2b8f86\")→Color(0.168627,0.560784,0.52549) 等值改写（实测 RGB 均 43,143,134），GIF 内容不受影响；after_b2_* 截图全部晚于代码；③ README「效果展示」仍引用 S3b 摆拍（after_s3b_*/demo.gif），未替换为 S4 真实逻辑产物（demo_b2_s4.gif/after_b2_*）——README 不属 QA/S4 所有权（归 artist，S6/S8 收口），非阻断；④ 旧 smoke 仅 +1 场景 setup 行（远程哨兵场景 demo_aim_at(−200,0)，使来袭落背侧空半区→原伤害；diff 0 删除行），语义保持；⑤ docs/game-team/state.json 的 modified 为 tick 10:18:13 入队写入，QA 未触碰；⑥ QA 新增探针 4 个文件（qa_probe_b2.gd / qa_perf.gd / qa_screenshot.gd / qa_check_shots.py）全部位于 docs/team/v0.1.0/（在 commit_paths 内），未改游戏代码/资产/其他 stage json/docs/perf.json；⑦ 经验回流写入 docs/agent-knowledge/game-qa-lead/EXPERIENCE.md（不在 commit_paths，需后续 sync/evolve 带出）。"
+  },
+  "qa": {
+    "verdict": "PASS",
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "smoke_checks": 374,
+    "smoke_old_checks": 286,
+    "smoke_new_checks": 88,
+    "autoplay_checks": 24,
+    "qa_probe_checks": 61,
+    "visual_checks": 14,
+    "attribution_unattributable": 0,
+    "attribution_total": 11,
+    "headless": "0 ERROR / 0 WARNING (exit 0)"
+  },
+  "perf": {
+    "fps_avg": 96.29,
+    "p95_ms": 14.32,
+    "p99_ms": 15.37,
+    "fps_1pct_low": 61.16,
+    "frame_ms_p50": 11.24,
+    "dc_max": 232,
+    "dc_avg": 198.5,
+    "node_count": 117,
+    "objects_in_frame": 615,
+    "loadavg": "{ 2.51 5.32 4.46 }",
+    "loadavg_before": "{ 2.43 5.50 4.50 }",
+    "frames": 964,
+    "sample_s": 10.0,
+    "warmup_s": 2.0,
+    "window": "1280x720",
+    "vsync": "off",
+    "source": "godot-extraction-raid/docs/team/v0.1.0/S5_qa_perf.json",
+    "thresholds": {
+      "avg_min": 30.0,
+      "avg_min_vs_v0_0_0_90pct": 45.94,
+      "p95_max": 33.33,
+      "p95_max_vs_v0_0_0_110pct": 31.31,
+      "dc_max": 280
+    },
+    "baseline_v0_0_0": {
+      "fps_avg": 51.04,
+      "p95_ms": 28.46,
+      "dc_max": 230,
+      "loadavg": "{ 6.57 5.83 6.26 }"
+    },
+    "delta_vs_baseline": {
+      "fps_avg_pct": 88.66,
+      "p95_ms_pct": -49.68,
+      "dc_max_delta": 2
+    },
+    "b2_active": {
+      "fps_avg": 87.92,
+      "p95_ms": 15.53,
+      "p99_ms": 16.89,
+      "fps_1pct_low": 53.29,
+      "dc_max": 254,
+      "dc_avg": 222.4,
+      "frames": 440,
+      "bursts": 4,
+      "shots": 12,
+      "blocked": 12,
+      "sample_s": 5.0
+    }
+  },
+  "regression": {
+    "verdict": "pass",
+    "old_smoke_checks": 286,
+    "old_smoke_all_pass": true,
+    "smoke_unmodified_old_assertions": "git diff c19139b^ c19139b -- tools/smoke_extraction.gd 删除行=0（仅新增）；旧 286 = 374 − 新 B2 88",
+    "old_autoplay": 20,
+    "old_autoplay_all_pass": true,
+    "s3b_visual_recheck": "S3B_VISUAL_OK checks=32 failures=0",
+    "b2_visual_recheck": "B2_VISUAL_OK checks=36 failures=0",
+    "save_schema": "state.to_dict() 5 键不变；inventory.snapshot() 4 字段不变",
+    "p0": 0,
+    "p1": 0,
+    "p1_not_increased": true,
+    "notes": "旧 smoke 唯一改动为 +1 场景 setup 行（远程哨兵场景 aim 向左使来袭落背侧空半区），未删改任何旧断言；回归覆盖：搜箱/交火/撤离/结算/存档/升级/潜行由 smoke 旧 286 + autoplay 旧 20 覆盖"
+  },
+  "playability": {
+    "first_action_ms_proxy": 901,
+    "first_action_note": "headless 代理：进程启动→基地可交互（可点部署）901 ms；一次真实点击进入行动（autoplay + QA probe 双证）；真人首操作时间 NOT ASSESSED（v0.3）",
+    "core_loop": "autoplay 24/24：部署→搜 2 箱→交火→Tab 背包→B2 挡弹→撤离倒计时→结算→回基地→存档",
+    "softlock": "无（autoplay 10s wall 完成；QA probe 开包暂停/关闭恢复正常）",
+    "restart_save": "存档可读且重开一致（autoplay 2 项）；QA probe 新一局账本/高亮清零、to_dict 5 键、snapshot 4 字段",
+    "human_10min_playtest": "NOT ASSESSED（S7 模拟 / v0.3 真人）"
+  },
+  "reuse": {
+    "tech_refs": ["GT-T01"],
+    "project_tech_refs": ["TECH §1", "TECH §4", "TECH §5", "TECH §6", "TECH §7", "TECH §8.3", "TECH §12", "TECH §17"],
+    "asset_ids": [],
+    "game_tech_scan": "game-tech/INDEX.md 24 条无「背包受击体积/受击高亮」同类方案",
+    "new": ["scripts/backpack_armor.gd", "7 文件接线", "hit_feedback 调用接线（S3b 纯视觉已有）", "smoke +88 / autoplay +4", "screenshot_b2.gd / check_b2_visual.py / capture_b2.gd"]
+  },
+  "kill_criteria_qa_proxy": {
+    "K1": "QA 代理「受击无法归因」=0（11/11 可归因）；5 人 60s 测试 NOT ASSESSED（S7/v0.3）",
+    "K2": "QA 信息性 10 发代理由空包 90 vs L1 正 54 / 背 45（非空包最优）；满 24×1×1=0（S7 终判）",
+    "K3": "NOT ASSESSED（S7 计时/模拟）",
+    "K4": "未触发：smoke 新断言 88≥30 且 2 连跑稳定；P95 14.32≤33.33；avg 96.29≥30",
+    "K5": "NOT ASSESSED（S7 平衡 sim）",
+    "K6": "NOT ASSESSED（S6/S7）",
+    "K7": "未触发：仅 1 个新机制（背包受击体积），无新敌人/地图/物品表/物理"
+  },
+  "new_qa_probes": [
+    "godot-extraction-raid/docs/team/v0.1.0/qa_probe_b2.gd（headless 逻辑+整场景+归因探针，61 checks）",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_perf.gd（真实 GPU 独立性能探针 + B2 激活补充采样，写 S5_qa_perf.json）",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_screenshot.gd（真实 GPU 独立截图 5 张 → shots/qa_*.png）",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_check_shots.py（qa_*.png 像素断言 14 项 + 25%/灰阶/剪影/4× 派生）"
+  ],
+  "not_assessed": [
+    "S6 独立美术复评（加权≥7.0 且 P0=0）——下一 stage",
+    "S7 玩家体验复盘（perceivable_delta / 体验分 Δ / 5 类模拟玩家 / H1–H4）",
+    "真人 playtest（v0.3）；真人首操作 / 装包计时（K3）",
+    "1920×1080 实机；手柄/触屏；音频",
+    "K5 单一最优解 / K6 无差异（S7 / 红队）",
+    "长时间运行稳定性与内存泄漏（仅 10s 采样 + 5s B2 激活采样）"
+  ],
+  "artifacts": [
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa.md",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa.json",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_headless_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_smoke_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_smoke_run2_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_autoplay_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_perf.json",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_perf_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_probe_b2_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_shots_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_visual_check_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_recheck_b2_visual_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/S5_qa_recheck_s3b_visual_output.txt",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_probe_b2.gd",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_perf.gd",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_screenshot.gd",
+    "godot-extraction-raid/docs/team/v0.1.0/qa_check_shots.py",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_01_block_hud_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_01_block_hud_25pct.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_01_block_hud_grayscale.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_01_block_hud_silhouette.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_02_block_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_02_block_backpack_4x.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_03_destroy_backpack_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_04_result_success_ledger_1280x720.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_04_result_success_ledger_25pct.png",
+    "godot-extraction-raid/docs/team/v0.1.0/shots/qa_05_block_hud_after16_1280x720.png",
+    "godot-extraction-raid/docs/verification.txt"
+  ],
+  "next": "S6_art_review",
+  "relative_to_parent": {
+    "parent": "T-20261219-013",
+    "new": [
+      "独立重跑 E0：headless 0/0、smoke 374/374（2 连跑）、autoplay 24/24",
+      "独立 QA 探针 qa_probe_b2.gd 61/61 + 归因计数 11/0 + K2 信息性代理 + 首操作 901ms 代理",
+      "独立 QA perf 探针 qa_perf.gd（写 S5_qa_perf.json，不覆盖 docs/perf.json）+ B2 反馈激活补充采样（avg 87.92 / P95 15.53 / dc 254）",
+      "独立 QA 真实 GPU 截图 5 张 + 派生 + qa_check_shots.py 14/14",
+      "重跑 B2 视觉 36/36、S3b 32/32；验证旧 smoke diff 0 删除行",
+      "更新 docs/verification.txt；写出 S5_qa.md/.json（G6_qa PASS）"
+    ]
+  }
+}

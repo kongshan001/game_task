@@ -1,0 +1,71 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+— QA-L1. B2 纯逻辑 —
+PASS  耐久公式覆盖全部 9 物品：max(1, 占格数)
+PASS  half_for：正前方 → front
+PASS  half_for：正后方 → back
+PASS  half_for：θ=90°（dot=0）归正面
+PASS  half_for：θ>90°（dot<0）→ back
+PASS  half_for：零向量兜底 front
+PASS  half_for：旋转坐标系（aim 向下，来自下方）→ front
+PASS  half_for：旋转坐标系（aim 向下，来自上方）→ back
+PASS  扫描序 front：行 0 先于行 1（(5,0) 先于 (0,1)）
+PASS  扫描 back：背侧半区无物品 → 未找到
+PASS  扫描序 back：行 3 先于行 2（master_plate (2,3) 先于 tape_reel (0,2)）
+PASS  apply_hit：1×1 耐久 1 → 一发损毁并移除
+PASS  destroyed_entry：count=2 / value=单价×2（52）
+PASS  apply_hit：返回 item_id / cell
+PASS  apply_hit：半区全空 → blocked=false（调用方走原伤害）
+QA_K2_10SHOTS empty=90 l1_front=54 l1_back=45 full_24x1x1=0（每发 9 伤害，忽略无敌帧）
+PASS  K2 代理（信息性）：典型装包 L1 10 发受击期望伤害 < 空包（54/45 < 90）
+— QA-L2. 整场景（main.tscn，只读 demo API）—
+PASS  启动进入基地（首屏可见）
+PASS  基地界面已创建
+QA_FIRST_ACTION_MS=901 (进程启动→基地可交互，headless 代理)
+PASS  首操作代理：启动到可点部署 901 ms ≤ 60s
+PASS  部署按钮点击区 ≥32px（324x58）
+PASS  首操作：一次点击部署进入行动
+PASS  正面第 1 发：scope_mini (0,0) 2→1 挡下
+PASS  挡弹不再扣 HP，也不触发 0.40s 受击无敌帧（invuln=0）
+PASS  挡弹不触发受伤红边（hurt_flash=0）
+PASS  HUD toast 显示命中格 (0,0)
+PASS  背包命中高亮激活（hit_cell=(0,0)，t<0.2s）
+PASS  玩家背包闪白 pack_flash>0（P2-1）
+PASS  挡弹后 0.3s：toast/高亮仍在（1.5s 窗口内）
+PASS  挡弹后 ~1.7s：toast 与背包高亮已消失（1.5s 到期）
+PASS  1.5s 窗口结束：连挡清零 / 反馈行到期
+PASS  正面第 2 发：scope_mini 1→0 损毁
+PASS  损毁一发仍不扣 HP / 不红边
+PASS  损毁后物品从背包移除
+PASS  损毁态：toast=destroy / 背包碎裂态
+PASS  第 3 发逐发重扫 → medgel 整叠损毁
+PASS  第 4 发：signal_core 损毁
+PASS  账本聚合：blocked=4 / destroyed=[scope_mini ×1, medgel ×3, signal_core ×2]（{"blocked":4,"destroyed":[{"count":1,"id":"scope_mini","value":168},{"count":3,"id":"medgel","value":78},{"count":2,"id":"signal_core","value":464}]}）
+PASS  正面半区 12 格全空 → 未挡下
+PASS  未挡下 → 原伤害 9（HP=91）+ 触发原 0.40s 无敌帧
+PASS  未挡下 → 受伤红边（与挡弹可区分）
+PASS  未挡下不计入 blocked（仍 4）
+PASS  背侧第 1 发：master_plate (2,3) 4→3（行 3 先于行 2）
+PASS  背侧第 2–4 发：master_plate 3→2→1→0 损毁
+PASS  背侧第 5 发：tape_reel (0,2) 损毁
+PASS  背侧第 6 发：半区全空 → 未挡下 HP=91
+PASS  三连发 #1：scope_mini 2→1
+PASS  三连发 #2：重扫 → scope_mini 损毁
+PASS  三连发 #3：重扫 → medgel 损毁
+PASS  三连发全挡 → HP 100 且未触发无敌帧
+PASS  θ=90°（来自正侧，dot=0）→ 归正面 → 挡下
+PASS  θ=90° 正面空、背侧有物 → 仍判正面 → 未挡下（不误伤背侧）
+PASS  dot<0（-0.02,1）→ 背侧 → tape_reel 挡下
+PASS  打开背包 → 世界暂停
+PASS  暂停中挡弹 → toast/高亮仍生成（ui_layer ALWAYS）
+PASS  暂停期间计时继续走（toast 0.00→0.31，高亮 0.00→0.31）
+PASS  暂停期间 1.5s 到期 → toast / 高亮消失
+PASS  关闭背包恢复世界
+PASS  存档 to_dict 仍 5 键（无 b2/dur 字段）
+PASS  inventory.snapshot() 仍 4 字段（不把 dur 写进存档视图）
+PASS  新一局：挡弹账本 / last_hit 清零
+PASS  新一局：toast / 背包命中高亮无残留
+QA_ATTRIBUTION total=11 fail=0
+checks=61 failures=0
+QA_B2_PROBE_OK checks=61 failures=0
+exit=0

@@ -5,3 +5,9 @@
 - 依据：`docs/experience/2026-12-04-pixel-spring-chain.md`、`2026-12-01-interactive-ground-fog.md`、`2026-11-28-cultivation-autobattler-art.md`、`2026-12-05-valley-life-presentation-review.md`；`game-tech` R15/R17。
 - 未做/风险：S3b 尚无真实运行样本；3D toon/绑骨自动化仍手工。
 - agent 同步：`.claude/agents/game-artist.md` 新增 §11「自迭代与经验循环」（frontmatter/name/tools 不变）。
+
+## 2026-12-20 · 吸收 awesome-gamedev-agent-skills v3.0.1（82 skills + Game Loop）（T-20261220-010）
+- 改了什么：EXPERIENCE 新增 E-20261220-010（加特效前先做减法 + 低特效/静音仍可读 + 命中区稳定）；`SOURCES.md` 追加 v3.0.1 上游来源（commit `4a1a306d`，Apache-2.0，访问日期 2026-12-20）；`.claude/agents/game-artist.md` §4 增加「技能路由」块（本项目 27 个 active skills 中本角色常用清单 + Godot 4.6 / three.js r180 版本门禁）。
+- 依据：上游 v3.0.1 release（2026-12-14）与 commit `4a1a306d`（2026-12-20）；`docs/workflows/game-dev-skill-router.md` §15；`third_party/awesome-gamedev-agent-skills/SOURCE.md`；`docs/experience/2026-12-20-gamedev-skills-v3.md`。
+- 未做/风险：新经验来自上游文本/evals（非本仓库 4.6/r180 实测），首次引用需按本任务验证；Godot 4.6 / three.js r180 与上游 4.8 / r187 基线差异见 router 文档。
+- agent 同步：`.claude/agents/game-artist.md` 增加技能路由块；frontmatter `name/description/tools`、文件名、角色边界不变（≤12 KB）。

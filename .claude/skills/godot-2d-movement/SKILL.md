@@ -1,22 +1,22 @@
 ---
 name: godot-2d-movement
 description: >
-  Godot 4.7 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction
+  Godot 4 CharacterBody2D movement in GDScript: platformer run and jump, top-down 8-direction
   motion, slopes and one-way platforms, with a headless landing test. Use when a 2D controller
   will not move, falls through the floor or is_on_floor() is always false. Not for coyote time and
   jump feel (`platformer`), RigidBody2D, raycasts or 3D (`godot-physics`) or tile levels
   (`godot-tilemap`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
-> **Project note (Godot 4.6):** this repository runs Godot 4.6. `one_way_collision_direction`
-> is new in 4.7 and is **not available** here; use `one_way_collision` plus a rotated shape, or
-> act on the body in code. Other patterns and the headless controller test were re-run on 4.6.
-
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+> **Project note (Godot 4.6):** upstream targets Godot 4.8; this repository runs Godot 4.6.
+> `one_way_collision_direction` is new in 4.7 and is **not available** here; use `one_way_collision`
+> plus a rotated shape, or act on the body in code. The 4.8 unfocused-gamepad default does not apply.
+> Other patterns and the headless controller test were re-run on 4.6.
 
 # Godot 2D Movement (4.x)
 
 Write `CharacterBody2D` controllers that land, run, jump and slide the way the engine expects,
-then prove it with a headless test. Targets **Godot 4.7**; check `config/features` in
+then prove it with a headless test. Targets **Godot 4.8**; check `config/features` in
 `project.godot` and keep an older project on its own version.
 
 ## Workflow
@@ -25,7 +25,8 @@ then prove it with a headless test. Targets **Godot 4.7**; check `config/feature
    with a `CollisionShape2D`/`CollisionPolygon2D` child, and the action names the script uses
    must exist under `[input]` in `project.godot`.
 2. **Pick the motion mode.** Platformers keep the default `MOTION_MODE_GROUNDED`; top-down
-   games set `MOTION_MODE_FLOATING`, which has no floor, wall or ceiling.
+   games set `MOTION_MODE_FLOATING`, which has no floor or ceiling: every collision counts as
+   a wall (`is_on_wall()`, `get_wall_normal()`), and slides keep a constant speed.
 3. **Set `velocity`, then call `move_and_slide()` once per `_physics_process()`.** It takes no
    arguments, applies the physics delta itself, and writes back the velocity after collisions.
 4. **Read results after the call:** `is_on_floor()`, `is_on_wall()`, `get_wall_normal()`,
@@ -144,9 +145,17 @@ func _physics_process(delta: float) -> void:
 
 ## Version notes
 
-Last verified: 2026-11-11 against the Godot 4.7.2 class reference and a 4.7.2 headless run.
+[Godot 4.8 migration](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html)
 
-- Godot 4.7.2 (August 2026) is the current stable release; 4.8 is in beta.
+New projects ignore gamepad input when unfocused by default.
+Check `input_devices/joypads/ignore_joypad_on_unfocused_application` and retry with the
+game window focused before changing controller code.
+
+Last verified: 2026-12-16 on Godot 4.8-stable: the controller patterns and
+`assets/test_character_controller.gd` pass the repo's headless tests, its GDScript snippets
+were compile-checked on a 4.8 headless binary, with errors only for names your project supplies, and the notes below
+match the 4.8 class reference.
+
 - `CollisionShape2D`/`CollisionPolygon2D.one_way_collision_direction` is new in 4.7 (default
   `Vector2(0, 1)`); earlier versions always block from the shape's local up side.
 - `get_gravity()` on physics bodies exists since 4.3.

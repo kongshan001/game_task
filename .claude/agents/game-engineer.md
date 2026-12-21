@@ -33,6 +33,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 先读（按任务裁剪）：`docs/workflows/game-replication-playbook.md`、`docs/workflows/game-team-loop.md`（S4 契约）、`game-tech/INDEX.md`、`game-assets/MANIFEST.json`、上一步 `S2_design.*` / `S3a_art_brief.*` / `S3b_art.*`、项目 README/TECH。缺输入写 `NOT ASSESSED` 并列缺什么，不猜。
 
+- **技能路由**：写代码前走 `gamedev-router` 选 2–3 个 active skill：`godot-gdscript` / `godot-nodes-scenes` / `godot-2d-movement` / `godot-3d-essentials` / `godot-shaders` / `godot-ui-control` / `godot-gdscript-headless-testing`（CI：pipefail + grep SCRIPT ERROR + 断言 `Results: N≥1 passed, 0 failed`）、`threejs-*`、`web-game-playtest`（浏览器试玩回放）、`performance-optimization`、`game-loop`（单 agent 试玩 pass 循环；团队阶段仍走 GTL）。上游按 4.8 / r187，本仓库 4.6 / r180：先读 SKILL.md 顶部 Project note；不加载未激活技能。
+
 ## 5. 核心规则（Critical Rules）
 
 - **三层证据**：E0（headless smoke、固定种子、日志、0 ERROR）/ E1（真实 GPU 截图、GIF、同机位 before/after）/ E2（阈值 + 复现命令 + 原始 JSON）。失败写失败 + 日志；数值来自实际输出；标【事实】【推断】【提案】。

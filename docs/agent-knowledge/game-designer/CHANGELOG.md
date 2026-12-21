@@ -5,3 +5,9 @@
 - 依据：`docs/design/gameplay-innovation-research.md`（T-20261121-033）、`docs/workflows/game-team-loop.md`、`docs/experience/2026-12-19-game-team-loop.md`、`docs/workflows/game-replication-playbook.md` §2.1。
 - 未做/风险：S2 尚无真实运行样本；真人 playtest 未做；外部案例未持续更新。
 - agent 同步：`.claude/agents/game-designer.md` 新增 §11「自迭代与经验循环」（frontmatter/name/tools 不变）。
+
+## 2026-12-20 · 吸收 awesome-gamedev-agent-skills v3.0.1（82 skills + Game Loop）（T-20261220-010）
+- 改了什么：EXPERIENCE 新增 E-20261220-003（「值得演给朋友看的瞬间」+ 玩家原话→可测实验表 + provisional）；`SOURCES.md` 追加 v3.0.1 上游来源（commit `4a1a306d`，Apache-2.0，访问日期 2026-12-20）；`.claude/agents/game-designer.md` §4 增加「技能路由」块（本项目 27 个 active skills 中本角色常用清单 + Godot 4.6 / three.js r180 版本门禁）。
+- 依据：上游 v3.0.1 release（2026-12-14）与 commit `4a1a306d`（2026-12-20）；`docs/workflows/game-dev-skill-router.md` §15；`third_party/awesome-gamedev-agent-skills/SOURCE.md`；`docs/experience/2026-12-20-gamedev-skills-v3.md`。
+- 未做/风险：新经验来自上游文本/evals（非本仓库 4.6/r180 实测），首次引用需按本任务验证；Godot 4.6 / three.js r180 与上游 4.8 / r187 基线差异见 router 文档。
+- agent 同步：`.claude/agents/game-designer.md` 增加技能路由块；frontmatter `name/description/tools`、文件名、角色边界不变（≤12 KB）。

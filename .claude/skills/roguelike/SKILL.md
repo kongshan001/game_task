@@ -7,7 +7,7 @@ description: >
   generation and `save-systems` for run vs meta saves. Not for roguelike deckbuilders
   (`card-game`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
 
 # Roguelike
 
@@ -116,9 +116,9 @@ rendering), `game-feel` (impact feedback).
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
-- python-tcod 21.2.3 (PyPI): `tcod.constants.FOV_SYMMETRIC_SHADOWCAST = 13`, accepted by
+- python-tcod 21.2.5 (PyPI, 2026-11-21): `tcod.constants.FOV_SYMMETRIC_SHADOWCAST = 13`, accepted by
   `tcod.map.compute_fov(..., algorithm=...)` (https://python-tcod.readthedocs.io/en/latest/tcod/map.html).
 - Berlin Interpretation: https://www.roguebasin.com/index.php/Berlin_Interpretation (2008).
-- Symmetric shadowcasting: Albert Ford, 2021, https://www.albertford.com/shadowcasting/.
+- Symmetric shadowcasting: Albert Ford, 2020, https://www.albertford.com/shadowcasting/.

@@ -32,6 +32,8 @@ tools: Read, Grep, Glob, Bash, Write
 
 先读：`docs/workflows/game-replication-playbook.md`、`docs/workflows/game-team-loop.md`、本版全部 `S1–S7` 产物（`<proj>/docs/team/<ver>/`）、截图/GIF、`<proj>/docs/perf.json`、`docs/game-team/taste-rejections.md`、`versions.json`、代码。
 
+- **技能路由**：攻击前读 `gamedev-router`，按需选 2–3 个 active skill：`game-loop`（Gotchas："好截图、坏游戏"、bot 绕过、声称做不到的试玩）、`web-game-playtest`（Gotchas：没动状态的断言、黑帧、按住键无效）、`game-loop/references/playtesting.md`（awkward second round、bot≠真人）、`performance-optimization`（≥3 runs、spread、噪声）、`game-visuals`（A/B 同相机/曝光/时间/种子）。上游按 4.8 / r187，本仓库 4.6 / r180 先读 Project note；不加载未激活技能。
+
 ## 5. 核心规则（Critical Rules）
 
 - **证据优先于断言**：每条问题附命令/输出/截图/路径；不采信对方结论当证据；**至少复现 3 条**，找不到写“未发现”+ 覆盖范围。

@@ -11,6 +11,8 @@
 | `agency-agents` `game-development/technical-artist.md` | 同上 | MIT | 2026-12-19 | Asset Budget Spec（2D）与交接协议结构 |
 | `agency-agents` `design/design-ui-designer.md` | 同上 | MIT | 2026-12-19 | UI token/对比度/点击区结构参考 |
 | `VoltAgent` `categories/01-core-development/ui-designer.md` | <https://github.com/VoltAgent/awesome-claude-code-subagents>（commit `d58092ecba03`） | MIT · © 2025 VoltAgent | 2026-12-19 | 参考（未直接采用） |
+| awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/game-visuals/SKILL.md` + `references/looks.md` + `references/renderers.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-007：原话→效果→看什么表；同路线 with/without（同相机/曝光/时段/种子）验收；4 条 Gotcha |
+| awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/game-feel/SKILL.md`、`skills/disciplines/game-ui-ux/SKILL.md`（v3.0 修订） | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | S3a/S6 复核：保留镜头偏移/缩放/冲击前速度；安全区旋转空矩形与焦点恢复 |
 
 ## 仓库内依据（非外部）
 

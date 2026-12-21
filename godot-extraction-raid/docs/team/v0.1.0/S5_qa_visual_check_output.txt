@@ -1,0 +1,22 @@
+DERIVED qa_01*_25pct/grayscale/silhouette qa_02_*_4x qa_04_*_25pct
+INFO qa_01_block_hud_1280x720.png (1280, 720) 1280x720
+INFO qa_02_block_backpack_1280x720.png (1280, 720) 1280x720
+INFO qa_03_destroy_backpack_1280x720.png (1280, 720) 1280x720
+INFO qa_04_result_success_ledger_1280x720.png (1280, 720) 1280x720
+INFO qa_05_block_hud_after16_1280x720.png (1280, 720) 1280x720
+PASS Q0_dimensions                5 张 qa_*.png 均 1280x720
+PASS Q1_hud_hit_cell              (41,577) 3x3 mean RGB=(95,227,192) G=227 G-R=132 [>=180,>=80]
+PASS Q2_world_mint_px             player+-90x60 MINT px=394 [>=250]
+PASS Q3_red_edge_zero             red band (0,0,1280,22) CORAL px=0 [=0]
+PASS Q4_toast_present             toast (24,566,318,44) MINT px=1427 [>=150]
+PASS Q5_after16_toast_gone        (41,577) after 1.6s RGB=(37,42,57) G-R=5 [<40]
+PASS Q6_backpack_top_edge         top edge (350..356,174..176) mean RGB=(95,227,192) G-R=132 [>=180,>=80]
+PASS Q7_backpack_border_width     x=353 contiguous MINT rows from y=170: 3 [3+-1]
+PASS Q8_backpack_hit_fill         (292,184) G-R=52 [>=45]
+PASS Q9_backpack_other_cell       (366,184) G-R=31 [25..44]
+PASS Q10_destroy_coral            (282..424,174..242) CORAL px=1172 [>=400]
+PASS Q11_destroy_text             feedback row (282..702,588..610) CORAL px=652 [>=100]
+PASS Q12_ledger_mint_coral        ledger band (250..662,496..556) MINT px=626 [>=150] CORAL px=256 [>=60]
+PASS Q13_ledger_numbers           QA_RESULT_LOG == QA_RESULT_B2 == {"blocked":3,"destroyed":[{"count":1,"id":"scope_mini","value":168},{"count":3,"id":"medgel","value":78}]}
+checks=14 failures=0
+QA_SHOTS_CHECK_OK checks=14 failures=0

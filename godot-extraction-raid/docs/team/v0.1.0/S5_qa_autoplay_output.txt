@@ -1,0 +1,30 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+OpenGL API 4.1 INTEL-18.8.16 - Compatibility - Using Device: Intel Inc. - Intel(R) HD Graphics 6000
+
+PASS  autoplay: 启动进入基地
+PASS  autoplay: 点击部署进入行动
+PASS  autoplay: 靠近补给箱出现按住 E 提示
+PASS  autoplay: 按住 E 搜完第 1 个补给箱
+PASS  autoplay: 第 1 箱物资进入背包（7 件）
+PASS  autoplay: 按住 E 搜完第 2 个补给箱
+PASS  autoplay: 搜满 2 箱激活撤离点
+PASS  autoplay: 连续射击击破 2 个敌人（kills=2）
+PASS  autoplay: 射击曳光与命中飞溅粒子出现
+PASS  autoplay: 敌方弹丸在场（交火双向）
+PASS  autoplay: Tab 打开背包并暂停世界
+PASS  autoplay: Tab 关闭背包并恢复世界
+PASS  autoplay: B2 挡弹演示——正面来袭被背包物品挡下（medgel 耐久 1→0）
+PASS  autoplay: 挡弹计数 +1（blocked=1）
+PASS  autoplay: 挡弹不触发受伤红边 / HP 不变
+PASS  autoplay: 挡弹触发 HUD 受击 toast（mode=destroy）
+PASS  autoplay: 升降台内显示撤离倒计时
+PASS  autoplay: 站满 3 秒进入结算
+PASS  autoplay: 结算记录撤离成功
+PASS  autoplay: 物资入库 + 回响点到账（credits=66, stash=4）
+PASS  autoplay: 结算页 ESC 返回基地
+PASS  autoplay: 统计 runs/extractions = 1
+PASS  autoplay: 存档可读
+PASS  autoplay: 重开档回响点/器材柜一致
+EXTRACTION_AUTOPLAY checks=24 failures=0
+EXTRACTION_AUTOPLAY_OK
+exit=0

@@ -2,6 +2,17 @@
 
 ## 进行中
 
+## T-20261220-012 · 用户差评复盘：GTL 为何只出「微调」不是「质变」——逐 Agent 审计 + 新迭代模型提案
+- 来源: 飞书消息（2026-12-20，用户反馈：“感觉你们好像没有在干活…跟原来做过的游戏 Demo 没什么太明显、质变的差异，总感觉是微调…这种微调对我来说没什么收益，我要看到的是质变…整个团队里面各个 Agent 你们都在干些什么”；已 `--pause` GTL 等待复盘）
+- 类型: game-demo（红队复盘 / 团队工作流审视 / 质变提案）
+- 目标: 审计 GTL 两轮迭代（`godot-extraction-raid` v0.1.0「背包即护甲」已发布、`web-papercraft-town` v0.1.0「收放即开关」在跑）中每个角色实际做了什么/贡献多少；定位为何只产出微调的根因（单变量主假设、Δ+0.5 正反馈门槛、门禁锚定无回归、经验/调研流于形式等）；提出可执行的「质变迭代模型」+ 两个游戏的大胆方向 ≥3 个 brief；直接回答“各 Agent 都在干什么”
+- 交付: `docs/game-team/retro/2026-12-20-user-critique.md`（结论先行 + 逐 Agent 审计表 + 根因 + 新迭代模型 + 质变方向）；可选 HTML/截图；媒体
+- 约束: 红队独立、尖锐、有证据；不写代码；不改 state（已 paused）；中文
+- 指派: game-red-team worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261220-012/result.md
+- 结论: 用户批评成立——不是 Agent 偷懒，是 GTL v1.0 规则把「质变」排除在可达状态之外（R1 单变量 + R2 Δ≥+0.5 即 positive + R3 无质变门 最致命；v0.1.0 体验分 7.1/Δ+1.5 = 5 类【模拟推断】自评，user_verdict null，红队 0 次；文档:运行时新代码 5.6:1；版本卡主 GIF 是 S3b 摆拍 demo.gif md5 1cacbaa7… 而非 S4 真实逻辑 demo_b2_s4.gif）。建议 pivot the process → GTL v2.0（major/minor 双轨、G10 质变门、去模拟自评、红队前置、rebuild 分支、对标 gap 表）；6 个质变 brief：papercraft W1 折痕即路 / W2 纸剧场 / W3 每日小请求 / W4 双面小镇；extraction E1 声音×假声源 / E2 敌人也在撤离 / E3 光图 / E4 一局一世界
+
 ## T-20261218-005 · 复刻「网页版 Nanite：WebGPU 虚拟几何流式渲染」（B 站 BV1RcCXzeEd5）
 - 来源: 飞书消息（2026-12-18，https://b23.tv/4dvAXXx → https://www.bilibili.com/video/BV1RcCXzeEd5，62s，UP RepinSky；简介：把 UE Nanite 思路搬到浏览器，纯 WebGPU 虚拟几何流式渲染，上亿三角场景仅几十兆、CDN 静态服务能跑；演示仓库 https://github.com/ericflo/webgpu-virtual-mesh（Apache-2.0，约 347★，TypeScript，micro-cluster LOD DAG + 静态 HTTP Range streaming）；用户要求“复刻”）
 - 类型: game-demo（WebGPU 虚拟几何 / 微型集群 LOD / 流式渲染 复刻 · Web 例外）

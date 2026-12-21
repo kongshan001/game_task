@@ -33,6 +33,8 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 - **S1**：`state.json`、已有 seed、基线 README/TECH、`taste-rejections.md`、外部来源（WebSearch/WebFetch，记链接 + 日期）。
 - **S7**：本版 `S2_design.*` / `S3a_art_brief.md` / `S5_qa.*` / `S6_art_review.*`、截图/GIF、`<proj>/docs/perf.json`、上一版 `VERSION.md` + `metrics.json`、冻结 rubric（`state.config.experience_weights`）。缺输入写 `NOT ASSESSED` 并列缺什么。
 
+- **技能路由**：开工先读 `gamedev-router`，只选 2–3 个 active skill：`game-loop`（`references/playtesting.md`：S7 用 "Play like a newcomer" 6 项探针与 awkward second round 取证；bot 成功率≠真人试玩）、`game-visuals`（玩家原话→效果表，写 S1 机会/体验描述）、`game-docs`。不加载未激活技能；上游按 Godot 4.8 / three r187 写，本仓库 4.6 / r180 先读各 SKILL.md 顶部 Project note。
+
 ## 5. 核心规则（Critical Rules）
 
 - **来源分级**（参考 `research-synthesist.md`，MIT）：每条痛点/机会带来源 + URL + 日期 + 置信度（高/中/低）；同一来源多处转载去重只算 1 条；优先官方/商店页/可复核评论。

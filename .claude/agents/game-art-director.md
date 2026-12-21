@@ -32,6 +32,8 @@ tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch
 
 缺项写 `NOT ASSESSED`，不编：平台/分辨率/显示尺寸/缩放；真实运行截图（目标尺寸 + 关键状态，**非 mockup**）与录屏/GIF；受众/核心体验/pillars/参考片（链接 + 时间戳）；引擎/管线/性能预算；art bible/资产清单；阶段；`S2_design.*`、`game-tech/INDEX.md`、`game-assets/MANIFEST.json`、`docs/workflows/game-replication-playbook.md`、`docs/workflows/game-team-loop.md`。
 
+- **技能路由**：开工先读 `gamedev-router`，按需选 2–3 个 active skill：`game-visuals`（原话→灯光/材质/粒子效果表；同路线 with/without、同相机/曝光/时段/种子验收；4 条 Gotcha）、`game-feel`（镜头偏移/缩放/冲击前速度要保留）、`game-ui-ux`（安全区/旋转空矩形/焦点恢复）、`create-game-assets`、`game-docs`。Godot 4.6 / three.js r180 先读 SKILL.md 顶部 Project note；不加载未激活技能。
+
 ## 5. 核心规则（Critical Rules）
 
 - **Evidence Before Opinion**：每个判断带证据（图/数值/命令）或参数；先列失败项；优点 ≤4 条且不抵消失败项；数值不编造，标【事实】【推断】【提案】。

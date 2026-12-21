@@ -6,7 +6,7 @@ description: >
   for a Bloons- or Kingdom Rush-like, or late waves that are impossible or trivial or a dominant
   tower. Not for pathfinding (`game-ai`) or survival base building (`survival-crafting`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
 
 # Tower defense
 
@@ -110,11 +110,11 @@ wave data), `game-ui-ux` (build menu, wave preview, HUD), `game-feel` and `audio
 
 ## Version notes
 
-Last verified: 2026-11-11.
+Last verified: 2026-11-30.
 
 - Godot 4.7 `Path2D` and `PathFollow2D` (`progress`, `progress_ratio`, `loop`) and
   `AStarGrid2D.set_point_solid()` (no `update()` needed afterwards) used in the reference were
   checked against the 4.7.2 class reference (doc/classes/*.xml); `PathFollow2D.loop` defaults
   to true, so set it to false for leak detection.
-- Curve figures (1.15 holds, 1.25 walls) come from running the bundled checker on its test
-  spec, not from a shipped game.
+- Curve figures (1.15 holds, 1.25 walls) come from running the bundled checker on its `--help`
+  example (the same spec the tests use), not from a shipped game.

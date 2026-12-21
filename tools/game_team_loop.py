@@ -32,7 +32,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 REPO = Path(os.environ.get("GTL_ROOT") or Path(__file__).resolve().parents[1]).resolve()
@@ -123,6 +123,15 @@ def now_iso():
 
 def iso(dt):
     return dt.isoformat(timespec="seconds")
+
+
+def parse_dt(raw):
+    if not raw:
+        return None
+    try:
+        return datetime.fromisoformat(str(raw))
+    except (TypeError, ValueError):
+        return None
 
 
 def read_json(path, default=None):
@@ -280,6 +289,27 @@ def task_started_at(path):
         return datetime.fromtimestamp((path / "task.json").stat().st_mtime if path.is_dir() else path.stat().st_mtime)
     except OSError:
         return None
+
+
+def task_finished_at(path):
+    """任务真实完成时间：done/failed 目录 status.json 的 finished（兜底 result.json）。"""
+    path = Path(path)
+    if not path.is_dir():
+        return None
+    for name in ("status.json", "result.json"):
+        st = read_json(path / name, {})
+        raw = st.get("finished") if isinstance(st, dict) else None
+        dt = parse_dt(raw)
+        if dt is not None:
+            return dt
+    return None
+
+
+def task_created_at(path):
+    """任务入队时间：task.json 的 created（adopted 收编时用来还原真实起点）。"""
+    path = Path(path)
+    t = read_json(path / "task.json" if path.is_dir() else path, {})
+    return parse_dt(t.get("created")) if isinstance(t, dict) else None
 
 
 def next_task_id(state, now):
@@ -829,11 +859,56 @@ def is_version_start(state):
     )
 
 
-def accrue_wall(state, inf, now):
+def active_window_minutes(start, end, active_hours):
+    """[start, end] 内落在 active_hours 窗口里的分钟数（逐日切窗，跨夜/非活跃时段不计）。"""
+    if start is None or end is None or end <= start:
+        return 0.0
     try:
-        start = datetime.fromisoformat(str(inf.get("enqueued_at")))
-        mins = max(0.0, (now - start).total_seconds() / 60.0)
-        state["budget"]["wall_min_today"] = round(float(state["budget"].get("wall_min_today") or 0) + mins, 1)
+        h0, h1 = [int(x) for x in (active_hours or [8, 23])[:2]]
+    except (TypeError, ValueError):
+        h0, h1 = 8, 23
+    h0, h1 = max(0, min(24, h0)), max(0, min(24, h1))
+    if h1 <= h0:
+        return 0.0
+    total = 0.0
+    day, last = start.date(), end.date()
+    while day <= last:
+        w0 = datetime(day.year, day.month, day.day) + timedelta(hours=h0)
+        w1 = datetime(day.year, day.month, day.day) + timedelta(hours=h1)
+        lo, hi = max(start, w0), min(end, w1)
+        if hi > lo:
+            total += (hi - lo).total_seconds() / 60.0
+        day += timedelta(days=1)
+    return total
+
+
+def accrue_wall(state, inf, now, task_path=None, finished=None):
+    """记实际活跃耗时（分钟）到 budget.wall_min_today。
+
+    - 优先用任务真实完成时间（task 目录 status.json/result.json 的 finished）算 finished - enqueued_at；
+    - 拿不到 finished 时退化为 now，并按 active_hours 裁剪（跨夜/非活跃时段不计入当天）；
+    - 单任务封顶 stage_timeout_min（S8 exec 用 exec_timeout_min）。
+    """
+    try:
+        cfg = state.get("config") or {}
+        if task_path is None and inf.get("task_id"):
+            _, task_path = locate_task(inf.get("task_id"))
+        starts = [d for d in (parse_dt(inf.get("enqueued_at")),
+                              task_created_at(task_path) if task_path else None) if d is not None]
+        if not starts:
+            return
+        start = min(starts)
+        end = finished or (task_finished_at(task_path) if task_path else None) or now
+        if end < start:
+            end = start
+        mins = active_window_minutes(start, end, cfg.get("active_hours") or [8, 23])
+        cap = cfg.get("exec_timeout_min", 10) if inf.get("stage") == "S8_release" else cfg.get("stage_timeout_min", 45)
+        try:
+            mins = min(mins, max(0.0, float(cap)))
+        except (TypeError, ValueError):
+            pass
+        b = state.setdefault("budget", {})
+        b["wall_min_today"] = round(float(b.get("wall_min_today") or 0) + mins, 1)
     except Exception:
         pass
 
@@ -1037,14 +1112,14 @@ def reconcile_inflight(state, now, dry_run=False):
         state["incidents"].append({"at": iso(now), "type": "task_failed", "task_id": tid,
                                    "stage": inf.get("stage"), "version": inf.get("version"),
                                    "consecutive": state["budget"]["consecutive_task_failures"]})
-        accrue_wall(state, inf, now)
+        accrue_wall(state, inf, now, path)
         notify(state, f"failed:{tid}",
                f"[GTL] 任务 {tid}（{inf.get('stage')}）失败（连续 {state['budget']['consecutive_task_failures']} 次）", dry_run)
         return handle_attempt_failure(state, inf, now, "task failed", dry_run)
     if loc == "done":
         if not git_published(tid):
             return {"action": "wait", "note": f"task {tid} done; waiting git publish"}
-        accrue_wall(state, inf, now)
+        accrue_wall(state, inf, now, path)
         state["budget"]["consecutive_task_failures"] = 0
         state["last_done_task_id"] = tid
         git_info = read_json(Path(path) / "git.json", {}) or {}

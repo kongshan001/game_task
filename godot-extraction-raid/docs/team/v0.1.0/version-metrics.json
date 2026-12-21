@@ -1,0 +1,69 @@
+{
+  "version": "v0.1.0",
+  "task_id": "T-20261220-004",
+  "generated_at": "2026-12-20T12:35:00",
+  "experience": {
+    "total": 7.1,
+    "dims": {"fun": 6.8, "clarity": 7.3, "novelty": 7.8, "depth": 6.4, "polish": 7.3, "replay": 6.6},
+    "delta_vs_prev": 1.5
+  },
+  "baseline_experience": {
+    "version": "v0.0.0",
+    "total": 5.6,
+    "dims": {"fun": 5.5, "clarity": 5.8, "novelty": 5.3, "depth": 5.6, "polish": 6.2, "replay": 5.4}
+  },
+  "perceivable_delta": true,
+  "one_line_change": "背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹",
+  "next_hypothesis": "v0.2.0（GTL §6.2 Branch A 预注册）：把 B2 从「能用」推进到「能读、可构筑」——加入背包内换格（把已装物品移到指定格，非被否 N18 背包朝向旋转；让「放哪格」可操作）+ 1 件占格「防弹板」+ 敌人开火前 0.5s 亮出将命中的背包格（N6）；若成立，则 >=4/5 模拟/真人玩家能说出 >=1 条「带什么/放哪格/怎么站」策略并首局至少一次主动改布局，送受击归因可读率 >=90%，体验分相对 v0.1.0 Δ >= +0.5；若 <3/5 说得出策略 或 Δ < +0.5 → 该扩展不成立，S2 须换假设（或评估 Branch B · B9 假声源）。",
+  "next_backlog": [
+    "① 背包内换格（把已装物品移到指定格，非被否的 N18 背包朝向旋转）：让「放哪格」从首格自动落位变成可操作（backpack_panel.gd 无换格、inventory._find_spot 自动落位；S2 §7.1 成功句「放哪格」）→ v0.2 Branch A 必做；验收：面板内 2 步内把 1 件物品移到指定格 + H1 >=4/5 首局主动改布局",
+    "② 方向性受击预告（N6 意图公开，S2 top3 19 分）：开火前 0.5s 亮出将命中的背包格，配合换格/转身形成「站位改判」→ v0.2 Branch A；验收同 S2 §7.2 H1–H4（>=4/5 主动走位/转身改判；>=3/5 说得出取舍）",
+    "③ S6 P2×4 收口：P2-1 账本「损毁 M 件」→「项」或 Σcount；P2-2 世界层浮字/弧改挂 ui_layer（峰值 >=6:1）；P2-3 V16 口径改「背包多边形区 G 均值差 >=20」；「连挡 ×N」补静态帧/抽帧直证",
+    "④ 耐久/堆叠规则 1 轮调参：堆叠整叠 1 耐久（medgel ×3 一发全毁反直觉）；固定扫描序 + 1 格 1 发 → 「最便宜 1×1 放最前」可能单一最优（K5）→ 5 种典型装包 × 10 发期望 sim；仍非空包最优（K2）",
+    "⑤ 首局真人 5 人 60 秒可读性 + 装包计时（K1/K3）→ v0.3 真人口径：>=4/5 说得出「背包挡子弹/哪格中弹」；装包 <30s；0 次「不知道哪格中弹」",
+    "⑥ K2/K5 平衡 sim（终判）：3 种典型装包（便宜盾/贵重盾/混合）× 10 发期望 + 无敌帧语义；枚举最优布局 → 确认无单一最优解",
+    "⑦ README 效果展示换真实逻辑产物：after_s3b_* + demo.gif → after_b2_block_hud / after_b2_block_backpack / after_b2_result_success_ledger + demo_b2_s4.gif（S6 P2-4 + S7 F4 finalize gif 字典序隐患）→ S8 收口"
+  ],
+  "perf": {
+    "fps_avg": 96.29,
+    "p95_ms": 14.32,
+    "dc_max": 232,
+    "loadavg": "{ 2.51 5.32 4.46 }",
+    "source": "S5_qa_perf.json (QA 独立 perf；1280×720 / vsync off / 预热 2s / 10s 采样)",
+    "p99_ms": 15.37,
+    "fps_1pct_low": 61.16,
+    "dc_avg": 198.5,
+    "node_count": 117,
+    "b2_active": {"fps_avg": 87.92, "p95_ms": 15.53, "dc_max": 254, "frames": 440, "shots": 12, "blocked": 12},
+    "s4_perf": {"fps_avg": 109.67, "p95_ms": 13.12, "dc_max": 232, "loadavg": "{ 2.58 2.81 2.70 }", "source": "docs/perf.json"},
+    "baseline_v0_0_0": {"fps_avg": 51.04, "p95_ms": 28.46, "dc_max": 230, "loadavg": "{ 6.57 5.83 6.26 }"},
+    "thresholds": {"avg_min": 30.0, "avg_min_vs_v0_0_0_90pct": 45.94, "p95_max": 33.33, "p95_max_vs_v0_0_0_110pct": 31.31, "dc_max": 280}
+  },
+  "smoke_checks": 374,
+  "smoke_old_checks": 286,
+  "smoke_new_checks": 88,
+  "autoplay_checks": 24,
+  "qa_probe_checks": 61,
+  "attribution_unattributable": 0,
+  "attribution_total": 11,
+  "qa": {"verdict": "PASS", "p0": 0, "p1": 0, "smoke_checks": 374, "autoplay_checks": 24, "attribution": "0/11"},
+  "art_review": {"score": 7.38, "verdict": "APPROVE", "p0": 0, "p1": 0, "p2": 4, "baseline": 6.45},
+  "idea": {"id": "B2", "novelty": 5, "depth": 4, "clarity": 3, "feasibility": 4, "audience": 4, "total": 20},
+  "verdict": {
+    "gates_pass": true,
+    "perceivable": true,
+    "delta": 1.5,
+    "auto_verdict": "positive",
+    "user_verdict": null
+  },
+  "media": {
+    "gif": "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.gif",
+    "gif_bytes": 3645971,
+    "mp4": "godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.mp4",
+    "before": ["godot-extraction-raid/docs/team/v0.1.0/shots/before_04b_combat_1280x720.png"],
+    "after": ["godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_hud_1280x720.png"],
+    "before_after_combined": "godot-extraction-raid/docs/team/v0.1.0/shots/s6_review_before_after_block_hud.png",
+    "note": "finalize 的 collect_media 按字典序取首个 .gif → demo.gif（S3b 摆拍）；版本卡应改用 demo_b2_s4.gif（见 S7 F4）"
+  },
+  "s7_review_file": "godot-extraction-raid/docs/team/v0.1.0/S7_player_review.json"
+}

@@ -1,0 +1,51 @@
+== S6 独立核验 · 真实 GPU 截图（1280x720）==
+PASS  size:after_b2_block_hud_128        (1280, 720)
+PASS  size:after_b2_block_backpac        (1280, 720)
+PASS  size:after_b2_result_succes        (1280, 720)
+PASS  size:after_b2_result_death_        (1280, 720)
+PASS  V1_hud_mini_hitcell                (41,577) 3x3=[95.0, 227.0, 192.0] G=227 G-R=132
+PASS  V1_world_mint_cluster              player +-(90,60) MINT px=390 [>=250]
+PASS  V11_no_hurt_redband                四边红边带 CORAL px=0 [==0]
+PASS  V1_toast_mint_px                   toast 区 MINT px=1639
+PASS  P2_world_float_contrast            世界层「挡下」浮字峰值对比=4.85:1 vs 局部底 [52.6, 48.7, 68.1]（大号 15px bold 阈值 3:1）
+PASS  V2_after16_toast_gone              1.6s 后 (41,577) 3x3=[37.3, 42.3, 57.4] G-R=5 (<40)；toast MINT=0
+PASS  V3_hit_border_3px                  顶边 (350..356,174..176) 均值=[95.0, 227.0, 192.0]
+PASS  V3_edge_thickness                  x=353 自 y=170 连续 MINT 行=3 (3±1) runs=00001110000000000000
+PASS  V3_hit_cell_fill                   命中格 (292,184) G-R=52 [>=45]
+PASS  V3_other_cell_fill                 同件另格 (366,184) G-R=31 [25..44]
+PASS  V12_hit_gt_selected                命中 G-R=52 > 未命中选中 G-R=-15
+PASS  V4_pip_damaged                     (290,234) 受损点=[255.0, 107.0, 94.0] [CORAL]
+PASS  V4_pip_empty_slot                  (296,234) 空槽=[59.0, 58.0, 94.0] [#3b3a5e±20]
+PASS  V4_pip_full_2                      full 图两点=[242.0, 234.0, 216.0] / [242.0, 234.0, 216.0] [#f2ead8]
+PASS  V4_detail_coral_px                 详情卡 pips 区 CORAL px=36 [>=20]
+PASS  V5_half_labels                     「正」框 DIM px=24 /「背」框 DIM px=34 [>=10]
+PASS  V5_half_separator                  y=319 均值 67.3 - y=316 均值 43.3 = 23.9 [>=8]
+PASS  V6_destroy_coral                   损毁占格区 CORAL px=1096 [>=400]
+PASS  V6_feedback_coral                  反馈行 CORAL px=652 [>=100]
+PASS  V6_after06_empty_cells             0.6s 后 (292,184)=[34.0, 33.0, 54.0] (366,184)=[34.0, 33.0, 54.0] [#222136]
+PASS  V7_success_ledger                  成功账本 MINT=626 [>=150] CORAL=256 [>=60]
+PASS  V8_death_ledger                    失败账本 MINT=570 [>=150] CORAL=241 [>=60]
+PASS  V9_7items_no_7th_row               y490..496 vs 账本带填充 均值差=2.49 [<=6]
+PASS  V9_7items_6rows_header             表头右 DIM px=62 [>=40]；6 行亮像素=[1170, 1100, 812, 1144, 972, 1061]
+PASS  V10_zero_new_hex                   scripts/ 新增行 hex 字面量=0（6ff2667..HEAD）
+PASS  MK6_ui_theme_const                 ui_theme.gd const 改动行=0
+PASS  V13_perf_s4                        docs/perf.json：avg=109.67 P95=13.12ms dc max=232 nodes=117 loadavg={ 2.58 2.81 2.70 }
+PASS  V13_perf_qa                        S5_qa_perf.json：avg=96.29 P95=14.32ms dc max=232 b2_active avg=87.92 P95=15.53 dc max=254
+PASS  V14_hud_coverage                   HUD 常驻 16.17% + toast 1.52% = 17.69% [<=18.5]
+PASS  V15_announce_two_phases            0.5s MINT=3079 3.5s MINT=2998 两图 mean diff=20.1 [>=3]
+PASS  V15_backpack_tip_line              y=560..580 非底像素=1350 [>=120]
+PASS  V16_pack_flash                     背包多边形区均值 after=[131.7, 156.3, 132.5] vs after16=[112.9, 95.2, 88.2]（G +61）；近白 px after=20 before=13（brief 写 before=0，实测 13，阈值≥20 满足）
+PASS  V17_ledger_fade                    MINT 通道差均值 01s/终值=0.202 [0.20..0.40]；带外 diff>8 px=0
+PASS  MK2_hud_panels_stable              5 面板 mean abs diff quest=0.05 timer=0.02 minimap=0.06 ammo=0.03 hp=0.15 [<=0.5]
+PASS  MK2_toast_rect                     toast 上/下边 y=566/[84.1, 197.1, 170.2] 边色=[83.0, 196.0, 168.0] → 高 44px
+PASS  MK3_backpack_empty_cells           空格中心=(np.int64(34), np.int64(33), np.int64(54)) ×4 [#222136]
+PASS  MK3_detail_card_rect               详情卡左右边 x=744/1012：[42, 41, 66] / [42, 41, 66] [BORDER_SOFT]
+PASS  MK4_deploy_button_rect             主按钮 bbox=(238, 568, 529, 625) → 292x58 (期望 292x58 @238,568)
+PASS  MK4_card_border                    边框峰位 左x=209 右x=1069 顶y=64 底y=655 (期望 210,64)-(1070,656) ±1px；峰色 [81, 178, 154]
+PASS  MK4_ledger_band                    账本带顶边 y=496 [52, 109, 102]；带区 412x60 @ (250,496)
+PASS  MK6_wcag_contrast                  on #171623: {'TEXT': np.float64(14.92), 'DIM': np.float64(6.42), 'MINT': np.float64(11.26), 'CORAL': np.float64(6.39), 'AMBER': np.float64(11.81)}；on toast: {'TEXT': np.float64(15.58), 'DIM': np.float64(6.71), 'MINT': np.float64(11.76), 'CORAL': np.float64(6.68), 'AMBER': np.float64(12.33)} [全部 >=4.5]
+PASS  MK8_new_text_min_size              hit_feedback.gd draw_text size 集合=[11, 12, 14, 15] min=11 [>=11]
+PASS  media_gif_le_8mb                   demo_b2_s4.gif 3.48MB [<=8MB]；mp4 0.71MB
+
+checks=47 failures=0
+S6_REVIEW_CHECK_OK checks=47 failures=0

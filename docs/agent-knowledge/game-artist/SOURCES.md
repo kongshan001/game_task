@@ -11,6 +11,8 @@
 | `agency-agents` `game-development/godot/godot-shader-developer.md` | 同上 | MIT | 2026-12-19 | Shader 规范/性能审计（已改为 GL Compatibility 版） |
 | `agency-agents` `design/design-ui-designer.md` | 同上 | MIT | 2026-12-19 | UI token：主/辅/点缀色 + 字号阶梯 + 间距 + 状态 |
 | `agency-agents` `game-development/godot/godot-gameplay-scripter.md` | 同上 | MIT | 2026-12-19 | 间接参考（GL 坑说明，未直接用于美术） |
+| awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/game-visuals/SKILL.md` + `references/renderers.md` + `references/looks.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-010：加特效前先做减法；低特效/静音仍可读；按渲染器查实现 |
+| awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/create-game-assets/SKILL.md`、`skills/disciplines/game-feel/SKILL.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | 矢量/程序化 art 可缩放、动画命中区稳定；hit-stop 改模拟时间要测输入/计时器；视觉变化放碰撞体之外 |
 
 ## 仓库内依据（非外部）
 

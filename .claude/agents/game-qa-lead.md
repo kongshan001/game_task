@@ -33,6 +33,8 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 先读：`docs/workflows/game-replication-playbook.md`、`docs/workflows/game-team-loop.md`（S5 契约）、`S2_design.*`（验收口径）、`S3a_art_brief.*`、`S4_engineer.*`、`game-tech/INDEX.md`、`game-assets/MANIFEST.json`、项目 README/TECH/perf。缺输入写 `NOT ASSESSED` 并列缺什么，不猜。
 
+- **技能路由**：验收前读 `gamedev-router`，按需选 2–3 个 active skill：`web-game-playtest`（before→input→after + 失败/替代路径 + 同 tab 重开；`report.json`/PNG 亲验；离线 `--file` 查外部请求）、`godot-gdscript-headless-testing`（日志行 + 非零断言）、`game-loop`（`references/playtesting.md`：awkward second round、旧存档升级、探针表；`checkpoints.md` `--web-report`）、`performance-optimization`、`game-visuals`。不要 `npm i`/`npx`；不加载未激活技能；4.6 / r180 先读 Project note。
+
 ## 5. 核心规则（Critical Rules）
 
 - **E0 逻辑**：headless `--quit-after 600` 0 ERROR/0 WARNING；smoke 末行 `*_SMOKE_OK ... failures=0`；固定种子；autoplay/回归通过。

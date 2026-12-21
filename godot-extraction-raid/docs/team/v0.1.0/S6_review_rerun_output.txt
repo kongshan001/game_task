@@ -1,0 +1,50 @@
+== S6 独立复评 · 复跑证据（T-20261220-003 · 2026-12-20）==
+cwd: /Users/ks_128/Documents/modelfw_demo
+HEAD: f1b061c
+
+### 1) smoke（headless）
+PASS  场景测试收尾
+checks=374 failures=0
+EXTRACTION_SMOKE_OK checks=374 failures=0
+
+### 2) autoplay（真实 GPU 1280x720）
+PASS  autoplay: 重开档回响点/器材柜一致
+EXTRACTION_AUTOPLAY checks=24 failures=0
+EXTRACTION_AUTOPLAY_OK
+
+### 3) QA 探针（只读执行，S6 独立复跑）
+PASS  新一局：toast / 背包命中高亮无残留
+QA_ATTRIBUTION total=11 fail=0
+checks=61 failures=0
+QA_B2_PROBE_OK checks=61 failures=0
+
+### 4) S4 check_b2_visual.py 交叉核对
+PASS V17_ledger_fade                MINT 通道差均值 fade/final=0.202 [0.20..0.40]; _t=0.053
+INFO before_04b 同区域近白像素=8（V16 对照，brief 写 0，实测 8）
+B2_VISUAL_OK checks=36 failures=0
+
+### 5) S3b check_s3b_visual.py 交叉核对
+PASS SC_announce_outside          before_02_map vs after_s3b_raid_start_announce: outside announce rect mean abs diff=0.31 [<=2.0]
+S3B_VISUAL_OK checks=32 failures=0
+
+### 6) V10 新增 hex 字面量（git diff 6ff2667..HEAD -- scripts/ 新增行）
+(empty above = 0 new hex literals)
+
+### 7) 未触碰文件核对（project.godot / scenes / shaders / base_screen / station_map / fx / items / item_art）
+(empty above = 未改动)
+
+### 8) 时间戳（after 截图 vs 代码最后修改）
+12-19 22:20:19 godot-extraction-raid/scripts/player.gd
+12-19 22:13:43 godot-extraction-raid/scripts/main.gd
+12-19 22:21:50 godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_hud_1280x720.png
+12-19 22:21:47 godot-extraction-raid/docs/team/v0.1.0/shots/after_b2_block_backpack_1280x720.png
+12-19 22:20:02 godot-extraction-raid/docs/team/v0.1.0/shots/demo_b2_s4.gif
+12-20 10:26:02 godot-extraction-raid/docs/team/v0.1.0/shots/qa_01_block_hud_1280x720.png
+
+### 9) 媒体规格（ffprobe）
+width=720
+height=405
+r_frame_rate=10/1
+nb_frames=100
+duration=10.000000
+size=3645971

@@ -6,7 +6,7 @@ description: >
   mechanic", or updating docs after a playtest or code change. Not for building a game when no
   docs were asked for (`prototype-fast`, `game-jam`), READMEs or level layouts (`level-design`).
 ---
-<!-- Project activation copy of `c6ca6c41c839b68319ffc08430b99ab768debc32` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0). See ../NOTICE and ../LICENSE-Apache-2.0. -->
+<!-- Project activation copy of `4a1a306d4edd3b7668012d3f5a2849246ed5be10` from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, v3.0.1). See ../NOTICE and ../LICENSE-Apache-2.0. -->
 
 # Game docs
 

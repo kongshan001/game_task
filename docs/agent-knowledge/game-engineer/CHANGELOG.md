@@ -5,3 +5,9 @@
 - 依据：`docs/experience/2026-11-28-legionfall-stress-test.md`（T-20261127-023）、`2026-11-28-cultivation-qa.md`（T-20261128-004）、`2026-12-19-game-team-loop-impl.md`（T-20261219-004）、`game-tech/INDEX.md` §3、playbook §0.1/§2.4/§5。
 - 未做/风险：S4 尚无真实运行样本；本角色无 WebSearch/WebFetch，外部检索走 Bash 只读 curl 或待检索队列。
 - agent 同步：`.claude/agents/game-engineer.md` 新增 §11「自迭代与经验循环」（frontmatter/name/tools 不变）。
+
+## 2026-12-20 · 吸收 awesome-gamedev-agent-skills v3.0.1（82 skills + Game Loop）（T-20261220-010）
+- 改了什么：EXPERIENCE 新增 E-20261220-001（headless CI：pipefail+grep+非零断言）、E-20261220-002（性能：干活 vs 等待/一次一解释/保住观感）、E-20261220-003（gltf-transform 命名节点/实例化标志）；`SOURCES.md` 追加 v3.0.1 上游来源（commit `4a1a306d`，Apache-2.0，访问日期 2026-12-20）；`.claude/agents/game-engineer.md` §4 增加「技能路由」块（本项目 27 个 active skills 中本角色常用清单 + Godot 4.6 / three.js r180 版本门禁）。
+- 依据：上游 v3.0.1 release（2026-12-14）与 commit `4a1a306d`（2026-12-20）；`docs/workflows/game-dev-skill-router.md` §15；`third_party/awesome-gamedev-agent-skills/SOURCE.md`；`docs/experience/2026-12-20-gamedev-skills-v3.md`。
+- 未做/风险：新经验来自上游文本/evals（非本仓库 4.6/r180 实测），首次引用需按本任务验证；Godot 4.6 / three.js r180 与上游 4.8 / r187 基线差异见 router 文档。
+- agent 同步：`.claude/agents/game-engineer.md` 增加技能路由块；frontmatter `name/description/tools`、文件名、角色边界不变（≤12 KB）。

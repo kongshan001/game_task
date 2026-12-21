@@ -6,6 +6,8 @@ and leave the wrong ones alone?
 
 `evals/triggers.json` holds the prompts. [`scripts/run-trigger-evals.py`](../scripts/run-trigger-evals.py)
 checks the file offline and scores the current descriptions with any judge command you have.
+Published results: the [3.0 routing review](GAME-LOOP.md#routing-review) and the
+[v2.0 results](RESULTS.md), which used a different method.
 
 ## File format
 
@@ -50,7 +52,17 @@ python scripts/run-trigger-evals.py --check
 
 This needs no network. It fails on bad JSON or fields, duplicate ids, unknown skill names, a
 near-miss that expects its own skill, and any skill with fewer than 3 should or 1 near-miss
-prompts. CI runs it with `--allow-missing`, which passes while the file does not exist yet.
+prompts. CI requires the file. Preview a smaller set offline before running a judge.
+
+```bash
+python scripts/run-trigger-evals.py --list --skill game-loop --skill game-visuals --skill web-game-playtest
+python scripts/run-trigger-evals.py --list --skill game-loop --kind near-miss --json
+```
+
+Use the same `--skill` filters with `--judge-cmd`. A match includes prompts that target a
+skill, even when it should stay out, and prompts that expect it in combination. Repeating
+the flag takes the union. Only requests are filtered. The judge still sees every installed
+description. `--check` always validates the complete catalog and dataset.
 
 ## Score descriptions with a judge
 
@@ -88,4 +100,6 @@ treat differences of a few points as noise.
 
 Add 3 should prompts and 1 near-miss prompt for a new skill, and a near-miss for the neighbour
 it is most likely to steal from. When you change a description, run at least that skill's
-prompts and its neighbours' before and after.
+prompts and its neighbours' before and after, three times on each side, because one judge run is
+noisy. When a prompt fails, fix the description for the kind of request it stands for instead of
+copying the prompt's words into it, and confirm the fix with a new prompt it was not tuned on.

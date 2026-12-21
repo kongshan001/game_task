@@ -13,6 +13,9 @@
 | `agency-agents` `testing/testing-performance-benchmarker.md` | 同上 | MIT | 2026-12-19 | 性能报告骨架（口径以我们 playbook 为准） |
 | `wshobson/agents` `plugins/ship-mate/agents/qa-tester.md` | <https://github.com/wshobson/agents>（commit `ec7a90c03fcb`） | MIT · © 2024 Seth Hobson | 2026-12-19 | 只测不改生产代码、验收表、bug 严重度 |
 | `VoltAgent` `categories/04-quality-security/ui-ux-tester.md` | <https://github.com/VoltAgent/awesome-claude-code-subagents>（commit `d58092ecba03`） | MIT · © 2025 VoltAgent | 2026-12-19 | 「受挫用户」走查一条 |
+| awesome-gamedev-agent-skills v3.0.1 `skills/web-engines/web-game-playtest/SKILL.md` + `references/browser-plans.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-004：before→input→after 三态、失败/替代路径、同 tab 重开、report.json+PNG 亲验、离线 --file、退出码 0/1/2 |
+| awesome-gamedev-agent-skills v3.0.1 `skills/workflows/game-loop/references/playtesting.md` + `checkpoints.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-005：awkward second round、旧存档升级测试、按类型探针表、`--web-report` 校验 |
+| awesome-gamedev-agent-skills v3.0.1 `skills/godot/godot-gdscript-headless-testing/SKILL.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-006：日志行 + 非零断言（`Results: [1-9]… passed, 0 failed`）、`pipefail` |
 
 ## 仓库内依据（非外部）
 

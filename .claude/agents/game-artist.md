@@ -33,6 +33,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
 
 先读 `S3a_art_brief.*`（P0–P2 + 参数 + 验收 + Design Contract）、现有真实截图/录屏、目标尺寸与性能预算、引擎/管线、`game-tech/INDEX.md`、`game-assets/MANIFEST.json`、`docs/art-direction/`。缺输入写 `NOT ASSESSED` 并列缺项。
 
+- **技能路由**：开工先读 `gamedev-router`，按需选 2–3 个 active skill：`game-visuals`（加特效前先做减法；低特效/静音仍可读；`references/renderers.md` 按渲染器查实现）、`create-game-assets`（矢量/程序化 art 可缩放；动画命中区稳定）、`godot-shaders`、`shader-programming`、`game-feel`、`game-ui-ux`、`godot-ui-control`、`performance-optimization`。Godot 4.6 GL 用 `game-tech` R17 fallback；不加载未激活技能。
+
 ## 5. 核心规则（Critical Rules）
 
 - **视觉证据**：真实 GPU 截图自检——目标尺寸 100% / 25% / 纯黑剪影 / 局部 4×；before/after 同机位；禁止 mockup；截图躲开状态窗口（`2026-12-04-pixel-spring-chain.md`）；夜景/光照过渡等 90 帧 @60；截图 FPS 不算性能。

@@ -2,6 +2,32 @@
 
 ## 进行中
 
+## T-20261220-010 · 让游戏团队 Agents 吸收 awesome-gamedev-agent-skills v3.0（82 skills + Game Loop）
+- 来源: 飞书消息（2026-12-20，用户分享今日头条视频 https://m.toutiao.com/video/7721305933011255848/（64s，UP 航空原理科普社）：`gamedev-skills/awesome-gamedev-agent-skills` 82 项技能 + 1 智能路由、12 引擎、路由通过率 99.2%、v3.0 新增 Game Loop；“让我们的游戏开发团队 Agent 吃一下这一个经验”）
+- 类型: infra（外部经验吸收 / skills vendor 更新 / 角色知识库）
+- 目标: 我们 2026-11-29 已 vendor 该仓库旧版（79 skills，`third_party/awesome-gamedev-agent-skills`）并激活子集（`gamedev-router` 等）；现在上游 v3.0.1 为 82 skills + Game Loop。核对差异 → 更新 vendor → 激活新增相关 skills → 把 role→skill 路由与经验喂给 7 个 `game-*` agent 知识库（SOURCES/EXPERIENCE/CHANGELOG）与 `docs/workflows/game-dev-skill-router.md`
+- 交付: vendor 更新（SOURCE sha）；`.claude/skills/` 激活更新；`.claude/agents/game-*.md` 技能路由引用；`docs/agent-knowledge/<role>/` 经验条目；`docs/workflows/game-dev-skill-router.md`；验证
+- 约束: 不整库全激活（按之前“子集激活”策略）；Apache-2.0 署名；agent 名不变；不动正在跑的 GTL 任务；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261220-010/result.md
+- 结果: ① 核实上游：`gamedev-skills/awesome-gamedev-agent-skills` 最新 `4a1a306d4edd3b7668012d3f5a2849246ed5be10`（2026-12-20，release v3.0.1 2026-12-14，Apache-2.0，~16.7k star）= **82 skills**（旧 79 → +3：`game-loop` workflows、`game-visuals` disciplines、`web-game-playtest` web-engines；无删除）；router 重写为「意图优先 + All skills 名单」；基线升 Godot 4.8 / Unity 6.7 LTS / Unreal 5.9；新增 `evals/GAME-LOOP.md`（410 请求，precision 96.85% / recall 99.21%，自述 batched 非 held-out）。② vendor 更新：rsync 上游到 `third_party/awesome-gamedev-agent-skills/`（82 SKILL.md + router + docs + 3 evals；保留 LICENSE/NOTICE；排除 docs/assets、scripts、tests、templates、.github、.claude-plugin、CHANGELOG、CONTRIBUTING、triggers.json）；`SOURCE.md` 更新 pin/差异/审计。③ 激活子集 24 → **27**：新增 `game-loop`、`game-visuals`、`web-game-playtest`（均写 Project note + Apache-2.0 署名）；23 个旧 active 整目录重同步并重贴署名/Project note（Godot 4.6 / three.js r180 门禁）；`gamedev-router/SKILL.md` 用 v3.0.1 router 正文重建 + 项目激活门禁/快速路由卡/GTL 说明，`references/` 同步；`ACTIVATION-NOTES.md` / `NOTICE` 更新。④ 喂 7 agent：每个 `.claude/agents/game-*.md` §4 加「技能路由」块（本角色常用 active skill + 版本门禁；frontmatter 不变，8,752–11,413 B）；`docs/agent-knowledge/<role>/` 共 +11 条 v3.0 经验（MR+1 / designer+1 / AD+1 / artist+1 / engineer+3 / QA+3 / red-team+2）、SOURCES +17 行、CHANGELOG 各 1 节；`docs/workflows/game-dev-skill-router.md` 更新到 v3.0.1（§0–§15：新增清单、版本门禁表、Game Loop vs GTL 对照、安全审阅、风险）；新增 `docs/experience/2026-12-20-gamedev-skills-v3.md`。⑤ 未动 GTL 运行文件（web-papercraft-town / game-team / game_team_loop.py 未改）。
+- 验证: `find third_party/awesome-gamedev-agent-skills/skills -name SKILL.md | wc -l` = **82**（router 另 1）；`.claude/skills` 26 个上游副本 + gamedev-router name==目录，26 个带 `4a1a306d` 署名注释、14 个带 Project note；7 agent frontmatter PyYAML 解析 7/7、name==文件名、工具集未变、体积 ≤12,288 B；`python3 tools/agent_evolve.py --lint` → `7 roles / 0 issues / 0 broken links`（67 active 经验）；修改文档相对链接 0 断链；`python3 .claude/skills/godot-nodes-scenes/scripts/check_godot_project.py agent-probes/gamedev-skill-router/platformer-2d` → 0 errors / 0 warnings；上游离线校验（/tmp 浅克隆）：`scripts/validate-skills.py --strict` → 83 skill files All checks passed，`scripts/run-trigger-evals.py --check` → 410 evals OK for 82 skills（在线 LLM 选择器 eval / tests/web 未跑：上游 scripts/tests/triggers.json 未 vendor 且需判官/npm ci）；`git diff --stat`（工作区含其他任务未提交改动）255 files, +5328/−3565；本任务 commit_paths 范围 234 files, +4857/−3105（不含 untracked 新增：`.claude/skills/{game-loop,game-visuals,web-game-playtest,performance-optimization/assets}/`、`third_party/.../{game-loop,game-visuals,web-game-playtest,evals/GAME-LOOP.md,...}`、`docs/experience/2026-12-20-gamedev-skills-v3.md`）。
+- 经验: `docs/experience/2026-12-20-gamedev-skills-v3.md`
+
+## T-20261220-002 · 修 GTL `wall_min_today` 跨夜记账 bug（S4 跨夜导致 12-20 早间 tick 连续被 wall-time 预算卡住）
+- 来源: 2026-12-20 排查“定时任务有什么作用”时发现：08:07/09:07/10:07 的 GTL tick 全部 skip `daily wall-time budget reached`（wall_min_today=600）——`accrue_wall` 用 `now - enqueued_at`，S4 于 22:07 enqueue、22:24 完成，但下一次 tick 已是 08:07，整夜 600 分钟被计入当天 wall-time（360 上限）→ 卡死；已手动 `--reset-budget` + tick（T-20261220-001 S5_qa 入队）临时恢复
+- 类型: infra（GTL 调度器 bugfix / 预算记账）
+- 目标: 修 `tools/game_team_loop.py` 的 `accrue_wall`：用任务实际完成时间（task status.json 的 `finished`）或按 active_hours 裁剪，跨夜间隔不再计入当日 wall-time；补 drill 回归用例（22:07→22:24 完成，次日 08:07 tick：wall_min≈17 而非 600，且能继续 enqueue 下一 stage）；跑通 drill
+- 交付: 修 `tools/game_team_loop.py`；`docs/game-team/tools/drill_game_team_loop.py` 新用例；更新 plan/experience
+- 约束: 不改 state 字段语义；不动正在跑的 S5（T-20261220-001）；现有 drill 全过；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261220-002/result.md
+- 结果: 修 `tools/game_team_loop.py` 的 `accrue_wall`：① 新增 `task_finished_at()`（done/failed 目录 `status.json.finished`，兜底 `result.json`）与 `task_created_at()`（`task.json.created`，供 adopted 任务还原起点），优先 `finished - min(enqueued_at, created)`；② 新增 `active_window_minutes(start, end, active_hours)` 逐日切窗，只计 `active_hours` 内分钟（跨夜/非活跃时段不计）；③ 无 `finished` 时退化为 `now` 再按 active_hours 裁剪；④ 单任务封顶 `stage_timeout_min`（S8 exec 用 `exec_timeout_min`）；⑤ `reconcile_inflight` 的 done/failed 两个调用点传入 task `path`；`rollover_budget` / state 字段语义不变（同 active 窗口 22:07→22:24 仍计 17.0）。drill：`docs/game-team/tools/drill_game_team_loop.py` 新增 `_run_wall_time`（隔离 tmp root：S4 12-19T22:07 enqueue + finished 22:24 → 12-20T08:07 `tick_run` → `wall_min_today=17.0`、不 skip、S4 pass→入队 S5 任务、inflight 时间为 08:07）与 4 条 `accrue_wall` 单元断言（同窗 17 / 无 finished 裁剪+封顶 45 / 跨 23:00 只计 10 / exec 封顶 10）；`_seed_skeleton` 改为内置固定 v0.0.0 基线 perf.json（不再 copy 真实项目 perf.json——S4 已把真实 raid.fps_avg 改为 109.67，原 drill 在 check 1 预存失败）。
+- 验证: `python3 -m py_compile tools/game_team_loop.py docs/game-team/tools/drill_game_team_loop.py` 通过；`python3 docs/game-team/tools/drill_game_team_loop.py` → **114/114 checks passed**（原 106 + 新 8）；真实仓库 `python3 tools/game_team_loop.py tick --dry-run` → `wait: task T-20261220-001 running`（非 `skip: daily wall-time budget reached`），且 `docs/game-team/state.json` md5 前后一致（`39d82ac80b910ea2f3971c9bf9818f26`），未跑真实 `tick`、未动 T-20261220-001。
+- 经验: `docs/experience/2026-12-20-gtl-wall-time-bugfix.md`
+
 ## T-20261219-007 · 角色自迭代机制：每个团队 Agent 持续外部学习 + 经验沉淀 + 能力升级（T-20261219-004 follow-up）
 - 线程: T-20261219-003/004（持续迭代游戏团队 Game Team Loop）；依赖: T-20261219-004、T-20261219-006
 - 来源: 飞书消息（2026-12-19，用户澄清：“游戏开发团队里每个角色都应该是自己本身就可以做持续迭代、持续吸收外部经验的……开发过程中遇到问题→网上查资料→借鉴好方法→沉淀成自己的经验或提升能力，做成一个持续迭代的过程”）
