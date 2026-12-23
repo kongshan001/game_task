@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Python 把实验性 JIT 移出了主分支 · 视频拆解与一手核实</title>
+<meta name="description" content="B 站 BV15vUVzqE6x 拆解 + 一手核实：SC 6/5 通牒、PEP 744、PEP 836 撤回、2026-12-15 开始移除 main 上的 JIT；copy-and-patch 原理、3.13–3.15 实测收益、对 3.13–3.16 用户与我们的影响。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0D12'/%3E%3Crect x='5' y='20' width='22' height='5' rx='1.5' fill='%23F5C542'/%3E%3Crect x='5' y='13' width='14' height='5' rx='1.5' fill='%235FD8C9'/%3E%3Crect x='5' y='6' width='9' height='5' rx='1.5' fill='%239AA8B5'/%3E%3C/svg%3E">
+<style>
+:root[data-theme="dark"]{
+  --paper:#0A0D12; --paper-2:#0E1219; --card:#111722; --card-2:#0D131C;
+  --ink:#E9EEF3; --ink-soft:#9AA8B5; --ink-faint:#61707F;
+  --line:rgba(160,190,220,.14); --line-strong:rgba(160,190,220,.28);
+  --gold:#F5C542; --gold-ink:#1A1405; --gold-dim:rgba(245,197,66,.12);
+  --teal:#5FD8C9; --teal-dim:rgba(95,216,201,.12);
+  --warn:#FF7A59; --ok:#6FE39B;
+  --grid:rgba(160,190,220,.045);
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 20px 44px -30px rgba(0,0,0,.95);
+}
+:root[data-theme="light"]{
+  --paper:#F4F0E4; --paper-2:#EAE5D6; --card:#FCFAF2; --card-2:#F6F2E7;
+  --ink:#17222B; --ink-soft:#51616D; --ink-faint:#8595A0;
+  --line:rgba(23,34,43,.14); --line-strong:rgba(23,34,43,.28);
+  --gold:#A66B1E; --gold-ink:#FFF8E6; --gold-dim:rgba(166,107,30,.10);
+  --teal:#0E7A70; --teal-dim:rgba(14,122,112,.10);
+  --warn:#B4441F; --ok:#1B7A4A;
+  --grid:rgba(23,34,43,.05);
+  --shadow:0 1px 0 rgba(23,34,43,.04), 0 16px 34px -26px rgba(23,34,43,.55);
+}
+:root{
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Monaco,"Cascadia Mono",monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:96px 96px,96px 96px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 420px at 82% -8%,var(--gold-dim),transparent 62%),radial-gradient(760px 380px at 8% 8%,var(--teal-dim),transparent 60%)}
+.wrap{position:relative;z-index:2}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));z-index:60;transition:width .12s linear}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:55;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);backdrop-filter:blur(10px);transition:.2s}
+.theme-toggle:hover{border-color:var(--gold);transform:translateY(-1px)}
+.theme-toggle svg{width:19px;height:19px}
+header.hero{padding:clamp(44px,6.6vw,84px) clamp(20px,5vw,56px) 22px;max-width:var(--maxw);margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,.78fr);gap:clamp(22px,4vw,52px);align-items:center}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--gold-dim)}
+h1{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(32px,5.2vw,58px);line-height:1.12;margin:.3em 0 .16em}
+h1 .u{color:var(--gold)} h1 .g{color:var(--teal)}
+.sub{font-size:clamp(15px,1.6vw,17.5px);color:var(--ink-soft);max-width:70ch;margin:0 0 16px}
+.sub b{color:var(--ink);font-weight:600}
+.caption-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.caption-strip .cap{font-family:var(--serif);font-weight:700;font-size:clamp(15px,1.9vw,20px);color:var(--gold);background:var(--gold-dim);border:1px solid color-mix(in srgb,var(--gold) 34%,var(--line));border-radius:10px;padding:6px 14px;line-height:1.45}
+.caption-strip .tc{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+.stat b{color:var(--ink);font-weight:600}
+.src-line{font-size:12.5px;color:var(--ink-faint);margin-top:16px;max-width:78ch}
+.src-line a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal)}
+.hero-card{border:1px solid var(--line-strong);border-radius:18px;background:linear-gradient(160deg,var(--card),var(--card-2));padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--gold-dim),transparent 66%);pointer-events:none}
+.hero-card-h{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:12px}
+.loop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.loop li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.loop li:last-child{border-bottom:none}
+.loop .n{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.06em;padding-top:3px}
+.loop .t{font-size:14px;color:var(--ink);line-height:1.5}
+.loop .d{font-size:12px;color:var(--ink-soft);margin-top:1px}
+.hero-card-f{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+.hero-card-f b{color:var(--teal)}
+nav.toc{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--paper) 86%,transparent);border-bottom:1px solid var(--line)}
+nav.toc .inner{max-width:var(--maxw);margin:0 auto;padding:8px clamp(18px,4vw,48px);display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.toc .inner::-webkit-scrollbar{display:none}
+nav.toc a{font-family:var(--mono);font-size:12px;letter-spacing:.01em;color:var(--ink-soft);text-decoration:none;padding:7px 9px;border-radius:8px;white-space:nowrap;border:1px solid transparent;transition:.2s}
+nav.toc a:hover{color:var(--ink);background:var(--card);border-color:var(--line)}
+nav.toc a.active{color:var(--ink);border-color:var(--line-strong);background:var(--card)}
+main{max-width:var(--maxw);margin:0 auto;padding:clamp(22px,4vw,44px) clamp(18px,5vw,56px) 80px}
+section{margin:0 0 clamp(44px,6vw,74px);scroll-margin-top:82px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--ink-faint)}
+h2{font-family:var(--serif);font-size:clamp(23px,3vw,32px);margin:0;font-weight:700}
+.sec-note{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+h3{font-family:var(--serif);font-size:clamp(18px,2vw,22px);margin:1.1em 0 .4em;font-weight:700}
+h4{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--ink-faint);text-transform:uppercase;margin:0 0 6px}
+p{margin:0 0 .9em}
+.lead{font-size:clamp(15px,1.6vw,17px);color:var(--ink-soft)}
+.lead b{color:var(--ink)}
+.callout{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:clamp(18px,3vw,26px);margin:14px 0 18px}
+.callout .big{font-family:var(--serif);font-size:clamp(19px,2.4vw,26px);line-height:1.45;margin:0 0 8px;font-weight:700}
+.callout .big em{font-style:normal;color:var(--gold)}
+.callout p{color:var(--ink-soft);margin:0;font-size:14px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--teal);border:1px solid var(--teal-dim);background:var(--teal-dim);border-radius:6px;padding:2px 7px;margin-right:4px;white-space:nowrap}
+.tag.gold{color:var(--gold);border-color:var(--gold-dim);background:var(--gold-dim)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,var(--line));background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,var(--line));background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.tag.mute{color:var(--ink-soft);border-color:var(--line);background:var(--paper-2)}
+.grid{display:grid;gap:10px}
+.grid.g6{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 17px;box-shadow:var(--shadow);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-strong)}
+.card p{font-size:13.4px;color:var(--ink-soft);margin:0 0 8px}
+.card p:last-child{margin-bottom:0}
+.card p b{color:var(--ink)}
+.card h3{font-size:17.5px;margin:2px 0 6px;line-height:1.45}
+.brief{position:relative;padding-top:14px}
+.brief .no{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.12em}
+.brief .meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:8px}
+.filterbar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{font-family:var(--mono);font-size:12px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--line-strong)}
+.chip.active{color:var(--gold-ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+:root[data-theme="light"] .chip.active{color:#FFF8E6}
+.chip .cnt{opacity:.65;margin-left:4px}
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:92px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl-item{display:grid;grid-template-columns:80px 18px minmax(0,1fr);gap:8px;padding:7px 0;align-items:start}
+.tl-item.hidden{display:none}
+.tl-item .t{font-family:var(--mono);font-size:11px;color:var(--gold);padding-top:3px;text-align:right;letter-spacing:-.01em}
+.tl-item .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);margin:8px auto 0;box-shadow:0 0 0 4px var(--teal-dim)}
+.tl-item[data-tags~="governance"] .dot{background:var(--gold);box-shadow:0 0 0 4px var(--gold-dim)}
+.tl-item[data-tags~="removal"] .dot{background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 16%,transparent)}
+.tl-item[data-tags~="funding"] .dot{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 16%,transparent)}
+.tl-item .c{font-size:13.8px;color:var(--ink-soft);line-height:1.65}
+.tl-item .c b{color:var(--ink);font-weight:600}
+.tl-item .who{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-right:7px}
+.tl-item .src{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);display:block;margin-top:2px}
+.tl-item .src a{color:var(--ink-faint);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+.tl-count{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-left:4px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch;margin:10px 0}
+.pbox{border:1px solid var(--line);border-radius:10px;background:var(--card-2);padding:10px 9px;font-size:12px;line-height:1.5;color:var(--ink-soft);position:relative}
+.pbox b{display:block;font-family:var(--mono);font-size:10.5px;color:var(--teal);letter-spacing:.04em;margin-bottom:3px}
+.pbox.hot{border-color:color-mix(in srgb,var(--gold) 46%,var(--line));background:var(--gold-dim);color:var(--ink)}
+.pbox.hot b{color:var(--gold)}
+.pbox .sub{display:block;font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-top:4px}
+.sim{border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:16px 18px;margin:14px 0}
+.sim-top{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sim-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sim-step{border:1px solid var(--line);border-radius:10px;background:var(--card-2);padding:9px 10px;font-size:12px;color:var(--ink-faint);transition:.2s}
+.sim-step .sn{font-family:var(--mono);font-size:10px;color:var(--ink-faint);letter-spacing:.1em;display:block}
+.sim-step.on{border-color:var(--gold);background:var(--gold-dim);color:var(--ink)}
+.sim-step.on .sn{color:var(--gold)}
+.sim-step.done{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));color:var(--ink-soft)}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.btn{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.2s}
+.btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.btn.primary{color:var(--gold-ink);background:var(--gold);border-color:var(--gold);font-weight:600}
+:root[data-theme="light"] .btn.primary{color:#FFF8E6}
+.btn:disabled{opacity:.55;cursor:default}
+.sim-log{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 0;white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.diagram{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,var(--card),var(--card-2));padding:12px;margin:14px 0 10px;overflow:hidden}
+.diagram .cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);text-align:center;margin-top:6px}
+.qbox{border-left:3px solid var(--gold);padding:8px 12px;margin:10px 0;background:var(--gold-dim);border-radius:0 10px 10px 0;font-size:13.5px;color:var(--ink-soft)}
+.qbox b{color:var(--ink)}
+.qbox .tc{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-left:6px}
+.issue-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px;margin:10px 0}
+.issue{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 11px;font-size:12.8px;color:var(--ink-soft)}
+.issue b{color:var(--ink);font-family:var(--mono);font-size:11px;color:var(--gold);margin-right:5px}
+.exp-bars{display:grid;gap:10px;margin:12px 0}
+.exp-row{display:grid;grid-template-columns:minmax(150px,230px) 1fr auto;gap:12px;align-items:center;font-size:13px}
+.exp-row .lbl b{color:var(--ink)}
+.exp-row .lbl .sim-meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.bar{height:14px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--teal));transition:width .3s}
+.exp-row .val{font-family:var(--mono);font-size:17px;font-weight:600;min-width:62px;text-align:right;color:var(--gold)}
+.panel.hidden{display:none}
+.ptable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 6px}
+.ptable th,.ptable td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ptable th{font-family:var(--mono);font-size:11px;color:var(--ink-faint);background:var(--card-2);font-weight:500;letter-spacing:.03em}
+.ptable td b{color:var(--ink)}
+.tbl-wrap{overflow-x:auto}
+.num{font-family:var(--mono);white-space:nowrap}
+.st{display:inline-block;font-family:var(--mono);font-size:10.5px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.st.open{color:var(--gold);background:var(--gold-dim);border:1px solid var(--gold-dim)}
+.st.merged{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line))}
+.st.gone{color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line)}
+.score-wrap{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:center;border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--card-2));padding:16px 18px;margin-bottom:12px}
+.score-num{font-family:var(--serif);font-size:44px;font-weight:700;line-height:1;color:var(--gold)}
+.score-num small{font-family:var(--mono);font-size:12px;color:var(--ink-faint);font-weight:400}
+.score-verdict{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:8px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 18px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin:6px 0;cursor:pointer;line-height:1.55}
+.chk input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid var(--line-strong);border-radius:4px;background:var(--paper-2);margin:3px 0 0;flex:none;cursor:pointer;position:relative;transition:.15s}
+.chk input:checked{background:var(--teal);border-color:var(--teal)}
+.chk input:checked::after{content:"";position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid var(--paper);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.chk input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chk.done{color:var(--ink-faint);text-decoration:line-through}
+.unverified{border:1px solid color-mix(in srgb,var(--warn) 32%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--warn) 6%,var(--card));padding:14px 16px;margin-top:12px}
+.unverified h3{font-size:16px;margin:0 0 6px;color:var(--warn)}
+.unverified ul{margin:0;padding-left:18px}
+.unverified li{font-size:13px;color:var(--ink-soft);margin:4px 0}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.src-grid .card p{font-size:12.8px;margin:0 0 5px}
+.src-grid a{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal);overflow-wrap:anywhere}
+.src-grid .mono{font-family:var(--mono);font-size:10.6px;color:var(--ink-faint)}
+footer{max-width:var(--maxw);margin:0 auto;padding:20px clamp(18px,5vw,56px) 46px;border-top:1px solid var(--line);color:var(--ink-faint);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.progress{transition:none}.bar i{transition:none}}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .pipe{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sim-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .score-wrap{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .timeline::before{left:70px}
+  .tl-item{grid-template-columns:60px 14px minmax(0,1fr);gap:6px}
+  .tl-item .t{font-size:10px}
+  .tl-item .c{font-size:13px}
+  .sec-note{margin-left:0;width:100%}
+  .pipe{grid-template-columns:1fr}
+  .exp-row{grid-template-columns:1fr auto}
+  .exp-row .lbl{grid-column:1/-1}
+  .exp-row .bar{grid-column:1/-1}
+  .sim-steps{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;color:#000}
+  body::before,body::after,.progress,nav.toc,.theme-toggle,.filterbar,.btn,.hero-card{display:none!important}
+  header.hero{padding:0 0 12px}
+  main{padding:0}
+  section{margin-bottom:22px}
+  .card,.callout,.sim,.score-wrap{box-shadow:none;border-color:#bbb;background:#fff}
+  .reveal{opacity:1;transform:none}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色/浅色主题" title="切换主题">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>
+</button>
+
+<div class="wrap">
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker"><span class="dot"></span> 视频拆解 · B 站 BV15vUVzqE6x · 2026-12-19 · UP 码农高天</div>
+      <h1>Python 把<span class="u">实验性 JIT</span><br>移出了<span class="g">主分支</span></h1>
+      <p class="sub">8:34 视频拆解 + 一手核实：6/5 SC 下 6 个月通牒 → PEP 836 于 10/19 撤回 → <b>12/15 SC 宣布开始从 main 移除 JIT</b>。截至 12/22 <b>仍在删</b>；对绝大多数用户<b>零影响</b>。</p>
+      <div class="caption-strip">
+        <span class="cap">「…time to begin removing the JIT implementation from the main branch.」</span>
+        <span class="tc">SC · 2026-12-15</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat"><b>8:34</b> 视频</span>
+        <span class="stat"><b>6 个月</b> SC 通牒</span>
+        <span class="stat"><b>4–12%</b> 3.15 JIT 收益</span>
+        <span class="stat"><b>−18,308</b> 行 · 已删优化器</span>
+        <span class="stat"><b>0</b> 生产影响</span>
+        <span class="stat"><b>1 个</b> PEP 836 已撤回</span>
+      </div>
+      <p class="src-line">来源：B 站 <a href="https://www.bilibili.com/video/BV15vUVzqE6x" target="_blank" rel="noopener">BV15vUVzqE6x</a>（514.4 s，2026-12-19 18:00 CST）· 无 CC 字幕，1 fps 抽帧 + 烧录字幕 OCR（±1 s）+ 关键帧目视 · 一手核实至 2026-12-22 · 标注：<span class="tag ok">已核实</span><span class="tag gold">视频说法</span><span class="tag warn">推断 / 存疑</span></p>
+    </div>
+    <aside class="hero-card" aria-label="事件五步速览">
+      <div class="hero-card-h">事件 5 步看懂</div>
+      <ol class="loop">
+        <li><span class="n">01</span><div><div class="t">2020-10-20：$2M 换 5× Python</div><div class="d">Mark Shannon 邮件 → 微软资助 Faster CPython 小队</div></div></li>
+        <li><span class="n">02</span><div><div class="t">2024-01：JIT 进 main</div><div class="d">3.13 实验性、需自建；比解释器还慢到持平</div></div></li>
+        <li><span class="n">03</span><div><div class="t">2025-05：微软裁撤团队</div><div class="d">3.14 仍无净收益；靠志愿者；FT 构建不支持 JIT</div></div></li>
+        <li><span class="n">04</span><div><div class="t">2026-06-05：SC 6 个月通牒</div><div class="d">要一份 Standards Track PEP，否则从 main 移除</div></div></li>
+        <li><span class="n">05</span><div><div class="t">2026-10-19 撤回 → 12-15 开删</div><div class="d">PEP 836 作者称带宽不足；SC 开始分 PR 移除</div></div></li>
+      </ol>
+      <div class="hero-card-f">截至 <b>2026-12-22</b>：issue #163777 仍 open；<code>Python/jit.c</code> 还在 main。<b>「移出」进行中，不是已删完。</b></div>
+    </aside>
+  </div>
+</header>
+
+<nav class="toc" aria-label="章节导航">
+  <div class="inner">
+    <a href="#brief" class="active">00 速览</a>
+    <a href="#timeline">01 时间线</a>
+    <a href="#tech">02 技术</a>
+    <a href="#why">03 为什么</a>
+    <a href="#speed">04 收益</a>
+    <a href="#removal">05 移出/后续</a>
+    <a href="#us">06 对我们</a>
+    <a href="#evidence">07 证据</a>
+    <a href="#sources">08 来源</a>
+  </div>
+</nav>
+
+<main>
+<section id="brief">
+  <div class="sec-head"><span class="sec-num">00</span><h2>一页速览</h2><span class="sec-note">6 个问题 · 标注：已核实 / 视频说法 / 推断</span></div>
+  <div class="grid g6">
+    <article class="card brief reveal"><div class="no">01 · 是什么</div><h3>SC 开始把 JIT 从 main 删掉</h3><p>2026-12-15 SC 公告「time to begin removing the JIT implementation from the main branch」；同日 issue <b>#163777</b> 开出。不是搬到官方新仓库，是<b>分 PR 删除</b>。</p><div class="meta"><span class="tag ok">已核实</span> SC 12-15 · issue #163777</div></article>
+    <article class="card brief reveal"><div class="no">02 · 为什么</div><h3>收益不够 + 债太多 + 人不够</h3><p>3.13/3.14 零净收益，3.15 才 4–12%；tracing 侵入解释器核心、工具链/FT/打包/安全债未清；微软 2025-05 裁撤团队；PEP 836 撤回；流程上只有 Informational PEP 744。</p><div class="meta"><span class="tag ok">已核实</span> PEP 836 · SC 6/5 · Ken Jin</div></article>
+    <article class="card brief reveal"><div class="no">03 · 什么方案</div><h3>copy-and-patch 模板 JIT</h3><p><b>tracing JIT + Tier 2 优化器 + copy-and-patch 后端</b>：构建期 LLVM 把 uop 编成带孔模板（stencil），运行时复制模板 + 回填常量/地址；模板由 bytecode DSL 自动生成。</p><div class="meta"><span class="tag ok">已核实</span> PEP 744</div></article>
+    <article class="card brief reveal"><div class="no">04 · 删到哪了</div><h3>优化器已删，后端还在</h3><p>CI JIT（#163778，−218 行）与 uop 优化器（#163843，<b>−18,308 行</b>）已合并；#163808、#164068（−15,781 行）open；<code>Python/jit.c</code>、<code>Tools/jit/</code> 仍在 main。</p><div class="meta"><span class="tag ok">已核实</span> GitHub API 2026-12-22</div></article>
+    <article class="card brief reveal"><div class="no">05 · 对用户</div><h3>几乎零影响</h3><p>JIT 从未默认、从未准生产；3.13 自建才开，3.14/3.15 官方包默认关（<code>PYTHON_JIT=1</code>）。3.13–3.15 分支保留；3.16 安装包自 a4 起不再带 JIT；3.16.0 final 排期 <b>2027-10-05</b>。</p><div class="meta"><span class="tag ok">已核实</span> PEP 744 · 3.14/3.15 What's New</div></article>
+    <article class="card brief reveal"><div class="no">06 · 会回来吗</div><h3>门没关：独立 fork + PEP</h3><p>SC 仍对未来 JIT 开放，但要从<b>独立 fork/分支</b>养大再走 PEP。PEP 853（Draft）想标准化 JIT API；替代：specializing interpreter、free-threading、CinderX、PyPy、Numba。</p><div class="meta"><span class="tag gold">SC 开放</span><span class="tag warn">时间表推断</span></div></article>
+  </div>
+  <div class="callout reveal">
+    <p class="big">一句话：不是「Python 不要 JIT 了」，而是<em>「不再在 main 里用一个没有 PEP 契约、缺全职维护的 tracing JIT 硬撑」</em>。</p>
+    <p>证据链：SC 6/5 要求 6 个月内交 Standards Track PEP → PEP 836（7/2 创建、7/3 发帖）提出 2.5 年路线与 3.17 前 20% 目标 → SC 9/21 列 10 类关切 → 作者 10/19 撤回 → 12/15 SC 开始移除。对 3.13–3.15：保留实验代码；对 3.16：删除进行中；对 3.16+：无 JIT，但未来可经 PEP 重来。</p>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="sec-head"><span class="sec-num">01</span><h2>事件时间线（2020-10 → 2026-12-22）</h2><span class="sec-note">可按标签筛选 · 点标签看阶段</span></div>
+  <div class="filterbar" id="tlFilter" role="group" aria-label="时间线筛选">
+    <button class="chip active" data-tf="all" type="button">全部<span class="cnt">18</span></button>
+    <button class="chip" data-tf="governance" type="button">治理<span class="cnt">6</span></button>
+    <button class="chip" data-tf="tech" type="button">技术<span class="cnt">8</span></button>
+    <button class="chip" data-tf="funding" type="button">资金/人<span class="cnt">3</span></button>
+    <button class="chip" data-tf="removal" type="button">移除<span class="cnt">3</span></button>
+    <span class="tl-count" id="tlCount">显示 18 / 18</span>
+  </div>
+  <ol class="timeline" id="tlList">
+    <li class="tl-item reveal" data-tags="funding tech"><div class="t">2020-10-20</div><div class="dot"></div><div class="c"><span class="who">Mark Shannon</span><b>python-dev《Speeding up CPython》</b>：四阶段 5×、约 <b>$2M</b>、按阶段付款、建议 PSF 协调。<span class="src"><a href="https://mail.python.org/archives/list/python-dev@python.org/thread/RDXLCH22T2EZDRCBM6ZYYIUTBWQVVVWH/" target="_blank" rel="noopener">mail.python.org</a> · <a href="https://github.com/markshannon/faster-cpython" target="_blank" rel="noopener">faster-cpython</a></span></div></li>
+    <li class="tl-item reveal" data-tags="funding"><div class="t">2021-05</div><div class="dot"></div><div class="c"><span class="who">Guido / 微软</span><b>Language Summit 公开微软资助的 Faster CPython 团队</b>（Guido、Mark Shannon、Eric Snow 等）；目标 3.11 翻倍、长期 5×；前提是不破坏 C API。<span class="src"><a href="https://lwn.net/Articles/857754/" target="_blank" rel="noopener">LWN 2021-06-01</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2023-10-24</div><div class="dot"></div><div class="c"><span class="who">SC</span><b>PEP 703 被接受</b>：free-threading / 可选 GIL；作者 Sam Gross（Meta）。<span class="src"><a href="https://peps.python.org/pep-0703/" target="_blank" rel="noopener">PEP 703</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2023-12-25</div><div class="dot"></div><div class="c"><span class="who">Brandt Bucher</span><b>issue #113464 + PR #113465《A copy-and-patch JIT compiler》</b>开出。<span class="src"><a href="https://github.com/python/cpython/issues/113464" target="_blank" rel="noopener">#113464</a> · <a href="https://github.com/python/cpython/pull/113465" target="_blank" rel="noopener">PR #113465</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2024-01-29</div><div class="dot"></div><div class="c"><span class="who">CPython main</span><b>JIT 后端合入 main</b>（commit <code>f6d9e5926b</code> / <code>a16a9f978f</code>「Add a JIT backend for tier 2」）。<span class="src">GitHub commit · 2024-01-28/29 UTC</span></div></li>
+    <li class="tl-item reveal" data-tags="governance"><div class="t">2024-04-11</div><div class="dot"></div><div class="c"><span class="who">Brandt / Savannah</span><b>PEP 744《JIT Compilation》创建</b>：Informational（非标准轨道），写明实验期可随时移除。<span class="src"><a href="https://peps.python.org/pep-0744/" target="_blank" rel="noopener">PEP 744</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2024-10-07</div><div class="dot"></div><div class="c"><span class="who">Python 3.13.0</span><b>首个带实验性 JIT 的正式版</b>；默认不构建、需 <code>--enable-experimental-jit</code>；性能「modest」。<span class="src"><a href="https://docs.python.org/3.13/whatsnew/3.13.html#an-experimental-just-in-time-jit-compiler" target="_blank" rel="noopener">3.13 What's New</a></span></div></li>
+    <li class="tl-item reveal" data-tags="funding"><div class="t">2025-05-15</div><div class="dot"></div><div class="c"><span class="who">微软 / Ken Jin</span><b>微软取消 Faster CPython 资助，大部分团队被裁</b>；社区转向志愿维护（Ken Jin 次日发帖）。<span class="src"><a href="https://discuss.python.org/t/community-stewardship-of-faster-cpython/92153" target="_blank" rel="noopener">discuss 92153</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2025-10-07</div><div class="dot"></div><div class="c"><span class="who">Python 3.14.0</span><b>官方 macOS/Windows 安装包内置 JIT 但默认关闭</b>（<code>PYTHON_JIT=1</code>）；官方口径 <b>−10% ~ +20%</b>；free-threaded 构建不支持 JIT。<span class="src"><a href="https://docs.python.org/3.14/whatsnew/3.14.html#binary-releases-for-the-experimental-just-in-time-compiler" target="_blank" rel="noopener">3.14 What's New</a></span></div></li>
+    <li class="tl-item reveal" data-tags="governance"><div class="t">2026-06-05</div><div class="dot"></div><div class="c"><span class="who">SC · Pablo Galindo Salgado</span><b>宣布暂停 main 上新的 JIT 开发，6 个月内交 Standards Track PEP</b>，否则 JIT 代码必须移出 main、到外部继续。<span class="src"><a href="https://discuss.python.org/t/an-announcement-from-the-steering-council-regarding-the-jit-project/107638" target="_blank" rel="noopener">discuss 107638</a></span></div></li>
+    <li class="tl-item reveal" data-tags="governance"><div class="t">2026-07-03</div><div class="dot"></div><div class="c"><span class="who">Savannah / Ken Jin / Brandt</span><b>PEP 836《JIT Go Brrr》发帖</b>：2.5 年路线；3.17b1 前 JIT+FT geomean ≥20%；第一年换 method-based 前端 + 支持 FT；中途不低于 5%。<span class="src"><a href="https://peps.python.org/pep-0836/" target="_blank" rel="noopener">PEP 836</a></span></div></li>
+    <li class="tl-item reveal" data-tags="governance"><div class="t">2026-09-21</div><div class="dot"></div><div class="c"><span class="who">SC（Thomas Wouters 代发）</span><b>对 PEP 836 第一稿的公开反馈</b>：10 类关切——性能口径、内存、设计内聚、平台对等、平台支持、语义差异、内省工具、兼容评审过早、未来 PEP、安全。<span class="src"><a href="https://discuss.python.org/t/pep-836-jit-go-brrr-the-path-to-a-supported-jit-compiler-for-cpython/108010/53" target="_blank" rel="noopener">讨论帖 /53</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2026-10-09</div><div class="dot"></div><div class="c"><span class="who">Python 3.15.0</span><b>JIT 首次有可复现收益</b>：x86-64 Linux geomean +7–8%；AArch64 macOS +11–12%（vs tail-calling 解释器）；单基准约 −15% ~ >+100%。<span class="src"><a href="https://docs.python.org/3.15/whatsnew/3.15.html#upgraded-experimental-jit-compiler" target="_blank" rel="noopener">3.15 What's New</a></span></div></li>
+    <li class="tl-item reveal" data-tags="governance"><div class="t">2026-10-19</div><div class="dot"></div><div class="c"><span class="who">Savannah Ostrowski</span><b>PEP 836 撤回</b>：「没有个人带宽继续推进当前版本」；仍相信技术方向（FT 支持 + method 前端）；参考实现将公开（OpenAI OSS fork 分支 <code>public/pep-836</code>）。<span class="src"><a href="https://discuss.python.org/t/pep-836-jit-go-brrr-the-path-to-a-supported-jit-compiler-for-cpython/108010/57" target="_blank" rel="noopener">讨论帖 /57</a></span></div></li>
+    <li class="tl-item reveal" data-tags="tech"><div class="t">2026-12-07</div><div class="dot"></div><div class="c"><span class="who">Mark Shannon / Meta / Arm</span><b>PEP 853《An API for JIT compilers in CPython》创建</b>（Draft）：给外部 JIT 稳定接口，未注册 JIT 时零运行时成本。<span class="src"><a href="https://peps.python.org/pep-0853/" target="_blank" rel="noopener">PEP 853</a></span></div></li>
+    <li class="tl-item reveal" data-tags="removal governance"><div class="t">2026-12-15</div><div class="dot"></div><div class="c"><span class="who">SC · Donghee Na 代发</span><b>宣布开始移除 main 上的 JIT 实现</b>；保留服务其他部分的基础设施；未来 JIT 走「独立 fork/分支 + PEP」。同日 3.16.0a3 发布、issue #163777 开出、PR #163778（删 CI）当天合并。<span class="src"><a href="https://discuss.python.org/t/an-announcement-from-the-steering-council-regarding-the-jit-project/107638/45" target="_blank" rel="noopener">讨论帖 /45</a> · <a href="https://github.com/python/cpython/issues/163777" target="_blank" rel="noopener">#163777</a></span></div></li>
+    <li class="tl-item reveal" data-tags="removal"><div class="t">2026-12-18</div><div class="dot"></div><div class="c"><span class="who">cocolato · PR #163843</span><b>合并：删除 Tier 2 uop 优化器与代码生成器</b>（+586 / <b>−18,308</b>，32 文件）；Tier 2 解释器与 copy-and-patch 后端暂未动。<span class="src"><a href="https://github.com/python/cpython/pull/163843" target="_blank" rel="noopener">PR #163843</a></span></div></li>
+    <li class="tl-item reveal" data-tags="removal"><div class="t">2026-12-21/22</div><div class="dot"></div><div class="c"><span class="who">快照</span><b>main HEAD <code>f2467428</code> 上 JIT 后端仍在</b>：<code>Python/jit.c</code>（25.7 KB）、<code>Tools/jit/</code>、<code>Python/optimizer.c</code> 存在；PR <b>#163808</b>、<b>#164068</b>（−15,781 行）仍 open。<span class="src">GitHub API · 2026-12-22</span></div></li>
+  </ol>
+</section>
+
+<section id="tech">
+  <div class="sec-head"><span class="sec-num">02</span><h2>技术解释：JIT、copy-and-patch、为什么 Python 难</h2><span class="sec-note">小白版 · 依据 PEP 744 / PEP 836 / 3.13–3.15 What's New</span></div>
+  <p class="lead">CPython 传统执行方式是<b>源码 → 字节码 → 解释器逐条执行</b>。3.11 起先做了半步：<b>specializing adaptive interpreter</b>（PEP 659）按运行时类型把字节码指令原地改写成专用版本，不生成机器码，收益明显但优化仅限单条指令内部。JIT 想把「热」的执行路径直接变成原生机器码。</p>
+
+  <div class="diagram reveal">
+    <div class="pipe">
+      <div class="pbox"><b>Python 源码</b>compile →<span class="sub">函数 / 模块</span></div>
+      <div class="pbox"><b>Tier 1 字节码</b>specializing adaptive<span class="sub">3.11+ · 按类型原地特化</span></div>
+      <div class="pbox hot"><b>热点 trace</b>记录执行路径<span class="sub">3.15 重写 tracing 前端</span></div>
+      <div class="pbox hot"><b>Tier 2 uop 优化器</b>类型分析 / 冗余消除<span class="sub">3.13 起 · 已删除（PR #163843）</span></div>
+      <div class="pbox"><b>copy-and-patch 后端</b>复制 stencil + 回填<span class="sub">Tools/jit/ · 待删除</span></div>
+      <div class="pbox"><b>原生机器码</b>CPU 直接执行<span class="sub">省去逐条分派</span></div>
+    </div>
+    <div class="cap">图：3.13–3.15 CPython JIT 管线（据 PEP 744 / PEP 836 · 3.15 What's New 整理）</div>
+  </div>
+
+  <div class="sim reveal" id="jitSim">
+    <div class="sim-top">
+      <div><h4 style="margin:0 0 2px">交互 · 模拟一次 copy-and-patch JIT 编译</h4><div class="sim-meta" style="font-family:var(--mono);font-size:11px;color:var(--ink-faint)">构建期 LLVM 预编译模板 → 运行时只做 copy + patch</div></div>
+      <div class="sim-btns" style="margin:0">
+        <button class="btn primary" id="jitNext" type="button">▶ 下一步</button>
+        <button class="btn" id="jitReset" type="button">重置</button>
+      </div>
+    </div>
+    <div class="sim-steps" id="jitSteps">
+      <div class="sim-step" data-s="0"><span class="sn">STEP 01 · 构建期</span>LLVM 把每个 uop 模板编成机器码 stencil（留常量/地址「孔」）</div>
+      <div class="sim-step" data-s="1"><span class="sn">STEP 02 · 运行期</span>热点 trace 选中一串 uop → 按顺序复制对应 stencil</div>
+      <div class="sim-step" data-s="2"><span class="sn">STEP 03 · 运行期</span>把真实常量、跳转地址、缓存槽回填进孔洞（patch）</div>
+      <div class="sim-step" data-s="3"><span class="sn">STEP 04 · 执行</span>拼成直线机器码，CPU 直接跑；运行时零 LLVM 依赖</div>
+    </div>
+    <pre class="sim-log" id="jitLog">点「下一步」：从构建期模板开始，看 copy-and-patch 怎么在运行时拼出机器码。</pre>
+  </div>
+
+  <h3>copy-and-patch 的三句话版本</h3>
+  <div class="grid g3">
+    <article class="card reveal"><div class="meta"><span class="tag">构建期</span></div><h3>预编译「带孔模板」</h3><p>同一份 bytecode DSL（<code>Python/bytecodes.c</code>）生成 uop 定义，LLVM 把 <code>Tools/jit/template.c</code> 编成每段 uop 的机器码模板（stencil），留下常量、跳转地址等占位孔。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag">运行期</span></div><h3>只 copy + patch</h3><p>把一串 stencil 复制到可执行内存拼成直线代码，再回填真实常量与地址。不调用 LLVM、不做复杂代码生成，所以启动/编译开销低。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag">为什么适合 CPython</span></div><h3>模板自动跟上解释器</h3><p>改字节码定义，JIT 后端自动更新；PEP 744 称初始实现约 <b>900 行构建期 Python + 500 行运行时 C</b>，构建多 3–60 秒；但峰值优化不如 V8 式多层 JIT。</p></article>
+  </div>
+
+  <h3>为什么 Python 难做 JIT</h3>
+  <div class="grid g3">
+    <article class="card reveal"><div class="meta"><span class="tag warn">语义</span></div><h3>太动态，副作用不能省</h3><p>属性/全局名字随时可变；对象回收可能触发 <code>__del__</code> 里的任意代码，不能随意改对象销毁时机或省略副作用。【视频说法 04:57–05:25 + PEP 744/836 语义讨论】</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag warn">生态</span></div><h3>C API / ABI 是硬约束</h3><p>NumPy 等 C 扩展依赖对象布局、引用计数与 <code>PyObject*</code> 约定；优化不能弄坏扩展生态。【已核实：LWN 2021「without breaking the C API」】</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag warn">工具链</span></div><h3>debugger / profiler / traceback</h3><p><code>pdb</code>、<code>sys.settrace</code>、profiler、code object、traceback 都要照常工作；原生 gdb/perf 还要能穿过 JIT 帧看栈——3.14 时还做不到，3.15 才补 GDB/backtrace。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag warn">复杂度</span></div><h3>tracing 运行时越成熟越「脏」</h3><p>PEP 836 作者自述：3.15 能提速靠的是更复杂的 tracing 运行时和改解释器，用了很多非常规技巧，难教、难分析；建议换 method-based 前端。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag warn">并发</span></div><h3>free-threading 兼容难</h3><p>无 GIL 构建要额外线程安全设计；3.14 明确「free-threaded builds do not support JIT」；PEP 836 把 JIT+FT 当 3.17 前主目标，没走到。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag warn">工程/治理</span></div><h3>平台、LLVM 版本、安全、维护</h3><p>多架构/多 OS；发行版不愿为每个 Python 版本长期背某个精确 LLVM 版本；还要安全审查、多个长期维护者、清晰语义保证——正是 SC 要求 PEP 回答的。</p></article>
+  </div>
+  <div class="callout reveal">
+    <p class="big">PEP 744 原话：<em>「JIT compilers are not magic 'go faster' machines.」</em></p>
+    <p>而且 copy-and-patch 有代价：3.13 官方 benchmark 上内存多约 <b>10–20%</b>；3.15 只改善了生成代码内存足迹，没公布具体数字；单基准收益从 −15% 到 >+100%，高度看负载。</p>
+  </div>
+</section>
+
+<section id="why">
+  <div class="sec-head"><span class="sec-num">03</span><h2>为什么被移出：五方视角</h2><span class="sec-note">不是单一原因 · 四条曲线同时到拐点</span></div>
+  <div class="grid g2">
+    <article class="card reveal"><div class="meta"><span class="tag ok">SC 官方</span> 6/5 · 9/21 · 12/15</div><h3>流程与长期契约</h3><p>JIT 在 main 多年、多次重构；当初只有 Informational PEP 744，长期维护者、安全审查、调试/外部工具、运行时保证、发行版影响都没定。SC 自认「此前没按应有流程严格把关」，要求 Standards Track PEP 给承诺；6 个月不通过就移出。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">PEP 836 作者</span> Learnings / 撤回帖</div><h3>「tracing 起步易，中期不便宜」</h3><p>「3.13 和 3.14 最初没有带来任何提速；转向更复杂的 tracing 运行时并改解释器后才有了收益。」难教难分析、真实大项目收益没把握、LLVM 版本绑定难打包；建议换 method 前端 + 先支持 FT；作者称没有个人带宽继续。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag warn">资金与人</span> 2025-05</div><h3>微软退出，全职归零</h3><p>2020 方案就要 $2M；微软 2021 组队，2025-05 取消资助并裁掉大部分人。之后 JIT 靠 Brandt / Ken Jin / Savannah 等少量核心 + 志愿者；到 2026 年三人各有主业/学业，精力见底。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag mute">社区</span> 讨论帖</div><h3>「流程杀人」vs「流程必要」</h3><p>有人批 SC 用官僚流程逼走志愿者、要求复盘；核心开发者反驳阴谋论，并解释：真正推 JIT 的人基本就是 PEP 作者/贡献者，冻结 + 高门槛下无法继续。视频作者也不认同「官僚主义杀了 JIT」。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">视频作者</span> 03:55–05:31 · 07:47–08:29</div><h3>资源差距 + CPython 包袱 + CinderX</h3><p>V8 背后是 Google；CPython 只有 1 个全职（layoff 后 0 个）；CPython 要背 C API、扩展、devtools、动态语义；CinderX 已把 JIT 做成扩展，降低了上游 JIT 价值，「或许是 Meta 杀死了 JIT」（个人观点）。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">综合判断</span><span class="tag warn">推断</span></div><h3>四条曲线同时拐头</h3><p>① 收益：3.13/3.14 零、3.15 才 4–12%，目标却是 3.17 前 20%；② 成本：tracing 复杂度 + 解释器侵入 + 工具链/FT/打包/安全债上升；③ 人力：资金退出、作者带宽见底；④ 治理：Informational PEP 撑不起永久核心子系统。</p></article>
+  </div>
+
+  <h3>SC 9/21 对 PEP 836 的 10 类关切（视频 06:25 画面）</h3>
+  <div class="issue-list">
+    <div class="issue"><b>01</b>性能数字：只有单值/范围，未区分平台、编译器、构建模式与真实负载</div>
+    <div class="issue"><b>02</b>内存影响：描述模糊乐观，缺保护与测量</div>
+    <div class="issue"><b>03</b>设计内聚：决策集中在小圈子，缺独立代码评审</div>
+    <div class="issue"><b>04</b>平台对等：不能用 A 平台退步换 B 平台提速</div>
+    <div class="issue"><b>05</b>平台支持：不能只拿 PEP 11 矩阵当下限</div>
+    <div class="issue"><b>06</b>语义差异：用户/包依赖解释器细节，PEP 过于乐观</div>
+    <div class="issue"><b>07</b>内省工具：工具适配工作量被低估，JIT 团队应负责解决</div>
+    <div class="issue"><b>08</b>兼容评审太晚：2.5 年计划后半年才做大范围评审</div>
+    <div class="issue"><b>09</b>未来 PEP：改 C API/库/构建要求仍需讨论与批准</div>
+    <div class="issue"><b>10</b>安全：严重欠缺，需安全审查并与 PSRT 明确立场</div>
+  </div>
+  <div class="qbox reveal"><b>SC 12/15 原文：</b>「This decision does not mean that CPython will no longer consider adopting a JIT. We remain open to a JIT, but would like future proposals to come through a PEP informed by work developed in a separate fork or branch as an independent project.」<span class="tc">discuss 107638 /45</span></div>
+</section>
+
+<section id="speed">
+  <div class="sec-head"><span class="sec-num">04</span><h2>实测收益：两代没动静，3.15 才见效</h2><span class="sec-note">口径是关键 · 点下方标签切换</span></div>
+  <div class="filterbar" id="speedTabs" role="group" aria-label="收益口径切换">
+    <button class="chip active" data-tab="s315" type="button">3.15 各机器实测（PEP 836 附录）</button>
+    <button class="chip" data-tab="s313" type="button">3.13 的「2–9%」到底和谁比？</button>
+  </div>
+
+  <div class="panel" id="panel-s315">
+    <div class="card reveal">
+      <h4>PEP 836 附录 · 2026-06-16 至 06-27 两周平均 JIT 加速（pyperformance geomean）</h4>
+      <div class="exp-bars">
+        <div class="exp-row"><div class="lbl"><b>jones · M3 Pro (macOS)</b><div class="sim-meta">JIT+TAILCALL · 9 天 · 范围 1.050–1.180×</div></div><div class="bar"><i data-w="100%"></i></div><div class="val">+12.6%</div></div>
+        <div class="exp-row"><div class="lbl"><b>sulaco · AmpereOne (Linux arm64)</b><div class="sim-meta">JIT · 7 天 · 范围 1.060–1.080×</div></div><div class="bar"><i data-w="58%"></i></div><div class="val">+7.3%</div></div>
+        <div class="exp-row"><div class="lbl"><b>ripley · i5-8400 (Linux x86-64)</b><div class="sim-meta">JIT · 9 天 · 范围 1.060–1.070×</div></div><div class="bar"><i data-w="55%"></i></div><div class="val">+6.9%</div></div>
+        <div class="exp-row"><div class="lbl"><b>prometheus · Ryzen 5 3600X (Win)</b><div class="sim-meta">JIT+TAILCALL · 9 天 · 范围 1.040–1.050×</div></div><div class="bar"><i data-w="37%"></i></div><div class="val">+4.7%</div></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-faint);margin:4px 0 0">官方 3.15 What's New：x86-64 Linux geomean <b>+7–8%</b>；AArch64 macOS <b>+11–12%</b>（vs tail-calling 解释器）；单基准约 −15% ~ >+100%（忽略 <code>unpack_sequence</code>）。PEP 836 摘要：跨测量 Tier 1 平台约 <b>4–12%</b>。视频说「大概不到 10%」：x86-64/Windows 成立，macOS 到 11–12% → 标【视频说法·需校正】。</p>
+    </div>
+    <div class="grid g3" style="margin-top:10px">
+      <article class="card reveal"><div class="meta"><span class="tag warn">3.13 · 2024-10-07</span></div><h3>慢到持平</h3><p>需 <code>--enable-experimental-jit</code> 自建；What's New 称「modest」。Ken Jin：从比解释器慢到大致持平；官方 benchmark 内存多 <b>10–20%</b>；构建期依赖 LLVM。</p></article>
+      <article class="card reveal"><div class="meta"><span class="tag warn">3.14 · 2025-10-07</span></div><h3>−10% ~ +20%</h3><p>官方 Windows/macOS 安装包内置但默认关（<code>PYTHON_JIT=1</code>）。Ken Jin：用现代编译器（Clang 20）时 JIT 常慢于解释器；free-threaded 构建不支持 JIT；原生调试器不能 unwind JIT 帧。</p></article>
+      <article class="card reveal"><div class="meta"><span class="tag ok">3.15 · 2026-10-09</span></div><h3>首次可复现 4–12%</h3><p>LLVM 21、新 tracing 前端、基础寄存器分配、GDB/backtrace 回溯。首次有可复现 geomean 收益；但离 PEP 836 的 20%（JIT+FT）目标仍远。</p></article>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="panel-s313">
+    <div class="grid g2">
+      <article class="card reveal"><div class="meta"><span class="tag warn">误读源头</span>「2–9% faster」</div><h3>其实是 vs Tier 2 解释器</h3><p>Ken Jin 2025-07 点名：媒体流传的「3.13 JIT 快 2–9%」，比较对象是 <b>Tier 2 解释器</b>（逐条解释 uop 的慢速中间层），<b>不是</b>真正的 CPython 解释器。拿它当 3.13 的卖点是口径错误。</p></article>
+      <article class="card reveal"><div class="meta"><span class="tag ok">真实基线</span> vs CPython 解释器</div><h3>慢到持平；3.14 也不稳</h3><p>Ken Jin：3.13 JIT「ranges from slower to the interpreter to roughly equivalent」；3.14 用 Clang 20 构建时解释器常胜出，只有用 GCC 11 等旧编译器才追平——「almost always slower if you use a modern compiler」（x64）。</p></article>
+    </div>
+    <div class="callout reveal" style="margin-top:10px">
+      <p class="big">教训：<em>任何「快了 X%」都要先问「和谁比、哪台机器、什么构建、什么负载」</em>。</p>
+      <p>3.15 的口径也有前提：AArch64 macOS 比的是 tail-calling 解释器；单基准范围 −15% ~ >+100%；PEP 836 承认对真实大型项目收益「没有 strong pulse」。</p>
+    </div>
+  </div>
+
+  <div class="tbl-wrap reveal">
+    <table class="ptable">
+      <thead><tr><th>版本</th><th>JIT 形态</th><th>怎么开</th><th>官方/实测口径</th><th>代价</th></tr></thead>
+      <tbody>
+        <tr><td class="num">3.13</td><td>trace + Tier 2 优化器 + copy-and-patch</td><td>自行 <code>--enable-experimental-jit</code> 构建</td><td>modest；实际慢到持平；「2–9%」是 vs Tier 2 解释器</td><td>内存 +10–20%；LLVM 构建依赖；原生调试器不能 unwind</td></tr>
+        <tr><td class="num">3.14</td><td>类型分析扩展，无重大新特性</td><td>官方包内置默认关；<code>PYTHON_JIT=1</code></td><td>−10% ~ +20%；现代编译器下常慢于解释器</td><td>free-threaded 构建不支持 JIT</td></tr>
+        <tr><td class="num">3.15</td><td>LLVM 21、新 tracing 前端、基础寄存器分配、GDB/backtrace</td><td>同上</td><td>x86-64 Linux +7–8%；AArch64 macOS +11–12%；跨平台 4–12%；范围 −15% ~ >+100%</td><td>LLVM 版本绑定更痛；内存据称优于 3.14（无具体数）</td></tr>
+        <tr><td class="num">3.16</td><td>移除中（3.16.0a4 起安装包不再编入）</td><td>—</td><td>—</td><td>无 JIT；解释器与 free-threading 继续前进；final 排期 2027-10-05</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="qbox reveal"><b>参考坐标：</b>即使没有 JIT，3.11 的 specializing adaptive interpreter 等优化已让 <b>3.14 比 3.10 快约 20–40%</b>（Ken Jin 2025-05 帖）。JIT 的边际收益要和这条本来就在涨的曲线比。</div>
+</section>
+
+<section id="removal">
+  <div class="sec-head"><span class="sec-num">05</span><h2>「移出主分支」的确切含义与后续</h2><span class="sec-note">截至 2026-12-22 · 删除进行中</span></div>
+  <div class="grid g3">
+    <article class="card reveal"><div class="meta"><span class="tag ok">已核实</span></div><h3>是删除，不是搬到官方新仓库</h3><p>SC 6/5：「JIT code must be removed from the main branch and development must be continued outside the main Python repository」；12/15：「begin removing the JIT implementation」。issue #163777 跟踪分 PR 删除。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">已核实</span></div><h3>不是一刀切，保留有用部件</h3><p>SC 12/15：服务 CPython 其他部分的组件可留（如 Tier 1 也用的 bytecode DSL）。Mark Shannon 提议 Tier 2 解释器、<code>sys._jit</code>、<code>dis(show_jit=…)</code>、栈回溯留到 <b>PEP 853</b> 有结论。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">SC 开放</span></div><h3>以后还能回来，但要换路径</h3><p>未来提案要基于「独立 fork/分支」养出的工作、再走 PEP 回 main；PEP 836 参考实现在 <code>openai-oss-forks/cpython</code> 的 <code>public/pep-836</code> 分支。不是永久禁令。</p></article>
+  </div>
+
+  <h3>移除进度（GitHub 现场，2026-12-22）</h3>
+  <div class="tbl-wrap reveal">
+    <table class="ptable">
+      <thead><tr><th>项</th><th>状态</th><th>改动</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>issue <b>#163777</b></td><td><span class="st open">open</span></td><td>—</td><td>跟踪移除的总 issue（hugovk，2026-12-15 21:19 UTC 开）</td></tr>
+        <tr><td>PR <b>#163778</b> Remove the JIT from CI</td><td><span class="st merged">merged</span></td><td class="num">+0 / −218 · 4 files</td><td>2026-12-15 22:16 UTC 合并</td></tr>
+        <tr><td>PR <b>#163843</b> Remove the uop optimizer and its code generator</td><td><span class="st merged">merged</span></td><td class="num">+586 / −18,308 · 32 files</td><td>2026-12-18 14:11 UTC 合并（<code>8a77f5ab</code>）；含统计、<code>PYTHON_UOPS_OPTIMIZE</code>；Tier 2 解释器与后端暂未动</td></tr>
+        <tr><td>PR <b>#163808</b> Remove unused lookup caches</td><td><span class="st open">open</span></td><td class="num">+2 / −181 · 6 files</td><td>2026-12-16 开出</td></tr>
+        <tr><td>PR <b>#164068</b> Remove uops used only in optimized traces</td><td><span class="st open">open</span></td><td class="num">+9,530 / −15,781 · 12 files</td><td>2026-12-19 开出</td></tr>
+        <tr><td>copy-and-patch 后端</td><td><span class="st open">仍在 main</span></td><td>—</td><td>HEAD <code>f2467428</code>（12-21 UTC）：<code>Python/jit.c</code> 25,671 B、<code>Tools/jit/</code> 14 文件、<code>Python/optimizer.c</code> 存在</td></tr>
+        <tr><td>3.16 安装包</td><td><span class="st gone">下一 alpha 起去掉</span></td><td>—</td><td>ned-deily：3.16.0a4 起 macOS 安装包不再带 <code>--enable-experimental-jit=yes-off</code>；Windows 待 release-tools #486/#488</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>对 3.13–3.16 的用户/下游意味着什么</h3>
+  <div class="grid g4">
+    <article class="card reveal"><div class="meta"><span class="tag ok">普通用户</span></div><h3>零影响</h3><p>JIT 从未默认开启、从未准生产（PEP 744：实验期可随时坏掉/移除，不另行通知）。3.13 默认不构建；3.14/3.15 官方包默认关。什么都不用做。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">开过 PYTHON_JIT=1</span></div><h3>3.15 分支仍可享 4–12%</h3><p>3.15 是唯一有可复现收益的版本；3.16 起无此开关。真依赖那 5–10%：留 3.15 分支，或评估 CinderX/PyPy/算法优化。单基准可能退化。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag">扩展/工具作者</span></div><h3>ABI 不变，别碰私有接口</h3><p>JIT 不暴露公开 API/ABI，移除不改稳定 ABI；不要依赖 <code>sys._jit</code>/<code>dis(show_jit=…)</code> 等私有接口（PEP 853 若过可能保留）。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag">发行版/打包</span></div><h3>3.16 打包更简单</h3><p>不再为 JIT 准备精确版本 LLVM 工具链；3.16.0a4 排期 2027-01-12，3.16.0 final 排期 2027-10-05。3.13–3.15 稳定分支里的实验 JIT 代码保留。</p></article>
+  </div>
+
+  <h3>后续与替代</h3>
+  <div class="grid g2">
+    <article class="card reveal"><div class="meta"><span class="tag ok">已核实</span> Draft · 2026-12-07</div><h3>PEP 853：给 JIT 一个标准 API</h3><p>作者 Mark Shannon（Arm）、Kevin Newton / Dino Viehland（Meta）、Diego Russo（Arm）。提供热代码触发、挂接机器码、执行权切换、对象变更通知；支持 function/tracing JIT；未注册 JIT 时零运行时成本；不改语言语义。它是接插件标准，不是 JIT 本体。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">已核实</span> openai-oss-forks</div><h3>PEP 836 参考实现：method-JIT PoC</h3><p>分支 <code>public/pep-836</code> 最后提交 2026-10-19「Reference implementation for PEP 836」。作者称约 2 个月做出、GIL 构建比 JIT off 快 <b>5–6%</b>，已接近 3.15 tracing 三年打磨的 7–8%。是否成为未来内置 JIT 未定。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">已核实</span> 已在主线</div><h3>specializing interpreter + free-threading</h3><p>3.11 起的 specializing adaptive interpreter 是默认性能主线（3.14 已比 3.10 快约 20–40%）；free-threading：PEP 703（3.13 实验）→ PEP 779（3.14 起受支持、仍可选），继续推进。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">已核实</span> 外部/领域</div><h3>CinderX · PyPy · Numba · PyTorch.compile</h3><p>Meta CinderX：MIT、扩展形态 JIT（<code>cinderx.jit.auto()</code>），生产用于 Instagram Django、外部仍实验，要求 Python ≥3.14.5,<3.16；PyPy 通用 JIT；Numba / PyTorch.compile 面向数值/ML。选择更多，但各有适用范围。</p></article>
+  </div>
+</section>
+
+<section id="us">
+  <div class="sec-head"><span class="sec-num">06</span><h2>对我们的意义</h2><span class="sec-note">本机实测 · 7 条教训 · 自查清单</span></div>
+  <div class="callout reveal">
+    <p class="big">结论：<em>对我们的 Python 工具链 / worker 性能没有影响，不需要任何迁移。</em></p>
+    <p>本机 <code>python3</code> = <b>Python 3.13.2</b>（Framework 构建），<code>hasattr(sys, '_jit')</code> 为 <b>False</b>；仓库 <code>tools/</code>（<code>task_dispatcher.py</code>、<code>git_publisher.py</code> 等）与 <code>.claude/</code> 里<b>没有</b> <code>PYTHON_JIT</code> 或 <code>--enable-experimental-jit</code> 用点；我们的墙钟时间花在 LLM API 往返、子进程启动、Git/网络/文件 IO，不是 CPython 字节码循环。3.16.0 final 排期 2027-10-05，届时再评估升级。</p>
+  </div>
+  <div class="grid g4">
+    <article class="card reveal"><div class="meta"><span class="tag ok">行动 1</span></div><h3>不动</h3><p>不设 <code>PYTHON_JIT=1</code>；不依赖 <code>sys._jit</code>/<code>dis(show_jit=…)</code> 等私有接口；3.13.2 继续用。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">行动 2</span></div><h3>记录基准口径</h3><p>以后说「Python 工具快了 X%」，写清版本/构建选项/硬件/负载；别把不同基线混在一起（3.13「2–9%」就是前车之鉴）。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">行动 3</span></div><h3>先 profile 再优化</h3><p>优先算法/数据结构、批处理、缓存、并发子进程；不够再考虑 C/Rust 扩展、uv、Numba。别为 5% 通用解释器收益引入实验构建。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag ok">行动 4</span></div><h3>升级 3.16 时只看兼容</h3><p>关注依赖兼容与 free-threading 对 C 扩展的友好度，不必担心 JIT 消失；PEP 853 / CinderX / method-JIT 可观察但别押注。</p></article>
+  </div>
+
+  <h3>可借鉴的 7 条教训</h3>
+  <div class="grid g2">
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 01</span> 基准口径</div><h3>「快 2–9%」实际是 vs Tier 2 解释器</h3><p>3.13 真实是慢到持平；3.15 官方 7–8%（x86-64 Linux）/11–12%（AArch64 macOS），单基准 −15% ~ >+100%。<br><b>→ 我们：</b>性能任务写清硬件、版本、配置、基线与 geomean+范围，保留可复跑命令与数据。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 02</span> 优化瓶颈</div><h3>砸核心换 4–12%，不如打在瓶颈上</h3><p>CPython 在解释器核心磨了 3 年；同期 specializing interpreter 等常规优化让 3.14 比 3.10 快 20–40%。<br><b>→ 我们：</b>worker 瓶颈是模型延迟/轮次；少一轮 LLM 往返 > 5% 解释器提速。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 03</span> 实验有退出条件</div><h3>实验不能无限期占着主干</h3><p>JIT 2024 进 main 时只有 Informational PEP 744；多年重构仍无长期维护/兼容承诺，最后整体撤出。<br><b>→ 我们：</b>新 agent/skill/子系统/玩法进主线前写清 owner、指标、验收、<b>kill/exit criteria</b>、回滚方案，到期复盘。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 04</span> 流程时机</div><h3>流程要早，但时间窗要可执行</h3><p>SC 6 个月窗口 + 冻结新开发，作者称无带宽继续；社区有人批「流程杀人」也有人支持守门。<br><b>→ 我们：</b>可能改核心接口的任务早做设计评审与兼容检查；别长期冻结；设明确决策点。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 05</span> 单点风险</div><h3>别把关键子系统押在单人或单笔资金</h3><p>曾主要靠 Brandt 一位全职 + 少数核心；微软 2025 裁撤后靠志愿者；PEP 836 三位作者体力见底。<br><b>→ 我们：</b>关键路径 bus-factor ≥2；上下文写进 docs/experience；任务可被另一个 worker 接手复现。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 06</span> 可撤退设计</div><h3>保留可复用资产，别硬耦合</h3><p>bytecode DSL/uop 保留服务 Tier 1；SC 留 PEP 853 接口；参考实现放独立 fork；CinderX 以扩展存在。<br><b>→ 我们：</b>模块边界清晰；核心不绑实验特性；失败项目也沉淀复盘与零件。</p></article>
+    <article class="card reveal"><div class="meta"><span class="tag gold">教训 07</span> 可持续性</div><h3>区分「技术可行」与「组织可持续」</h3><p>method-JIT PoC 2 个月做到 5–6%，但 funding、维护者、兼容评审、安全、打包才是杀死 PEP 836 的组合因素。<br><b>→ 我们：</b>评估方案不只看 demo 速度，计入维护、依赖、跨角色验收与长期 owner。</p></article>
+  </div>
+
+  <div class="score-wrap reveal">
+    <div>
+      <div class="score-num"><span id="scoreNum">0</span><small>/100 · 自查</small></div>
+      <div class="score-verdict" id="scoreVerdict">状态：等待勾选</div>
+    </div>
+    <div>
+      <div class="bar" style="height:10px"><i id="scoreBar" style="width:0"></i></div>
+      <div class="checks" style="margin-top:8px">
+        <label class="chk"><input type="checkbox" data-check="baseline"><span>性能结论写清了基线 / 硬件 / 版本 / 范围</span></label>
+        <label class="chk"><input type="checkbox" data-check="exit"><span>新实验有 owner、验收指标与 kill / exit 条件</span></label>
+        <label class="chk"><input type="checkbox" data-check="bus"><span>关键子系统至少两人 / agent 能接手且文档可复现</span></label>
+        <label class="chk"><input type="checkbox" data-check="rollback"><span>新接口定义了保留 / 迁移 / 回滚边界</span></label>
+        <label class="chk"><input type="checkbox" data-check="support"><span>文档区分「实验特性」与「受支持特性」</span></label>
+        <label class="chk"><input type="checkbox" data-check="post"><span>失败 / 终止也会留复盘与可复用资产</span></label>
+      </div>
+      <div style="margin-top:6px"><button class="btn" id="checkReset" type="button">重置自查</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="evidence">
+  <div class="sec-head"><span class="sec-num">07</span><h2>证据、偏差与存疑</h2><span class="sec-note">不编造 · 视频说法 vs 一手</span></div>
+  <div class="tbl-wrap reveal">
+    <table class="ptable">
+      <thead><tr><th>视频说法 / 时间码</th><th>一手核实</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>6 月 SC 要求 6 个月内出 PEP，否则移出 main（00:24–00:42）</td><td>SC 6/5 原文：six months… JIT code must be removed from the main branch and development continued outside</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>「前两天 deadline 到了」、JIT 棺材板钉死（00:47–00:55）</td><td>名义截止 12-05；SC 12-15 宣布「开始移除」；至 12-22 issue #163777 仍 open、后端仍在 main</td><td><span class="tag warn">需精确</span> 决定对、未删完</td></tr>
+        <tr><td>2020-10-20 邮件；$2M、5×（01:04–01:30）</td><td>邮件时间戳 Oct. 20, 2020 12:53 p.m.；funding.md：something like $2M；plan.md 四阶段 5×</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>3.13 JIT 略慢；3.13→3.14 无性能增强（02:46–03:31）</td><td>Ken Jin 复盘：3.13 慢到持平；3.14 几乎无新优化器特性；PEP 836：「yielded no speedups initially in 3.13 and 3.14」</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>3.15 提升「大概不到 10%」（03:32–03:37）</td><td>官方：x86-64 Linux 7–8%、AArch64 macOS 11–12%；PEP 836 跨平台 4.7–12.6%</td><td><span class="tag warn">需校正</span> 不精确</td></tr>
+        <tr><td>微软去年 layoff faster CPython（04:23–04:26）</td><td>Ken Jin 2025-05-16：微软取消支持，大部分人被裁；后靠社区志愿</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>PEP 836 10 月撤回、作者精力不足（06:28–06:34）</td><td>Savannah 10-19：「don't feel we have the personal bandwidth…」；PEP Withdrawn，Resolution 19-Oct-2026</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>Savannah 在 SC + FastAPI Labs；Brandt 在 OpenAI（06:46–06:52）</td><td>GitHub 公开资料：Savannah bio「Python Steering Council… Works at @fastapilabs」；Brandt company @openai</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>Ken Jin 一边读书一边给 OpenAI 做合同工（06:53–06:56）</td><td>未找到独立来源；其博客只说 school work 忙</td><td><span class="tag warn">存疑·仅视频</span></td></tr>
+        <tr><td>CinderX 是 Meta 扩展，核心是 JIT，可自动 JIT（07:47–08:18）</td><td>README：Python extension，active at Meta（Instagram Django），features 含 JIT；<code>cinderx.jit.auto()</code>；要求 ≥3.14.5,&lt;3.16；MIT</td><td><span class="tag ok">已核实</span></td></tr>
+        <tr><td>「或许是 Meta 杀死了 JIT」（08:21–08:24）</td><td>无因果证据；SC/资金/复杂度是直接原因</td><td><span class="tag warn">视频观点</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="unverified reveal">
+    <h3>已知限制与数据缺口</h3>
+    <ul>
+      <li><b>OCR 限制</b>：B 站无 CC 字幕；1 fps 抽帧 514 帧 + macOS Vision OCR，时间码 ±1 s；短引按上下文校正错字，不做逐字转录。</li>
+      <li><b>3.15 内存</b>：PEP 744 给的是 3.13 的 +10–20%；PEP 836 只说 3.15 比 3.14 降低，未给具体数字；未找到 3.15 公开定测。</li>
+      <li><b>真实负载</b>：PEP 836 明说对真实大型项目收益「没有 strong pulse」，主要靠 pyperformance；不要外推为普遍提速。</li>
+      <li><b>移除进度</b>：issue #163777 仍 open，剩余 PR 与合入时间未知；本文以 2026-12-22 快照为准。</li>
+      <li><b>个人身份/在职</b>：以 GitHub 公开资料与公开页面为准（2026-12-22），可能变化；Ken Jin 兼职情况仅视频说法。</li>
+      <li><b>未来 JIT</b>：SC 开放但无时间表；PEP 853 仍 Draft；是否回归标【推断】。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="sec-head"><span class="sec-num">08</span><h2>来源清单（访问日期 2026-12-22，CST）</h2><span class="sec-note">一手优先 · 链接可点</span></div>
+  <div class="src-grid">
+    <article class="card reveal"><h4>SC 公告 · PEP · 讨论帖</h4><p><a href="https://discuss.python.org/t/an-announcement-from-the-steering-council-regarding-the-jit-project/107638" target="_blank" rel="noopener">SC 6/5 公告（discuss 107638）</a><br><a href="https://discuss.python.org/t/an-announcement-from-the-steering-council-regarding-the-jit-project/107638/45" target="_blank" rel="noopener">SC 12/15 移除公告（/45）</a><br><a href="https://peps.python.org/pep-0744/" target="_blank" rel="noopener">PEP 744 · JIT Compilation</a><br><a href="https://peps.python.org/pep-0836/" target="_blank" rel="noopener">PEP 836 · JIT Go Brrr（Withdrawn）</a><br><a href="https://discuss.python.org/t/pep-836-jit-go-brrr-the-path-to-a-supported-jit-compiler-for-cpython/108010" target="_blank" rel="noopener">PEP 836 讨论帖（SC 反馈 /53 · 撤回 /57）</a><br><a href="https://peps.python.org/pep-0853/" target="_blank" rel="noopener">PEP 853 · JIT API（Draft）</a></p><div class="mono">2026-12-22 直读</div></article>
+    <article class="card reveal"><h4>GitHub 现场</h4><p><a href="https://github.com/python/cpython/issues/163777" target="_blank" rel="noopener">issue #163777 · Remove the JIT from main</a><br><a href="https://github.com/python/cpython/pull/163778" target="_blank" rel="noopener">PR #163778 · Remove JIT from CI（merged）</a><br><a href="https://github.com/python/cpython/pull/163843" target="_blank" rel="noopener">PR #163843 · Remove uop optimizer（merged，−18,308）</a><br><a href="https://github.com/python/cpython/pull/163808" target="_blank" rel="noopener">PR #163808 · lookup caches（open）</a><br><a href="https://github.com/python/cpython/pull/164068" target="_blank" rel="noopener">PR #164068 · JIT-only uops（open）</a><br><a href="https://github.com/python/cpython/issues/113464" target="_blank" rel="noopener">issue #113464 / PR #113465 · 原始 JIT</a><br><a href="https://github.com/openai-oss-forks/cpython/tree/public/pep-836" target="_blank" rel="noopener">openai-oss-forks · public/pep-836</a></p><div class="mono">GitHub API 快照 · main HEAD f2467428</div></article>
+    <article class="card reveal"><h4>官方文档与发布</h4><p><a href="https://docs.python.org/3.13/whatsnew/3.13.html#an-experimental-just-in-time-jit-compiler" target="_blank" rel="noopener">3.13 What's New · Experimental JIT</a><br><a href="https://docs.python.org/3.14/whatsnew/3.14.html#binary-releases-for-the-experimental-just-in-time-compiler" target="_blank" rel="noopener">3.14 What's New · JIT binaries</a><br><a href="https://docs.python.org/3.15/whatsnew/3.15.html#upgraded-experimental-jit-compiler" target="_blank" rel="noopener">3.15 What's New · Upgraded JIT</a><br><a href="https://docs.python.org/3.16/whatsnew/3.16.html" target="_blank" rel="noopener">3.16 What's New（a3，无 JIT 条目）</a><br><a href="https://peps.python.org/pep-0826/" target="_blank" rel="noopener">PEP 826 · 3.16 Release Schedule</a><br><a href="https://www.python.org/api/v2/downloads/release/?is_published=true" target="_blank" rel="noopener">python.org release API</a></p><div class="mono">发布日期直读</div></article>
+    <article class="card reveal"><h4>历史与替代</h4><p><a href="https://mail.python.org/archives/list/python-dev@python.org/thread/RDXLCH22T2EZDRCBM6ZYYIUTBWQVVVWH/" target="_blank" rel="noopener">python-dev · Speeding up CPython（2020-10-20）</a><br><a href="https://github.com/markshannon/faster-cpython" target="_blank" rel="noopener">markshannon/faster-cpython（plan / funding）</a><br><a href="https://discuss.python.org/t/community-stewardship-of-faster-cpython/92153" target="_blank" rel="noopener">Community Stewardship of Faster CPython（2025-05-16）</a><br><a href="https://peps.python.org/pep-0703/" target="_blank" rel="noopener">PEP 703 · free-threading</a><br><a href="https://peps.python.org/pep-0779/" target="_blank" rel="noopener">PEP 779 · FT supported status</a><br><a href="https://github.com/facebookincubator/cinderx" target="_blank" rel="noopener">Meta CinderX（MIT）</a></p><div class="mono">邮件 / README / PEP 直读</div></article>
+    <article class="card reveal"><h4>当事人复盘 · 媒体</h4><p><a href="https://fidget-spinner.github.io/posts/jit-reflections.html" target="_blank" rel="noopener">Ken Jin · Reflections on 2 years of CPython's JIT（2025-07-05）</a><br><a href="https://fidget-spinner.github.io/posts/jit-on-track.html" target="_blank" rel="noopener">Ken Jin · 3.15's JIT back on track（2026-03-17）</a><br><a href="https://lwn.net/Articles/857754/" target="_blank" rel="noopener">LWN · Making CPython faster（2021-06-01）</a><br><a href="https://lwn.net/Articles/1102102/" target="_blank" rel="noopener">LWN · Python's experimental JIT to be removed（2026-10-26）</a><br><a href="https://www.infoworld.com/article/4241003/python-jettisons-the-native-jit-at-least-for-now.html" target="_blank" rel="noopener">InfoWorld（2026-10-27）</a><br><a href="https://github.com/savannahostrowski" target="_blank" rel="noopener">GitHub · savannahostrowski</a> / <a href="https://github.com/brandtbucher" target="_blank" rel="noopener">brandtbucher</a></p><div class="mono">博客 / 媒体 / 公开资料</div></article>
+    <article class="card reveal"><h4>视频与本文</h4><p><a href="https://www.bilibili.com/video/BV15vUVzqE6x" target="_blank" rel="noopener">B 站 BV15vUVzqE6x · 码农高天（2026-12-19）</a><br>完整来源清单、短引与三档标注见 <a href="README.md">README.md</a>。<br>本地未入库参考：<code>/tmp/py_jit_ref/</code>（视频、514 帧、OCR、关键帧）。<br>复用设计：<a href="../ai-builders-2027/index.html">ai-builders-2027</a> · <a href="../ai-daily/2026-12-19-ep614.html">ai-daily ep614</a>。</p><div class="mono">无外部 CDN · 单文件</div></article>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Python 把实验性 JIT 移出了主分支 · 视频拆解与一手核实 · T-20261222-001 · 数据截至 2026-12-22</span>
+  <span><a href="README.md">README.md</a> · <a href="../ai-builders-2027/index.html">设计系统参考</a></span>
+</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s);};
+  var $all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var state={check:{}};
+  try{var raw=localStorage.getItem('pyjit-removal-state');if(raw)state=Object.assign(state,JSON.parse(raw));}catch(e){}
+  function save(){try{localStorage.setItem('pyjit-removal-state',JSON.stringify(state));}catch(e){}}
+  var root=document.documentElement;
+
+  /* theme */
+  try{var saved=localStorage.getItem('pyjit-removal-theme');if(saved==='light'||saved==='dark')root.setAttribute('data-theme',saved);}catch(e){}
+  $('#themeToggle').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')==='light'?'light':'dark';
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('pyjit-removal-theme',next);}catch(e){}
+  });
+
+  /* progress + scrollspy */
+  var progress=$('#progress');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    var p=max>0?(h.scrollTop||document.body.scrollTop)/max*100:0;
+    progress.style.width=p.toFixed(2)+'%';
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  var navLinks=$all('nav.toc a');
+  var sections=navLinks.map(function(a){return $(a.getAttribute('href'));}).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var spy=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          navLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id);});
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px',threshold:0});
+    sections.forEach(function(s){spy.observe(s);});
+  }
+
+  /* reveal */
+  if('IntersectionObserver' in window){
+    var rev=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');rev.unobserve(en.target);}});
+    },{threshold:.05});
+    $all('.reveal').forEach(function(el){rev.observe(el);});
+  }else{$all('.reveal').forEach(function(el){el.classList.add('in');});}
+
+  /* timeline filter */
+  var tlChips=$all('#tlFilter .chip');
+  var tlItems=$all('#tlList .tl-item');
+  var tlCount=$('#tlCount');
+  function applyTl(f){
+    var shown=0;
+    tlItems.forEach(function(it){
+      var tags=(it.getAttribute('data-tags')||'').split(/\s+/);
+      var show=(f==='all'||tags.indexOf(f)!==-1);
+      it.classList.toggle('hidden',!show);
+      if(show){shown++;}
+    });
+    tlCount.textContent='显示 '+shown+' / '+tlItems.length;
+  }
+  tlChips.forEach(function(c){
+    c.addEventListener('click',function(){
+      tlChips.forEach(function(x){x.classList.remove('active');});
+      c.classList.add('active');
+      applyTl(c.getAttribute('data-tf'));
+    });
+  });
+  applyTl('all');
+
+  /* copy-and-patch simulator */
+  var jitLogs=[
+    'STEP 01 · 构建期\nLLVM 把 Tools/jit/template.c 里的每个 uop 编成机器码模板（stencil），留下常量/跳转地址/缓存槽等「孔」。\n→ 只构建一次；运行期不需要 LLVM。',
+    'STEP 02 · 运行期\nTier 1 发现热点 trace → Tier 2 优化器产出 uop 序列 → JIT 把对应 stencil 依次复制到可执行内存，拼成直线代码。\n→ copy：复制模板。',
+    'STEP 03 · 运行期\n把这次运行的真实常量、跳转地址、缓存变量位置回填到模板的孔洞里。\n→ patch：回填常量/地址。',
+    'STEP 04 · 执行\nCPU 直接执行拼好的机器码：省掉逐条字节码分派、解码，把常量/地址烧进指令。\n→ 代价：模板内存（3.13 官方 benchmark +10–20%）、构建期 LLVM 版本绑定。'
+  ];
+  var jitIdx=0;
+  var jitSteps=$all('#jitSteps .sim-step');
+  var jitLog=$('#jitLog');
+  var jitNext=$('#jitNext');
+  function renderJit(){
+    jitSteps.forEach(function(el,i){
+      el.classList.toggle('on',i===jitIdx-1);
+      el.classList.toggle('done',i<jitIdx-1);
+    });
+    if(jitIdx===0){
+      jitLog.textContent='点「下一步」：从构建期模板开始，看 copy-and-patch 怎么在运行时拼出机器码。';
+      jitNext.disabled=false;
+      jitNext.textContent='▶ 下一步（1/4）';
+    }else{
+      jitLog.textContent=jitLogs[jitIdx-1];
+      if(jitIdx<4){jitNext.disabled=false;jitNext.textContent='▶ 下一步（'+(jitIdx+1)+'/4）';}
+      else{jitNext.disabled=true;jitNext.textContent='✓ 完成（4/4）';}
+    }
+  }
+  jitNext.addEventListener('click',function(){if(jitIdx<4){jitIdx++;renderJit();}});
+  $('#jitReset').addEventListener('click',function(){jitIdx=0;renderJit();});
+  renderJit();
+
+  /* speed tabs */
+  var speedChips=$all('#speedTabs .chip');
+  function showPanel(id){
+    $all('#speed .panel').forEach(function(p){p.classList.toggle('hidden',p.id!=='panel-'+id);});
+    $all('#speed .exp-row .bar i').forEach(function(bar){if(bar.closest('.panel') && !bar.closest('.panel').classList.contains('hidden')){bar.style.width=bar.getAttribute('data-w');}});
+  }
+  speedChips.forEach(function(c){
+    c.addEventListener('click',function(){
+      speedChips.forEach(function(x){x.classList.remove('active');});
+      c.classList.add('active');
+      showPanel(c.getAttribute('data-tab'));
+    });
+  });
+  showPanel('s315');
+
+  /* self check */
+  var checks=$all('input[data-check]');
+  var scoreNum=$('#scoreNum'),scoreBar=$('#scoreBar'),scoreVerdict=$('#scoreVerdict');
+  function updateScore(){
+    var n=0;
+    checks.forEach(function(b){
+      var k=b.getAttribute('data-check');
+      b.checked=!!state.check[k];
+      b.closest('.chk').classList.toggle('done',b.checked);
+      if(b.checked)n++;
+    });
+    var score=Math.round(n/checks.length*100);
+    scoreNum.textContent=score;
+    scoreBar.style.width=score+'%';
+    var v;
+    if(score===0){v='状态：等待勾选 · 点右侧 6 项自查';}
+    else if(score<40){v='状态：风险偏高 · 先补「基准口径」与「退出条件」';}
+    else if(score<70){v='状态：有雏形 · 补 bus-factor 与可撤退设计';}
+    else if(score<100){v='状态：较稳 · 还差 '+((100-score)/100*checks.length).toFixed(0)+' 项';}
+    else{v='状态：可复制 · 保持复盘与退出条件';}
+    scoreVerdict.textContent=v;
+  }
+  checks.forEach(function(b){
+    b.addEventListener('change',function(){
+      state.check[b.getAttribute('data-check')]=b.checked;
+      save();updateScore();
+    });
+  });
+  $('#checkReset').addEventListener('click',function(){
+    state.check={};save();updateScore();
+  });
+  updateScore();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{
+  "url": "http://127.0.0.1:8765/docs/pyjit-removal/index.html",
+  "title": "Python 把实验性 JIT 移出了主分支 · 视频拆解与一手核实",
+  "sections": [
+    "brief",
+    "timeline",
+    "tech",
+    "why",
+    "speed",
+    "removal",
+    "us",
+    "evidence",
+    "sources"
+  ],
+  "overflow_1440": {
+    "sw": 1440,
+    "iw": 1440,
+    "ok": true
+  },
+  "tocCount": 9,
+  "timeline": {
+    "all": 18,
+    "governance": 6,
+    "governance_countText": "显示 6 / 18",
+    "tech": 8,
+    "tech_countText": "显示 8 / 18",
+    "funding": 3,
+    "funding_countText": "显示 3 / 18",
+    "removal": 3,
+    "removal_countText": "显示 3 / 18"
+  },
+  "jit": {
+    "initial": "点「下一步」：从构建期模板开始，看 copy-and-patch 怎么在运行时拼出机器码。",
+    "nextDisabled0": false,
+    "step1": "STEP 01 · 构建期\nLLVM 把 Tools/jit/template.c 里的每个 uop 编成机器码模板（stencil），留下常量/跳转地址/缓存槽等「孔」。\n→ 只构建一次；运行期不需要 LLVM。",
+    "step2": "STEP 02 · 运行期\nTier 1 发现热点 trace → Tier 2 优化器产出 uop 序列 → JIT 把对应 stencil 依次复制到可执行内存，拼成直线代码。\n→ copy：复制模板。",
+    "step3": "STEP 03 · 运行期\n把这次运行的真实常量、跳转地址、缓存变量位置回填到模板的孔洞里。\n→ patch：回填常量/地址。",
+    "step4": "STEP 04 · 执行\nCPU 直接执行拼好的机器码：省掉逐条字节码分派、解码，把常量/地址烧进指令。\n→ 代价：模板内存（3.13 官方 benchmark +10–20%）、构建期 LLVM 版本绑定。",
+    "nextDisabled4": true,
+    "button4": "✓ 完成（4/4）",
+    "afterReset": "点「下一步」：从构建期模板开始，看 copy-and-patch 怎么在运行时拼出机器码。"
+  },
+  "speed": {
+    "s315_visible0": true,
+    "s313_visible0": false,
+    "s315_visible1": false,
+    "s313_visible1": true,
+    "barWidths": [
+      "100%",
+      "58%",
+      "55%",
+      "37%"
+    ],
+    "s315_visible2": true
+  },
+  "check": {
+    "score0": "0",
+    "scoreAll": "100",
+    "verdictAll": "状态：可复制 · 保持复盘与退出条件",
+    "scoreReset": "0",
+    "score2": "33",
+    "verdict2": "状态：风险偏高 · 先补「基准口径」与「退出条件」"
+  },
+  "theme": {
+    "dark0": "dark",
+    "after1": "light",
+    "after2": "dark"
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "overflow_390": {
+    "sw": 390,
+    "iw": 390,
+    "ok": true
+  },
+  "overflow_390_speed": {
+    "sw": 390,
+    "iw": 390,
+    "ok": true
+  },
+  "overflow_390_removal": {
+    "sw": 390,
+    "iw": 390,
+    "ok": true
+  },
+  "mobileConsoleErrors": [],
+  "mobileConsoleWarnings": [],
+  "mobilePageErrors": [],
+  "mobileExternalRequests": [],
+  "lightTheme": "light",
+  "externalResourceRequests": 0,
+  "externalList": [],
+  "htmlLocalRefs": [
+    "README.md",
+    "../ai-builders-2027/index.html",
+    "../ai-daily/2026-12-19-ep614.html"
+  ],
+  "htmlLocalRefsMissing": [],
+  "generated": "2026-12-22T12:24:00Z",
+  "shots": [
+    "01-hero-1440.png",
+    "02-timeline-1440.png",
+    "03-tech-1440.png",
+    "04-why-1440.png",
+    "05-speed-1440.png",
+    "06-removal-1440.png",
+    "07-us-1440.png",
+    "08-mobile-390.png",
+    "09-light-hero-1440.png",
+    "demo.gif"
+  ],
+  "notes": "Playwright (Chromium) 自检；本地 127.0.0.1:8765 静态服务加载；文件无外部 CDN。时间线筛选 all 18 / 治理 6 / 技术 8 / 资金 3 / 移除 3；JIT 模拟 4 步 + 重置；收益口径 tab 切换；自查 0→100→0→33；主题 dark→light→dark；桌面 1440 与移动 390 全页无横向溢出；console error/warning/pageerror 均 0；外部请求 0。demo.gif 由 5 张截图合成（hero → 时间线治理筛选 → 技术管线/模拟 step2 → 3.15 收益 → 五方视角）。"
+}
