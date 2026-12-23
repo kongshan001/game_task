@@ -1,0 +1,19 @@
+=== health summary ===
+status: healthy | version: 6.0.0 | all_essential_tools_available: False
+tools_status totals: 124 available: 7
+sample available: ['curl', 'file', 'httpx', 'objdump', 'strings', 'tcpdump', 'xxd']
+essential missing: ['dirb', 'ffuf', 'gobuster', 'masscan', 'nikto', 'nmap', 'nuclei', 'sqlmap']
+=== analyze-target ===
+{"target": "http://127.0.0.1:8765", "target_type": "web_application", "risk_level": "high", "confidence": null, "technologies": ["unknown"], "estimated_time": null, "recommended_tools": null}
+=== select-tools ===
+tool_count: 3 selected_tools: ['nuclei', 'wpscan', 'dalfox']
+=== http-framework spider ===
+keys: ['discovered_urls', 'forms', 'success', 'total_pages', 'vulnerabilities']
+success: True total_pages: 7 vulnerabilities: 0
+urls sample: ['http://127.0.0.1:8765/debug', 'http://127.0.0.1:8765/health', 'http://127.0.0.1:8765/files?name=readme.txt', 'http://127.0.0.1:8765', 'http://127.0.0.1:8765/login', 'http://127.0.0.1:8765/api/orders/1001', 'http://127.0.0.1:8765/search?q=mug']
+=== http-framework request (XSS payload) ===
+keys: ['request', 'response', 'success', 'vulnerabilities']
+success: True | status: None | vulnerabilities: [{'description': 'Clickjacking protection missing', 'header': 'X-Frame-Options', 'severity': 'medium', 'type': 'missing_security_header', 'url': 'http://127.0.0.1:8765/search'}, {'description': 'MIME type sniffing protection missing', 'header': 'X-Content-Type-Options', 'severity': 'medium', 'type': 'missing_security_header', 'url': 'http://127.0.0.1:8765/search'}, {'description': 'XSS protection missing', 'header': 'X-XSS-Protection', 'severity': 'medium', 'type': 'missing_security_header', 'url': 'http://127.0.0.1:8765/search'}, {'description': 'HTTPS enforcement missing', 'header': 'Strict-Transport-Security', 'severity': 'medium', 'type': 'missing_security_header', 'url': 'http://127.0.0.1:8765/search'}, {'description': 'Content Security Policy missing', 'header': 'Content-Security-Policy', 'severity': 'medium', 'type': 'missing_security_header', 'url': 'http://127.0.0.1:8765/search'}]
+response keys: ['content', 'headers', 'size', 'status_code', 'time']
+body sample: 
+analysis: None

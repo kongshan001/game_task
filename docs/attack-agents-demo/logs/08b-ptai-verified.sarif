@@ -1,0 +1,227 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pentest-ai",
+          "version": "1.6.3",
+          "informationUri": "https://github.com/0xSteph/pentest-ai",
+          "rules": [
+            {
+              "id": "pentest-ai/authentication",
+              "name": "REST resource leaks data without authentication: /debug",
+              "shortDescription": {
+                "text": "REST resource leaks data without authentication: /debug"
+              },
+              "fullDescription": {
+                "text": "GET http://127.0.0.1:8765/debug returned HTTP 200 with a JSON payload and no Authorization header. Modern REST backends should require authentication on resource collections. Anonymous access to this endpoint exposes business-tier data to anyone."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Require authentication on all /api/* and /rest/* resource collection endpoints. Reject anonymous callers with 401."
+              }
+            },
+            {
+              "id": "pentest-ai/injection",
+              "name": "Reflected XSS on http://127.0.0.1:8765/search via fuzzed payload",
+              "shortDescription": {
+                "text": "Reflected XSS on http://127.0.0.1:8765/search via fuzzed payload"
+              },
+              "fullDescription": {
+                "text": "Reflected XSS on http://127.0.0.1:8765/search via fuzzed payload"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "HTML-encode user input on output. Set Content-Type charset. Add a strict CSP (default-src 'self'; script-src 'self')."
+              }
+            },
+            {
+              "id": "pentest-ai/exposure",
+              "name": "Path discovered: /debug",
+              "shortDescription": {
+                "text": "Path discovered: /debug"
+              },
+              "fullDescription": {
+                "text": "Path discovered: /debug"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Audit the discovered path. If it's a real endpoint, ensure it's authentication-gated and only exposed to the audience that needs it. Remove dev/admin paths from production deployments."
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "pentest-ai/authentication",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "GET http://127.0.0.1:8765/debug returned HTTP 200 with a JSON payload and no Authorization header. Modern REST backends should require authentication on resource collections. Anonymous access to this endpoint exposes business-tier data to anyone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8765/debug"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "ptai_export_version": "1",
+            "verdict": "verified",
+            "oracle_kind": "idempotent_replay",
+            "replay": {
+              "successes": 5,
+              "attempts": 5
+            },
+            "verification_recipe": {
+              "oracle": "data_exposure",
+              "url": "http://127.0.0.1:8765/debug"
+            }
+          }
+        },
+        {
+          "ruleId": "pentest-ai/injection",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": ""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8765/search"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "ptai_export_version": "1",
+            "verdict": "verified",
+            "oracle_kind": "unescaped_reflection",
+            "replay": {
+              "successes": 5,
+              "attempts": 5
+            },
+            "verification_recipe": {
+              "oracle": "http_reflect",
+              "param": "q"
+            }
+          }
+        },
+        {
+          "ruleId": "pentest-ai/exposure",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": ""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8765/debug"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "ptai_export_version": "1",
+            "verdict": "verified",
+            "oracle_kind": "idempotent_replay",
+            "replay": {
+              "successes": 5,
+              "attempts": 5
+            },
+            "verification_recipe": {
+              "oracle": "data_exposure",
+              "url": "http://127.0.0.1:8765/debug"
+            }
+          }
+        },
+        {
+          "ruleId": "pentest-ai/injection",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": ""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8765/search?q=%3Cscript%3Ealert%28%27ptai%27%29%3C%2Fscript%3E"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "ptai_export_version": "1",
+            "verdict": "verified",
+            "oracle_kind": "unescaped_reflection",
+            "replay": {
+              "successes": 5,
+              "attempts": 5
+            },
+            "verification_recipe": {
+              "oracle": "http_reflect",
+              "param": "q"
+            }
+          }
+        },
+        {
+          "ruleId": "pentest-ai/injection",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": ""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://127.0.0.1:8765/search?q=%3Ciframe%20src%3D%22javascript%3Aalert%28%60xss%60%29%22%3E"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "ptai_export_version": "1",
+            "verdict": "verified",
+            "oracle_kind": "unescaped_reflection",
+            "replay": {
+              "successes": 5,
+              "attempts": 5
+            },
+            "verification_recipe": {
+              "oracle": "http_reflect",
+              "param": "q"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "properties": {
+            "engagement_id": "7c290806",
+            "target": "http://127.0.0.1:8765",
+            "scope": "web"
+          }
+        }
+      ]
+    }
+  ]
+}

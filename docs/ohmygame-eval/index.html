@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OhMyGame 拆解与评估 · 开源 AI 游戏工作室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5bea'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3EO%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f6f4; --panel:#ffffff; --ink:#17191c; --muted:#5d6470; --line:#e3e5e8;
+  --ok:#18794e; --ok-bg:#e8f5ee; --warn:#9a5b00; --warn-bg:#fdf1dc; --bad:#a8322d; --bad-bg:#fbe9e7;
+  --accent:#2f5bea; --accent-bg:#eaf0ff; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121417; --panel:#1a1d22; --ink:#eceef2; --muted:#9aa3af; --line:#2c313a;
+    --ok:#6fd39a; --ok-bg:#15301f; --warn:#f0b35a; --warn-bg:#34270f; --bad:#f08a82; --bad-bg:#361a18;
+    --accent:#8fb0ff; --accent-bg:#1b2542; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:rgba(127,127,127,.12);padding:1px 5px;border-radius:5px;word-break:break-word;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;font-size:13px;color:var(--muted)}
+.topbar nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+.topbar a{text-decoration:none;color:var(--muted)}
+.topbar a:hover{color:var(--accent)}
+.hero{padding:36px 0 26px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+.lede{font-size:17px;max-width:900px;margin:0 0 18px}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--radius);padding:16px 18px;margin:16px 0 8px}
+.verdict b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--accent-bg);color:var(--accent);white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .n{font-size:22px;font-weight:700;line-height:1.2}
+.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+h2{font-size:23px;margin:44px 0 6px;letter-spacing:-.01em}
+h2 .num{color:var(--muted);font-weight:500;font-size:16px;margin-right:8px;font-family:var(--mono)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+section{scroll-margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .c{opacity:.6;margin-left:5px;font-family:var(--mono);font-size:12px}
+.claims{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.claim{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px}
+.claim[hidden]{display:none}
+.claim .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.claim .q{font-weight:600}
+.claim .why{font-size:14px;color:var(--muted);margin-top:5px}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}
+.arch{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.layer{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px}
+.layer h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.nodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 11px;font-size:13px;text-align:left}
+.node:hover{border-color:var(--accent)}
+.node[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:600}
+.detail{margin-top:12px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;min-height:92px}
+.detail h4{margin:0 0 6px;font-size:16px}
+.detail p{margin:4px 0;font-size:14.5px}
+.detail ul{margin:6px 0 0 18px;padding:0;font-size:14px}
+.detail .k{color:var(--muted);font-size:13px}
+.timeline{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.timeline li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+.timeline .dot{color:var(--ok);font-weight:700}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font-size:12.5px;color:var(--muted);padding:8px 10px}
+.callout{border:1px solid var(--line);border-left:4px solid var(--bad);background:var(--panel);border-radius:12px;padding:14px 16px;margin:12px 0}
+.callout.ok{border-left-color:var(--ok)}
+.callout ul{margin:6px 0 0 18px;padding:0}
+.checklist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.check input{margin-top:4px;width:16px;height:16px;accent-color:var(--accent)}
+.check b{font-weight:600}
+.check>span{min-width:0}
+.check code{overflow-wrap:anywhere;word-break:break-word}
+.check .cost{font-size:12px;color:var(--muted);margin-left:6px}
+.count{font-size:13px;color:var(--muted);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto}
+footer{margin:44px 0 30px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){
+  .hero{padding-top:22px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <span>OhMyGame 拆解 · T-20261223-001 · 访问日期 2026-12-23 CST</span>
+    <nav aria-label="页面导航">
+      <a href="#claims">说法核实</a><a href="#arch">架构</a><a href="#test">实测</a><a href="#us">对我们</a><a href="#risk">风险</a><a href="#src">来源</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">开源项目拆解 · WhiteTowerAI/ohmygame</div>
+    <h1>OhMyGame：一个本机引擎 + 聊天式 AI 工作室</h1>
+    <p class="lede">Apache-2.0 · TypeScript/Rust · 一个人 / 一台机器就能「说一句话 → Agent 写设计+代码+美术 → 实时预览 → 无头自动试玩 → 发布链接（联机/登录/存档/排行榜）」。</p>
+    <div class="verdict">
+      <b>结论：</b>微头条 8 条说法 <b>属实 5 · 需限定 3</b>；Intel Mac / Linux 已支持（<b>本机 Intel Mac 实测跑通</b>）；<b>但它解决不了 GTL 的「质变」问题</b>——它优化的是「能跑、无错、能分享」，没有经验分、版本门禁、盲测或用户裁定。<b>建议：借鉴（不替换）</b>——`omg play` 试玩协议、Agent Skills 生态、发布链接→真人反馈是最值得借的三件事。
+      <div class="tags"><span class="tag">本机实测 ✅</span><span class="tag">0.0.0-beta.6.3</span><span class="tag">Apache-2.0</span><span class="tag">不是 Electron：Tauri v2</span><span class="tag">不是替代 GTL</span></div>
+    </div>
+    <div class="stats" aria-label="关键数字">
+      <div class="stat"><div class="n">6,752★</div><div class="l">GitHub API · 2026-12-23（微头条称 6,600+）</div></div>
+      <div class="stat"><div class="n">785</div><div class="l">forks · 45 open issues</div></div>
+      <div class="stat"><div class="n">49</div><div class="l">BYOK model providers（`omg provider list`）</div></div>
+      <div class="stat"><div class="n">37</div><div class="l">插件（市场实测）· 29 个官方插件目录</div></div>
+      <div class="stat"><div class="n">408</div><div class="l">社区游戏链接（community 页快照）</div></div>
+      <div class="stat"><div class="n">0.79 s</div><div class="l">引擎启动（本机 Intel Mac 实测）</div></div>
+    </div>
+  </div>
+
+  <section id="claims">
+    <h2><span class="num">01</span>微头条说法核实</h2>
+    <p class="sub">来源：玩趣乐园 微头条 1885352945264843（2026-12-23 抓取）。点筛选看每条的判定与依据。</p>
+    <div class="chips" role="group" aria-label="按判定筛选">
+      <button class="chip" data-filter="all" aria-pressed="true">全部<span class="c">9</span></button>
+      <button class="chip" data-filter="ok" aria-pressed="false">属实<span class="c">5</span></button>
+      <button class="chip" data-filter="warn" aria-pressed="false">属实·需限定<span class="c">3</span></button>
+      <button class="chip" data-filter="bad" aria-pressed="false">宣传/代码出入<span class="c">1</span></button>
+    </div>
+    <div class="claims" id="claimList">
+      <div class="claim" data-status="ok"><div class="row"><span class="q">① 开源 AI 游戏工作室 OhMyGame</span><span class="badge b-ok">属实</span></div><div class="why">GitHub <code>WhiteTowerAI/ohmygame</code>，Apache-2.0（名称/logo 不在许可内），官网 ohmygame.ai。</div></div>
+      <div class="claim" data-status="ok"><div class="row"><span class="q">② 「这周刚冲破 6600+ 星」</span><span class="badge b-ok">基本属实</span></div><div class="why">2026-12-23 GitHub API = <b>6,752★</b>（≥6,600）。「本周突破」的逐日时间点无法复核（stargazers 分页 API 404）。</div></div>
+      <div class="claim" data-status="ok"><div class="row"><span class="q">③ 策划、代码、图片、视频、3D 模型、音效整合到同一个工作台</span><span class="badge b-ok">属实</span></div><div class="why">设计文档 = 项目 Markdown（<code>ohmygame.json.design</code>）；图/视频/3D/音频 = 内置媒体 provider（Seedream/Seedance·OpenAI·Gemini·fal·Meshy·Tripo·Hyper3D·ElevenLabs·Fish Audio…）。</div></div>
+      <div class="claim" data-status="ok"><div class="row"><span class="q">④ 实时预览</span><span class="badge b-ok">属实</span></div><div class="why">工作区右栏「游戏」tab 是 iframe 实时预览（实测新建 canvas 模板即渲染）；<code>omg preview</code> 另给地址。</div></div>
+      <div class="claim" data-status="warn"><div class="row"><span class="q">⑤ 「自动试玩」</span><span class="badge b-warn">属实·需限定</span></div><div class="why"><code>omg play</code> = 无头 Chromium 按 step DSL 操作 + 截图 + console/page error + <code>window.__OHMYGAME_PLAYTEST__</code> 状态；UI「AI 试玩」是给当前 chat Agent 发提示让它跑。不是自主判「好不好玩」。</div></div>
+      <div class="claim" data-status="ok"><div class="row"><span class="q">⑥ 「支持接入自己的 Agent 工具」</span><span class="badge b-ok">属实</span></div><div class="why">Pi（内置）· Claude Code · Codex · ACP 系（Antigravity、OpenCode、CodeBuddy Code、Command Code）；本机实测识别到 Claude Code / Codex / OpenCode「已就绪」。反向：<code>omg setup</code> / <code>omg mcp</code>。</div></div>
+      <div class="claim" data-status="warn"><div class="row"><span class="q">⑦ 「网页游戏发布成链接，朋友直接试玩」</span><span class="badge b-warn">属实·需限定</span></div><div class="why"><code>omg share publish</code> → <code>ohmygame.ai/g/&lt;slug&gt;</code>；需登录；<b>强制公开</b>进 Community（无 unlisted 链接）；100 MB 上限。</div></div>
+      <div class="claim" data-status="warn"><div class="row"><span class="q">⑧ 「联机、登录、存档和排行榜都是自带的」</span><span class="badge b-warn">属实·需限定</span></div><div class="why"><code>@ohmygame/game-sdk</code>：Colyseus 房间、每游戏 ES256 game token、<code>game.storage</code> 云存档、<code>game.leaderboard</code>；仅 Web 游戏；<b>自定义规则在浏览器跑（host/lockstep），非服务端权威</b>。</div></div>
+      <div class="claim" data-status="bad"><div class="row"><span class="q">附：README 称「不发送使用数据或崩溃报告」</span><span class="badge b-bad">与代码/构建事实有出入</span></div><div class="why"><code>telemetry.enabled</code> 默认 <b>on</b>；release 构建内置 PostHog key 与 Sentry DSN（实测 <code>omg config list</code> 可见）；可关：<code>telemetry.enabled=off</code> / <code>OMG_NO_TELEMETRY=1</code> / <code>DO_NOT_TRACK=1</code>。</div></div>
+    </div>
+  </section>
+
+  <section id="arch">
+    <h2><span class="num">02</span>功能与架构（点模块看细节）</h2>
+    <p class="sub">engine-first：引擎是产品，桌面 / Web / CLI / MCP / 手机是平等前端。本机协议：127.0.0.1 HTTP+JSON + SSE（<code>/v1/catalog</code>、<code>/v1/call/&lt;entry&gt;</code>、<code>/v1/jobs</code>、<code>/v1/events</code>）。</p>
+    <div class="arch">
+      <div class="layer">
+        <h3>前端（平等）</h3>
+        <div class="nodes">
+          <button class="node" data-mod="desktop">桌面 Tauri v2</button>
+          <button class="node" data-mod="web">Web UI（React）</button>
+          <button class="node" data-mod="cli">CLI omg（Rust）</button>
+          <button class="node" data-mod="mcp">MCP 服务</button>
+          <button class="node" data-mod="lan">手机｜同 Wi-Fi</button>
+        </div>
+      </div>
+      <div class="layer">
+        <h3>本机引擎模块（packages/engine/src）</h3>
+        <div class="nodes">
+          <button class="node" data-mod="chat">chat / agents</button>
+          <button class="node" data-mod="canvas">canvas 统一画布</button>
+          <button class="node" data-mod="generate">generate / providers</button>
+          <button class="node" data-mod="preview">preview / 自动试玩</button>
+          <button class="node" data-mod="share">share / 发布</button>
+          <button class="node" data-mod="sdk">联机 / 登录 / 存档 / 榜</button>
+          <button class="node" data-mod="plugins">plugins 插件</button>
+          <button class="node" data-mod="skills">skills 技能</button>
+          <button class="node" data-mod="account">account / 订阅网关</button>
+          <button class="node" data-mod="project">project / 本地数据</button>
+        </div>
+      </div>
+      <div class="layer">
+        <h3>外部服务（可配）</h3>
+        <div class="nodes">
+          <button class="node" data-mod="cloud">cloud / games.ohmygame.ai</button>
+          <button class="node" data-mod="markets">skills / plugin 市场</button>
+        </div>
+      </div>
+    </div>
+    <div class="detail" id="modDetail" aria-live="polite"></div>
+  </section>
+
+  <section id="test">
+    <h2><span class="num">03</span>本机实测 · Intel Mac（x86_64, macOS 12.7.6）</h2>
+    <p class="sub">官方 x64 构建（<code>OhMyGame-0.0.0-beta.6.3-x64.app.tar.gz</code>，55,328,039 B，sha256 <code>a1b37443…e975e</code> = 镜像 = GitHub release）。全部在 <code>/tmp/ohmygame_test</code>，<code>OMG_HOME</code> 隔离，未注册/未付费。</p>
+    <ul class="timeline">
+      <li><span class="dot">✓</span><span>下载 + sha256 校验 → 解包 <code>OhMyGame.app</code> 174 MB，<code>omg</code> 为 x86_64 Mach-O</span></li>
+      <li><span class="dot">✓</span><span><code>omg --version</code> → <code>omg 0.0.0-beta.6.3 (protocol 1)</code>；<code>omg status</code> 引擎 <b>0.79 s</b> 启动</span></li>
+      <li><span class="dot">✓</span><span><code>omg doctor</code> 全绿：darwin-x64（Node 24.24.0）；Agents OhMyGame / Claude Code / Codex / OpenCode；Playwright 无头浏览器；未登录账号；无更新</span></li>
+      <li><span class="dot">✓</span><span><code>omg open --no-browser</code> → Playwright 打开 Web UI（中文）→ 3 步引导（外观 / 连接 AI / 素材生成）→ 首页（3 类新建项目 + 8 模板）</span></li>
+      <li><span class="dot">✓</span><span>插件「发现」页 = <b>37</b> 个（引擎 10 / Agent 4 / AI 模型 12 / 创作工具 6 / 测试发布 5）；技能「发现」页加载中文技能市场</span></li>
+      <li><span class="dot">✓</span><span><code>omg new games/demo-canvas --template canvas</code> → 项目工作区（左聊天 + 右「游戏 / 画布」tab + 发布按钮）→ 游戏 tab 实时渲染</span></li>
+      <li><span class="dot">✓</span><span><code>omg play --step "press Enter" --step "hold ArrowRight 800" --step shot</code> → <b>2 screenshots, No errors</b>, <code>state {"score":0,"player":{"x":648,"y":308}}</code></span></li>
+      <li><span class="dot">✓</span><span><code>omg provider list</code> 49 个；<code>omg account plans</code> Plus $20 / Pro $50 / Max $100 每月；<code>omg config list</code> 见 telemetry 默认值与 cloud/auth URL</span></li>
+      <li><span class="dot">–</span><span>未测：登录/发布、连 Agent 跑 chat、付费媒体生成、Tauri 桌面窗口、Godot 插件、源码构建（本机无 Bun；Node 22.19 ✓、Rust 1.98 ✓）</span></li>
+    </ul>
+    <div class="shots">
+      <figure class="shot"><img src="shots/rel-04-main-home.png" alt="OhMyGame 首页（本机实测）" loading="lazy"><figcaption>首页：新建项目 3 类 + 8 模板（实测）</figcaption></figure>
+      <figure class="shot"><img src="shots/rel-05-plugins.png" alt="插件发现页 37 个（本机实测）" loading="lazy"><figcaption>插件「发现」：37 个（实测）</figcaption></figure>
+      <figure class="shot"><img src="shots/rel-06-skills.png" alt="技能发现页（本机实测）" loading="lazy"><figcaption>技能「发现」：中文市场（实测）</figcaption></figure>
+      <figure class="shot"><img src="shots/rel-08-project-workspace.png" alt="项目工作区：左聊天右游戏预览（本机实测）" loading="lazy"><figcaption>项目工作区：左聊天 + 右实时预览（实测）</figcaption></figure>
+      <figure class="shot"><img src="shots/rel-02-onboarding-agent.png" alt="首次引导：连接 AI，Claude Code/Codex/OpenCode 已就绪" loading="lazy"><figcaption>引导：本机 Agent 已就绪（实测）</figcaption></figure>
+      <figure class="shot"><img src="shots/rel-07-playtest-shot2.jpg" alt="omg play 产出的游戏截图" loading="lazy"><figcaption><code>omg play</code> 截图：canvas 模板（实测）</figcaption></figure>
+    </div>
+    <figure class="shot" style="margin-top:10px"><img src="shots/demo.gif" alt="实测 GIF：引导→首页→插件→技能→工作区→画布→试玩" loading="lazy"><figcaption>实测 GIF（slideshow）：从引导到 <code>omg play</code></figcaption></figure>
+  </section>
+
+  <section id="us">
+    <h2><span class="num">04</span>对我们：能借什么 / 能不能治「质变」</h2>
+    <p class="sub">对照 <code>docs/game-team/retro/2026-12-20-user-critique.md</code>（GTL v1.0 只出微调）与 <code>docs/workflows/game-team-loop.md</code>。</p>
+    <div class="callout">
+      <b>它能解决「质变」问题吗？—— 不能。</b>
+      <ul>
+        <li>它的循环是「构建-校验」：能跑、无报错、能分享。没有版本假设 / 体验分 / 对标差距 / 盲测 / 用户裁定。</li>
+        <li>单 Agent 聊天：无角色分工、无独立 QA / 美术评审、无反刷分（实现者自玩自修）。</li>
+        <li>它能帮的两环：<b>真人分发</b>（发布链接 / 联机 / 排行榜 → 补 GTL 的 R8 模拟自评短板）和<b>更快的构建→试玩→修</b>。</li>
+      </ul>
+    </div>
+    <div class="checklist" id="borrowList">
+      <label class="check"><input type="checkbox" data-k="playtest"><span><b>① 自动试玩协议</b><span class="cost">成本低</span><br><code>omg play</code> 的 step DSL + <code>window.__OHMYGAME_PLAYTEST__</code> 状态钩子 + <code>report.json</code>（screenshots/errors/console/failedRequests/state）+ <code>--players N</code> + <code>--record</code>。治 R8（模拟玩家自评）。</span></label>
+      <label class="check"><input type="checkbox" data-k="skills"><span><b>② Agent Skills 生态（同一标准）</b><span class="cost">成本低</span><br>与我们的 <code>awesome-gamedev-agent-skills</code> / <code>gamedev-router</code> 同格式（SKILL.md）；可借 description token 预算、<code>on-demand</code> 0 token、Skill Studio + clean-room A/B lab。</span></label>
+      <label class="check"><input type="checkbox" data-k="publish"><span><b>③ 发布链接 → 真人反馈</b><span class="cost">需用户点头</span><br><code>share publish</code> → <code>ohmygame.ai/g/&lt;slug&gt;</code> + 联机/登录/存档/排行榜；给 2–3 个真人朋友玩，拿 <code>user_verdict</code>。注意强制公开 + 需账号。</span></label>
+      <label class="check"><input type="checkbox" data-k="canvas"><span><b>④ 统一画布（节点互引）</b><span class="cost">成本中</span><br>文档/图/视频/3D/音频作为节点互相引用、<code>Run from here</code> 级联；治 retro 的产出结构失真（102 文件 / 5,021 行 md vs 884 行新代码）。</span></label>
+      <label class="check"><input type="checkbox" data-k="catalog"><span><b>⑤ engine-first + catalog + risk + confirm</b><span class="cost">设计层</span><br>每个动作一个 entry（schema + risk=read/write/paid/public）；public/paid 先预览再 <code>--yes</code>；chat 里走 confirm 事件。</span></label>
+      <label class="check"><input type="checkbox" data-k="byok"><span><b>⑥ 本机 Agent 零配置 + BYOK</b><span class="cost">成本低</span><br>本机 Claude Code / Codex / OpenCode 直接识别；49 个 provider 含火山方舟（Seedream/Seedance）——与我们 <code>game-asset-gen</code> 同 key 可复用。</span></label>
+      <label class="check"><input type="checkbox" data-k="donot"><span><b>✗ 不建议借</b><span class="cost">踩坑</span><br>Agent 自玩自修当 QA；单 agent 一把梭替代 GTL 角色分工；把「自动试玩」当「质变证明」；beta 工具进 CI 关键链路。</span></label>
+    </div>
+    <p class="count" id="borrowCount">已勾选 0 / 7（仅页面状态，不落盘）</p>
+    <div class="callout ok">
+      <b>建议：借鉴（不替换）· 不付费 · 观望 beta。</b>
+      <ul>
+        <li><b>P0（当天）</b>：给我们的 web-game-playtest / Godot autoplay 报告加 <code>state</code> 断言、<code>failedRequests</code>、多玩家隔离说明；抽查市场 3–5 个同题 Skill 做差异表。</li>
+        <li><b>P1（需用户点头）</b>：<code>omg account login</code> → 发布 1 个 web 原型（如 web-papercraft-town）给 2–3 个真人朋友 → 拿回 <code>user_verdict</code>；或「同题对照」用 OhMyGame 跑 1 小时快速原型 vs GTL v0.1.0。</li>
+        <li><b>观望</b>：订阅 $20–100/月、Community 分发、Tauri 桌面壳、国内小游戏渠道插件。等 ≥1.0。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="risk">
+    <h2><span class="num">05</span>风险与三档速查</h2>
+    <p class="sub">【事实】可复核 · 【推断】本文分析 · 【宣传】与实现有出入或营销口径。</p>
+    <div class="tblwrap">
+      <table>
+        <thead><tr><th style="width:110px">风险</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>早期 beta·高频重写</td><td><code>0.0.0-beta.6.3</code>；beta.6（12-17）整体重写（新引擎 + Tauri，取代旧 Electron 版，数据迁移）；~10 周 ≥30 个 release。</td></tr>
+          <tr><td>Bus factor</td><td>前 5 贡献者：dogxii 2,871 · dihuangdh 987 · xinyang6879 480 · ShiYioo 105 · 82228 55；「Ongoing maintenance delegated to Claude」。</td></tr>
+          <tr><td>Telemetry 默认开</td><td>README 说「不发送使用数据/崩溃报告」，实际默认 on + 内置 PostHog/Sentry；需手动关。</td></tr>
+          <tr><td>发布强制公开</td><td>无 unlisted 链接；需 OhMyGame 账号（Supabase）；100 MB 上限；进 Community。</td></tr>
+          <tr><td>联机信任模型</td><td>自定义规则在浏览器跑（host/lockstep），非服务端权威；排行榜可作弊——适合朋友局/原型。</td></tr>
+          <tr><td>云依赖</td><td>cloud / games / skills / updates 四个 ohmygame.ai 子域；游戏服务可自托管（sdk/server），账号/云 API 是否开源未核实。</td></tr>
+          <tr><td>成本</td><td>BYOK 免费；订阅 Plus $20 / Pro $50 / Max $100 每月；媒体生成按 provider 计费。</td></tr>
+          <tr><td>平台边界</td><td>Linux 无桌面壳（浏览器 <code>omg open</code>）；Windows 未签名；macOS Intel/Apple silicon 已支持并实测。</td></tr>
+          <tr><td>许可</td><td>Apache-2.0；<b>名称/logo 不在许可内</b>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tblwrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:110px">档位</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-ok">事实</span></td><td>6,752★ / 785 forks / Apache-2.0 / TypeScript / beta.6.3（12-22）；macOS Intel+arm64、Windows x64、Linux；本机引擎 + Tauri 桌面 + Web + Rust CLI + MCP；<code>omg play</code> DSL / 状态钩子 / report.json / --players / --record；49 provider；插件 37；技能市场；发布 <code>ohmygame.ai/g/&lt;slug&gt;</code> 强制公开；<code>@ohmygame/game-sdk</code>；订阅 $20/$50/$100；telemetry 默认 on；Intel Mac 实测全通（sha256 一致、doctor 全绿、0.79 s 启动、模板 + playtest 成功）。</td></tr>
+          <tr><td><span class="badge b-warn">推断</span></td><td>它不能治「质变」；循环是构建-校验；<code>omg play</code> + 发布链接可补 GTL 的真人证据短板；beta.6 重写说明接口还会变；「一人工作室」是营销叙事；市场上同名 Skill 来源未核实。</td></tr>
+          <tr><td><span class="badge b-bad">宣传</span></td><td>README「不发送使用数据/崩溃报告」；「自动试玩」若被理解为自主判好玩；「联机/存档/排行榜自带」（仅 Web、客户端规则非权威）；「一个人开游戏工作室的时代真的要来了」（观点）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="src">
+    <h2><span class="num">06</span>来源（访问日期 2026-12-23 CST）</h2>
+    <ul>
+      <li>微头条：<a href="https://m.toutiao.com/w/1885352945264843/" rel="noopener nofollow">m.toutiao.com/w/1885352945264843/</a>（玩趣乐园；页面「4小时前」）</li>
+      <li>GitHub：<a href="https://github.com/WhiteTowerAI/ohmygame" rel="noopener nofollow">WhiteTowerAI/ohmygame</a>（README、CHANGELOG、docs/engine.md、docs/decisions.md、docs/skills.md、docs/plugins.md、sdk/*.md、plugins/*、核心源码）</li>
+      <li>官网：<a href="https://ohmygame.ai/" rel="noopener nofollow">ohmygame.ai</a> · <a href="https://ohmygame.ai/docs/" rel="noopener nofollow">/docs</a>（install · first-run · models · cli · external-agents）· <a href="https://ohmygame.ai/community/" rel="noopener nofollow">/community</a></li>
+      <li>Release：<code>v0.0.0-beta.6.3</code>（2026-12-22）macOS x64 构建 + 官方镜像 updates.ohmygame.ai</li>
+      <li>本项目文档：<a href="README.md">README.md</a>（完整拆解与实测记录）· 截图 <code>shots/</code></li>
+    </ul>
+  </section>
+
+  <footer>
+    T-20261223-001 调研 worker 产出 · 对照 <code>docs/game-team/retro/2026-12-20-user-critique.md</code> · 单文件无外部 CDN · 参考克隆/测试安装仅在 <code>/tmp</code>，未入库。
+  </footer>
+</main>
+
+<script>
+(function(){
+  // 1) claims filter
+  var chips = document.querySelectorAll('.chip');
+  var claims = document.querySelectorAll('.claim');
+  function applyFilter(f){
+    chips.forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.filter === f ? 'true' : 'false'); });
+    var shown = 0;
+    claims.forEach(function(el){
+      var show = f === 'all' || el.dataset.status === f;
+      el.hidden = !show;
+      if(show) shown++;
+    });
+    return shown;
+  }
+  chips.forEach(function(c){ c.addEventListener('click', function(){ applyFilter(c.dataset.filter); }); });
+
+  // 2) architecture module details
+  var MODS = {
+    desktop:{t:'桌面壳：Tauri v2（不是 Electron）', p:['<code>apps/desktop</code>：Rust（main.rs 140 KB）+ WebView 展示 Web UI；NSIS 安装器（Windows）、macOS DMG 拖装。', 'beta.6（2026-12-17）起用 Tauri v2 重写，取代旧 Electron 版（旧版到 beta.5.14，2026-12-04）。', '关闭窗口 = 隐藏到 Dock，引擎继续给 Agent/手机跑；空闲 30 分钟引擎自停。']},
+    web:{t:'Web UI：React + React Flow', p:['<code>apps/web</code> 223 文件 / 3.5 MB；页面：首页/项目/社区/技能/插件/设置。', '本项目工作区 = 左 chat + 右「游戏（iframe 实时预览）/ 画布（React Flow）」。', '实测：<code>omg open --no-browser</code> 给的地址在 Playwright 里完整可用（3 步引导 + 首页 + 插件 37 + 技能市场）。']},
+    cli:{t:'CLI：Rust 二进制 omg（别名 ohmygame）', p:['<code>crates/omg</code>，冷启动 1.6 ms / 0.8 MB（decisions 实测）；命令由引擎 catalog 动态生成。', '实测命令组：account · ai · browser · canvas · chat · community · config · doctor · export · file · gateway · gen · image · jobs · models · multiplayer · new · open · panel · play · playtests · plugin · preview · project · provider · release · sdk · search · share · skill · status · stop · templates · update …', '退出码 0–7；>45 s 退出 5 + job id，用 <code>omg job wait</code> 等。']},
+    mcp:{t:'MCP 服务（stdio）：omg mcp', p:['每个 <code>omg</code> 命令都是 MCP 工具（<code>gen_image</code>、<code>play</code>、<code>canvas_edit</code>…）；Codex 沙箱靠它连引擎。', '反向接入：<code>omg setup claude|codex|agy|opencode|pi</code> 给外部 Agent 装 Skill（Codex 另得 MCP）。']},
+    lan:{t:'手机｜同一 Wi-Fi', p:['<code>omg device pair</code> / <code>/v1/pair</code>；桌面/浏览器/CLI/手机是引擎的平等入口（<code>/v1/ui</code> 不在网络监听）。', '「Play on phone」对话框配对/管理局域网手机。']},
+    chat:{t:'chat / agents：一个 chat 一个子进程，引擎只中继', p:['原生驱动：Claude Code（claude.ts 66 KB）、Codex（codex.ts 145 KB）、Pi（pi.ts 55 KB，内置）；通用 ACP：Antigravity、OpenCode、CodeBuddy Code、Command Code。', 'chat 存 <code>&lt;项目&gt;/.ohmygame/chats/</code>；每轮前后文件快照 → <code>chat undo/redo</code>；权限模式 ask / accept-edits / auto / bypass（新 chat 默认 auto，发布仍要问）。', '跨 Agent 切 chat 只告诉「离开后发生了什么」；<code>chat commands</code> 列当前 Agent 的 / 命令；<code>@</code> 提及插件/Skill。', '实测：onboarding 识别本机 Claude Code / Codex / OpenCode「已就绪」。']},
+    canvas:{t:'canvas 统一画布：React Flow 白板', p:['数据在 <code>.ohmygame/canvas/</code>（不污染游戏文件）；节点 = 文档（项目 Markdown）/图/视频/3D/音频/生成记录，可互相引用。', '「下游永不标过期」；<code>Run from here</code> 按需级联；设置面板由模型 JSON Schema 渲染。', 'CLI：<code>omg canvas read|boards|edit|gen</code>、<code>omg project design &lt;path&gt;</code>；<code>.ohmygame/media/</code> 原始件不随分享上传。', '实测：项目工作区「画布」tab 可打开（空画板 + 添加/撤销/重做/缩放）。']},
+    generate:{t:'generate / providers：图片·视频·3D·音频', p:['内建媒体插件（12）：OpenAI、Gemini、OpenRouter、fal、Volcengine Ark（Seedream/Seedance/Seed Audio/豆包语音）、MiniMax、ElevenLabs、Fish Audio、Meshy、Tripo、Hyper3D Rodin、Sketchfab。', '实测 <code>omg provider list</code> = 49 个可配 key 的 provider + OhMyGame 官方模型（需登录）；<code>omg models</code> 在无 key 时仅 <code>codex/codex-image</code>（沿用 Codex 本地登录——实测显示「已就绪」）。', '自定义：<code>omg provider add … --api openai-completions|openai-responses|anthropic-messages|openai-images</code>；密钥在 OS keychain / 仅本人可读文件，不进 Agent 工作区。', '生成是 job；付费操作有确认卡；本地免费：<code>omg image crop|grid</code>。']},
+    preview:{t:'preview / 自动试玩：omg play（38 KB 源码）', p:['无头 Chromium（<code>OMG_BROWSER</code> → Playwright headless shell → 已装 Chrome/Chromium/Edge/Brave）；macOS 用 <code>--use-angle=metal</code>；保留最近 10 次。', 'step DSL：<code>wait</code> · <code>press</code> · <code>hold</code> · <code>click</code> · <code>type</code> · <code>expect visible|focused|text</code> · <code>shot</code>；<code>--players N</code>（≤4 个独立浏览器）、<code>--record</code>（WebM+音频，<code>--no-audio</code>）。', '状态钩子 <code>window.__OHMYGAME_PLAYTEST__ = () =&gt; ({scene, score})</code> → 写入 <code>report.json</code>（screenshots/errors/console/failedRequests/state）。', 'UI「AI 试玩」= 给当前 chat Agent 发提示让它跑 <code>omg play</code> 并汇报；旁边有 Agent 无关的 Quick check。', '实测：<code>press Enter</code> + <code>hold ArrowRight 800</code> + <code>shot</code> → 2 截图、No errors、<code>state {score:0, player:{x:648,y:308}}</code>。']},
+    share:{t:'share / 发布：分享即公开到 Community', p:['<code>omg share publish</code> 是 <code>public</code> entry：先预览文件/大小/账号，需 <code>--yes</code> + 登录。', '链接 <code>https://ohmygame.ai/g/&lt;slug&gt;</code>（每游戏独立源 <code>g-&lt;gameId&gt;.&lt;play domain&gt;</code>）；重新发布更新同一链接。', '强制公开（decisions 2026-12-09：不做 unlisted，防免费托管）；上限 100 MB；排除 dotfiles、node_modules、symlink、根 *.md、docs/、design 文件。', '只在上传副本里改写 <code>manifest.json</code> 指向 cloud/games/account。实测社区页 HTML 约 408 个 <code>/g/</code> 链接。']},
+    sdk:{t:'@ohmygame/game-sdk：联机 / 登录 / 存档 / 排行榜', p:['联机：Colyseus 房间 over WebSocket；房间码 16 位 hex；重连；命令只提交意图。内置规则（gomoku/stones/arena/roam）在服务端；<b>custom 规则在玩家浏览器（host / lockstep），非服务端权威</b>；owner 房间。', '登录：OhMyGame 账号 → 每游戏短时 ES256 game token（<code>game.auth.signIn()</code>）；发布页按 <code>redirect_uri</code> 识别游戏；本地有测试玩家。', '存档：<code>game.storage</code>（localStorage 先写 + 云同步；游客 merge-guest）；排行榜：<code>game.leaderboard</code>；服务端 Postgres。', '本地联测：引擎起 <code>packages/game-server</code> 于 127.0.0.1:43139（内存存储）；生产 <code>games.ohmygame.ai</code>；服务端开源可自托管（sdk/server，Railway）。']},
+    plugins:{t:'plugins：一个带 omg-plugin.json 的文件夹', p:['插件可加 entries（同列 catalog）、面板、Agent（ACP）、模型服务商、模板、程序声明；隔离：插件看不到引擎 key / 宿主文件 / 环境变量。', '官方 29 个目录：godot（Godot 4.3+，无头抓错，web export）、unity、unreal、cocos-creator、taptap-maker；blender、aseprite、tiled、sketchfab、pixel-sprites、pixel-effects；微信/抖音/B站小游戏、B站 Toy、小红书；4 个 Agent 插件；12 个模型插件。', '实测市场「发现」页 = 37 个（引擎 10 / Agent 4 / AI 模型 12 / 创作工具 6 / 测试发布 5），含第三方（Dora SSR、Cua Driver、iuiu、TapTap Play）。', '发布到作者自己的 GitHub 仓库；市场索引 v3 带签名；<code>minAppVersion</code> 兼容门槛。']},
+    skills:{t:'skills：Agent Skills 标准（SKILL.md）', p:['与我们的 <code>.claude/skills/</code>（awesome-gamedev-agent-skills v3.0.1 + gamedev-router）同格式，可互通。', '五层：内置 ohmygame（~150 token）→ 插件 → 全局 <code>&lt;home&gt;/skills/</code>（<code>always</code> 或 <b>on-demand 0 token</b>）→ 项目 <code>.agents/skills/</code> → Skill Studio。', '分发：Claude Code 打包成插件 <code>/ohmygame:&lt;name&gt;</code>；Codex 暂存目录 + extraRoots；Pi <code>--skill</code>；ACP additionalDirectories。', 'description token 预算（~50 vs ~300）；对话内 Save as Skill；Skill Studio + clean-room Sandbox Lab A/B；市场 skills.ohmygame.ai（签名 + SHA-256），发布走 GitHub 设备流。', '实测「发现」页拉到中文技能市场（游戏工作室 3、网页游戏工作室 10、盲测试玩与界面巡检、打击感与手感系统、玩法数值与平衡测试…）。']},
+    account:{t:'account / 订阅网关', p:['免费：开源应用 + 自带 Agent/API key（BYOK）；本地做游戏无需账号。', '订阅（实测 <code>omg account plans</code>）：Plus $20/月（4 模型）· Pro $50/月（7）· Max $100/月（7）。', '订阅走引擎 loopback <code>/gateway/v1/*</code> → 云端 relay（<code>api.ohmygame.ai</code> 换 relay key）；Agent 看不到 relay key。', '发布才需登录（<code>omg account login</code>，Supabase PKCE/OTP）。']},
+    project:{t:'project / 本地数据：一个项目 = 一个普通文件夹', p:['<code>ohmygame.json</code>（design 指主设计文档）；<code>docs/</code> 设计文档；<code>.ohmygame/canvas</code>、<code>media</code>、<code>chats</code>、<code>playtest</code>。', '引擎数据目录 <code>~/.ohmygame</code>（<code>OMG_HOME</code> 可换；我们实测用 <code>/tmp/ohmygame_test/omg_home</code>）。', '模板（实测 <code>omg templates</code>）：canvas（Canvas 2D，默认）/ phaser（Phaser 4）/ three（three.js）；<code>omg new --example</code> 可下示例游戏。', '隐私：项目/密钥留本机；但 telemetry 默认 on（PostHog + Sentry），可关。']},
+    cloud:{t:'外部云服务（可配）', p:['<code>cloud.ohmygame.ai</code>（账号/发布/社区）；<code>auth.url</code> 实测为 Supabase；<code>games.ohmygame.ai</code>（联机/存档/榜单）；<code>updates.ohmygame.ai</code>（更新镜像）。', '游戏服务可自托管（<code>sdk/server</code> + <code>sdk/games</code>，Railway 说明；SQLite + Postgres）；账号/云 API 是否开源未核实。', '未登录 → 不发布、不碰云端游戏数据（我们实测未登录，仅看 <code>omg community</code> 列表）。']},
+    markets:{t:'skills / plugin 市场', p:['<code>skills.ohmygame.ai</code>：内容寻址索引 + SHA-256 + 签名；<code>skills.url=off</code> 可关；发布到你自己 GitHub 仓库。', '插件市场：v3 签名索引；内建 12 个媒体 provider 插件同时作为离线种子 + 市场可单独更新。', '实测两个「发现」页均加载成功（插件 37、技能为中文卡片）。']}
+  };
+  var detail = document.getElementById('modDetail');
+  var nodes = document.querySelectorAll('.node');
+  function showMod(key){
+    var m = MODS[key]; if(!m) return;
+    detail.innerHTML = '<h4>' + m.t + '</h4>' + m.p.map(function(x){ return '<p>' + x + '</p>'; }).join('');
+    nodes.forEach(function(n){ n.setAttribute('aria-pressed', n.dataset.mod === key ? 'true' : 'false'); });
+  }
+  nodes.forEach(function(n){ n.addEventListener('click', function(){ showMod(n.dataset.mod); }); });
+  showMod('preview');
+
+  // 3) checklist counter
+  var boxes = document.querySelectorAll('#borrowList input[type=checkbox]');
+  var count = document.getElementById('borrowCount');
+  boxes.forEach(function(b){ b.addEventListener('change', function(){
+    var n = 0; boxes.forEach(function(x){ if(x.checked) n++; });
+    count.textContent = '已勾选 ' + n + ' / ' + boxes.length + '（仅页面状态，不落盘）';
+  }); });
+})();
+</script>
+</body>
+</html>

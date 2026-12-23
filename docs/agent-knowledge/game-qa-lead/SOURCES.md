@@ -16,6 +16,7 @@
 | awesome-gamedev-agent-skills v3.0.1 `skills/web-engines/web-game-playtest/SKILL.md` + `references/browser-plans.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-004：before→input→after 三态、失败/替代路径、同 tab 重开、report.json+PNG 亲验、离线 --file、退出码 0/1/2 |
 | awesome-gamedev-agent-skills v3.0.1 `skills/workflows/game-loop/references/playtesting.md` + `checkpoints.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-005：awkward second round、旧存档升级测试、按类型探针表、`--web-report` 校验 |
 | awesome-gamedev-agent-skills v3.0.1 `skills/godot/godot-gdscript-headless-testing/SKILL.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-006：日志行 + 非零断言（`Results: [1-9]… passed, 0 failed`）、`pipefail` |
+| OhMyGame（`WhiteTowerAI/ohmygame`）：`docs/engine.md` · `packages/engine/src/preview/play.ts` · `docs/skills.md` | <https://github.com/WhiteTowerAI/ohmygame>（release `v0.0.0-beta.6.3`，`main` `de82439`） | Apache-2.0（名称/logo 不在许可内）· © WhiteTowerAI | 2026-12-23 | E-20261223-001：playtest 报告（`state` 断言 / `failedRequests` / 三态错误 / 多玩家隔离 `--players ≤4`）与 G6 的关系 |
 
 ## 仓库内依据（非外部）
 

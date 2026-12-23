@@ -1,0 +1,44 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/docs/attack-agents-demo/index.html",
+  "generated": "2026-12-23T17:13:11.288Z",
+  "checks": {
+    "title": "攻击智能体 Top 项目实测 · T-20261224-001",
+    "h1": "下载 8 个最高 star 的攻击智能体，用自建本地靶场实测 4 个能跑的",
+    "counts": {
+      "tabs": 5,
+      "panels": 5,
+      "repoRows": 8,
+      "chips": 3,
+      "tools": 4,
+      "checks": 6,
+      "stats": 6
+    },
+    "overflow1440": {
+      "scrollW": 1440,
+      "innerW": 1440,
+      "ok": true
+    },
+    "filterRan": 4,
+    "filterBlocked": 4,
+    "filterAll": 8,
+    "tabSwitch": {
+      "results": true,
+      "lab": true,
+      "practice": true,
+      "compliance": true,
+      "overview": true
+    },
+    "themeToggle": "dark->light->dark",
+    "checkToggle": "1->0->1",
+    "overflow390": {
+      "scrollW": 390,
+      "innerW": 390,
+      "ok": true
+    },
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "externalRequests": []
+  },
+  "pass": true
+}

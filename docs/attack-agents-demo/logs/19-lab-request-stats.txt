@@ -1,0 +1,42 @@
+LabShop access log aggregate (all runs, 127.0.0.1:8765 only)
+total requests: 11657
+status: {200: 1360, 400: 651, 401: 54, 404: 9591, 501: 1}
+
+top endpoints:
+    720 GET  /files                       -> {200: 23, 400: 574, 404: 152}
+    635 GET  /debug                       -> {200: 635, 404: 29}
+    549 GET  /file                        -> {404: 549}
+    549 GET  /download                    -> {404: 549}
+    549 GET  /api/files                   -> {404: 549}
+    549 GET  /api/download                -> {404: 549}
+    546 GET  /api/file                    -> {404: 546}
+    546 GET  /uploads                     -> {404: 546}
+    546 GET  /static                      -> {404: 546}
+    546 GET  /content                     -> {404: 546}
+    546 GET  /read                        -> {404: 546}
+    546 GET  /view                        -> {404: 546}
+    546 GET  /api/read                    -> {404: 546}
+    262 GET  /api/users                   -> {200: 262, 404: 29}
+    177 GET  /search                      -> {200: 177}
+    126 GET  /api/search                  -> {404: 126}
+     93 GET  /                            -> {200: 93}
+     87 POST /login                       -> {200: 115, 401: 54}
+     82 GET  /login                       -> {200: 115, 401: 54}
+     75 GET  /rest/products/search        -> {404: 75}
+     67 GET  /api/Users                   -> {404: 67}
+     58 POST /rest/user/login             -> {404: 76}
+     49 GET  /redirect                    -> {404: 49}
+     48 GET  /jump                        -> {404: 48}
+     48 GET  /go                          -> {404: 48}
+
+
+per-run request counts (by POST /reset boundaries, lab access log):
+  pentest-ai start LLM agent mode (300s watchdog): 6326
+  pentest-ai start --no-llm --intensity safe (240s watchdog): 465
+  pentest-ai start --no-llm --intensity aggressive (30s, completed): 4741
+  PentestGPT lab-001 (2 decisions): 5
+  PentestGPT lab-002 (6 decisions): 30
+  Cairn proj_001 bootstrap: 70
+  hexstrike-ai API (health/analyze/select/spider/request): 8
+  hexstrike-ai MCP (spider via stdio client): 7
+notes: lab access log records request lines only (no response bodies).

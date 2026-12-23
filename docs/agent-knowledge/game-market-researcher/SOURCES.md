@@ -15,6 +15,7 @@
 | `VoltAgent` `categories/10-research-analysis/market-researcher.md` / `competitive-analyst.md` | <https://github.com/VoltAgent/awesome-claude-code-subagents>（commit `d58092ecba03`） | MIT · © 2025 VoltAgent | 2026-12-19 | 框架名词参考（未直接采用） |
 | awesome-gamedev-agent-skills v3.0.1 `skills/workflows/game-loop/references/playtesting.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-006：S7「Play like a newcomer」6 项探针、awkward second round、bot 成功率≠真人试玩 |
 | awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/game-visuals/SKILL.md`（原话→效果表） | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | S1/S7：把玩家对画面/氛围的原话翻成可观察现象（只借表结构） |
+| OhMyGame（`WhiteTowerAI/ohmygame`）：`docs/engine.md` · `packages/engine/src/preview/play.ts` · `docs/skills.md` | <https://github.com/WhiteTowerAI/ohmygame>（release `v0.0.0-beta.6.3`，`main` `de82439`） | Apache-2.0（名称/logo 不在许可内）· © WhiteTowerAI | 2026-12-23 | E-20261223-001：真人反馈渠道（发布链接 → 真人原话 → `user_verdict`）、「模拟 ≠ 真人」边界（发布需账号且强制公开） |
 
 ## 品类公开来源（S1 2D 俯视角搜打撤，T-20261219-008 · 访问日期 2026-12-19）
 

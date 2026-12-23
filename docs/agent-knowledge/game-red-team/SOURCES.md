@@ -14,6 +14,7 @@
 | `wshobson/agents` `plugins/agent-teams/agents/team-reviewer.md` + `skills/multi-reviewer-patterns/SKILL.md` | <https://github.com/wshobson/agents>（commit `ec7a90c03fcb`） | MIT · © 2024 Seth Hobson | 2026-12-19 | 同根因合并去重、严重度校准 |
 | awesome-gamedev-agent-skills v3.0.1 `skills/workflows/game-loop/SKILL.md`（Gotchas）+ `references/playtesting.md`、`skills/web-engines/web-game-playtest/SKILL.md`（Gotchas） | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-001：「好截图、坏游戏」、bot 绕过/完美时机、测试没动状态、声称做不到的试玩 |
 | awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/performance-optimization/SKILL.md`、`skills/disciplines/game-visuals/SKILL.md`、`evals/GAME-LOOP.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-002：≥3 runs / spread / 噪声；A/B 同相机/曝光/时间/种子；eval 方法自述（batched 非 held-out） |
+| OhMyGame（`WhiteTowerAI/ohmygame`）：`docs/engine.md` · `packages/engine/src/preview/play.ts` · `docs/skills.md` | <https://github.com/WhiteTowerAI/ohmygame>（release `v0.0.0-beta.6.3`，`main` `de82439`） | Apache-2.0（名称/logo 不在许可内）· © WhiteTowerAI | 2026-12-23 | E-20261223-001：自动试玩 ≠ 质变证明；OhMyGame 循环是构建-校验（无角色评审/质变门） |
 
 ## 仓库内依据（非外部）
 

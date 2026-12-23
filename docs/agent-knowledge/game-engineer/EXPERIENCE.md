@@ -1,7 +1,7 @@
 # game-engineer · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：12 条（active 12 / superseded 0）· 最近更新 2026-12-20
+> 当前：13 条（active 13 / superseded 0）· 最近更新 2026-12-23
 
 ## E-20261128-001 · 压测口径：固定逻辑步长 + 重场景最后跑 + fresh 进程 + loadavg
 
@@ -109,4 +109,13 @@
 - 效果/证据：T-20261220-011：probe 输出 base 229/12428 vs cur 230/12430，diff 仅 `PlaneGeometry:0.34x0.075 9 -> 10`；移除 bridgeProxy 前后均 230（排除 proxy）；`docs/迭代记录.md §6.5-1`、`TECH §4`。
 - 来源：T-20261220-011
 - 适用范围/限制：three.js/任意确定性程序化场景；若故意改 rng 序列需在文档写明并重拍确定性截图/GIF。
+- 状态：active
+
+## E-20261223-001 · 给试玩报告挂稳定状态钩子：Web `window.__GAME_PLAYTEST__`（只读 getter）+ Godot `PLAYTEST_STATE` 行
+
+- 场景/问题：自动试玩若只截图/按键，断言不到「状态真的变了」；各项目状态入口不统一（如 `window.__papercraft.getState()`、`main.demo_*`），runner 无法通用。
+- 做法：Web 在 ready 后挂 `window.__GAME_PLAYTEST__ = () => ({ready:true, ...})`——纯 JSON、只读、<4KB、不进 release build；已有 `window.__papercraft` 用 harness adapter 包一层（`const s=P.getState(); return {ready:!!P.ready, folded:s.folded, bridgeOpen:s.bridgeOpen, ...}`），不重写 `verify.cjs`。Godot autoplay 在关键点 `print("PLAYTEST_STATE " + JSON.stringify({"label":label,"player":1,"state":{"mode":main.demo_get_mode(),"chests":rules.chests_searched,"inventory":inv.total_count(),"kills":main.kills}}))`，断言处打 `PLAYTEST_EXPECT {...}`，wrapper 汇总为 `playtest_report.json`（协议 §1.2/§1.3）。
+- 效果/证据：契约见 `docs/workflows/playtest-protocol.md` §1.2；样例状态字段取自 `web-papercraft-town/src/main.js` `getState()`（folded/bridgeOpen/smokeOn/moodK/hero）与 `godot-extraction-raid/tools/autoplay_extraction.gd` 既有 `_check(...)`（mode/chests/inventory/kills/credits）。
+- 来源：T-20261223-002；`docs/workflows/playtest-protocol.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
+- 适用范围/限制：hook 只读（`expect` 不能经 hook 改状态）；测试钩子不进发布包；headless 可跑状态断言，截图/性能仍真实 GPU；Godot 端需 wrapper 才能得到同 schema 报告。
 - 状态：active

@@ -1,0 +1,153 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/docs/attack-agents-survey/index.html",
+  "generated": "2026-12-23T16:15:18.733Z",
+  "checks": {
+    "title": "攻击型智能体开源生态调研 · T-20261223-007",
+    "h1": "攻击型智能体（Offensive AI Agent）开源生态调研",
+    "sections": [
+      "tldr",
+      "leaderboard",
+      "architecture",
+      "taxonomy",
+      "claims",
+      "selection",
+      "compliance",
+      "sources"
+    ],
+    "counts": {
+      "rows": 25,
+      "chips": 8,
+      "tabs": 8,
+      "panels": 8,
+      "claims": 12,
+      "checks": 6,
+      "tocLinks": 8,
+      "starBars": 25
+    },
+    "overflow_1440": {
+      "sw": 1440,
+      "iw": 1440,
+      "bodySw": 1440,
+      "ok": true
+    },
+    "filters": {
+      "all": {
+        "visible": 25,
+        "total": 25,
+        "label": "显示 25 / 25",
+        "active": "all"
+      },
+      "complete": {
+        "visible": 16,
+        "total": 16,
+        "label": "显示 16 / 25",
+        "active": "complete"
+      },
+      "multi": {
+        "visible": 14,
+        "total": 14,
+        "label": "显示 14 / 25",
+        "active": "multi"
+      },
+      "verify": {
+        "visible": 5,
+        "total": 5,
+        "label": "显示 5 / 25",
+        "active": "verify"
+      },
+      "framework": {
+        "visible": 5,
+        "total": 5,
+        "label": "显示 5 / 25",
+        "active": "framework"
+      },
+      "mcp": {
+        "visible": 3,
+        "total": 3,
+        "label": "显示 3 / 25",
+        "active": "mcp"
+      },
+      "prompts": {
+        "visible": 1,
+        "total": 1,
+        "label": "显示 1 / 25",
+        "active": "prompts"
+      },
+      "archived": {
+        "visible": 2,
+        "total": 2,
+        "label": "显示 2 / 25",
+        "active": "archived"
+      }
+    },
+    "searchShannon": {
+      "rows": 1,
+      "label": "显示 1 / 25"
+    },
+    "searchNone": {
+      "rows": 0,
+      "label": "显示 0 / 25"
+    },
+    "sortCreatedFirst": "N1nEmAn/sapper-v2",
+    "sortPushedFirst": "usestrix/strix",
+    "sortStarsFirst": "usestrix/strix",
+    "tabShannon": {
+      "visible": [
+        "panel-shannon"
+      ],
+      "active": "shannon"
+    },
+    "tabPentestai": {
+      "visible": [
+        "panel-pentestai"
+      ],
+      "active": "pentestai"
+    },
+    "checklist": "已完成 2 / 6 项",
+    "themeAfterToggle": "light",
+    "themeAfterToggleBack": "dark",
+    "overflow_390": {
+      "sw": 390,
+      "iw": 390,
+      "bodySw": 390,
+      "ok": true
+    },
+    "mobileErrors": [],
+    "requestCount": 1,
+    "externalRequests": [],
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "asserts": {
+      "noConsoleErrors": true,
+      "noConsoleWarnings": true,
+      "noPageErrors": true,
+      "noExternalRequests": true,
+      "overflow1440": true,
+      "overflow390": true,
+      "rows25": true,
+      "tabs8": true,
+      "claims12": true,
+      "checks6": true,
+      "filterAll": true,
+      "filterComplete": true,
+      "filterMulti": true,
+      "filterVerify": true,
+      "filterFramework": true,
+      "filterMcp": true,
+      "filterPrompts": true,
+      "filterArchived": true,
+      "searchShannon": true,
+      "searchNone": true,
+      "sortCreated": true,
+      "sortPushed": true,
+      "sortStars": true,
+      "tabShannon": true,
+      "tabPentestai": true,
+      "checklist": true,
+      "themeToggle": true,
+      "mobileNoErrors": true
+    },
+    "allPass": true
+  }
+}

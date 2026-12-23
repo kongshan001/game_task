@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game-Anything 拆解与实测 · 知识点变网页小游戏</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23162033'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23f4efe4' font-family='serif'%3E%E4%B9%A0%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4efe4; --panel:#fffdf7; --panel2:#f9f5ea; --ink:#18202f; --muted:#636976; --line:#dfd7c5;
+  --seal:#b23a2e; --seal-bg:#f7e4df; --jade:#1e6b63; --jade-bg:#dfefeb; --gold:#9a6a15; --gold-bg:#f8ecd2;
+  --navy:#162033; --navy-ink:#eef1f6; --shadow:0 10px 30px rgba(24,32,47,.08);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --radius:16px;
+}
+html[data-theme="dark"]{
+  --bg:#11151d; --panel:#191f2b; --panel2:#151b25; --ink:#eef1f6; --muted:#a2acbb; --line:#2c3443;
+  --seal:#f09286; --seal-bg:#3a1f1c; --jade:#79c9bf; --jade-bg:#14332f; --gold:#e9bd6d; --gold-bg:#372b14;
+  --navy:#0c1018; --navy-ink:#eef1f6; --shadow:0 10px 30px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 var(--sans);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;
+  background-image:radial-gradient(circle at 12% 0%,rgba(178,58,46,.06),transparent 38%),radial-gradient(circle at 90% 6%,rgba(30,107,99,.07),transparent 36%);}
+a{color:var(--jade)}
+code{font-family:var(--mono);font-size:.86em;background:rgba(24,32,47,.07);padding:1px 6px;border-radius:6px;word-break:break-word}
+html[data-theme="dark"] code{background:rgba(255,255,255,.09)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;font-size:13px;color:var(--muted)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.brand .seal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--seal);color:#fff;font-family:var(--serif);font-size:17px;line-height:1}
+.topbar nav{display:flex;flex-wrap:wrap;gap:4px 13px}
+.topbar nav a{text-decoration:none;color:var(--muted)}
+.topbar nav a:hover{color:var(--seal)}
+.theme-btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:12px}
+.hero{padding:38px 0 18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:26px;align-items:start}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--seal);font-weight:700;margin-bottom:8px}
+h1{font-family:var(--serif);font-size:clamp(29px,4.4vw,46px);line-height:1.16;margin:0 0 12px;letter-spacing:-.01em;font-weight:700}
+h1 em{font-style:normal;color:var(--seal)}
+.lede{font-size:16.5px;color:var(--muted);max-width:760px;margin:0 0 14px}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow);font-size:14.5px}
+.verdict b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--jade-bg);color:var(--jade);white-space:nowrap;font-weight:600}
+.tag.warn{background:var(--gold-bg);color:var(--gold)}
+.tag.seal{background:var(--seal-bg);color:var(--seal)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--shadow)}
+.stat .n{font-family:var(--serif);font-size:25px;font-weight:700;line-height:1.15}
+.stat .n small{font-family:var(--sans);font-size:11px;color:var(--muted);font-weight:500;margin-left:3px}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+h2{font-family:var(--serif);font-size:26px;margin:48px 0 4px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h2 .num{font-family:var(--mono);font-size:13px;color:var(--seal);font-weight:500;letter-spacing:.08em}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;max-width:900px}
+section{scroll-margin-top:62px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.chip{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.chip .c{opacity:.65;margin-left:5px;font-family:var(--mono);font-size:11.5px}
+.claims{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.claim{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 14px}
+.claim[hidden]{display:none}
+.claim .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.claim .q{font-weight:650;font-size:14.5px}
+.claim .why{font-size:13.5px;color:var(--muted);margin-top:4px}
+.badge{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.b-ok{background:var(--jade-bg);color:var(--jade)}
+.b-warn{background:var(--gold-bg);color:var(--gold)}
+.b-info{background:var(--seal-bg);color:var(--seal)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pipe{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:14px;align-items:start}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.step{cursor:pointer;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:8px 11px;font-size:13.5px}
+.step .i{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:18px}
+.step:hover{border-color:var(--jade)}
+.step[aria-pressed="true"]{border-color:var(--jade);background:var(--jade-bg);color:var(--ink)}
+.step[aria-pressed="true"] .i{color:var(--jade);font-weight:700}
+.detail{position:sticky;top:64px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow);min-height:188px}
+.detail h3{margin:0 0 4px;font-size:18px;font-family:var(--serif)}
+.detail .k{color:var(--seal);font-size:12px;font-family:var(--mono);letter-spacing:.04em;margin-bottom:8px}
+.detail p{margin:4px 0;font-size:14px}
+.detail ul{margin:6px 0 0 18px;padding:0;font-size:13.5px}
+.verify{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.vcard{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px}
+.vcard h4{margin:0 0 5px;font-size:14px;font-family:var(--serif)}
+.vcard p{margin:0;font-size:12.5px;color:var(--muted)}
+.vcard .codes{margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--jade);line-height:1.55;word-break:break-word}
+.callout{border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--panel);border-radius:12px;padding:11px 14px;margin:12px 0;font-size:13.8px}
+.callout b{color:var(--ink)}
+.callout.seal{border-left-color:var(--seal)}
+.callout.jade{border-left-color:var(--jade)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 12px}
+.tab{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:600}
+.tab[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}
+.game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.stage{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--navy);box-shadow:var(--shadow)}
+.stage button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.stage img{display:block;width:100%;height:auto}
+.stage figcaption{font-size:12px;color:var(--muted);background:var(--panel);padding:8px 11px}
+.gmeta h3{margin:0 0 2px;font-family:var(--serif);font-size:22px}
+.gmeta .en{color:var(--muted);font-size:12.5px;margin-bottom:9px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.kpi{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 10px}
+.kpi .n{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.2}
+.kpi .l{font-size:11px;color:var(--muted);margin-top:2px}
+.gmeta p{margin:5px 0;font-size:13.5px}
+.gmeta ul{margin:6px 0 0 17px;padding:0;font-size:13.5px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+.thumb{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden;padding:0;text-align:left;color:var(--ink)}
+.thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.thumb span{display:block;font-size:11px;color:var(--muted);padding:5px 7px}
+.thumb:hover{border-color:var(--seal)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);background:var(--panel2);font-weight:650}
+tr:last-child td{border-bottom:0}
+td b{font-weight:650}
+.borrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.bcard{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:12px 14px;box-shadow:var(--shadow)}
+.bcard h4{margin:0 0 5px;font-size:15px}
+.bcard p{margin:0;font-size:13px;color:var(--muted)}
+.bcard .who{font-size:11.5px;color:var(--seal);font-weight:650;margin-bottom:5px}
+.leap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.lrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.6fr);gap:10px;align-items:start;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.lrow .head{font-weight:650}
+.lrow .pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;justify-self:start;white-space:nowrap}
+.p-strong{background:var(--jade-bg);color:var(--jade)}
+.p-part{background:var(--gold-bg);color:var(--gold)}
+.p-no{background:var(--seal-bg);color:var(--seal)}
+.checklist{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin-top:8px}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px}
+.check input{margin-top:4px;width:16px;height:16px;accent-color:var(--seal)}
+.check b{font-weight:650}
+.check .cost{font-size:11.5px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.count{font-size:12.5px;color:var(--muted);margin:7px 0 0}
+.pilot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.pcard{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 13px}
+.pcard .p{font-family:var(--mono);font-size:11px;color:var(--seal);font-weight:700;letter-spacing:.06em}
+.pcard h4{margin:3px 0 5px;font-size:14.5px}
+.pcard p{margin:0;font-size:12.7px;color:var(--muted)}
+.src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;font-size:13.3px}
+.src li{margin:0 0 5px}
+ul.clean{margin:6px 0 0 18px;padding:0}
+ul.clean li{margin:3px 0;font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+footer{margin:44px 0 30px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.88);display:none;place-items:center;padding:22px}
+.lightbox.open{display:grid}
+.lightbox figure{margin:0;max-width:min(1200px,94vw);max-height:92vh;display:flex;flex-direction:column;gap:8px}
+.lightbox img{display:block;max-width:100%;max-height:82vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);margin:0 auto}
+.lightbox figcaption{color:#e8ecf3;font-size:13px;text-align:center;line-height:1.5}
+.lightbox .close{position:absolute;top:14px;right:16px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:900px){
+  .hero,.pipe,.game,.two{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .three,.verify,.pilot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail{position:static}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .hero{padding-top:22px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .three,.verify,.pilot,.borrow,.src{grid-template-columns:minmax(0,1fr)}
+  h2{font-size:22px}
+  .topbar{font-size:12px}
+  .lrow{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .topbar nav{width:100%;order:3}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <span class="brand"><span class="seal" aria-hidden="true">习</span> Game-Anything 拆解 · T-20261223-005</span>
+    <nav aria-label="页面导航">
+      <a href="#claims">说法核实</a><a href="#how">原理</a><a href="#play">实玩</a><a href="#us">对我们</a><a href="#pilot">试点</a><a href="#src">来源</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色主题">🌙 深色</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">开源项目拆解 · HKUDS/Game-Anything · 访问日期 2026-12-23 CST</div>
+      <h1>把知识点<em>写进规则</em>，<br>而不是写进题库。</h1>
+      <p class="lede">港大数据智能实验室（HKUDS）的 MIT 开源项目：一套装进 Coding Agent 的「游戏创作 Harness + 38 Skills + 验证套件 + GameHub」。我们用 Playwright 实玩了电路、遗传、汉字三款——全部 0 报错、全部通关。</p>
+      <div class="verdict">
+        <b>结论：</b>它是目前与我们 GTL 最同构的开源项目，但<b>不是「知识→游戏模型」</b>——真正写游戏的是宿主 Agent，它提供方法、规则合同与验收。<b>文章「24 款」属实</b>（22 第一方 + 2 社区；README 的 22 只数第一方）。<b>对「质变」：给杠杆，不给按钮</b>。建议<b>借鉴（不替换）</b>：先抄 4 个清单/模板，再做 1 个限时试点。
+        <div class="tags"><span class="tag">本机实玩 3/3 通关</span><span class="tag">MIT</span><span class="tag">9,115★</span><span class="tag warn">agx.cool 本次超时</span><span class="tag seal">无 HKUDS 论文</span></div>
+      </div>
+    </div>
+    <div class="stats" aria-label="关键数字">
+      <div class="stat"><div class="n">9,115<small>★</small></div><div class="l">GitHub API 快照 · 2026-12-23<br>forks 877 · open issues 13</div></div>
+      <div class="stat"><div class="n">24<small>款</small></div><div class="l">GameHub 上线 = 22 第一方<br>+ 2 社区（README 只数 22）</div></div>
+      <div class="stat"><div class="n">38<small>Skills</small></div><div class="l">+ 31 张角色卡<br>+ `ga` CLI / MCP / 本地 Chromium</div></div>
+      <div class="stat"><div class="n">3/3<small>通关</small></div><div class="l">1440×900 · 0 console error<br>21 / 30 / 28 次 DOM 点击</div></div>
+      <div class="stat"><div class="n">6<small>组</small></div><div class="l">`ga verify` 检查：可玩 · 新手懂<br>风格 · 公平 · groundTruth · 可训练</div></div>
+      <div class="stat"><div class="n">15–25<small>KB/s</small></div><div class="l">本次网络游戏资产速度<br>远程整包加载不现实 → 本地实测</div></div>
+    </div>
+  </div>
+
+  <section id="claims">
+    <h2><span class="num">01</span>文章说法核实</h2>
+    <p class="sub">来源：今日头条《知识点变网页小游戏：港大开源工具 Game-Anything 实测》（m.toutiao.com/article/7722110161552294454，2026-12-23 抓取）+ 仓库快照 <code>e77034eb</code>。点筛选查看判定与依据。</p>
+    <div class="chips" role="group" aria-label="按判定筛选说法">
+      <button class="chip" data-filter="all" aria-pressed="true">全部<span class="c">9</span></button>
+      <button class="chip" data-filter="ok" aria-pressed="false">属实<span class="c">4</span></button>
+      <button class="chip" data-filter="limited" aria-pressed="false">需限定 / 简化<span class="c">3</span></button>
+      <button class="chip" data-filter="caveat" aria-pressed="false">澄清<span class="c">2</span></button>
+    </div>
+    <div class="claims" id="claimList">
+      <article class="claim" data-cat="ok"><div class="row"><span class="q">港大团队开源了 Game-Anything</span><span class="badge b-ok">属实</span></div><div class="why">GitHub 组织 <code>HKUDS</code> 名称为「✨Data Intelligence Lab@HKU✨」，Hong Kong；仓库 MIT 开源，<code>README_zh.md</code> 与 npm 包 <code>game-anything@0.1.4</code> 一致。</div></article>
+      <article class="claim" data-cat="limited"><div class="row"><span class="q">「游戏工坊」收录 24 款网页游戏</span><span class="badge b-warn">属实 · 需限定</span></div><div class="why">仓库当前 = 22 款第一方（<code>gamehub/catalog.config.json</code>）+ 2 款社区登记（<code>registry.json</code>：os-clinic、ai-under-the-hood）= 24。README 正文的「22 款」只数第一方；「游戏工坊」即 GameHub（<code>agx.cool/#/gamehub</code>）。因 agx.cool 本次网络超时，未核对页面实时计数。</div></article>
+      <article class="claim" data-cat="limited"><div class="row"><span class="q">全部可在浏览器中直接运行</span><span class="badge b-warn">基本属实 · 网络受限</span></div><div class="why">均为静态 web 包；直连 <code>circuits/genetics/hanzi/sorter.gameanything.cc</code> 均 HTTP 200。但本网络下资产 ~15–25 KB/s，远程 6 秒仍只出 HUD；本地同版本包 3/3 正常（见 §03）。</div></article>
+      <article class="claim" data-cat="ok"><div class="row"><span class="q">实测了电路、遗传、汉字结构三款</span><span class="badge b-ok">属实</span></div><div class="why">对应《点亮小镇》（circuits）、《开什么花》（genetics）、《拼出个字》（hanzi），均在第一方目录，均有 <code>design/knowledge.json</code> 来源规则与 <code>agents/informed.mjs</code> 知情基线。</div></article>
+      <article class="claim" data-cat="ok"><div class="row"><span class="q">答错会烧保险丝 / 被拒收 / 扣灯笼，界面按学科规则反馈</span><span class="badge b-ok">属实</span></div><div class="why">本次实玩复现：熔断归因到「最后一根稻草：洗衣店的暖气 8 安」；红×白→4 株粉花；日+青→「晴」被指出「不是我要的」。具体逐局数字随种子/操作不同，未逐项核对文章数字。</div></article>
+      <article class="claim" data-cat="ok"><div class="row"><span class="q">Node 20.10+ / npm；<code>npx --yes game-anything@latest init</code>；安装器配好浏览器/Python/音频</span><span class="badge b-ok">属实</span></div><div class="why"><code>package.json</code> engines ≥20.10.0；npm 最新 0.1.4；README v0.1.3 起一行安装，v0.1.4 默认准备浏览器创作环境，完整环境用 <code>game-anything setup .</code>。</div></article>
+      <article class="claim" data-cat="limited"><div class="row"><span class="q">四阶段「规划、制作、试玩检查、上架」；<code>ga-start</code> + <code>ga verify --details</code></span><span class="badge b-warn">简化说法</span></div><div class="why"><code>ga-start</code> 是 38 个 Skills 之一；当前分 Native（直接做）与 Guided（问清→概念→风格→模板→灰模→切片→人改→评审→验收→打包上架，9 步）；<code>ga verify --details</code> 存在，是六组检查。文章没提 38 Skills / 31 角色 / 独立评审会话 / eval。</div></article>
+      <article class="claim" data-cat="caveat"><div class="row"><span class="q">「HKUDS Game-Anything 有论文 arXiv:2611.29238」</span><span class="badge b-info">澄清 · 不是</span></div><div class="why">arXiv 2611.29238《GameAnything: From Any Inspirations to Playable Game Worlds》（Wenyi Wu 等，2026-11-22）属于 <b>AetherLabsAI/GameAnything</b>（照片/视频→已有游戏 mod，带 GameAnything-Bench）。HKUDS 仓库只有软件 <code>CITATION.cff</code>，无 arxiv/paper 字样，也无对应论文。</div></article>
+      <article class="claim" data-cat="caveat"><div class="row"><span class="q">「24 款是模型一句话批量生成的」</span><span class="badge b-info">澄清 · 不是</span></div><div class="why">24 款是团队/社区用工具链制作并提交 PR 上架的静态成品：12-06 首发 16 → 12-14 +5 = 21 → 12-15 +社区 1 → 12-16 +第一方《WRECK IT!》→ 12-17 +社区 1 = 24。它们有知识文件、关卡、双语文案、商店素材与策略基线，不是运行时生成。</div></article>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2><span class="num">02</span>原理：一条「知识写进规则」的流水线</h2>
+    <p class="sub">输入是自然语言 brief（+ Agent 自行检索的来源）；输出是静态浏览器游戏。真正写代码的是 Claude Code / Codex / Gemini CLI 等宿主 Agent；Game-Anything 提供方法、规格与验收。点步骤看细节。</p>
+    <div class="pipe">
+      <div class="steps" id="steps" role="group" aria-label="制作流程步骤">
+        <button class="step" data-step="0" aria-pressed="true"><span class="i">01</span>安装：一行命令装进 Coding Agent</button>
+        <button class="step" data-step="1" aria-pressed="false"><span class="i">02</span>问清：一句话原话 + 规则出处</button>
+        <button class="step" data-step="2" aria-pressed="false"><span class="i">03</span>概念：≥3 方案 + 独立评分 + 否决</button>
+        <button class="step" data-step="3" aria-pressed="false"><span class="i">04</span>风格：先出画面样图再动手</button>
+        <button class="step" data-step="4" aria-pressed="false"><span class="i">05</span>模板/起步：玩法·画风·学科分开选</button>
+        <button class="step" data-step="5" aria-pressed="false"><span class="i">06</span>灰模：先玩前两分钟</button>
+        <button class="step" data-step="6" aria-pressed="false"><span class="i">07</span>切片：完整一局 + 同输入重放</button>
+        <button class="step" data-step="7" aria-pressed="false"><span class="i">08</span>评审/验收：盲玩 + firstlook + verify</button>
+        <button class="step" data-step="8" aria-pressed="false"><span class="i">09</span>打包/上架：单 HTML / ZIP → GameHub</button>
+      </div>
+      <div class="detail" id="stepDetail" aria-live="polite"></div>
+    </div>
+
+    <div class="three" style="margin-top:14px">
+      <div class="card"><b>输入【事实】</b><p style="margin:6px 0 0;font-size:13.3px;color:var(--muted)">自然语言学习目标/创意；可选来源（URL/文本摘录）由 Agent 检索并写入规则表。<b>没有看到 PDF/图片自动解析管线</b>，不是「上传教材一键出 24 关」。</p></div>
+      <div class="card"><b>输出【事实】</b><p style="margin:6px 0 0;font-size:13.3px;color:var(--muted)">静态 web 游戏（plain HTML/JS、Phaser、Three.js；可导出 Godot/Unity web）；中英双语；单 HTML/ZIP 导出；同规则可跑无头 AI 环境。三款实测每款 18–25 MB 包、746–1,298 行主逻辑。</p></div>
+      <div class="card"><b>模型无关【事实】</b><p style="margin:6px 0 0;font-size:13.3px;color:var(--muted)">宿主是 Claude Code / Codex / Gemini CLI / Antigravity CLI / Cursor / OpenCode / DeepSeek Harness / Copilot / nanobot / WorkBuddy 之一；产品不绑模型。仅路由表把 <code>gpt-6.3-astra</code> 默认送 Native，其余默认 Guided。</p></div>
+    </div>
+
+    <p class="sub" style="margin-top:20px;margin-bottom:6px"><b>验收：<code>ga verify</code> 六组检查（文档口径）</b> —— 普通游戏用 <code>play</code> 路线即可；高级 Harness 才强制 <code>env</code>/<code>mastery</code>；学习声明另需 5 次可比重放与迁移问题。</p>
+    <div class="verify" id="verifyGrid">
+      <div class="vcard"><h4>① 打得开、玩得起来</h4><p>真启动、真输入、到结局能重开；键盘/触屏/重开/双语/手感/无障碍。</p><div class="codes">launch · render · input · controls · restart · coreLoop · i18n · feel · a11y</div></div>
+      <div class="vcard"><h4>② 新手知道怎么玩</h4><p>开场目标、第一步、隐藏文字后的提示、触控尺寸、盲玩与首看回答。</p><div class="codes">onboarding · readability · copy · firstlook · blind · ux · notext</div></div>
+      <div class="vcard"><h4>③ 选定的风格好看</h4><p>和参考板/美术目标对比；动画、场景与角色是否对操作有反应、素材版权。</p><div class="codes">art · assets · anim · world · life</div></div>
+      <div class="vcard"><h4>④ 好玩也公平</h4><p>结局分布、难度、知情 vs 随机差距、盲玩、有没有一招通吃、声明规则是否被用到。</p><div class="codes">outcome · difficulty · blind · dominance · coverage</div></div>
+      <div class="vcard"><h4>⑤ 结果由领域规则决定</h4><p>规则有出处与边界；去掉决定结果的规则后结局会变（消融）；学习声明要前测/迁移。</p><div class="codes">groundTruth</div></div>
+      <div class="vcard"><h4>⑥ 能复现、智能体能训练</h4><p>同种子同动作可复跑；无头环境接口可用；留出任务上胜过固定基线。</p><div class="codes">determinism · env · mastery</div></div>
+    </div>
+
+    <div class="callout jade" style="margin-top:14px"><b>评测 / benchmark【事实】</b>：<code>eval/</code> 有 38 个文件——<code>harness_ab</code>（有无 Harness 的配对生成 + 盲评，2 个 brief）、<code>comparative</code>（Native vs Guided 盲看协议，2 个案例）、<code>agents</code>（6 个试点导出 + 随机/知情/学习策略）、<code>interview</code> 等。<b>但快照里没有公开的评测结果文件或排行榜</b>；README 的「Q-learning 0%→89%（64 个未见关卡，1536 局，随机 3%）」是官方自报小示例【未复现】。CHANGELOG 自认：<b>“Learning outcomes remain unverified.”</b></div>
+  </section>
+
+  <section id="play">
+    <h2><span class="num">03</span>实玩：三款游戏，全部通关</h2>
+    <p class="sub">环境：macOS 12.7.6 · Node 22.19.0 · Playwright 1.61.1 Chromium headless · 1440×900 · zh-CN。远程 <code>agx.cool</code> 本次网络超时、游戏子域资产仅 15–25 KB/s，改用仓库同版本 <code>games/&lt;id&gt;</code> 本地静态服务（commit <code>e77034eb</code>）。<b>操作透明披露</b>：用仓库自带规则感知基线决定下一步、全部真实 DOM 点击；是自动代理实玩，<b>不是人类盲玩</b>。</p>
+    <div class="tabs" id="gameTabs" role="group" aria-label="选择游戏">
+      <button class="tab" data-game="circuits" aria-pressed="true">点亮小镇 · 电路</button>
+      <button class="tab" data-game="genetics" aria-pressed="false">开什么花 · 遗传</button>
+      <button class="tab" data-game="hanzi" aria-pressed="false">拼出个字 · 汉字</button>
+    </div>
+    <div class="game">
+      <figure class="stage">
+        <button type="button" id="stageBtn" aria-label="放大查看当前游戏截图"><img id="stageImg" src="shots/02-circuits-overload.webp" alt="点亮小镇实玩截图"></button>
+        <figcaption id="stageCap"></figcaption>
+      </figure>
+      <div class="gmeta" id="gameMeta" aria-live="polite"></div>
+    </div>
+    <div class="thumbs" id="thumbStrip" aria-label="当前游戏截图缩略图"></div>
+
+    <div class="callout seal" style="margin-top:14px"><b>远程可达性【事实】</b>：<code>agx.cool</code> curl 12.1 s 超时 / Playwright 20 s 导航超时（DNS 43.129.251.250）；<code>gameanything.cc</code> 子域 200，但 418 KB 素材需 16.9 s、406 KB 背景 20 s 只下 371 KB。远程 circuits 6 s 时只有 HUD、15+ 素材挂起、0 console error（<a href="shots/00-remote-circuits-stalled.webp" data-full="shots/00-remote-circuits-stalled.webp" data-cap="远程 circuits：6 秒后仍只有 HUD，素材请求挂起（1440×900）">证据截图</a>）。本地三款均 0 console error / 0 pageerror。</div>
+  </section>
+
+  <section id="us">
+    <h2><span class="num">04</span>对我们的价值：GTL 可借的 4 件事</h2>
+    <p class="sub">对比：Game-Anything 是「单作品生产线」，GTL 是「版本迭代机」。真正值钱的不是 24 款游戏，而是它把「知识/概念/验收」变成了可执行证据。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>维度</th><th>GTL（我们）</th><th>Game-Anything</th><th>判断</th></tr></thead>
+        <tbody>
+          <tr><td><b>目标</b></td><td>同一项目按版本持续迭代，tick + 止损 + 用户裁定</td><td>把一个知识点/创意做成可玩可验的 web 游戏（作品集）</td><td>互补</td></tr>
+          <tr><td><b>知识/规则</b></td><td>市场/玩法/体验；缺通用「知识→可判定状态」合同</td><td><code>knowledge.json</code>：来源 / 边界 / 误概念 / 机制 / 验证 / 迁移；<code>groundTruth</code> 消融</td><td><b>最值得抄</b></td></tr>
+          <tr><td><b>概念阶段</b></td><td>29 idea + 五项评分；但主假设预注册、常只改反馈层</td><td>先概念后模板；≥3 概念 + 独立八项评分 + 4 条硬否决（Ablation / 只在文字答题 / Reader / Stepper）</td><td><b>对症「只出微调」</b></td></tr>
+          <tr><td><b>独立评审</b></td><td>QA + 美术复评 + 红队；S7 以 5 个模拟玩家自评</td><td>独立 review / art-review / blind 会话 + firstlook 只看截图 + 盲玩包；证据绑 buildDigest</td><td>借盲玩 + firstlook</td></tr>
+          <tr><td><b>验证</b></td><td>headless / smoke / autoplay / 性能 / 回归；已加 playtest 协议</td><td>六组 30+ 子项；<code>--try again --against</code> 同输入重放对比</td><td>借子项与重放</td></tr>
+          <tr><td><b>版本机制</b></td><td>每版 1 主假设、体验分 Δ≥+0.5、连续 2 版无改进止损、<code>user_verdict</code></td><td>无版本号/体验分/止损/tick；有配对盲评研究协议</td><td><b>GTL 核心不丢</b></td></tr>
+          <tr><td><b>形态/成熟度</b></td><td>Godot 4.6 GL Compatibility；内部栈</td><td>Web 优先（可导出 Godot/Unity web）；17 天、v0.1.4、主力 234 commits、API 高频改</td><td>不替换；先借思想</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="borrow">
+      <div class="bcard"><div class="who">→ game-designer · game-qa-lead</div><h4>① 知识→规则合同 + 消融证据</h4><p>S2 加一张小表（规则/来源/边界/误概念/机制/验证/迁移）；S5 加「去掉这条规则，结果会不会变」的状态级证据。对应 <code>knowledge.json</code> 与 <code>groundTruth</code>。</p></div>
+      <div class="bcard"><div class="who">→ game-designer · game-red-team</div><h4>② 概念否决 + 独立八项评分</h4><p>大版本/新品类先出 ≥3 概念，独立评审打分；4 条硬否决：换皮（规则换掉体验一样）、知识只在文字/题目、Reader（读文字点选项）、Stepper（屏幕教下一步）。</p></div>
+      <div class="bcard"><div class="who">→ game-qa-lead · game-market-researcher</div><h4>③ 盲玩 + firstlook + 同输入重放</h4><p>只给开场/首输入截图问「这是什么/第一步/变了什么」；盲玩包只给构建与 RUN.md；改前/改后同一串输入各跑一次对比——直接补 S7 自评短板。</p></div>
+      <div class="bcard"><div class="who">→ game-red-team · GTL 大版本复盘</div><h4>④ 配对盲评实验设计</h4><p>用 GA 的 <code>harness_ab</code>/<code>comparative.watch</code> 流程（不必用它的模型）：盲包、先静音后有声、先看再解盲、记录偏好/平局/缺失。拿它测我们已有 v0.1.0 前后构建。</p></div>
+    </div>
+
+    <h2 style="margin-top:32px"><span class="num">4.3</span>能帮「质变」吗？客观判断</h2>
+    <p class="sub">结论：<b>能帮，但不自动</b>。它是「概念与验收的放大器」，不是「质变按钮」——治不了版本级体验分、真人学习效果与 Godot 性能手感。</p>
+    <div class="leap">
+      <div class="lrow"><div class="head">病因：单变量 + 预注册 → 只敢改反馈层</div><div>先概念后模板、≥3 方案、独立八项评分、Stepper/Reader/Ablation 否决</div><div><span class="pill p-part">部分对症</span></div></div>
+      <div class="lrow"><div class="head">病因：规则只停在文案/评分表，玩家不用知识也能赢</div><div><code>knowledge.json</code> + <code>groundTruth</code> 消融 + 来源评审 + 知情基线</div><div><span class="pill p-strong">强对症</span></div></div>
+      <div class="lrow"><div class="head">病因：自评 + 摆拍证据，没有外部盲测</div><div>盲玩包 + firstlook + 独立会话 + 同输入重放 + 配对盲评协议</div><div><span class="pill p-strong">强对症</span></div></div>
+      <div class="lrow"><div class="head">它治不了：版本 delta / 体验分 / 用户裁定 / 止损 / 真人学会</div><div>GA 自认 learning outcomes unverified；无版本环与用户看板；Web 优先</div><div><span class="pill p-no">不能替代 GTL</span></div></div>
+    </div>
+  </section>
+
+  <section id="pilot">
+    <h2><span class="num">05</span>建议与最小试点：先清单，再试点，后定去留</h2>
+    <p class="sub">总建议：<b>借鉴（不替换）</b>。不把 <code>npx init</code>/<code>ga</code>/Playwright 并入 GTL 关键链路，不因 9,115★ 直接换栈；不把 24 款当「学习有效」证据。勾选清单得到你的试点范围（仅本页内存计数，不持久化）。</p>
+    <div class="pilot">
+      <div class="pcard"><div class="p">P0 · 0.5–1 天</div><h4>清单/模板借鉴（0 新依赖）</h4><p>把 4 件事映射进 S2/S5/playtest-protocol/red-team 检查单；下一版报告至少出现 1 条消融证据 + 1 条 firstlook 记录。</p></div>
+      <div class="pcard"><div class="p">P1 · 1 天</div><h4>1 个知识点限时试点</h4><p>空白目录 <code>npx --yes game-anything@latest init</code>，限时 60–90 分钟；能产可玩原型且 <code>verify</code> 发现 1 条我们 QA 漏项=成功；2 小时跑不通或只是答题换皮=终止。</p></div>
+      <div class="pcard"><div class="p">P2 · 0.5–1 天</div><h4>配对盲评验证「质变」</h4><p>用 GA 的盲评流程测我们已有 v0.1.0 前后/两个候选；若盲评看不出差异 → 印证「微调」批评，应进 major 模型。</p></div>
+    </div>
+    <div class="checklist" id="checklist">
+      <label class="check"><input type="checkbox" data-p="P0"><span><b>S2 模板加「知识/决胜规则合同」小表</b><span class="cost">P0 · 0 依赖</span><br>规则 / 来源与版本 / 边界（exact·simplified·fictionalised）/ 误概念 / 机制 / 验证 / 迁移。</span></label>
+      <label class="check"><input type="checkbox" data-p="P0"><span><b>S5 清单加消融用例 + firstlook 两问</b><span class="cost">P0 · 0 依赖</span><br>去掉规则结果必须变；只给开场/首输入截图问「这是什么/第一步/变了什么」。</span></label>
+      <label class="check"><input type="checkbox" data-p="P0"><span><b><code>playtest-protocol.md</code> 加改前/改后同输入重放</b><span class="cost">P0 · 0 依赖</span><br>复用已有协议，映射 <code>--try again --against</code> 思路；不另起炉灶。</span></label>
+      <label class="check"><input type="checkbox" data-p="P0"><span><b>red-team 备「概念否决 4 条」检查单</b><span class="cost">P0 · 0 依赖</span><br>Ablation / 只在文字答题 / Reader / Stepper——用于 major 或新品类入口。</span></label>
+      <label class="check"><input type="checkbox" data-p="P1"><span><b>1 个知识点限时 <code>npx game-anything init</code> 对照</b><span class="cost">P1 · 1 天</span><br>如「串联分压」或「形声字」；产出可玩原型 + 跑 <code>ga verify --details</code> 能跑的子集 + 我们的 6 维体验分。</span></label>
+      <label class="check"><input type="checkbox" data-p="P2"><span><b>配对盲评验证 GTL 已有版本是否「质变」</b><span class="cost">P2 · 0.5–1 天</span><br>盲包 + 先静音后有声；与 S7 自评对照，建立盲评基线。</span></label>
+      <label class="check"><input type="checkbox" data-p="边界"><span><b>只借方法：不把 GA 并入 GTL 关键链路</b><span class="cost">边界</span><br>17 天 / v0.1.4 / 主力贡献者 234 commits；先观察稳定性。</span></label>
+      <label class="check"><input type="checkbox" data-p="边界"><span><b>不把 24 款 / 9,115★ 当作学习效果或质变证据</b><span class="cost">边界</span><br>CHANGELOG 自认 learning outcomes unverified；未做真人前测后测。</span></label>
+    </div>
+    <p class="count" id="checkCount">已勾选 0 / 8 项 · P0 0/4 · P1 0/1 · P2 0/1</p>
+  </section>
+
+  <section id="src">
+    <h2><span class="num">06</span>来源、边界与标注</h2>
+    <div class="two">
+      <div class="card">
+        <b>来源（均访问/抓取于 2026-12-23 CST）</b>
+        <ul class="clean">
+          <li><a href="https://m.toutiao.com/article/7722110161552294454/" target="_blank" rel="noopener">今日头条文章</a>（页面显示「14小时前」· 作者「AI大模型」）</li>
+          <li><a href="https://github.com/HKUDS/Game-Anything" target="_blank" rel="noopener">GitHub HKUDS/Game-Anything</a>（API + <code>README_zh.md</code> + main 快照 <code>e77034eb</code>）</li>
+          <li><a href="https://www.npmjs.com/package/game-anything" target="_blank" rel="noopener">npm game-anything@0.1.4</a> · <a href="https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.4" target="_blank" rel="noopener">release v0.1.4</a></li>
+          <li><a href="https://agx.cool/#/gamehub" target="_blank" rel="noopener">GameHub（agx.cool）</a>（本次网络超时，未核对实时页面）</li>
+          <li><a href="https://circuits.gameanything.cc/game/index.html?lang=zh-CN" target="_blank" rel="noopener">circuits</a> · <a href="https://genetics.gameanything.cc/game/index.html?lang=zh-CN" target="_blank" rel="noopener">genetics</a> · <a href="https://hanzi.gameanything.cc/game/index.html?lang=zh-CN" target="_blank" rel="noopener">hanzi</a></li>
+          <li>仓库文档/代码：<code>harness/README.md</code>、<code>integrations/roles/README.md</code>、<code>integrations/HOSTS.md</code>、<code>integrations/skills/ga-*</code>、<code>eval/README.md</code>、<code>eval/harness_ab/study.py</code>、<code>registry.json</code>、<code>gamehub/catalog.config.json</code>、<code>games/{circuits,genetics,hanzi}/**</code>、<code>LICENSE</code>、<code>THIRD_PARTY_NOTICES.md</code>、<code>CHANGELOG.md</code></li>
+          <li>易混淆：<a href="https://github.com/AetherLabsAI/GameAnything" target="_blank" rel="noopener">AetherLabsAI/GameAnything</a> · <a href="https://arxiv.org/abs/2611.29238" target="_blank" rel="noopener">arXiv:2611.29238</a></li>
+          <li>GTL 上下文：<code>docs/workflows/game-team-loop.md</code> · <code>docs/game-team/retro/2026-12-20-user-critique.md</code> · <code>docs/experience/2026-12-23-ohmygame-adopt.md</code> · <code>docs/workflows/playtest-protocol.md</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <b>边界与未验证</b>
+        <ul class="clean">
+          <li>未付费 / 未登录 / 未注册；未跑 <code>npx game-anything init</code> 生成新游戏；未跑 <code>ga verify</code> / 模型评审 / 训练环境。</li>
+          <li>实玩由仓库规则感知基线与目标映射驱动真实 DOM 点击，<b>不是人类盲玩</b>；不能据此给「好玩 / 学会」下真人结论。</li>
+          <li>当前网络 <code>agx.cool</code> 打不开；远程游戏子域 HTML 200 但资产仅 15–25 KB/s → 改用仓库同版本本地静态服务。</li>
+          <li>24 款只实测 3 款（第一方、文章点名）；未逐项审计 2,860 行第三方许可；未复核文章所有逐局数字。</li>
+          <li>官方自报的 Q-learning 0%→89%、eval 配对研究结果未在仓库公开/本次未复现。</li>
+        </ul>
+        <div class="legend">
+          <span class="badge b-ok">【事实】仓库/API/本机实测可复核</span>
+          <span class="badge b-warn">【文档】官方/第三方写法，未独立复现</span>
+          <span class="badge b-info">【推断】本文分析</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>T-20261223-005 · Game-Anything 调研 · 2026-12-23 CST · 全文见 <a href="README.md">README.md</a></span>
+    <span>实玩证据：<a href="shots/play-evidence.json">play-evidence.json</a> · 自检：<a href="shots/verification.json">verification.json</a></span>
+  </footer>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图放大查看">
+  <button class="close" id="lbClose" type="button">关闭 ✕</button>
+  <figure><img id="lbImg" src="" alt=""><figcaption id="lbCap"></figcaption></figure>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // Theme
+  var root=document.documentElement, themeBtn=document.getElementById('themeBtn');
+  function setTheme(t){ root.setAttribute('data-theme',t); themeBtn.textContent = t==='dark' ? '☀️ 浅色' : '🌙 深色'; try{localStorage.setItem('ga_eval_theme',t);}catch(e){} }
+  try{ if(localStorage.getItem('ga_eval_theme')==='dark') setTheme('dark'); }catch(e){}
+  themeBtn.addEventListener('click', function(){ setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'); });
+
+  // Claims filter
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var claims=[].slice.call(document.querySelectorAll('#claimList .claim'));
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      var f=c.getAttribute('data-filter');
+      chips.forEach(function(x){ x.setAttribute('aria-pressed', x===c ? 'true':'false'); });
+      claims.forEach(function(el){ el.hidden = !(f==='all' || el.getAttribute('data-cat')===f); });
+    });
+  });
+
+  // Pipeline steps
+  var STEPS=[
+    {t:'安装：一行命令装进 Coding Agent', k:'INPUT / 宿主', p:['在空目录运行 <code>npx --yes game-anything@latest init</code>（或 <code>git clone</code> + <code>npm install</code>）；写入 AGENTS.md、CLAUDE.md/GEMINI.md、38 个 Skills 副本、MCP 与 Chromium。','<code>ga doctor --require-browser</code> 检查安装；完整环境用 <code>game-anything setup .</code>（Python 音频/Gymnasium/FFmpeg）。','安装器保留已有工作区指令；Windows 用 Git Bash/WSL。']},
+    {t:'问清：一句话原话 + 规则出处', k:'REQUIREMENTS · KNOWLEDGE', p:['只问一轮：玩家核心动作、原创设定、模板、画风、设备、语言；用户原话逐字存入 <code>requirements.json.userWords</code>。','Agent 查权威来源，把决胜负的规则写进 <code>design/knowledge.json</code>：陈述、来源/版本、边界（exact/simplified/fictionalised）、误概念、机制、验证、迁移。'],u:['<code>ga spec-check --lint</code>；URL 摘录存 <code>design/sources/</code>；独立源评审进 <code>qa/source-review.json</code>。']},
+    {t:'概念：≥3 方案 + 独立评分 + 否决', k:'DESIGN FIRST', p:['先做 7 步「活动优先」推导；22 hooks × 11 视角，每个 4 行卡片；过 8 项测试才进评分。','至少 3 个概念；由独立 reviewer 按八项标准打分；owner 从过线概念里选一个。'],u:['硬否决：Ablation（换掉规则体验一样）、Outside the loop（知识只在文字/题目/奖励）、Number go up、违背原话、Reader（读文字点选项）、Stepper（屏幕教下一步/一步步照做）。']},
+    {t:'风格：先出画面样图再动手', k:'STYLE CHECKPOINT', p:['动手前先出关键画面/风格样图，按目标设备与交付语言检查；艺术方向、UI、无障碍、本地化一起看。','owner 确认后才继续；可由 <code>ga checkpoint &lt;dir&gt; style</code> 记录。'],u:['默认美术路径：先美术设定 → 主视觉 → 派生背景/角色/道具；无图像工具时降级到本地素材或代码绘制并告知。']},
+    {t:'模板/起步：玩法·画风·学科分开选', k:'TEMPLATES', p:['用 <code>ga init --adopt --template room-management</code> 接入类型模板，保留操作/重开，换设定、规则与结局；或 3D 起步。','玩法、画风、学科分开挑：每个 2D 模板带 3 套画风；引擎可选 plain/Phaser/Three.js/Godot/Unity。'],u:['模板是素材不是答案：概念过线后才选模板；模板自带暂停/重开/触控/i18n。']},
+    {t:'灰模：先玩前两分钟', k:'GREYBOX', p:['交付灰模让人亲手试：目标能否看懂、第一步做什么、一个选择有没有可见后果。','用 <code>ga serve</code> 给出本地链接，或 <code>play_game</code> MCP 做真实输入试玩（点击/键盘/拖拽，桌面/手机）。'],u:['<code>ga checkpoint &lt;dir&gt; greybox</code>；此时不追求美术完整，先验证核心动作。']},
+    {t:'切片：完整一局 + 同输入重放', k:'PLAYABLE SLICE', p:['补全开场/中段/结局、美术、重玩理由；人机一起改 2–3 轮，每条反馈记需求编号与修复。','<code>ga next --try JSON</code> 发起真实输入；<code>--try again --against ID</code> 在改动后重放同一串输入并对比前后截图。'],u:['<code>ga build-id</code> 标记大家玩过的版本；快照与播放记录只在本机私密工作区。']},
+    {t:'评审/验收：盲玩 + firstlook + verify', k:'INDEPENDENT REVIEW', p:['<code>ga session review|art-review|blind &lt;game&gt; --host &lt;host&gt; --run --trusted-package</code>：新会话、builder≠reviewer，证据绑定 <code>buildDigest</code>。','<code>ga blind-pack</code> 盲玩：只给构建与操作，不看设计/源码；firstlook 只看开场与首输入截图回答 about/goal/firstAction/confirmed/nextAction。'],u:['<code>ga verify &lt;dir&gt; --details</code> 六组检查；社区上架 <code>--profile portfolio --level basic</code>，公开机器检查 <code>level auto</code> 且要求 zh-CN + en。']},
+    {t:'打包/上架：单 HTML / ZIP → GameHub', k:'PACK · PUBLISH', p:['<code>ga pack</code> 生成商店封面/GIF；<code>ga export</code> 导出 ZIP 或单 HTML，交出前离线完整玩通并写回执。','<code>ga publish</code> 写本地登记 → 提交 PR → 通过仓库验收后上线 GameHub。'],u:['GameHub 当前 = 22 第一方 + 2 社区登记 = 24 款；每款独立子域 + 双语卡片；另有素材库与 MOD 发布。']}
+  ];
+  var stepBtns=[].slice.call(document.querySelectorAll('.step'));
+  var stepDetail=document.getElementById('stepDetail');
+  function showStep(i){
+    var s=STEPS[i];
+    stepBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-step')===String(i) ? 'true':'false'); });
+    var html='<div class="k">'+s.k+'</div><h3>'+s.t+'</h3>';
+    html+=s.p.map(function(x){return '<p>• '+x+'</p>';}).join('');
+    if(s.u){ html+='<ul>'+s.u.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'; }
+    stepDetail.innerHTML=html;
+  }
+  stepBtns.forEach(function(b){ b.addEventListener('click', function(){ showStep(+b.getAttribute('data-step')); }); });
+  showStep(0);
+
+  // Games
+  var GAMES={
+    circuits:{
+      title:'点亮小镇', en:'Light the Town · circuits · v0.1.1 · MIT', tag:'电路 · 欧姆定律 / 串并联 / 保险丝选型',
+      kpis:[['21','次 DOM 点击'],['24:00','通关时刻'],['0','console error']],
+      main:'shots/02-circuits-overload.webp', cap:'22:00 保险丝熔断：A 线 20/15 安；「最后一根稻草：洗衣店的暖气 8 安」',
+      facts:[
+        '知识目标：120 V 下 I=V/R、支路电流求和、串并联分压、保险丝不得大于电线载流（K1–K4，引 OpenStax《University Physics》）。',
+        '实测：点亮 58 个半小时、熔断 1 根保险丝、心情 8/16、总电流 23/70 安，约 16.7 s（含等待/截图）。',
+        '亮点：熔断不是「失败」而是因果解释；线缆/保险丝/店铺/人物状态清晰；有重开与下一晚。',
+        '可挑：规则密度偏高；我们按知情策略玩，未测真人新手与错误策略的挫败节奏。'
+      ],
+      shots:[['shots/01-circuits-opening.webp','开场：教练提示「点并联挂上，把奶奶家接到 A 线」'],['shots/02-circuits-overload.webp','22:00 熔断归因：最后一根稻草是洗衣机暖气 8 安'],['shots/03-circuits-win.webp','24:00 通关结算：58 个半小时、1 根保险丝、心情 8']]
+    },
+    genetics:{
+      title:'开什么花', en:'What Will Bloom · genetics · v0.1.1 · MIT', tag:'孟德尔遗传 · 不完全显性 / 测交 / 连锁 / 种子线',
+      kpis:[['30','次 DOM 点击'],['4/4','订单完成'],['0','次交错']],
+      main:'shots/04-genetics-cross.webp', cap:'红花 × 白花 → 4 株粉色小苗：不完全显性成为看得见的规则',
+      facts:[
+        '知识目标：显性/隐性、不完全显性（CC×cc→Cc 粉）、测交、连锁与重组、种子线纯合（K1–K6，引 OpenStax Biology 2e / Griffiths）。',
+        '实测：第 7 周完成 4/4 单（粉花→矮株→连锁双胞胎→种子线）、0 次交错、reward 1，约 32.1 s（含等待/截图）。',
+        '亮点：四单从红白→粉一路到测交/连锁/种子线；订单拒收与 12 粒种子出现矮株把「基因型 vs 表型」变成后果；水彩角色群像完整。',
+        '可挑：三款中信息密度最高；同色花靠标签区分略拥挤；未做真人新手可读性测试。'
+      ],
+      shots:[['shots/04-genetics-cross.webp','第 2 周：红×白长出 4 株粉色小苗，点一株粉色的交付'],['shots/05-genetics-seedline.webp','第 4 单种子线：象牙白·高株·后代都要一样'],['shots/06-genetics-win.webp','结算：四位客人都取到花，6 周完成 4/4 单']]
+    },
+    hanzi:{
+      title:'拼出个字', en:'Piece by Piece · hanzi · v0.1.1 · MIT', tag:'汉字结构 · 形旁 / 声旁 / 会意 / 通用规范汉字表',
+      kpis:[['28','次 DOM 点击'],['14/14','块招牌'],['5/5','盏灯笼']],
+      main:'shots/08-hanzi-wrong.webp', cap:'故意选错：日+青→「晴」；界面立刻说明「这写的是晴，不是我要的」',
+      facts:[
+        '知识目标：形声字形旁表意/声旁表音、会意字、六书；用 2013《通用规范汉字表》判定标准字，引《说文解字》。',
+        '实测：默认档目标 11 块招牌；干净重放 14/14 块、铜钱 238、灯笼 5/5、0 错字/0 走客；另做故意错选「日+青→晴」验证纠错与「学字时段，不灭灯笼」。',
+        '亮点：水墨街景 + 纸墨部件架 + 招牌挂进街景的成长感；结算页列 14 块招牌 + 评级「神·一块都没写错」；四档难度。',
+        '可挑：目标字表 25 个，反复玩会背答案；音旁例外（工→扛）对二语学习者不低；未测真实认字效果。'
+      ],
+      shots:[['shots/07-hanzi-opening.webp','开场：茶馆要「清」，教练提示先点「氵」'],['shots/08-hanzi-wrong.webp','错字反馈：日+青→晴；指出写成了什么、是否扣灯笼'],['shots/09-hanzi-dusk.webp','黄昏会意课：人+木→休，引《说文》「息止也，从人依木」'],['shots/10-hanzi-win.webp','结算：14/14 块招牌、铜钱 238、剩余灯笼 5，评级「神」']]
+    }
+  };
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var stageImg=document.getElementById('stageImg'), stageCap=document.getElementById('stageCap'), stageBtn=document.getElementById('stageBtn');
+  var gameMeta=document.getElementById('gameMeta'), thumbStrip=document.getElementById('thumbStrip');
+  var currentGame='circuits', currentMain=null;
+  function renderGame(key){
+    currentGame=key; var g=GAMES[key];
+    tabs.forEach(function(t){ t.setAttribute('aria-pressed', t.getAttribute('data-game')===key?'true':'false'); });
+    currentMain={src:g.main, cap:g.cap};
+    stageImg.src=g.main; stageImg.alt=g.title+' 实玩截图'; stageCap.textContent=g.cap;
+    var html='<h3>'+g.title+'</h3><div class="en">'+g.en+'</div><div class="kpis">';
+    html+=g.kpis.map(function(k){return '<div class="kpi"><div class="n">'+k[0]+'</div><div class="l">'+k[1]+'</div></div>';}).join('')+'</div>';
+    html+='<p style="font-size:12.5px;color:var(--seal);font-weight:650;margin-top:2px">'+g.tag+'</p>';
+    html+='<ul>'+g.facts.map(function(f){return '<li>'+f+'</li>';}).join('')+'</ul>';
+    gameMeta.innerHTML=html;
+    thumbStrip.innerHTML=g.shots.map(function(s,i){ return '<button class="thumb" type="button" data-src="'+s[0]+'" data-cap="'+s[1].replace(/"/g,'&quot;')+'"><img src="'+s[0]+'" alt="'+s[1].replace(/"/g,'&quot;')+'" loading="lazy"><span>'+s[1]+'</span></button>'; }).join('');
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ renderGame(t.getAttribute('data-game')); }); });
+  renderGame('circuits');
+  thumbStrip.addEventListener('click', function(e){
+    var b=e.target.closest('.thumb'); if(!b) return;
+    currentMain={src:b.getAttribute('data-src'), cap:b.getAttribute('data-cap')};
+    stageImg.src=currentMain.src; stageCap.textContent=currentMain.cap; stageImg.alt=currentMain.cap;
+    window.scrollTo({top:document.getElementById('play').offsetTop+60, behavior:'smooth'});
+  });
+  stageBtn.addEventListener('click', function(){ openLb(currentMain.src, currentMain.cap); });
+
+  // Lightbox (delegates for inline data-full links & thumbnails)
+  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap');
+  function openLb(src,cap){ lbImg.src=src; lbImg.alt=cap||''; lbCap.textContent=cap||''; lb.classList.add('open'); document.body.style.overflow='hidden'; document.getElementById('lbClose').focus(); }
+  function closeLb(){ lb.classList.remove('open'); document.body.style.overflow=''; }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest('[data-full]'); if(a){ e.preventDefault(); openLb(a.getAttribute('data-full'), a.getAttribute('data-cap')); }
+  });
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', function(e){ if(e.target===lb) closeLb(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLb(); });
+
+  // Checklist
+  var checks=[].slice.call(document.querySelectorAll('#checklist input[type=checkbox]'));
+  var countEl=document.getElementById('checkCount');
+  function updateCount(){
+    var sel=checks.filter(function(c){return c.checked;});
+    function n(p){return sel.filter(function(c){return c.getAttribute('data-p')===p;}).length;}
+    countEl.textContent='已勾选 '+sel.length+' / '+checks.length+' 项 · P0 '+n('P0')+'/4 · P1 '+n('P1')+'/1 · P2 '+n('P2')+'/1';
+  }
+  checks.forEach(function(c){ c.addEventListener('change', updateCount); });
+  updateCount();
+})();
+</script>
+</body>
+</html>

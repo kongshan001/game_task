@@ -1,7 +1,7 @@
 # game-designer · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：8 条（active 8 / superseded 0）· 最近更新 2026-12-20
+> 当前：9 条（active 9 / superseded 0）· 最近更新 2026-12-23
 
 ## E-20261121-001 · 玩法创新流水线能杀项目，不只是选点子
 
@@ -73,4 +73,13 @@
 - 效果/证据：T-20261220-010 读上游 v3.0.1 `game-loop/SKILL.md`（Find the part worth playing twice）、`references/direction.md`（Understand what they mean / Plan a larger game）、`prototype-fast/SKILL.md`（vertical slice；"Without a playtest yet, mark the result provisional"）；本地 active `.claude/skills/game-loop/`、`.claude/skills/prototype-fast/`。
 - 来源：T-20261220-010；https://github.com/gamedev-skills/awesome-gamedev-agent-skills（commit `4a1a306d`，v3.0.1，访问日期 2026-12-20，Apache-2.0）；`docs/workflows/game-dev-skill-router.md`
 - 适用范围/限制：S2 brief / 玩法创新 top3 brief / 竖切 pitch；不改「≥20 发散→五项评分→1 主假设」与 kill 条件；真人 playtest 仍是最终证据。
+- 状态：active
+
+## E-20261223-001 · S2 验收写成可执行 `playtest.steps`（`expect state`）+ 项目用一页「统一画布」串证据
+
+- 场景/问题：S2 的 `acceptance[]` 常停在文字描述（「玩家能感知 XX」），到 S5 才临时找口径；产物堆成大量 md/图（v0.1.0：102 文件 / 5.6:1 文档:运行时代码），关系靠翻目录。
+- 做法：① S2 给每个新动词/新状态配 1 条可执行断言（写成 `expect state <path> <op> <value>`，放 `<project>/docs/team/<ver>/playtest.steps`，模板 `docs/game-team/templates/PLAYTEST_STEPS.template.md`），S5 直接复跑；② 用 `docs/game-team/templates/PROJECT_CANVAS.template.md` 一页串起 S1/S2/S3a/S3b/S4/S5/VERSION/资产/链接（仿 OhMyGame canvas 节点互引思想，轻量 md，不引新工具）。
+- 效果/证据：模板 + 协议已落地（`docs/workflows/playtest-protocol.md`、`docs/game-team/templates/`）；OhMyGame 画布节点可互引文档/图/视频/3D/音频且 `.ohmygame/canvas/` 数据独立（`docs/ohmygame-eval/README.md` §2.2）。
+- 来源：T-20261223-002；`docs/game-team/templates/PLAYTEST_STEPS.template.md`、`docs/game-team/templates/PROJECT_CANVAS.template.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
+- 适用范围/限制：S2 仍守 GTL v1.0 规则（每版 1 个主假设、五项评分、visual_delta）；可执行断言替代不了 S5 独立验收与 S7 体验分；画布是索引，不改门禁/看板。
 - 状态：active

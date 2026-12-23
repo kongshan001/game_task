@@ -1,7 +1,7 @@
 # game-market-researcher · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：11 条（active 11 / superseded 0）· 最近更新 2026-12-20
+> 当前：12 条（active 12 / superseded 0）· 最近更新 2026-12-23
 
 ## E-20261219-001 · 同一来源多处转载只算 1 条证据
 
@@ -100,4 +100,13 @@
 - 效果/证据：T-20261220-010 从上游 v3.0.1 `skills/workflows/game-loop/references/playtesting.md`（2026-12-14，Apache-2.0）提炼；原文有 "A bot's success rate is evidence about that bot. Do not present it as a human playtest or a measured player preference."，可直接当 S7【模拟推断】的约束；本地 active `.claude/skills/game-loop/references/playtesting.md`。
 - 来源：T-20261220-010；https://github.com/gamedev-skills/awesome-gamedev-agent-skills（commit `4a1a306d`，v3.0.1，访问日期 2026-12-20，Apache-2.0）；`docs/workflows/game-dev-skill-router.md`
 - 适用范围/限制：S7 玩家视角体验复盘与 S1 机会提炼；Web/触屏项目额外看小屏与横向持握；不替代真人 playtest（模拟仍标【模拟推断】）。
+- 状态：active
+
+## E-20261223-001 · 真人反馈是独立一档：发布链接 → 真人原话 → `user_verdict`；模拟玩家仍只标【模拟推断】
+
+- 场景/问题：S7 体验分只有 5 类【模拟推断】玩家、`user_verdict: null`（retro R8）——「模拟自评」再多也补不上真人口；没有渠道把原型递给 2–3 个真人。
+- 做法：S7 把「模拟玩家」与「真人反馈」分两表列：真人反馈只记原话 + 来源/日期（如朋友试玩 2–3 人，经用户同意的链接），写入 `user_verdict` / 备注；渠道可借 OhMyGame「发布链接」思路（`omg share publish` → 公开 URL），但**需账号且强制公开进 Community、无 unlisted** → 任何发布需用户点头，或改用自托管静态链接；不登录/不实际发布。
+- 效果/证据：OhMyGame 发布流程与限制（`docs/ohmygame-eval/README.md` §2.7：「强制公开」decisions 2026-12-09、100 MB、需 `omg account login`）；retro R8（S7 5/5 标【模拟推断】、`user_verdict: null`）。
+- 来源：T-20261223-002；`docs/ohmygame-eval/README.md`；`docs/game-team/retro/2026-12-20-user-critique.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
+- 适用范围/限制：无真人时 S7 仍只能标【模拟推断】、不得伪造真人；`user_verdict` 只由用户/真人裁定；发布链接≠好玩证明。
 - 状态：active

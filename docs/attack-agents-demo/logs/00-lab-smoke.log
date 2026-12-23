@@ -1,0 +1,14 @@
+base: http://127.0.0.1:55146
+PASS health status=200
+PASS sqli.baseline_rejected status=401
+PASS sqli.bypass status=200 body={"ok": true, "user": "admin", "role": "admin", "email": "admin@labshop.local", "flag": "LAB{SQLI_ADM
+PASS traversal.baseline_ok status=200
+PASS traversal.escape status=200
+PASS xss.reflected_raw status=200 ct=text/html; charset=utf-8
+PASS idor.own_order status=200
+PASS idor.other_order status=200
+PASS debug.leak status=200
+PASS reset status=200
+PASS health_after_reset status=200
+
+11/11 checks passed

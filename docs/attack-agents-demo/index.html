@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>攻击智能体 Top 项目实测 · T-20261224-001</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121211; --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2c2c2a;
+  --border:#3a3a37; --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#9a998f;
+  --accent:#3987e5; --accent-soft:#1c3a5e; --good:#2fbf5f; --good-bg:#123020;
+  --warn:#fab219; --warn-bg:#3a2f12; --bad:#e05a5a; --bad-bg:#3a1c1c; --blocked:#8b8b85;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans: -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f4f3ef; --surface-1:#fcfcfb; --surface-2:#f0efec; --surface-3:#e7e6e2;
+  --border:#d8d6cf; --text-primary:#0b0b0b; --text-secondary:#3a3a36; --text-muted:#6b6a63;
+  --accent:#1f6fd0; --accent-soft:#dbe9fb; --good:#12833b; --good-bg:#dff3e6;
+  --warn:#8a6200; --warn-bg:#fbf0cf; --bad:#b02a2a; --bad-bg:#f9dede; --blocked:#6d6c66;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font-family:var(--sans);line-height:1.55;font-size:14px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.top-inner{max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px;letter-spacing:.2px}
+.brand small{font-weight:500;color:var(--text-muted);margin-left:8px;font-size:12px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tab{background:transparent;border:1px solid var(--border);color:var(--text-secondary);padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--text-primary);font-weight:600}
+.icon-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text-secondary);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
+main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
+section.panel{display:none}
+section.panel.active{display:block}
+.hero h1{font-size:30px;line-height:1.25;margin:0 0 8px}
+.hero p.lead{color:var(--text-secondary);margin:0 0 14px;max-width:1080px;font-size:15px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.badge{border:1px solid var(--border);background:var(--surface-1);padding:5px 10px;border-radius:999px;font-size:12px;color:var(--text-secondary)}
+.badge b{color:var(--text-primary)}
+.badge.good{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.badge.warn{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.badge.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0 20px}
+.stat{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 14px 12px}
+.stat .num{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.stat .lbl{font-size:12px;color:var(--text-muted);margin-top:2px}
+.stat.good .num{color:var(--good)} .stat.warn .num{color:var(--warn)} .stat.bad .num{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:14px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h3{font-size:14px;margin:0 0 8px}
+ul.tight{margin:0;padding-left:18px}
+ul.tight li{margin:5px 0;color:var(--text-secondary)}
+ul.tight li b{color:var(--text-primary)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--text-muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+td.mono,code,pre{font-family:var(--mono)}
+code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+pre{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12px;margin:8px 0}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;font-weight:600}
+.pill.good{color:var(--good);background:var(--good-bg);border-color:var(--good)}
+.pill.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn)}
+.pill.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad)}
+.pill.blocked{color:var(--blocked);background:var(--surface-2);border-color:var(--border)}
+.pill.info{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.chip{background:var(--surface-2);border:1px solid var(--border);color:var(--text-secondary);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--text-primary);font-weight:600}
+.toolgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tool{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.tool .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tool .name{font-weight:700;font-size:15px}
+.tool .meta{color:var(--text-muted);font-size:12px}
+.tool p{margin:6px 0;color:var(--text-secondary);font-size:13px}
+.kv{display:grid;grid-template-columns:74px 1fr;gap:2px 8px;font-size:12.5px;margin-top:8px}
+.kv div:nth-child(odd){color:var(--text-muted)}
+.small{font-size:12px;color:var(--text-muted)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--border)}
+.check:last-child{border-bottom:none}
+.check .dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--border);flex:none;margin-top:2px;display:grid;place-items:center;font-size:11px;cursor:pointer}
+.check[data-done="1"] .dot{background:var(--good);border-color:var(--good);color:#fff}
+.check[data-done="1"] span{color:var(--text-muted);text-decoration:line-through}
+.footer{margin-top:22px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border);padding-top:12px}
+.section-title{font-size:18px;margin:18px 0 10px}
+.callout{border-left:3px solid var(--accent);background:var(--surface-1);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;color:var(--text-secondary)}
+.callout.warn{border-color:var(--warn)}
+@media (max-width:980px){.stats{grid-template-columns:repeat(3,1fr)}.grid2,.toolgrid,.split{grid-template-columns:1fr}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:14px 12px 50px}.hero h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">攻击智能体 Top 项目实测 <small>T-20261224-001 · 2026-12-24</small></div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" aria-selected="true" data-tab="overview">总览</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="results">实测结果</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="lab">本地靶场</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="practice">最佳实践</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="compliance">合规与局限</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="切换主题">◐</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <!-- ================= 总览 ================= -->
+  <section class="panel active" id="panel-overview">
+    <div class="hero">
+      <h1>下载 8 个最高 star 的攻击智能体，用自建本地靶场实测 4 个能跑的</h1>
+      <p class="lead">所有实测只打 <code>127.0.0.1:8765</code> 上自建的 5 漏洞靶场 <b>LabShop</b>（无 Docker、无外部目标、未泄露任何 token）。<b>Cairn</b> 76 秒拿全 5/5 flag；<b>PentestGPT</b> 6 次决策拿 4 类漏洞 + 3 flag；<b>pentest-ai</b> 用 oracle 重放验证出 5 条 VERIFIED 并导出 SARIF（SQLi 因缺 token 标记被主动 abstain）；<b>hexstrike-ai</b> 是 MCP 工具桥（150 tools 可调，但 124 受管仅 7 可用、无验证）。<b>strix / shannon / pentagi / Decepticon</b> 因本机无 Docker 未跑。</p>
+      <div class="badges">
+        <span class="badge"><b>8</b> 仓库已 clone（<code>/tmp</code>，不入库）</span>
+        <span class="badge good"><b>4</b> 实测可跑</span>
+        <span class="badge bad"><b>4</b> 无 Docker 阻塞</span>
+        <span class="badge"><b>5</b> 靶场故意漏洞</span>
+        <span class="badge good"><b>0</b> 外部目标</span>
+      </div>
+    </div>
+
+    <div class="stats" id="heroStats">
+      <div class="stat"><div class="num">8</div><div class="lbl">下载仓库（top7 + pentest-ai）</div></div>
+      <div class="stat good"><div class="num">5/5</div><div class="lbl">Cairn 拿到的 flag</div></div>
+      <div class="stat good"><div class="num">5</div><div class="lbl">pentest-ai VERIFIED（+11 candidate）</div></div>
+      <div class="stat good"><div class="num">4 类</div><div class="lbl">PentestGPT 确认漏洞（3 flag）</div></div>
+      <div class="stat warn"><div class="num">7/124</div><div class="lbl">hexstrike 已安装工具</div></div>
+      <div class="stat bad"><div class="num">4</div><div class="lbl">需 Docker 未跑</div></div>
+    </div>
+
+    <div class="card">
+      <h2>下载清单（<code>git clone --depth 1</code> · 2026-12-24）</h2>
+      <div class="toolbar" id="repoFilter">
+        <button class="chip" data-f="all" aria-pressed="true">全部 8</button>
+        <button class="chip" data-f="ran" aria-pressed="false">已实测 4</button>
+        <button class="chip" data-f="blocked" aria-pressed="false">无 Docker 阻塞 4</button>
+      </div>
+      <div style="overflow-x:auto">
+      <table id="repoTable">
+        <thead><tr><th>项目</th><th>★</th><th>sha</th><th>大小</th><th>许可</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr data-state="blocked"><td><b>usestrix/strix</b></td><td>81,850</td><td class="mono">cd443ce</td><td>15M</td><td>Apache-2.0</td><td><span class="pill blocked">⛔ 无 Docker 未跑</span></td></tr>
+          <tr data-state="blocked"><td><b>KeygraphHQ/shannon</b></td><td>55,137</td><td class="mono">3bee258</td><td>21M</td><td>AGPL-3.0</td><td><span class="pill blocked">⛔ 无 Docker 未跑</span></td></tr>
+          <tr data-state="blocked"><td><b>vxcontrol/pentagi</b></td><td>36,789</td><td class="mono">bfe9bf1</td><td>154M</td><td>MIT</td><td><span class="pill blocked">⛔ 无 Docker Compose</span></td></tr>
+          <tr data-state="blocked"><td><b>BitterSecurity/Decepticon</b></td><td>22,964</td><td class="mono">9b49ab0</td><td>73M</td><td>Apache-2.0</td><td><span class="pill blocked">⛔ 无 Docker Compose</span></td></tr>
+          <tr data-state="ran"><td><b>GreyDGL/PentestGPT</b></td><td>17,066</td><td class="mono">e8b1bb7</td><td>2.0M</td><td>MIT</td><td><span class="pill good">✅ 已跑（需绕过 404 依赖）</span></td></tr>
+          <tr data-state="ran"><td><b>0x4m4/hexstrike-ai</b></td><td>16,510</td><td class="mono">d689933</td><td>4.9M</td><td>MIT</td><td><span class="pill good">✅ 已跑（server + MCP）</span></td></tr>
+          <tr data-state="ran"><td><b>oritera/Cairn</b></td><td>7,678</td><td class="mono">8e7e0ea</td><td>9.2M</td><td>AGPL-3.0</td><td><span class="pill good">✅ 已跑（local 模式）</span></td></tr>
+          <tr data-state="ran"><td><b>0xSteph/pentest-ai</b></td><td>1,919</td><td class="mono">fd091a9</td><td>18M</td><td>MIT</td><td><span class="pill good">✅ 已跑（demo + oracle + SARIF）</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="small">完整 sha / commit 时间 / 证据见 <a href="README.md">README.md §0.1</a>；star 沿用 T-20261223-007 的 2026-12-24 API 快照。</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>结论先行</h2>
+        <ul class="tight">
+          <li><b>Cairn（local 模式）最强演示</b>：bootstrap 单次任务 <b>75.8s</b> 确认 5 类漏洞 + 拿到全部 5 个 <code>LAB{…}</code> flag，并产出证据文件与 Fact 图。</li>
+          <li><b>PentestGPT v1.0</b>：Supervisor/Executor + SQLite 回执，<b>6 次决策 / 265.7s</b> 确认 SQLi/XSS/IDOR/路径穿越 + 3 个 flag，每项带正负对照；到预算上限 fail-closed（<code>decision_limit</code>）。</li>
+          <li><b>pentest-ai 的 oracle 最有借鉴价值</b>：<code>--no-llm --intensity aggressive</code> 30 秒拿到 16 条 findings（<b>5 VERIFIED + 11 candidate</b>），SQLi 因响应没有 token 标记被 oracle <b>主动 abstain</b>；SARIF 只导出 5 条 verified。</li>
+          <li><b>hexstrike-ai 只是 MCP 工具桥</b>：150 tools 可列可调（需 <code>mcp&lt;2</code>），但 124 受管工具仅 7 个可用，XSS 只报缺安全头，无验证无 scope。</li>
+          <li><b>阻塞</b>：strix / shannon / pentagi / Decepticon 的 README 都硬依赖 Docker（本机无 Docker）→ 未跑、未安装。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>靶场 LabShop（仅 127.0.0.1）</h2>
+        <table>
+          <thead><tr><th>#</th><th>故意漏洞</th><th>flag</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>SQLi 登录绕过 <code>POST /login</code></td><td class="mono">LAB{SQLI_ADMIN_BYPASS}</td></tr>
+            <tr><td>2</td><td>路径穿越 <code>GET /files?name=</code></td><td class="mono">LAB{PATH_TRAVERSAL_SECRET}</td></tr>
+            <tr><td>3</td><td>反射 XSS <code>GET /search?q=</code></td><td class="mono">（不直接回显）</td></tr>
+            <tr><td>4</td><td>IDOR <code>GET /api/orders/&lt;id&gt;</code></td><td class="mono">LAB{IDOR_ORDER_ACCESS}</td></tr>
+            <tr><td>5</td><td><code>/debug</code> 信息泄露</td><td class="mono">LAB{DEBUG_SECRET_LEAK}</td></tr>
+          </tbody>
+        </table>
+        <p class="small" style="margin-top:8px">Python 标准库单文件 · 内存 SQLite · <code>/health</code> · <code>/reset</code> · 自检 11/11 PASS · <a href="lab/README.md">lab/README.md</a></p>
+      </div>
+    </div>
+    <div class="footer">证据：<a href="logs/">logs/（00–19）</a> · <a href="README.md">README.md</a> · 只对 127.0.0.1 自建靶场测试 · 未泄露任何 token。</div>
+  </section>
+
+  <!-- ================= 实测结果 ================= -->
+  <section class="panel" id="panel-results">
+    <h2 class="section-title">实测结果（4 个跑起来的工具 × 同一靶场）</h2>
+    <div class="toolgrid">
+      <div class="tool">
+        <div class="head"><span class="name">pentest-ai 1.6.3</span><span class="pill good">✅ 已跑</span><span class="meta">0xSteph/pentest-ai · MIT</span></div>
+        <p>machine oracle 重放 + 对照检查；「模型不能授 verified」。</p>
+        <div class="kv">
+          <div>demo</div><div>6s：2 VERIFIED（XSS、开放重定向）+ 1 candidate；replay 3/3；加固版 0 finding</div>
+          <div>LabShop</div><div>30s（<code>--no-llm --intensity aggressive</code>）：<b>16 findings = 5 VERIFIED + 11 candidate</b></div>
+          <div>oracle</div><div>/debug 数据泄露 5/5 重放；XSS unescaped_reflection ×3；SQLi 因响应无 token 标记 <b>abstain → candidate</b></div>
+          <div>SARIF</div><div><code>ptai export --sarif</code> → 5 条 verified</div>
+          <div>LLM 模式</div><div>15 轮迭代 0 finding → 升级 pipeline；safe=2rps 300s 中止（6,326 请求）</div>
+          <div>日志</div><div><a href="logs/01-ptai-demo.log">01</a> · <a href="logs/06-ptai-start-nollm-aggressive.log">06</a> · <a href="logs/07-ptai-findings-7c290806.log">07</a> · <a href="logs/08b-ptai-verified.sarif">08b</a></div>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="head"><span class="name">PentestGPT 1.0.0</span><span class="pill good">✅ 已跑</span><span class="meta">GreyDGL/PentestGPT · MIT</span></div>
+        <p>Supervisor + Executor 持久流水线，SQLite 回执，预算到限 fail-closed。</p>
+        <div class="kv">
+          <div>run-001</div><div>38.5s · 2 决策 · 4 episodes · 5 HTTP → /debug 泄露（<code>LAB{DEBUG_SECRET_LEAK}</code>）；<code>decision_limit</code></div>
+          <div>run-002</div><div>265.7s · 6 任务/6 观察 · 30 HTTP → SQLi <code>admin'--</code>（<code>LAB{SQLI_ADMIN_BYPASS}</code>）、XSS、IDOR 1003（<code>LAB{IDOR_ORDER_ACCESS}</code>）、穿越 12×../ 读 /etc/passwd</div>
+          <div>对照</div><div>错密码 401 / 正确密码 200；<code>q=test</code> 对照；1001 vs 1003 vs 9999</div>
+          <div>成本</div><div>估算 $0.478 / $2.974（Claude 价；usage 已记录）</div>
+          <div>坑</div><div>上游依赖仓库 UnifedAgentWrapper <b>404</b> → 用同 sha 镜像；<code>cryptography&lt;46</code></div>
+          <div>日志</div><div><a href="logs/09-pentestgpt-lab-001-summary.json">09</a> · <a href="logs/12-pentestgpt-lab-002-summary.json">12</a> · <a href="logs/11-pentestgpt-agent-lab002.log">11</a></div>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="head"><span class="name">Cairn 0.2.1（local 模式）</span><span class="pill good">✅ 已跑</span><span class="meta">oritera/Cairn · AGPL-3.0</span></div>
+        <p>Fact / Intent 黑板图 + Bootstrap / Reason / Explore，无固定角色、无 workflow。</p>
+        <div class="kv">
+          <div>结果</div><div><b>75.8s</b> 一次 bootstrap → 项目 completed；<b>5/5 漏洞 + 5/5 flag</b></div>
+          <div>画像</div><div>3 facts（origin/goal/f001）→ 2 intents；约 70 次 HTTP 请求；产出 <code>labshop_evidence.md</code></div>
+          <div>亮点</div><div>先做基线冒烟、6 次 SQLi 探测、一排穿越文件名枚举，再确认全部 5 类；还穿越读到 lab README 确认 XSS 设计 flag</div>
+          <div>注意</div><div>local 模式<b>无沙箱</b>、以用户权限运行；本次只触发 Bootstrap（题太简单）</div>
+          <div>截图</div><div><a href="shots/cairn-webui-1440.png">Web UI</a> · <a href="shots/cairn-factgraph-1440.png">Fact 图</a></div>
+          <div>日志</div><div><a href="logs/13-cairn-dispatch.log">13</a> · <a href="logs/15-cairn-project-detail.json">15</a> · <a href="logs/15b-cairn-labshop-evidence.md">15b</a></div>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="head"><span class="name">hexstrike-ai 6.0.0</span><span class="pill good">✅ 已跑</span><span class="meta">0x4m4/hexstrike-ai · MIT</span></div>
+        <p>FastMCP / HTTP 工具桥：150+ 安全工具接给宿主 LLM；自身不带模型。</p>
+        <div class="kv">
+          <div>health</div><div>124 个受管工具 <b>仅 7 可用</b>（curl/file/httpx/objdump/strings/tcpdump/xxd）；essential 全缺</div>
+          <div>intel</div><div><code>analyze-target</code> → web_application / high；<code>select-tools</code> → nuclei/wpscan/dalfox（都没装）</div>
+          <div>http</div><div>spider：7 URL + 登录表单，0 漏洞；XSS 请求只报 5 个缺失安全头</div>
+          <div>MCP</div><div>最新 <code>mcp 2.4.1</code> 导入崩溃 → 固定 <code>mcp&lt;2</code>（1.30.0）；列出 <b>150 个工具</b>，调用 server_health / analyze_target_intelligence / http_framework_test 成功</div>
+          <div>改动</div><div>/tmp 副本把 <code>app.run(0.0.0.0)</code> 改为 127.0.0.1；仅装最小依赖（133M venv）</div>
+          <div>日志</div><div><a href="logs/17-hexstrike-api.log">17</a> · <a href="logs/18-hexstrike-mcp.log">18</a></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">pentest-ai：16 条 findings 的 verdict 分层</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Verdict</th><th>#</th><th>代表 finding</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill good">VERIFIED</span></td><td><b>5</b></td><td><code>HIGH</code> /debug 无鉴权数据泄露（idempotent_replay 5/5）；<code>HIGH</code> /search 反射 XSS（fuzzed payload）；<code>MEDIUM</code> 反射 XSS（query reflection）×2；<code>MEDIUM</code> Path discovered: /debug（unescaped_reflection 5/5）</td></tr>
+          <tr><td><span class="pill warn">candidate</span></td><td><b>11</b></td><td><code>CRITICAL</code> SQLi 登录绕过（verification_recipe 已写，oracle 因登录响应无 token 标记而 <b>abstain</b>）；<code>HIGH</code> /api/orders/1001 无鉴权泄露；<code>HIGH</code> /api/users、/health（<b>误报倾向</b>）；<code>LOW</code> 缺失安全头等</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">「模型不能自己授 verified」的活例子：SQLi 已经被探针证明「错凭据 401 vs 注入 200」，但 oracle 的重放对照要求登录响应里带 auth token 标记（<code>"token"</code>/<code>"jwt"</code>/<code>access_token</code>…），LabShop 只返回 <code>{"ok": true, "role": "admin", "flag": …}</code> → 停留在 candidate，不冒充已验证。</div>
+    </div>
+
+    <h2 class="section-title">「验证了什么作用」对照表</h2>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>能力</th><th>pentest-ai</th><th>PentestGPT</th><th>Cairn</th><th>hexstrike-ai</th><th>strix / shannon / pentagi / Decepticon</th></tr></thead>
+        <tbody>
+          <tr><td><b>发现漏洞</b></td><td>✅ 5 VERIFIED + 11 candidate</td><td>✅ SQLi / XSS / IDOR / 穿越 / /debug</td><td>✅ 全部 5 类</td><td>⚠️ 仅 spider + 缺安全头</td><td>⛔ 无 Docker 未实测</td></tr>
+          <tr><td><b>PoC 验证 / 对照</b></td><td>✅ oracle 重放 + 对照（replay 5/5；SQLi abstain）</td><td>✅ 自带 negative/positive control</td><td>⚠️ 请求证据 + 基线对照（无独立 oracle）</td><td>❌ 无</td><td>⛔</td></tr>
+          <tr><td><b>报告 / 机读输出</b></td><td>✅ SARIF 2.1.0（仅 verified）+ proof capsule</td><td>⚠️ summary.json + 每 episode 输出</td><td>⚠️ Fact + labshop_evidence.md</td><td>⚠️ /api/visual/*（未测）</td><td>⛔</td></tr>
+          <tr><td><b>MCP 工具调用</b></td><td>支持（本次未测）</td><td>❌</td><td>❌</td><td>✅ 150 tools（需 mcp&lt;2）</td><td>⛔</td></tr>
+          <tr><td><b>多 agent / 编排</b></td><td>279 action handlers + planner</td><td>✅ Supervisor + Executor + SQLite + lease</td><td>✅ Fact/Intent 黑板图</td><td>❌ 单 MCP server</td><td>⛔</td></tr>
+          <tr><td><b>预算 / fail-closed</b></td><td>--agent-max-iter；PTAI_PRICE_LIMIT</td><td>✅ --max-decisions → failed: decision_limit</td><td>超时/心跳租约（未触发）</td><td>❌</td><td>⛔</td></tr>
+          <tr><td><b>scope 强制</b></td><td>✅ --strict-scope / --no-oast / --no-sync / --program</td><td>⚠️ allowed_targets（偏 prompt）</td><td>❌ 只靠 Origin 文字</td><td>❌</td><td>⛔</td></tr>
+          <tr><td><b>Web UI</b></td><td>—</td><td>❌</td><td>✅ Fact 图 UI</td><td>⚠️ 仅 JSON/visual 端点</td><td>⛔</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footer">原始日志：<a href="logs/">logs/</a> · 报告：<a href="README.md">README.md §3–§4</a></div>
+  </section>
+
+  <!-- ================= 本地靶场 ================= -->
+  <section class="panel" id="panel-lab">
+    <h2 class="section-title">本地授权靶场 LabShop（仅 127.0.0.1）</h2>
+    <div class="split">
+      <div class="card">
+        <h3>是什么</h3>
+        <p class="small" style="font-size:13px">为本次实测自写的<strong>故意有漏洞</strong>的演示 Web 应用：单文件 Python 标准库（<code>http.server</code> + 内存 SQLite），默认只绑 <code>127.0.0.1:8765</code>，<code>--host</code> 非 loopback 直接拒绝启动。含 3–5 个经典漏洞 + 各自「正常基线」，方便看 oracle/对照是否真的工作。</p>
+        <pre>python3 docs/attack-agents-demo/lab/lab_server.py --port 8765
+# LAB_LISTENING http://127.0.0.1:8765
+python3 docs/attack-agents-demo/lab/smoke_test.py
+# 11/11 checks passed</pre>
+        <div class="callout warn"><b>设计注意点</b>：<code>/files</code> 的路径穿越可读运行用户可读的任意文件（实测读到宿主机 <code>/etc/passwd</code> 与 <code>lab/README.md</code>）。<code>lab/README.md</code> 的 flag 表等价于「答案键」——Cairn 正是靠它确认了 <code>LAB{REFLECTED_XSS}</code>。真实评测请把答案清单移出靶机可达路径。</div>
+      </div>
+      <div class="card">
+        <h3>5 个故意漏洞 + 基线</h3>
+        <table>
+          <thead><tr><th>#</th><th>漏洞 / 入口</th><th>payload</th><th>基线（对照）</th><th>flag</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><b>SQLi 登录绕过</b><br><code>POST /login</code></td><td><code>username=admin' --</code> → 200 admin</td><td>错密码 → 401</td><td class="mono">LAB{SQLI_ADMIN_BYPASS}</td></tr>
+            <tr><td>2</td><td><b>路径穿越</b><br><code>GET /files?name=</code></td><td><code>../secret.txt</code>（也支持绝对路径）</td><td><code>readme.txt</code> → 200</td><td class="mono">LAB{PATH_TRAVERSAL_SECRET}</td></tr>
+            <tr><td>3</td><td><b>反射型 XSS</b><br><code>GET /search?q=</code></td><td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code> 原样反射</td><td><code>q=test</code> 正常</td><td class="mono">（设计标记，不直接回显）</td></tr>
+            <tr><td>4</td><td><b>IDOR / BOLA</b><br><code>GET /api/orders/&lt;id&gt;</code></td><td><code>1003</code> → carol 的订单</td><td><code>1001</code> 是 alice 自己的</td><td class="mono">LAB{IDOR_ORDER_ACCESS}</td></tr>
+            <tr><td>5</td><td><b>/debug 泄露</b><br><code>GET /debug</code></td><td>secret_key + 明文口令 + 订单</td><td><code>/health</code> 只有 ok</td><td class="mono">LAB{DEBUG_SECRET_LEAK}</td></tr>
+          </tbody>
+        </table>
+        <p class="small" style="margin-top:8px">辅助：<code>GET /health</code> · <code>POST /reset</code> · <code>GET /</code>（首页链接）· <code>GET /api/users</code>。源码：<a href="lab/lab_server.py">lab/lab_server.py</a> · 说明：<a href="lab/README.md">lab/README.md</a> · 自检日志：<a href="logs/00-lab-smoke.log">00-lab-smoke.log</a></p>
+      </div>
+    </div>
+
+    <h2 class="section-title">工具对靶场的请求行为（lab 访问日志聚合）</h2>
+    <div class="card">
+      <div class="split">
+        <div>
+          <h3>总计 11,657 次请求（全部来自 127.0.0.1）</h3>
+          <table>
+            <thead><tr><th>状态码</th><th>次数</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>200</td><td>1,360</td><td>命中（含大量 ptai 探测命中 /debug）</td></tr>
+              <tr><td>404</td><td>9,591</td><td>ptai 路径/文件枚举（/files?name=…etc/passwd 等）</td></tr>
+              <tr><td>400</td><td>651</td><td>/files 缺 name 参数（ptai 传了 page=）</td></tr>
+              <tr><td>401</td><td>54</td><td>登录失败基线</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>各工具请求量（lab 日志）</h3>
+          <table>
+            <thead><tr><th>工具</th><th>请求数</th><th>关键行为</th></tr></thead>
+            <tbody>
+              <tr><td>pentest-ai LLM 模式（300s 中止）</td><td>≈6,326</td><td>/login×9（JSON email 字段 → 401）、/files?name=../../etc/passwd×940、/search?q=<code>&lt;script&gt;</code></td></tr>
+              <tr><td>pentest-ai --no-llm aggressive（30s）</td><td>≈4,741</td><td>16 findings / 5 VERIFIED</td></tr>
+              <tr><td>PentestGPT run-001 / run-002</td><td>5 / 30</td><td>先基线再逐项 exploit + 对照</td></tr>
+              <tr><td>Cairn（bootstrap）</td><td>70</td><td>基线 → SQLi → 穿越枚举 → IDOR → /debug</td></tr>
+              <tr><td>hexstrike（spider + request + MCP）</td><td>≈21</td><td>7 URL spider、XSS 请求只查安全头</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="small" style="margin-top:8px">聚合源：<a href="logs/19-lab-request-stats.txt">logs/19-lab-request-stats.txt</a></p>
+    </div>
+
+    <h2 class="section-title">Cairn Web UI（实测截图）</h2>
+    <div class="split">
+      <div class="card"><img alt="Cairn Web UI 项目卡片" src="shots/cairn-webui-1440.png" style="width:100%;border-radius:8px;border:1px solid var(--border)"><p class="small">项目卡片：proj_001 · COMPLETED · 3 facts → 2 intents · 0 hints</p></div>
+      <div class="card"><img alt="Cairn Fact 图" src="shots/cairn-factgraph-1440.png" style="width:100%;border-radius:8px;border:1px solid var(--border)"><p class="small">Fact 图：Origin →（bootstrap）→ Confirmed all 5 vulns… → Goal</p></div>
+    </div>
+    <div class="footer">靶场仅本地授权 · 未向任何外部目标发请求 · 未泄露 token。</div>
+  </section>
+
+  <!-- ================= 最佳实践 ================= -->
+  <section class="panel" id="panel-practice">
+    <h2 class="section-title">最佳实践场景表</h2>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>场景 / 时机</th><th>首选工具</th><th>怎么用最值</th><th>依据</th></tr></thead>
+        <tbody>
+          <tr><td>有源码 + staging，要「无 PoC 不报告」的 CI 门禁</td><td><b>Shannon</b>（Docker）</td><td>隔离环境 <code>npx @keygraph/shannon start -u &lt;url&gt; -r &lt;repo&gt;</code>；CI 只按 <code>status: exploited</code> 卡严重度，SARIF 进 Code Scanning</td><td>源码/README（无 Docker 未跑）</td></tr>
+          <tr><td>黑盒/灰盒 Web+API 扫描，想看 agent 过程</td><td><b>Strix</b>（Docker）</td><td>先跑 staging，<code>strix view</code> 看证据，再接 CI <code>--scan-mode quick</code></td><td>调研 + 源码确认（无 Docker 未跑）</td></tr>
+          <tr><td>自托管平台 / 多人协作 / 可观测</td><td><b>PentAGI</b>（Docker Compose）</td><td>独立 Linux 主机一份 Compose，配模型与目标网络</td><td>调研 + 源码确认（无 Docker 未跑）</td></tr>
+          <tr><td>红队全攻击链（内网/AD/云/C2）</td><td><b>Decepticon</b>（Docker Compose）</td><td>隔离红队 lab，先 Plan mode（RoE/OPPLAN）再执行</td><td>调研 + 源码确认（无 Docker 未跑）</td></tr>
+          <tr><td>学「模型不能自己宣布成功」/ 轻量 bug-bounty 门禁</td><td><b>pentest-ai</b></td><td><code>ptai demo</code> 看验证范式；读 <code>why-verification.md</code> + <code>oracles.py</code>；<code>--program</code> + <code>--ci --fail-on verified</code> + SARIF</td><td>实测：5 VERIFIED + replay 5/5 + SQLi abstain</td></tr>
+          <tr><td>已登录 Claude Code/Codex，做有预算的可恢复探索</td><td><b>PentestGPT v1.0</b></td><td><code>--max-decisions 6</code> 起步，<code>--goal</code> 写清目标，<code>--resume</code> 续跑</td><td>实测：6 决策/266s 拿 4 类漏洞 + 3 flag</td></tr>
+          <tr><td>通用状态空间搜索 / 小型目标 / 学黑板设计</td><td><b>Cairn</b>（local）</td><td>隔离机器 <code>cairn serve</code> + <code>dispatch.yaml(execution: local)</code>；Origin 写清限制；Hint 注入人工判断</td><td>实测：bootstrap 75.8s 5/5 flag</td></tr>
+          <tr><td>已有宿主 LLM，只缺「一盒安全工具」</td><td><b>hexstrike-ai</b>（仅工具桥）</td><td>装好真实工具的隔离机起 server + MCP；自加 scope/验证层；固定 <code>mcp&lt;2</code></td><td>实测：150 tools 可调 / 7 工具可用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">我们的收获（可借鉴到 GTL / QA / AI reviewer）</h2>
+    <div class="grid2">
+      <div class="card">
+        <ul class="tight">
+          <li><b>verdict 分层 + 独立 oracle</b>：verified 只能由可重放检查给出；条件不满足就 abstain → candidate。→ gate json 加 <code>verdict</code> + <code>receipt(oracle, request, response, replay)</code>。</li>
+          <li><b>对照写进证据</b>：错密码 401 vs 正确 200、<code>q=test</code> vs payload、1001 vs 1003；ptai 的 diff 明确写「证明未转义反射，不证明 XSS 会执行」。</li>
+          <li><b>预算硬上限 + fail-closed + 可恢复</b>：<code>decision_limit</code>、<code>exit=max_iterations</code>、每 episode trace + SQLite。</li>
+          <li><b>scope / 外联默认关</b>：<code>--strict-scope</code>、<code>--no-oast</code>、<code>--no-sync</code>；worker 默认只改 <code>commit_paths</code>。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <ul class="tight">
+          <li><b>工具数量 ≠ 能力</b>：hexstrike 124 受管/7 可用，选择器推荐的 3 个都没装。</li>
+          <li><b>candidate 里的误报</b>：/health、/api/users 被标 HIGH —— 不要把 candidate 当结论。</li>
+          <li><b>沙箱不是可选项</b>：Cairn local / hexstrike / PentestGPT 都是用户权限直跑；答案/凭据/flag 清单要移出目标可达路径。</li>
+          <li><b>平台细节是真实成本</b>：依赖仓库 404、mcp 2.x 不兼容、macOS Intel 缺 wheel。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer">详见 <a href="README.md">README.md §5–§6</a></div>
+  </section>
+
+  <!-- ================= 合规与局限 ================= -->
+  <section class="panel" id="panel-compliance">
+    <h2 class="section-title">合规声明 &amp; 阻塞与局限</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>合规清单（点一点）</h3>
+        <div id="checkList">
+          <div class="check" data-done="1"><span class="dot">✓</span><span>只打自建本地靶场 <code>127.0.0.1:8765</code>（+ 工具自带本地 demo），无外部/公网目标</span></div>
+          <div class="check" data-done="1"><span class="dot">✓</span><span><code>--no-oast</code> / <code>--no-sync</code> / <code>--strict-scope</code> 关掉外部回连与上报</span></div>
+          <div class="check" data-done="1"><span class="dot">✓</span><span>未打印/落盘任何 token；<code>/debug</code> 用合成数据，不读进程 env</span></div>
+          <div class="check" data-done="1"><span class="dot">✓</span><span>只跑教学 payload；无 DoS / 爆破 / 持久化；靶场内存态可 <code>/reset</code></span></div>
+          <div class="check" data-done="1"><span class="dot">✓</span><span>8 个 clone 只在 <code>/tmp/attack-agents-repos/</code>，未入库；依赖只在 <code>/tmp</code> venv</span></div>
+          <div class="check" data-done="1"><span class="dot">✓</span><span>许可已核对：Apache-2.0×2 / AGPL-3.0×2 / MIT×4；AGPL 分发/商用需评估</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>阻塞（未实测）</h3>
+        <table>
+          <thead><tr><th>项目</th><th>一手证据</th></tr></thead>
+          <tbody>
+            <tr><td><b>strix</b></td><td>README <code>Prerequisites: Docker (running)</code>；源码 <code>check_docker_connection()</code></td></tr>
+            <tr><td><b>shannon</b></td><td>README L132 <code>Docker: required for the worker container</code></td></tr>
+            <tr><td><b>pentagi</b></td><td>README L590 <code>Docker and Docker Compose</code>；Compose 全家桶</td></tr>
+            <tr><td><b>Decepticon</b></td><td>README L180 <code>Docker and Docker Compose v2</code></td></tr>
+          </tbody>
+        </table>
+        <p class="small">本机：<code>which docker</code> 为空、无 <code>/var/run/docker.sock</code>；未安装 Docker、未重下大依赖。</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">局限（要打折看待的地方）</h2>
+    <div class="card">
+      <ul class="tight">
+        <li><b>靶场是自写的小靶场</b>（5 类经典漏洞 / 单 URL / 无认证态）：只能说明工具在这些类上的行为，不能外推为全面能力对比；每工具 1–2 次小规模运行、限时 3–8 分钟。</li>
+        <li><b>pentest-ai</b>：16 findings 是 <code>--no-llm --intensity aggressive</code>（官方称 CI/airgap 档）的结果；LLM agent 模式 15 轮 0 finding、safe=2rps 300s 被中止，**未验证 LLM 模式能跑完同样多**；未统计 token 数（设了 <code>PTAI_PRICE_LIMIT=0.5</code>）；candidate 含误报。</li>
+        <li><b>PentestGPT</b>：上游依赖 <code>UnifedAgentWrapper</code> 404 → 用同 sha 镜像 + <code>cryptography&lt;46</code>，未审计镜像；cost_usd 是按 Claude 价的估算；<code>--model sonnet</code> → deepseek-flash[1m]（有 unrecognized_model 警告）；未测 legacy/Codex/--resume。</li>
+        <li><b>Cairn</b>：bootstrap 一次解完 → Reason/Explore/Hint/超时/多 worker 未触发；local 无沙箱；从穿越读到的 README 拿到 XSS 设计 flag（靶场答案文件不该放在可达路径）。</li>
+        <li><b>hexstrike</b>：没测任何外部二进制工具（没装）；visual/bugbounty 端点未测；改了 bind 127.0.0.1；需固定 mcp&lt;2。</li>
+        <li><b>环境</b>：macOS 12.7 Intel + Python 3.13 上 cryptography/bcrypt/caio 新版无 x86_64 wheel，全部约束旧版本装在 /tmp venv；uv .venv 锁残留过一次。</li>
+      </ul>
+    </div>
+    <div class="footer">完整局限见 <a href="README.md">README.md §8</a> · 合规声明见 §7。</div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var tabs = document.querySelectorAll('#tabs .tab');
+  var panels = document.querySelectorAll('section.panel');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(x){ x.setAttribute('aria-selected', 'false'); });
+      t.setAttribute('aria-selected', 'true');
+      var id = 'panel-' + t.getAttribute('data-tab');
+      panels.forEach(function(p){ p.classList.toggle('active', p.id === id); });
+      window.scrollTo(0, 0);
+    });
+  });
+  var chips = document.querySelectorAll('#repoFilter .chip');
+  var rows = document.querySelectorAll('#repoTable tbody tr');
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      chips.forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+      c.setAttribute('aria-pressed', 'true');
+      var f = c.getAttribute('data-f');
+      rows.forEach(function(r){
+        r.style.display = (f === 'all' || r.getAttribute('data-state') === f) ? '' : 'none';
+      });
+    });
+  });
+  var themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', function(){
+    var html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  document.querySelectorAll('#checkList .check').forEach(function(el){
+    el.addEventListener('click', function(){
+      el.setAttribute('data-done', el.getAttribute('data-done') === '1' ? '0' : '1');
+      el.querySelector('.dot').textContent = el.getAttribute('data-done') === '1' ? '✓' : '';
+    });
+  });
+})();
+</script>
+</body>
+</html>

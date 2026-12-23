@@ -2,6 +2,43 @@
 
 ## 进行中
 
+## T-20261223-003 · 落地 GTL v2.0「质变模型」（按 2026-12-20 红队复盘 §6 草案）
+- 来源: 飞书消息（2026-12-23，“来试验下游戏开发效果”）；依据: `docs/game-team/retro/2026-12-20-user-critique.md` §6（v2.0 条款草案）
+- 类型: infra（GTL v2.0 实现 / 质变门 / 双轨版本）
+- 目标: 把 retro §6 的 GTL v2.0 关键条款实现进 `tools/game_team_loop.py` + `docs/workflows/game-team-loop.md` + 模板：双轨 minor/major（连续 2 minor 强制 major 等）、G10_major_gate、去模拟自评（baseline 冻结 / user_verdict 唯一 positive / boldness 权重）、红队前置（S2.5/S7.5）、`--decide rebuild` / `--promote-major`、schema 增量；drill 回归全过
+- 交付: 改 `tools/game_team_loop.py`、`docs/game-team/tools/drill_game_team_loop.py`、`docs/workflows/game-team-loop.md`、`docs/game-team/templates/`；验证记录
+- 约束: 不动 paused 的 state 数据（代码兼容）；不改其他项目；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261223-003/result.md
+- 结果: 落地 GTL v2.0（`tools/game_team_loop.py`，v2 语义由 `config.tracks.enabled=true` 激活，旧 state 缺省 v1 兼容）：① 双轨 minor/major（track/version_kind/next_version_kind/major_due/minors_since_major/minor_release_count/rebuild_count/pending_major/major_budget；`bump_major` 主版本+1；连续 2 minor 强制 major；major 11 stage 含 S2.5_red_team_challenge / S7.5_red_team_audit；major 预算 2 日/≤24 任务、不占日 ≤1 版额度）；② `G10_major_gate` fail-closed（blindtest n≥5/real≥2/diff≥3 + 体验分 Δ≥+2.0 或跨档≥8.0 + gap_closed≥1.0 + loop_delta 非空 + before/after+10s 并排 GIF + boldness≥4；不过 → `kind=major_failed` 不能 positive）；③ 去模拟自评（baseline 冻结 `--set-baseline-experience`、同轮不补算、缺→unverified；`candidate_verdict`；`effective_verdict=positive` 只来自 `user_verdict`，否则 `pending_user`+awaiting_user；streak v2：仅 major positive 归零、minor positive 不清零只记 polished）；④ 红队前置（S2.5 失败回 S2 / S7.5 G10 独立裁判失败回 S2；minor 每 3 个带 S7.5；反伪装）；⑤ `--decide rebuild --direction`、`--promote-major/--major [--brief] [--start-now] [--target-version]`、`--user-verdict negative → major_due`、`--init --v2`；⑥ 模板：新增 S2.5/S7.5，更新 S1（对标差距表）/S2（bold_bet/boldness/loop_delta/direction_delta）/S3a（direction_delta）/S5（blindtest）/S7（每维三数、不再产出 verdict）/VERSION/README；⑦ `docs/workflows/game-team-loop.md` §10（v2.0 条款 + §10.8 差异表 D-v2-1..11）+ §3.1/§4.3/§4.5-1/§2.1 superseded 标注；`docs/game-team/README.md` v2 用法；`versions.template.html` verdictInfo 支持 pending_user/unverified + major/major_failed 徽标。
+- 验证: `python3 -m py_compile tools/game_team_loop.py docs/game-team/tools/drill_game_team_loop.py` OK；`python3 docs/game-team/tools/drill_game_team_loop.py` → **230/230 checks**（原 114 + 新 116：major 通过路径/G10 pass、G10 fail+major_failed、连续 2 minor 强制 major、user_verdict 唯一出口、小 positive 不清零 streak、--promote-major/--major、--decide rebuild、S2.5/S7.5 入队、major 预算 tasks/days guard、baseline 冻结 unverified、日版预算 bypass）；真实 `--status` 可读、`tick --dry-run` → skip paused；`state.json`/`versions.json`/`versions.html` md5 前后不变；模板内联 JS `node --check` OK。
+- 经验: `docs/experience/2026-12-23-gtl-v2.md`
+
+## T-20261223-004 · 启动 GTL v2.0 首次质变试验：纸折小镇 · W1「折痕即路」major（T-20261223-003 依赖）
+- 来源: 同上；依赖: T-20261223-003（v2.0 落地）
+- 类型: infra（GTL 试验启动 / 质变 trial）
+- 目标: 按 003 落地的 v2.0 入口，把 `web-papercraft-town` loop 设为 **major 试验**：主假设 = W1「折痕即路」（纸镇折纸解谜，先 1 屏 L0）；版本切 v1.0.0（major）；resume；重新启用 cron `a98047d2` + tick 入队首 stage；之后按 v2.0 流程自动推进
+- 交付: state 配置（major/W1/v1.0.0）、resume、cron enabled、首个 stage 任务入队确认 running、更新 plan
+- 约束: 不绕过 v2.0 门禁；不改其它项目；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261223-004/result.md
+- 结果: GTL v2.0 首次 major 质变试验已启动（GTL-20261220-151429 · web-papercraft-town）。① baseline 体验分冻结 4.6（fun5/clarity5/novelty6/depth2/polish7/replay2，v1 权重加权；现有证据近似，可在 v1.0.0 finalize 前 `--set-baseline-experience` 覆盖）；② `--decide rebuild --idea-id W1 --target-version v1.0.0` → v1.0.0（track=major，11 stage 含 S2.5_red_team_challenge / S7.5_red_team_audit；主假设 W1「折痕即路：把纸镇折成解谜游戏——折一个角，地上多出一条路（折/展改变可行走面与连通性）；先做 1 屏 L0」）；旧 v0.1.0 inflight T-20261220-011 记 incident `inflight_orphaned` 并清空、PAUSED 哨兵清除、paused=false、status=active、rebuild_count=1；③ 补 GTL v2 prompt（`tools/game_team_loop.py`）：S1 `benchmark_gaps`（top3×6 维对标差距表）/ S3a `direction_delta`+overhaul 提案 / S4 major 回归口径 / S5 `blindtest` 的 v2 必填块；drill 仍 **230/230**；④ cron `a98047d2` 重新 enabled；tick → 首 stage **T-20261223-006** `[GTL v1.0.0 · S1] 市场/品类调研`（game-market-researcher）已入队并 running（pid 55598）。
+- 验证: `python3 tools/game_team_loop.py --status` → v1.0.0 major/S1_market/inflight T-20261223-006；`tick --dry-run` → T-20261223-006（prompt 含 v2 S1 必填块）；`tick` 0.47s enqueued；`~/.cc-connect/tasks/running/T-20261223-006/` status=running；`python3 docs/game-team/tools/drill_game_team_loop.py` → 230/230；`cc-connect cron list` → a98047d2 ✅ enabled。
+
+## T-20261223-002 · 吸收 OhMyGame 优点到游戏研发团队（playtest 协议 / 画布 / skills 互通）（T-20261223-001 follow-up）
+- 线程: T-20261223-001（OhMyGame 拆解评估）；关联: T-20261220-012（GTL 差评复盘）
+- 来源: 飞书消息（2026-12-23，“吸收下优点”）
+- 类型: infra（外部工具经验吸收 / GTL 升级 / 试玩协议）
+- 目标: 按 `docs/ohmygame-eval/README.md` 的「可借鉴」清单落地（不替换 GTL、不登录/不发布、不付费）：① 升级 playtest 协议（step DSL + state 断言 + failedRequests + 多玩家隔离）写入 `docs/workflows/playtest-protocol.md` + 模板；② GTL S5 QA / S7 引用该协议 + 模板更新；③ 统一画布模板；④ Agent Skills 互通说明；⑤ 7 角色 `docs/agent-knowledge/<role>/SOURCES|EXPERIENCE` 记 OhMyGame 经验；⑥ 可选 catalog+risk+confirm 概念
+- 交付: `docs/workflows/playtest-protocol.md`、`docs/game-team/templates/`（PLAYTEST_STEPS/PLAYTEST_REPORT/PROJECT_CANVAS 模板）、`docs/workflows/game-team-loop.md` 引用更新、`docs/agent-knowledge/` 经验条目、`docs/experience/2026-12-23-ohmygame-adopt.md`
+- 约束: 不替换 GTL；不登录/不注册/不付费/不 public 发布；不改 paused 的 state；工具改动小；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261223-002/result.md
+- 结果: ① `docs/workflows/playtest-protocol.md`（playtest-v1：step DSL `wait/press/hold/click/type/expect/snapshot/shot`、Web `window.__GAME_PLAYTEST__` / Godot `PLAYTEST_STATE` 状态钩子、`playtest_report.json` schema 含 steps/expects/stateSnapshots/screenshots/consoleErrors/pageErrors/failedRequests/players/durationMs/verdict、`--players ≤4`、`--record`；明确自动试玩只证明能跑/状态对不证明好玩/质变；与 S5 G6 关系=必要非充分）；② 模板 `docs/game-team/templates/{PLAYTEST_STEPS.template.md,PLAYTEST_REPORT.template.json,PROJECT_CANVAS.template.md}` + `templates/README.md` 3 行；③ `docs/workflows/game-team-loop.md` §2.1 S5/S7 + §4.2 + 新增 §8.3「借鉴 OhMyGame（采纳/不采纳）」；④ 7 角色 `docs/agent-knowledge/<role>/{SOURCES,EXPERIENCE,CHANGELOG}.md` 各 +1（E-20261223-001，共 21 文件）；⑤ `docs/experience/2026-12-23-ohmygame-adopt.md`。验证：`json.load` 模板 OK；相对链接 36 条 0 缺失；`agent_evolve.py --lint` 7 roles / 0 issues / 0 broken links；`state.json` md5 不变且 paused。
+
 ## T-20261220-010 · 让游戏团队 Agents 吸收 awesome-gamedev-agent-skills v3.0（82 skills + Game Loop）
 - 来源: 飞书消息（2026-12-20，用户分享今日头条视频 https://m.toutiao.com/video/7721305933011255848/（64s，UP 航空原理科普社）：`gamedev-skills/awesome-gamedev-agent-skills` 82 项技能 + 1 智能路由、12 引擎、路由通过率 99.2%、v3.0 新增 Game Loop；“让我们的游戏开发团队 Agent 吃一下这一个经验”）
 - 类型: infra（外部经验吸收 / skills vendor 更新 / 角色知识库）

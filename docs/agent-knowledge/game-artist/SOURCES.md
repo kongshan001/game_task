@@ -13,6 +13,7 @@
 | `agency-agents` `game-development/godot/godot-gameplay-scripter.md` | 同上 | MIT | 2026-12-19 | 间接参考（GL 坑说明，未直接用于美术） |
 | awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/game-visuals/SKILL.md` + `references/renderers.md` + `references/looks.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | E-20261220-010：加特效前先做减法；低特效/静音仍可读；按渲染器查实现 |
 | awesome-gamedev-agent-skills v3.0.1 `skills/disciplines/create-game-assets/SKILL.md`、`skills/disciplines/game-feel/SKILL.md` | <https://github.com/gamedev-skills/awesome-gamedev-agent-skills>（commit `4a1a306d`，v3.0.1） | Apache-2.0 · © 2026 Abhishek Barali and contributors | 2026-12-20 | 矢量/程序化 art 可缩放、动画命中区稳定；hit-stop 改模拟时间要测输入/计时器；视觉变化放碰撞体之外 |
+| OhMyGame（`WhiteTowerAI/ohmygame`）：`docs/engine.md` · `packages/engine/src/preview/play.ts` · `docs/skills.md` | <https://github.com/WhiteTowerAI/ohmygame>（release `v0.0.0-beta.6.3`，`main` `de82439`） | Apache-2.0（名称/logo 不在许可内）· © WhiteTowerAI | 2026-12-23 | E-20261223-001：统一画布资产登记（图/视频/3D/音频 + 来源许可）、媒体 provider 对照清单（Seedream/Seedance/Tripo 等） |
 
 ## 仓库内依据（非外部）
 

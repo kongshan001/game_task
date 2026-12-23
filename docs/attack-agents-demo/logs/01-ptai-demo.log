@@ -1,0 +1,39 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ ptai — prove it yourself                                                     │
+│ Same app, vulnerabilities on, then off. Watch the findings appear and        │
+│ disappear with the fix.                                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Scanning the vulnerable build, then its hardened twin…
+
+                            Vulnerable build                             
+┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Severity ┃ Finding                          ┃ Endpoint    ┃ Verdict   ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━┩
+│ MEDIUM   │ Reflected XSS (query reflection) │ /search     │ VERIFIED  │
+│ MEDIUM   │ Open Redirect via parameter 'to' │ /go         │ VERIFIED  │
+│ CRITICAL │ SQLi login bypass                │ /auth/login │ candidate │
+└──────────┴──────────────────────────────────┴─────────────┴───────────┘
+3 vulnerability finding(s), 2 oracle-verified, 0 informational
+
+Re-proven live: replayed the proof against the running target, oracle 
+re-confirmed (replay 3/3). No trust required.
+
+Portable proof capsule written to /tmp/attack-agents-run/ptai-demo/capsule.json 
+— open it to see the finding, its recipe, and a tamper-evident receipt. Against 
+a real target you run ptai replay to re-confirm it live, exactly as the demo 
+just did above (this capsule points at the demo's temporary server, so it is an 
+illustration of the format).
+
+╭─────────────────────────────────────────────────────╮
+│ Hardened build — same routes, vulnerabilities fixed │
+│ 0 vulnerability finding(s), 0 informational         │
+╰─────────────────────────────────────────────────────╯
+
+The only thing that changed was the fix. On the vulnerable build a finding reads
+VERIFIED only where an oracle re-ran the exploit, and anything it could not 
+prove stays a candidate. The hardened build reports nothing.
+
+Note: `demo` runs in-memory and does not create a persisted engagement, so it 
+will not appear in `ptai list`. For a listable, reportable run against a target 
+you're authorized to test, use `ptai start <url> --no-llm` (deterministic) or 
+`ptai start <url>`.

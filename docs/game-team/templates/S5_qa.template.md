@@ -22,6 +22,11 @@
 ## bug 列表（含复现步骤）
 - 严重度 / 期望 vs 实际 / 日志片段 / 修复建议。
 
+## 10 秒盲测（GTL v2.0 §10.2/§10.6，major 必填；QA 执行并记录）
+- 受试者 ≥5 名（其中 ≥2 名真人，可含用户）；看「上一版 10s 录屏 → 本版 10s 录屏」，回答「同一个游戏 / 续作 / 另一个游戏」。
+- 记录 `blindtest`：`{"n": 5, "different": 3, "real_people": 2}`（different = 说「不一样 / 续作 / 另一个游戏」的人数；≥3/5 才过 G10）。
+- 盲测口号/口径可写进 S5_qa.md；不伪造真人（无真人时 `real_people` 如实填 0 → G10 fail）。
+
 ```json
 {
   "stage": "S5_qa", "version": "v0.1.0", "task_id": "T-...", "generated_at": "...",
@@ -34,6 +39,7 @@
            "notes": ""},
   "artifacts": ["<project>/docs/team/<version>/S5_qa.md"],
   "qa": {"verdict": "PASS", "p0": 0, "p1": 1, "smoke_checks": 320},
+  "blindtest": {"n": 5, "different": 3, "real_people": 2},
   "perf": {"fps_avg": 49.8, "p95_ms": 29.1, "dc_max": 236, "loadavg": "…"},
   "regression": true
 }

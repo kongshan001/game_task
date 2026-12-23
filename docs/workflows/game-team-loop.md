@@ -1,7 +1,10 @@
-# 持续迭代游戏团队工作流 · Game Team Loop（GTL）v1.0
+# 持续迭代游戏团队工作流 · Game Team Loop（GTL）v2.0
 
 > 任务：T-20261219-003（只设计，不实现；落地见 follow-up T-20261219-004）· 2026-12-19
 > 落地：T-20261219-004 已按本设计实现（差异见 §8.1；使用说明见 [`docs/game-team/README.md`](../game-team/README.md)）
+> **v2.0（2026-12-23 · T-20261223-003）：新增 §10「质变迭代模型」**（依据 [`retro/2026-12-20-user-critique.md`](../game-team/retro/2026-12-20-user-critique.md) §6）：
+> 双轨 minor/major、G10_major_gate、去模拟自评、红队前置（S2.5/S7.5）、`--decide rebuild` / `--promote-major`、schema 增量。
+> 文中 §3.1 版本号、§4.3 单版判定、§4.5-1 单一主假设、§2.1 stage 表等旧条款对 **v2 track 已被 §10 取代（superseded）**，对 v1 track 继续有效。
 > 适用：`modelfw_demo` 仓库内围绕**某一个游戏品类 + 一个基线项目**持续迭代的自动化游戏团队
 > 标注：**【事实】** = 仓库/本机可复核；**【推断】** = 经验外推；**【提案】** = 本设计给的目标值，待试点实测
 > 交互版：[`game-team-loop.html`](game-team-loop.html) · 效果图/自检：[`docs/game-team/shots/`](../game-team/shots/)
@@ -184,6 +187,8 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 
 ### 2.1 8 阶段 / 9 stage 总表
 
+> **v2.0 追加（§10.4）**：major track 共 **11 stage**：`S1 → S2 → S2.5_red_team_challenge → S3a → S3b → S4 → S5 → S6 → S7 → S7.5_red_team_audit → S8`（`game-red-team` 前置挑战 + G10 独立裁判）；minor 每 3 个盲抽 1 个带 `S7.5_red_team_audit`。
+
 > `depends_on` 指 dispatcher 的 `depends_on`（上一 stage 的 task id）；`plan_file` 统一为 `docs/task-plans/game-team.md`（新建，专放 GTL 任务）。`<proj>` 在试点 = `godot-extraction-raid`；`<ver>` = 如 `v0.1.0`。
 > 每个任务 JSON 另带 `team: {"loop": "GTL-...", "version": "<ver>", "stage": "<stage>", "attempt": N}`（dispatcher 原样保留未知字段，tick 用它幂等识别）。
 
@@ -194,9 +199,9 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 | ③a | `S3a_art_brief` | 美术 brief（条件：`visual_delta=true`） | `game-art-director` | S2 | S2_design、当前 build 真实截图、目标尺寸 | `<proj>/docs/team/<ver>/S3a_art_brief.md` + `.json`（P0–P2 + 参数 + 验收矩阵 + 评分维度） | 同上 | **G3**：每个 P0 有指标+阈值+复现命令；无「更精致」；否则重试。`visual_delta=false` → `skipped`（waiver 记入 state） |
 | ③b | `S3b_art` | 美术实现（条件同上） | `game-artist` | S3a | S3a brief、现有视觉代码 | 视觉代码/资产 + `<proj>/docs/team/<ver>/shots/after_*.png`、`demo.gif` + `S3b_art.md/.json` | `<proj>/scripts/`（视觉）、`shaders/`、`assets/`、`docs/team/<ver>/`、`README.md`、`docs/task-plans/game-team.md` | **G4**：P0 逐条 before/after 自测；不改玩法逻辑；否则重试 |
 | ④ | `S4_engineer` | 程序实现（玩法/系统/性能/工具） | `game-engineer` | S2（+S3a/S3b 如有） | S2 design、S3a/S3b（如有）、tech_refs | 可运行改动 + `tools/` + `<proj>/docs/team/<ver>/S4_engineer.md/.json` + 更新 `docs/TECH.md`/`docs/迭代记录.md` | `<proj>/scripts/`、`tools/`、`docs/`（TECH/迭代记录/perf.json）、`docs/team/<ver>/`、`docs/task-plans/game-team.md` | **G5**：headless 0 ERROR + smoke 末行 OK + 固定种子可复现 + 性能预算；否则修复回合 |
-| ⑤ | `S5_qa` | QA 独立验收 | `game-qa-lead` | S4 | S4 构建、S2 验收、S3a brief（如有） | `<proj>/docs/team/<ver>/S5_qa.md/.json` + `shots/qa_*.png` + 更新 `docs/verification.txt` | `<proj>/docs/team/<ver>/`、`docs/verification.txt`、`docs/task-plans/game-team.md` | **G6 fail-closed**：QA PASS + P0=0 + 无回归 + 0 console ERROR + P95 ≤ 33.33ms + avg ≥ 30 + 性能相对上版退化 ≤10%（否则需说明且 QA 认定）→ 否则回 S4（fix_round+1，≤2） |
+| ⑤ | `S5_qa` | QA 独立验收 | `game-qa-lead` | S4 | S4 构建、S2 验收、S3a brief（如有） | `<proj>/docs/team/<ver>/S5_qa.md/.json` + `shots/qa_*.png` + 更新 `docs/verification.txt`；自动化证据可附 `playtest_report.json`（按 [`playtest-protocol.md`](playtest-protocol.md) + [`PLAYTEST_STEPS.template.md`](../game-team/templates/PLAYTEST_STEPS.template.md) / [`PLAYTEST_REPORT.template.json`](../game-team/templates/PLAYTEST_REPORT.template.json)，`verdict=pass` 必要非充分、不替代 G6） | `<proj>/docs/team/<ver>/`、`docs/verification.txt`、`docs/task-plans/game-team.md` | **G6 fail-closed**：QA PASS + P0=0 + 无回归 + 0 console ERROR + P95 ≤ 33.33ms + avg ≥ 30 + 性能相对上版退化 ≤10%（否则需说明且 QA 认定）；试玩报告 `failedRequests=0 / consoleErrors=0 / pageErrors=0` 可作 0 console ERROR 证据 → 否则回 S4（fix_round+1，≤2） |
 | ⑥ | `S6_art_review` | 独立美术复评（条件同 ③） | `game-art-director` | S5（QA PASS） | QA 后构建、S3a brief | `<proj>/docs/team/<ver>/S6_art_review.md/.json`（维度分、加权分、P0–P2、verdict） | `<proj>/docs/team/<ver>/`、`docs/task-plans/game-team.md` | **G7**：外放 ≥ 7.0 且无 P0 → APPROVE；否则 REJECT → 回 S3b/S4（fix_round+1，≤2）；2 轮仍不过 → 本版 blocked/abandoned |
-| ⑦ | `S7_player_review` | 市场/玩家向体验复盘（试玩报告） | `game-market-researcher` | S6（无视觉时 S5） | 本版全部产物 + 截图/GIF + perf + 上版 metrics | `<proj>/docs/team/<ver>/S7_player_review.md/.json` + `version-metrics.json`（体验分 6 维 + Δ、perceivable_delta、one_line_change、5 类模拟玩家、next_backlog ≥3） | `<proj>/docs/team/<ver>/`、`docs/task-plans/game-team.md` | **G8**：6 维分数各有证据；Δ 与判定符合 §4.3；≥3 条下版 backlog；标【模拟】；否则重试 |
+| ⑦ | `S7_player_review` | 市场/玩家向体验复盘（试玩报告） | `game-market-researcher` | S6（无视觉时 S5） | 本版全部产物 + 截图/GIF + perf + 上版 metrics | `<proj>/docs/team/<ver>/S7_player_review.md/.json` + `version-metrics.json`（体验分 6 维 + Δ、perceivable_delta、one_line_change、5 类模拟玩家、next_backlog ≥3）；可引用 `playtest_report.json` 的 `stateSnapshots` 作「新动词真的发生」的客观证据（按 [`playtest-protocol.md`](playtest-protocol.md)；**不得**当真人试玩/体验分依据） | `<proj>/docs/team/<ver>/`、`docs/task-plans/game-team.md` | **G8**：6 维分数各有证据；Δ 与判定符合 §4.3；≥3 条下版 backlog；标【模拟】；否则重试 |
 | ⑧ | `S8_release` | 版本发布 + 下一轮 backlog（确定性 exec，不耗 LLM） | `exec`: `python3 tools/game_team_loop.py finalize --version <ver>` | S7 | 全部 gate json + 媒体 + 上版 versions.json | `docs/game-team/versions/<ver>/VERSION.md`、`metrics.json`；更新 `docs/game-team/versions.json`、`versions.html` 内嵌数据、`VERSIONS.md`、`backlog.md`；`state.json` 切下一版并进 `S1_market` | `docs/game-team/`、`<proj>/docs/team/<ver>/`、`docs/task-plans/game-team.md` | **G9**：`perceivable_delta=true` 且有 before/after 媒体 → 发布并计 streak；否则记 `v0.x.y` 内部构建/不计 minor 且计 streak=+1；输出 1 段中文摘要（exec task 的 stdout 会自动成为 result + 飞书摘要） |
 
 **「美术跳过 waiver」规则**：`S2_design.json.visual_delta=false` 时，tick 把 `S3a/S3b/S6` 标 `skipped`（写 `state.flags` + `S2_design.notes`）；QA 必须用 `git diff --stat` 复核本版未触碰视觉文件（`shaders/*`、`ui_theme.gd`、`item_art.gd`、`*_view.gd`、`assets/`、`README` 媒体），否则判 `visual_delta_mismatch` → 回 S2 重开视觉链。
@@ -295,6 +300,8 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 ## 3. 版本化与用户视角版本看板
 
 ### 3.1 版本号规则（`v0.x.y`）
+
+> **superseded by §10.1（v2.0）**：v2 track 新增 **major**（主版本 +1：v0.3.0 → v1.0.0；v1.0.0 → v2.0.0）与双轨 minor/major；连续 2 个 minor 强制 major。v1 track 仍按下表。
 
 | 形态 | 含义 | 触发 | 是否进主看板 | 是否计止损 |
 | --- | --- | --- | --- | --- |
@@ -430,6 +437,7 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 | 逻辑 | headless `--quit-after 600` | 0 ERROR / 0 WARNING | `S4/S5` |
 | 逻辑 | smoke `*_SMOKE_OK checks=N failures=0` | failures=0；旧检查全过 + 本版新逻辑检查 ≥ 20 | `S5_qa.json` |
 | 逻辑 | 自动通关/自动演示（如 `autoplay_*`） | 全过（基线 `EXTRACTION_AUTOPLAY_OK 20/20`） | `S5_qa.json` |
+| 逻辑 | 试玩协议 `playtest.steps` / `playtest_report.json`（可选，按 [`playtest-protocol.md`](playtest-protocol.md)） | `verdict=pass`：全步骤 + 全 `expect`（含 `expect state`）+ 0 `consoleErrors/pageErrors/failedRequests` + ≥1 截图；**必要非充分**，只证明能跑/状态对 | `S5_qa.json` / `S7` |
 | 性能 | avg FPS / P95 / 1% low / dc max（Intel HD 6000 · 1280×720 · vsync off · 记录 loadavg） | **avg ≥ 30 且 P95 ≤ 33.33ms**（playbook G3）；相对上一版退化 ≤ 10%（退化需 engineer 说明且 QA 认可） | `perf.json` + `S5_qa.json` |
 | 回归 | 核心循环 / 输入 / 重开 / 存档 / 旧机制 | 无回归；P0 = 0；P1 不增加（除非已修） | `S5_qa.json` |
 | 可玩性 checklist | 首操作 ≤ 60s；核心循环完整走通；无卡死；重开/存档正常 | 全过（QA 记录逐项） | `S5_qa.json` |
@@ -439,6 +447,8 @@ tools: Read, Grep, Glob, WebSearch, WebFetch, Write
 > 基线事实参考（试点 `godot-extraction-raid`，T-20261215-004）：smoke 286；P95 28.46ms / avg 51.04 / 1% low 25.93 / dc max 230（loadavg 6.57）；基地 avg 68.09 / P95 35.96ms。注意基线 1% low 已低于 30 → 门禁用「P95 + avg」而不是 1% low【事实：`godot-extraction-raid/docs/perf.json`】。
 
 ### 4.3 单版判定规则（`finalize` 自动算，用户可覆盖）
+
+> **superseded by §10.3（v2.0）**：v2 track 下 `auto_verdict` 改名 `candidate_verdict`；`user_verdict` 是唯一 positive 出口（无 user_verdict → `pending_user`）；baseline 冻结、禁止同轮补算；`simulated_personas` 只作证据。本节规则仍适用于 v1 track。
 
 ```text
 gates_pass = S5_qa.status == pass && P0 == 0 && P95 <= 33.33ms && avg >= 30
@@ -472,7 +482,7 @@ streak = streak + 1  if effective_verdict != positive  else 0
 
 ### 4.5 反刷分 / 反「为改而改」/ 反无效迭代
 
-1. **单一主假设**：每版 S2 只能选 1 个主假设（单变量）；禁止一版塞 3 个不相关功能凑 delta（红队抽查）。
+1. **单一主假设**：每版 S2 只能选 1 个主假设（单变量）；禁止一版塞 3 个不相关功能凑 delta（红队抽查）。**（v2.0 superseded：minor 保留；major 允许 2–3 变量，须 `loop_delta` + `boldness≥4` —— 见 §10.1/§10.3）**
 2. **证据绑定**：体验分每维必须挂证据（GIF/截图/QA 数据/机制对比）；缺证据该维 `NOT ASSESSED` 且总分封顶 6.0；`perceivable_delta` 必须挂媒体，不接受「重构/优化」当变更。
 3. **固定对比基线**：永远对比**上一版**（不是更早的版本），同一 rubric、同一机位/画幅/设置；看板自动展示 `delta_vs_prev`。
 4. **append-only**：已发布版本条目不可改；发现虚高只能发新 patch 更正并在看板标注。
@@ -807,6 +817,28 @@ python3 tools/game_team_loop.py --status                # 随时查
 - **周期 evolve（默认手动、不装 cron）**：`python3 tools/agent_evolve.py --status` 看到期（≥7 天或 ≥2 个已发布版本晚于知识库最近更新）→ `--plan <role>`（dry-run 写 `/tmp`）→ 加 `--enqueue` 才经 `task_dispatcher` 入队（`--plan due --enqueue --limit 1` 限流 1 个）；建议在版本 `finalize` 之后触发。evolve 任务读本角色知识库 + 近期失败/反馈 + 版本 verdict → 外部检索 → 更新 `EXPERIENCE/SOURCES/CHANGELOG`，有证据时 ≤2–3 条规则改动写入自己的 agent 文件（frontmatter/name/tools/文件名不变、≤12 KB）。
 - **共享边界**：角色经验只在各自库；通用技术 → `game-tech/`（G7）；跨项目事故/流程 → `docs/experience/` + playbook；别的角色库只读。
 
+### 8.3 借鉴 OhMyGame（采纳 / 不采纳）（T-20261223-002，2026-12-23）
+
+> 来源：[`docs/ohmygame-eval/README.md`](../ohmygame-eval/README.md)（`WhiteTowerAI/ohmygame`，Apache-2.0，2026-12-23 拆解与实测）· 经验：[`docs/experience/2026-12-23-ohmygame-adopt.md`](../experience/2026-12-23-ohmygame-adopt.md)
+> **结论：借鉴想法，不替换 GTL，不登录 / 不付费 / 不 public 发布 / 不把 beta 工具并入关键链路；`state.json` 仍 paused。**
+
+**采纳（已落地）**：
+
+| 借鉴点 | 落地 | 用在哪 |
+| --- | --- | --- |
+| ① `omg play` 试玩协议（step DSL + 状态钩子 + `report.json` + `--players ≤4` + `--record`） | **试玩协议 v1** [`playtest-protocol.md`](playtest-protocol.md)：`press/hold/click/type/wait/expect/shot/snapshot`、Web `window.__GAME_PLAYTEST__` / Godot `PLAYTEST_STATE` 行、`playtest_report.json`（`steps/expects/stateSnapshots/screenshots/consoleErrors/pageErrors/failedRequests/players/durationMs/verdict`） | S5 QA 自动化证据（G6 必要非充分）；S7 只读引用 `stateSnapshots`（**不当真人试玩**） |
+| ② 统一画布（节点互引） | [`PROJECT_CANVAS.template.md`](../game-team/templates/PROJECT_CANVAS.template.md)：一页串起 设计 / 图 / 视频 / 3D / 音频 / 代码 / 链接 / 版本（轻量 md，不引 React Flow） | 项目级索引；不替代 README 效果展示 / VERSION |
+| ③ Agent Skills 同标准（`SKILL.md`） | 与 `.claude/skills/` 27 active 同格式，可互通/对照 | 抽市场同题 Skill 只借抽象结构 + Apache-2.0 记账；不下载来源不明 Skill |
+| ④ catalog + risk + confirm 概念 | 动作分级 `risk = read / write / paid / public`；`paid`/`public` 先预览再确认 | 仅规范概念（文档/任务 JSON 标注）；不改 `task_dispatcher.py` 行为 |
+| ⑤ 本机 Agent 零配置 + BYOK | 已有 CC worker + `game-asset-gen`（火山方舟 Seedream/Seedance）；同 key 可接外部工具 | 不默认订阅（Plus $20 / Pro $50 / Max $100 不采纳） |
+
+**不采纳（明确不做）**：
+
+- 用 OhMyGame 替代 GTL 的角色分工 / 独立评审 / 版本门禁 / 看板 / 反刷分 / 止损；
+- 把自动试玩当「质变证明」或真人试玩（R8 未治；体验分 / 质变仍需 major gate 盲测 + `user_verdict`）；
+- 擅自 public 发布（`omg share publish` 需账号且**强制公开**进 Community，无 unlisted）——任何公开动作需用户点头；
+- 把 beta 工具（`omg` CLI / Tauri 壳 / 插件与技能市场）并入关键链路 / CI / GTL tick；不 `omg account login`、不注册、不付费、不装订阅。
+
 ---
 
 ## 9. 来源与事实核对
@@ -820,3 +852,114 @@ python3 tools/game_team_loop.py --status                # 随时查
 - 成本事实：`docs/cost-analysis/2026-12-deepseek-usage.md`（16 天 179 worker 会话 11.12B tokens、98% 缓存读、单任务 100–254M 常见）
 - 环境事实：2026-12-19 本机 `df` 可用 ≈ 13 GiB（97% 已用）；home 现有 2 条 cron；`~/.cc-connect/tasks/pending` 有 10 个历史 pending 任务（GTL 实现时不要动它们）
 - 本设计不含任何游戏代码/资产改动；未复制任何第三方素材/角色/UI/商标；评分/版本目标均标【提案/待验证】。
+
+---
+
+## 10. GTL v2.0「质变迭代模型」（已落地 · 2026-12-23 · T-20261223-003）
+
+> 依据：[`docs/game-team/retro/2026-12-20-user-critique.md`](../game-team/retro/2026-12-20-user-critique.md) §6 条款草案（用户 2026-12-20 差评：「只是微调、没有质变」）。
+> 落地：`tools/game_team_loop.py`（`config.tracks.enabled=true` 时启用 v2 语义；旧 state 缺省按 v1 兼容）；模板 `docs/game-team/templates/`；drill `docs/game-team/tools/drill_game_team_loop.py`（v2 用例）。
+> 设计原则：**minor 照旧小步快跑；major 明文允许「大改」；只有用户/真人能说「positive」；红队前置；对标有锚。**
+> 本节条款对 v2 track 生效；与旧条款冲突处以本节为准（旧条款已标 superseded）。相对草案的裁剪/差异见 §10.8。
+
+### §10.1 双轨版本（major / minor）
+
+- 每个版本声明 track：`minor`（打磨）| `major`（质变）。state：`track` / `version_kind` / `next_version_kind`。
+- **minor**：只允许「在既有核心循环 / 核心动词 / 美术方向内」的改动（反馈、可读、数值、小约束）。
+- **major**：必须改 ≥1 项 —— 核心动词 / 核心循环的一环 / 美术方向 / 世界（新场景或新叙事）。
+- **硬节奏**：连续 2 个 minor 后 `major_due=true`，下一版必须是 major；minor 不得 3 连（`config.tracks.major_every_minors=2`）。
+- **预算**：major 可跨 tick，最多 **2 个工作日**（自然日近似）/ **≤24 个 stage 任务**（`major_budget_days` / `major_budget_tasks`）；**不占「日 ≤1 版」额度**（不扣 `versions_released_today/week`）。
+- **版本号**：minor = `vX.(y+1).0`；major = 主版本 +1（`v0.3.0 → v1.0.0`；`v1.0.0 → v2.0.0`）。major 起跑时即用主版本号（避免 `docs/team/<ver>/` 目录改名，见 §10.8 D-v2-1）。
+- major 的 stage 集合 = 11 stage：`S1 → S2 → S2.5_red_team_challenge → S3a → S3b → S4 → S5 → S6 → S7 → S7.5_red_team_audit → S8`。
+
+### §10.2 G10_major_gate（fail-closed，全满足才通过）
+
+1. **盲测**：≥5 名受试者（≥2 名真人，可含用户）看「上一版 10s 录屏 → 本版 10s 录屏」，回答「这是同一个游戏 / 续作 / 另一个游戏」——
+   ≥3/5 说「不一样 / 续作 / 另一个游戏」。记录 `blindtest {n, different, real_people}`（由 QA 执行，写进 `S5_qa.json`）。
+2. **体验分**：Δ ≥ +2.0，或跨档（总分 ≥8.0，或任一核心维 ≥8.0）。Δ 相对**冻结基线**计算。
+3. **对标缺口**：S1「top3 × 6 维差距表」里 ≥1 维 gap 收窄 ≥1.0（`gap_closed[{dim, prev_gap, new_gap}]`）。
+4. **loop_delta 非空**：写明「上一版核心动词 → 本版核心动词」或「核心循环新增的一环」。
+5. **媒体**：同机位 before / after + **10s 并排 GIF**（文件命中 `side_by_side` / `compare` / `parallel` / `vs` / `并排`），无字幕也能看出不同。
+6. **反伪装（§10.4）**：S2 `boldness` ≥4（≤3 或无新系统 → G10 直接 fail）。
+任一条不满足 → major **不能**标 positive：finalize 记 `kind=major_failed`、`major_gate.pass=false`、`candidate_verdict=flat|negative`；
+或 S2.5/S7.5 gate 不过 → 打回 S2（`fix_round+1 ≤2`）。
+
+### §10.3 评分：去模拟自评
+
+- **baseline 冻结**：`baseline_experience` 必须在版本开始前已存在（`--set-baseline-experience`，用户确认）；**禁止 S7 同轮补算基线**；缺 → `verdict=unverified`（不计 positive，finalize 暂停等人工）。
+- `simulated_personas` 只作证据 / 假设，**不产出 verdict**。
+- **唯一能写 `effective_verdict=positive` 的是 `user_verdict`**（`--user-verdict <ver> positive`）；finalize 的自动判定改叫 `candidate_verdict`；
+  没有 user_verdict → `pending_user`（不算 positive，也不算 negative）→ state `awaiting_user`；**48h 无回复 → 不进入下一版**。
+- S2 评分新增 `boldness`（1–5）：「如果做成，玩家会不会说『完全不一样』」；**权重 ≥25%**（`experience_weights_v2.boldness=0.10` 之外由 S2 评分口径约束）、
+  `feasibility` 权重压到 ≤10%；fast-track L1 / major 要求 `boldness ≥4`；`bold_bet` + `loop_delta` 必填。
+- 六维体验分每维给三个数：上一版 / 本版 / **品类 top 基准**（S1 表）；没有 top 基准的维度 → `NOT ASSESSED`，不得分。
+- S7 不再产出 verdict；S1 出 top3 × 6 维对标差距表（附 URL）；S3a 新增 `direction_delta`（是否沿用上部视觉语言 + 理由 / direction overhaul 提案）。
+
+### §10.4 门禁与红队前置
+
+- G6（QA）、G7（美术复评）原样保留。
+- 新增 G10_major_gate（§10.2）。
+- **红队前置**：major 的 S2 后插 `S2.5_red_team_challenge`（攻击 idea：是不是伪质变？给 kill 条件）；
+  S7 后 / S8 前插 `S7.5_red_team_audit`（G10 独立裁判）；minor **每 3 个**（第 3/6/9… 个）的 stage_order 带 1 次 `S7.5_red_team_audit` 审计（不再只在 streak≥2 触发）。
+- **反伪装**：S2 自称 major 但 `boldness ≤3` 或 scope 没有新系统 → G10 直接 fail。
+- **streak**：minor 的 positive 不清零 streak（只记 `polished`）；streak 只在 **major positive** 时归零；minor negative/flat 与 major_failed → streak+1；
+  streak ≥2 → 强制 major 或 pivot（`major_due=true`）。
+
+### §10.5 分支
+
+- `--decide rebuild --direction "..."`：保留项目，允许换核心循环 / 换美术方向；streak 不变；预算同 major（→ major 版本从 S1 起跑）。
+- `--promote-major <idea_id> [--brief "..."] [--start-now] [--target-version vX.0.0]`（别名 `--major`）：
+  把 S2 里 boldness 最高的 idea 直接提升为下个 major（跳过 minor 队列）；当前版本未开始（或 `--start-now`）时立即切为 major。
+- `--decide pivot` / `stop` 原样。
+- `--user-verdict vX.Y.0 negative` → `major_due=true` → 下一版强制 major。
+- `--set-baseline-experience <total> [--baseline-dims "..."]`：用户确认冻结 baseline（只在首个版本开始前可写）。
+
+### §10.6 角色分工改动
+
+| 角色 | v1.0 现在 | v2.0 增加 |
+| --- | --- | --- |
+| `game-designer` | 20 ideas → 选最便宜可行的 | 必须含 1 个 `bold_bet`（不看 feasibility）+ `loop_delta` 字段 +「上一版核心动词→本版」；`boldness` 权重 ≥25%、feasibility ≤10%；`direction_delta` |
+| `game-art-director` | P0–P2 修正清单 | S3a 必须回答「是否沿用上部视觉语言；若是，为什么」；每个 major 提交 1 个 direction overhaul 提案；新增 `direction_delta` |
+| `game-market-researcher` | 6 维自评 | S1 出 top3 × 6 维「对标差距表」（附 URL）；S7 不再产出 verdict（每维给上一版/本版/top 基准三个数；无基准标 NOT ASSESSED） |
+| `game-engineer` | 只加不改 | major 可改旧系统；回归口径从「旧 smoke 100%」改为「旧核心循环可玩路径 + 旧 P0 不回归」 |
+| `game-qa-lead` | 无回归 | 增「10 秒盲测」执行与记录（`S5_qa.json.blindtest{n,different,real_people}`） |
+| `game-red-team` | 只在止损 | 每个 major（S2.5 挑战 + S7.5 审计）+ 每 3 minor 盲抽审计必做 |
+
+### §10.7 state / versions schema 增量（已落地）
+
+```json
+"config": {
+  "tracks": {"enabled": true, "major_every_minors": 2, "major_min_delta": 2.0,
+             "major_requires_blindtest": true, "baseline_frozen": true,
+             "major_budget_days": 2, "major_budget_tasks": 24, "minor_audit_every": 3},
+  "experience_weights_v2": {"fun": 0.18, "clarity": 0.12, "novelty": 0.22,
+                            "depth": 0.16, "polish": 0.10, "replay": 0.12, "boldness": 0.10}
+},
+"versions": [{
+  "track": "major|minor", "blindtest": {"n": 5, "different": 3, "real_people": 2},
+  "gap_closed": [{"dim": "depth", "prev_gap": 2.4, "new_gap": 1.2}],
+  "loop_delta": "…", "boldness": 4, "user_verdict": "positive|negative|null",
+  "candidate_verdict": "…", "major_gate": {"pass": true, "checks": []}
+}],
+"state": {"track": "major|minor", "next_version_kind": "minor|major", "major_due": false,
+          "minors_since_major": 0, "minor_release_count": 0, "rebuild_count": 0,
+          "pending_major": null, "major_brief": null,
+          "major_budget": {"days": 2, "max_tasks": 24, "tasks_used": 0, "started_at": null},
+          "pending_user_verdict": null}
+```
+
+### §10.8 落地记录与相对草案的差异（T-20261223-003）
+
+| # | 草案 | 落地做法 | 理由 |
+| --- | --- | --- | --- |
+| D-v2-1 | major = 主版本 +1，「由 G10 通过后 finalize 升级」 | major 在开始时即用主版本号（`--promote-major` / `--decide rebuild` 时 `bump_major`）；G10 未过记 `kind=major_failed`（不标 positive） | 任务/产物目录按 `<ver>` 生成；避免 finalize 改名与 `docs/team/<ver>/` 冲突（同 D1） |
+| D-v2-2 | v2 语义覆盖全部版本 | `state.config.tracks.enabled=true` 才启用 v2；旧 state 缺省 v1 兼容（`--init --v2` / `--promote-major` / `--decide rebuild` 开启） | 旧 state（paused）与 114 条 v1 drill 全部无回归 |
+| D-v2-3 | 48h 无 user_verdict 不进入下一版 | finalize 在 `candidate_verdict=positive` 时写 `effective_verdict=pending_user` + `state.status=awaiting_user` + `pending_user_verdict{since,deadline_hours:48}`；tick 不再开新版本；`--user-verdict` 解锁 | 用状态机硬停实现，未加真实计时器（48h 只是记录值，由人工/用户裁定推进） |
+| D-v2-4 | 「major 可跨 2 个工作日」 | 以自然日近似工作日（`major_budget_days=2`，`used_days=(now.date - started_at.date)+1`）；`tasks_used` 按 enqueue 计，达到 24 或超天 → tick skip | 无节假日日历依赖；guard 可测 |
+| D-v2-5 | baseline 冻结「上一版 S7 + 用户确认」 | 新增 `--set-baseline-experience` 命令（写 `versions.json` baseline 条目，仅首个版本开始前可写）；v2 finalize 只读冻结值，不再用 S7 `baseline_experience` 回填 | 明确「用户确认」的可执行入口；缺基线 → `unverified`（暂停等人工） |
+| D-v2-6 | minor 每 3 个盲抽 1 个 red-team audit | 以 `minor_release_count` 计数：第 3、6、9… 个 minor 版本的 stage_order 自动带 `S7.5_red_team_audit`（确定性，非随机「盲抽」） | 确定性可测；且 2 minor 即强制 major 的节奏下仍覆盖长线 minor 累积 |
+| D-v2-7 | G10 媒体「10s 并排 GIF」 | 以文件名含 `side_by_side` / `compare` / `parallel` / `vs` / `并排` 的 GIF 认定（`media.side_by_side`）；同时要求 before+after 截图 | 0 视频分析依赖、可复现、fail-closed |
+| D-v2-8 | S2 boldness 权重 ≥25% / feasibility ≤10% | 写进 `S2_design` 模板与 prompt 约束；`experience_weights_v2` 记录 7 维权重（含 boldness .10，sum=1.0，rubric v2）；自动化只校验 `boldness ≥4`（G10 反伪装） | 评分是策划自评文本产物；机器只校硬门槛，权重口径写入模板/rubric |
+| D-v2-9 | `--promote-major <idea_id>` 提升下个 major | 支持两种模式：版本未开始 → 直接切当前版本为 major（立即 `bump_major`）；进行中 → 写 `pending_major`，finalize 后生效；`--start-now` 强制立即切；别名 `--major` | 兼容 T-20261223-004 从 paused/S4 中途直接起 major 的用法 |
+| D-v2-10 | G9 不满足 → patch 编号 | 同 v1（v2 也记 `internal`，不另起 patch 号） | 同 D1 |
+| D-v2-11 | 回归口径「旧核心循环可玩路径 + 旧 P0 不回归」 | 写入 S4 prompt/模板说明（G6 的机器门禁不变） | 自动校验仍由 QA gate json 承载 |

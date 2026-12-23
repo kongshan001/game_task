@@ -4,6 +4,8 @@
 
 ## 结论
 - 本版视觉目标（一句话）；与上版风格延续；目标显示尺寸（如 1280×720）。
+- **GTL v2.0（§10.6）**：必须回答「是否沿用上部视觉语言；若是，为什么」；`direction_delta`（视觉/世界方向变化）；
+  major track 每个 major 提交 ≥1 个 **direction overhaul 提案**（新色板/构图/镜头/世界方向，附 before 证据与参数）。
 
 ## P0（必须修，每项 = 指标 + 阈值 + 复现命令）
 | # | 问题（证据：截图/坐标/像素） | 指标 | 阈值 | 复现命令/机位 | 验收 |
@@ -26,6 +28,7 @@
            "checks": [{"id": "p0_measurable", "pass": true, "value": "2/2 P0 have metric+threshold+cmd"}],
            "notes": ""},
   "artifacts": ["<project>/docs/team/<version>/S3a_art_brief.md"],
-  "p0": []
+  "p0": [],
+  "direction_delta": "…（是否沿用上部视觉语言 + 理由 / direction overhaul 提案）"
 }
 ```

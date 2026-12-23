@@ -1,7 +1,7 @@
 # game-qa-lead · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：9 条（active 9 / superseded 0）· 最近更新 2026-12-20
+> 当前：10 条（active 10 / superseded 0）· 最近更新 2026-12-23
 
 ## E-20261128-001 · 先跑独立小探针再跑大 harness；对象池加 t/ttl 断言
 
@@ -82,4 +82,13 @@
 - 效果/证据：T-20261220-010 读上游 v3.0.1 `skills/godot/godot-gdscript-headless-testing/SKILL.md`（2026-12-16 4.8 实测）；与既有 `docs/workflows/game-dev-skill-router.md` §8.3「必须 grep SHADER ERROR，不能只看 exit 0」一致。
 - 来源：T-20261220-010；https://github.com/gamedev-skills/awesome-gamedev-agent-skills（commit `4a1a306d`，v3.0.1，访问日期 2026-12-20，Apache-2.0）；`docs/workflows/game-dev-skill-router.md`
 - 适用范围/限制：Godot headless 证据（E0）；本仓库现有 smoke 以末行 OK 为准，纳入 CI 前先跑一次确认日志格式。
+- 状态：active
+
+## E-20261223-001 · S5 自动化试玩按 playtest-v1：state 断言 + failedRequests + 三态错误 + 多玩家隔离（`--players ≤4`）
+
+- 场景/问题：S5 QA 只有截图/模拟玩家打分时，无法客观证明「新状态真的发生了」；浏览器游戏的 console error / page error / 失败请求 / 外部请求容易漏记（retro R8 / R10）。
+- 做法：按 `docs/workflows/playtest-protocol.md`（playtest-v1，借鉴 OhMyGame `omg play`）：步骤文件 `playtest.steps`（`wait/press/hold/click/type/expect/shot/snapshot`）→ `playtest_report.json`（`steps[]`、`expects[]`、`stateSnapshots[]`、`screenshots[]`、`consoleErrors[]`、`pageErrors[]`、`failedRequests[]`、`players[]`、`durationMs`、`verdict`）；`verdict=pass` 需全步骤 + 全 `expect state` + 三类错误均 0 + 截图 ≥1；多玩家 `--players N`（≤4）每人独立 browser context / Godot 进程；S5 QA 把它当 G6 的**必要非充分**自动化证据（G6 门禁不变：headless/smoke/autoplay/perf/无回归）。
+- 效果/证据：协议 + 模板 `docs/game-team/templates/PLAYTEST_STEPS.template.md`、`PLAYTEST_REPORT.template.json`；OhMyGame 本机实测 `omg play` → `2 screenshots, No errors, state {"score":0,"player":{"x":648,"y":308}}`（`docs/ohmygame-eval/README.md` §2.6 / §3.2）。
+- 来源：T-20261223-002；`docs/workflows/playtest-protocol.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
+- 适用范围/限制：自动试玩只证明能跑/状态对/0 报错/可复现，**不证明好玩/质变、不等于真人试玩**；Godot 端用 `PLAYTEST_STATE` 行 + wrapper 汇总；截图/性能仍真实 GPU。
 - 状态：active

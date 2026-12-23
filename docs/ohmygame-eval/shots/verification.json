@@ -1,0 +1,33 @@
+{
+  "page": "docs/ohmygame-eval/index.html",
+  "checked_at": "2026-12-23T12:11Z",
+  "served_via": "python3 -m http.server 8766 --bind 127.0.0.1 (file:// blocked in Playwright MCP)",
+  "console": {"errors": 0, "warnings": 0},
+  "external_requests": [],
+  "resources_loaded": 7,
+  "viewport_1440x900": {"scrollWidth": 1440, "overflow": false},
+  "viewport_390x844": {"scrollWidth": 390, "overflow": false},
+  "interactions": {
+    "claims_total": 9,
+    "filter_all_visible": 9,
+    "filter_ok_visible": 5,
+    "filter_warn_visible": 3,
+    "filter_bad_visible": 1,
+    "filter_warn_titles": ["⑤ 「自动试玩」", "⑦ 「网页游戏发布成链接，朋友直接试玩」", "⑧ 「联机、登录、存档和排行榜都是自带的」"],
+    "module_click_canvas": "canvas 统一画布：React Flow 白板",
+    "module_default_detail": "preview / 自动试玩：omg play（38 KB 源码）",
+    "checklist_after_3_clicks": "已勾选 3 / 7（仅页面状态，不落盘）",
+    "checklist_after_uncheck_1": "已勾选 2 / 7（仅页面状态，不落盘）"
+  },
+  "fixes_applied_during_check": [
+    "inline data: favicon (removed /favicon.ico 404 console error)",
+    "grid minmax(0,1fr) + body overflow-wrap:anywhere (removed 390px horizontal overflow: 418 → 390 / 569 → 390)"
+  ],
+  "screenshots": [
+    "shots/html-01-hero-1440.png",
+    "shots/html-02-claims-1440.png",
+    "shots/html-03-arch-1440.png",
+    "shots/html-04-us-1440.png",
+    "shots/html-05-mobile-390.png"
+  ]
+}

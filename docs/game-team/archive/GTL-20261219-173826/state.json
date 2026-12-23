@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "loop_id": "GTL-20261219-173826",
+  "project": "godot-extraction-raid",
+  "category": "2d-extraction-raid",
+  "category_label": "2D 俯视角搜打撤",
+  "status": "active",
+  "paused": false,
+  "pause_reason": null,
+  "created_at": "2026-12-19T17:38:26",
+  "updated_at": "2026-12-20T14:07:00",
+  "baseline_version": "v0.0.0",
+  "current_version": "v0.2.0",
+  "version_kind": "minor",
+  "version_state": "in_progress",
+  "stage_order": [
+    "S1_market",
+    "S2_design",
+    "S3a_art_brief",
+    "S3b_art",
+    "S4_engineer",
+    "S5_qa",
+    "S6_art_review",
+    "S7_player_review",
+    "S8_release"
+  ],
+  "current_stage": "S1_market",
+  "stages": {
+    "S1_market": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S1_market.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S2_design": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S2_design.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S3a_art_brief": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S3a_art_brief.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S3b_art": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S3b_art.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S4_engineer": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S4_engineer.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S5_qa": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S5_qa.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S6_art_review": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S6_art_review.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S7_player_review": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S7_player_review.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    },
+    "S8_release": {
+      "status": "pending",
+      "task_id": null,
+      "attempt": 0,
+      "fix_round": 0,
+      "enqueued_at": null,
+      "finished_at": null,
+      "gate_pass": null,
+      "gate_file": "godot-extraction-raid/docs/team/v0.2.0/S8_release.json",
+      "artifact_dir": "godot-extraction-raid/docs/team/v0.2.0"
+    }
+  },
+  "hypothesis": {
+    "id": "B2",
+    "one_line": "把 6×4 背包从容量变成真实受击体积——物品按格挡子弹、计耐久，受击格高亮，结算显示挡下的子弹。",
+    "acceptance": [
+      "A1 smoke: EXTRACTION_SMOKE_OK checks>=316 failures=0（旧 286 全过 + 新逻辑/场景断言>=30）; cmd: godot --headless --path godot-extraction-raid -s tools/smoke_extraction.gd",
+      "A2 headless: godot --headless --path godot-extraction-raid --quit-after 600 -> 0 ERROR / 0 WARNING",
+      "A3 autoplay: EXTRACTION_AUTOPLAY_OK 20/20 全过 + >=1 步挡弹演示; cmd: godot --path godot-extraction-raid --resolution 1280x720 -s tools/autoplay_extraction.gd",
+      "A4 perf: avg>=30 FPS 且 >=45.9（基线 51.04 x0.90）; P95<=33.33ms 且 <=31.3ms（基线 28.46 x1.10）; dc max<=280 [提案]; cmd: godot --path godot-extraction-raid --resolution 1280x720 -s tools/perf_extraction.gd -> docs/perf.json（记录 loadavg）",
+      "A5 挡弹判定: 正面/背侧各>=1条（物品格挡弹->HP不变/耐久-1; 耐久0->损毁移除; 半区全空->原伤害; 近战不挡; 三连发逐发重扫）; 新断言>=30",
+      "A6 受击可读: 每次挡弹 1.5s 内高亮命中格; 结算显示「挡下 N 发 / 损毁 M 件」; QA 记录「受击无法归因」=0",
+      "A7 视觉: S6 加权>=7.0 且 P0=0; 有同机位 before/after 图 + 10s GIF（docs/team/v0.1.0/shots/，GIF<=8MB）",
+      "A8 S7 可感知: perceivable_delta=true; 一句话<=40字「背包里的物品现在真的会挡子弹——装什么、放哪格，决定你哪里中弹」; 体验分 Δ>=+0.5（vs v0.0.0 同 rubric 补算）",
+      "A9 无回归: 旧核心循环（搜箱/交火/撤离/结算/存档/升级/潜行）全过; P0=0; P1 不增"
+    ],
+    "kill_criteria": [
+      "K1 不可读: 5人中>=3人 60 秒内说不出「背包挡子弹/哪格中弹」，或 QA「受击无法归因」>0 -> kill/回退",
+      "K2 空包最优: 空包 10 发受击期望伤害 <= 任意典型装包 -> 机制方向错误 -> kill/回炉",
+      "K3 整理税: 装包平均 >30 秒，或背包操作步数 > 战斗操作步数 -> 迭代/kill",
+      "K4 做不完/不稳定: 本版周期内做不出可玩 10 分钟，或 smoke 新断言 <30/不稳定，或 P95>33.33ms / avg<30 经 1 轮修复未解决 -> kill",
+      "K5 单一最优解: 某一物品或某一布局永远占优（>=4/5 模拟玩家同一选择且说不出理由）；调参 1 轮无改善 -> kill",
+      "K6 无差异/换皮: 10s GIF 展示不出「子弹被背包物品挡住」，或 S7 判无与上一版可感知差异 -> 不计 positive",
+      "K7 范围爆炸: 成立需要 >1 个新系统（全物理/新物品表/新敌人/新地图）-> 回 S2 缩范围或 kill"
+    ]
+  },
+  "flags": {
+    "visual_delta": null,
+    "art_skipped": false,
+    "needs_human": false,
+    "iterate_required": false,
+    "fix_context": null
+  },
+  "red_team": {
+    "active": false,
+    "task_id": null,
+    "last_version": null,
+    "status": "idle",
+    "attempt": 0,
+    "gate_file": null
+  },
+  "backlog": [
+    {
+      "id": "B2",
+      "title": "背包即护甲",
+      "score": 19,
+      "status": "open"
+    },
+    {
+      "id": "B9",
+      "title": "假声源",
+      "score": 19,
+      "status": "open"
+    },
+    {
+      "id": "B1",
+      "title": "声音即地图",
+      "score": 18,
+      "status": "open"
+    },
+    {
+      "id": "B7",
+      "title": "敌人也在撤离",
+      "score": 18,
+      "status": "open"
+    }
+  ],
+  "metrics": {
+    "baseline": {
+      "experience": null,
+      "perf": {
+        "fps_avg": 51.04,
+        "p95_ms": 28.46,
+        "dc_max": 230,
+        "loadavg": "{ 6.57 5.83 6.26 }"
+      },
+      "smoke_checks": 286
+    },
+    "versions": {
+      "v0.1.0": {
+        "experience": {
+          "total": 7.1,
+          "dims": {
+            "fun": 6.8,
+            "clarity": 7.3,
+            "novelty": 7.8,
+            "depth": 6.4,
+            "polish": 7.3,
+            "replay": 6.6
+          },
+          "delta_vs_prev": 1.5
+        },
+        "verdict": "positive"
+      }
+    }
+  },
+  "stop_loss": {
+    "no_improve_streak": 0,
+    "threshold": 2,
+    "status": "ok",
+    "iterate_count": 0,
+    "pivot_count": 0,
+    "awaiting_user": false
+  },
+  "budget": {
+    "day": "2026-12-20",
+    "tasks_enqueued_today": 4,
+    "versions_released_today": 1,
+    "week": "2026-W51",
+    "versions_released_week": 1,
+    "consecutive_task_failures": 0,
+    "wall_min_today": 28.4
+  },
+  "inflight": null,
+  "incidents": [],
+  "history": [
+    {
+      "version": "v0.1.0",
+      "kind": "minor",
+      "verdict": "positive",
+      "experience_total": 7.1,
+      "delta_vs_prev": 1.5,
+      "streak_after": 0,
+      "released_at": "2026-12-20T13:07:02",
+      "task_id": "T-20261220-005"
+    }
+  ],
+  "allocated_ids": [
+    "T-20261219-008",
+    "T-20261219-010",
+    "T-20261219-011",
+    "T-20261219-012",
+    "T-20261219-013",
+    "T-20261220-001",
+    "T-20261220-003",
+    "T-20261220-004",
+    "T-20261220-005"
+  ],
+  "notified": {},
+  "last_tick": {
+    "at": "2026-12-20T13:07:00",
+    "action": "enqueue",
+    "note": "T-20261220-005 S8_release vv0.1.0 attempt=1"
+  },
+  "config": {
+    "tick_interval_min": 60,
+    "active_hours": [
+      8,
+      23
+    ],
+    "max_in_flight": 1,
+    "max_attempts_per_stage": 2,
+    "max_fix_rounds_per_review": 2,
+    "stage_timeout_min": 45,
+    "exec_timeout_min": 10,
+    "daily_max_stage_tasks": 12,
+    "daily_max_versions": 1,
+    "weekly_max_versions": 5,
+    "daily_time_budget_min": 360,
+    "no_improve_threshold": 2,
+    "experience_delta_threshold": 0.5,
+    "perf_p95_limit_ms": 33.33,
+    "perf_avg_min": 30.0,
+    "perf_regression_max_pct": 10,
+    "art_score_min": 7.0,
+    "min_free_disk_gb": 3,
+    "model": "deepseek-flash",
+    "plan_file": "docs/task-plans/game-team.md",
+    "rubric_version": 1,
+    "experience_weights": {
+      "fun": 0.2,
+      "clarity": 0.15,
+      "novelty": 0.2,
+      "depth": 0.15,
+      "polish": 0.15,
+      "replay": 0.15
+    }
+  },
+  "version_root_task": null,
+  "last_task_id": "T-20261220-005",
+  "last_done_task_id": "T-20261220-005",
+  "last_finalize": {
+    "version": "v0.1.0",
+    "task_id": "T-20261220-005",
+    "at": "2026-12-20T13:07:02",
+    "kind": "minor",
+    "verdict": "positive",
+    "streak": 0
+  }
+}

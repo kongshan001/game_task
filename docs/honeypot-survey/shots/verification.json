@@ -1,0 +1,154 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/docs/honeypot-survey/index.html",
+  "generated": "2026-12-23T16:55:24.643Z",
+  "checks": {
+    "title": "蜜罐 / 智能蜜罐开源生态调研 · T-20261224-004",
+    "h1": "蜜罐 / 欺骗防御 / 智能蜜罐开源生态调研",
+    "sections": [
+      "tldr",
+      "leaderboard",
+      "taxonomy",
+      "ai",
+      "selection",
+      "compliance",
+      "sources"
+    ],
+    "counts": {
+      "rows": 63,
+      "chips": 8,
+      "tabs": 6,
+      "panels": 6,
+      "checks": 8,
+      "tocLinks": 7,
+      "starBars": 62
+    },
+    "overflow_1440": {
+      "sw": 1440,
+      "iw": 1440,
+      "bodySw": 1440,
+      "ok": true
+    },
+    "filters": {
+      "all": {
+        "visible": 63,
+        "total": 63,
+        "label": "显示 63 / 63",
+        "active": "all"
+      },
+      "classic": {
+        "visible": 16,
+        "total": 16,
+        "label": "显示 16 / 63",
+        "active": "classic"
+      },
+      "platform": {
+        "visible": 3,
+        "total": 3,
+        "label": "显示 3 / 63",
+        "active": "platform"
+      },
+      "token": {
+        "visible": 10,
+        "total": 10,
+        "label": "显示 10 / 63",
+        "active": "token"
+      },
+      "llm": {
+        "visible": 15,
+        "total": 15,
+        "label": "显示 15 / 63",
+        "active": "llm"
+      },
+      "trap": {
+        "visible": 13,
+        "total": 13,
+        "label": "显示 13 / 63",
+        "active": "trap"
+      },
+      "index": {
+        "visible": 5,
+        "total": 5,
+        "label": "显示 5 / 63",
+        "active": "index"
+      },
+      "tool": {
+        "visible": 1,
+        "total": 1,
+        "label": "显示 1 / 63",
+        "active": "tool"
+      }
+    },
+    "searchHoneygpt": {
+      "rows": 1,
+      "label": "显示 1 / 63"
+    },
+    "searchNone": {
+      "rows": 1,
+      "label": "显示 0 / 63"
+    },
+    "sortCreatedFirst": "NebuSec/ArtexPot",
+    "sortPushedFirst": "cowrie/cowrie",
+    "sortNameFirst": "0x4D31/deception-as-detection",
+    "sortStarsFirst": "paralax/awesome-honeypots",
+    "sortStarsRowCount": 63,
+    "tabIntent": {
+      "visible": [
+        "panel-intent"
+      ],
+      "active": "intent"
+    },
+    "tabGuard": {
+      "visible": [
+        "panel-guard"
+      ],
+      "active": "guard"
+    },
+    "checklist": "已完成 2 / 8 项",
+    "themeAfterToggle": "light",
+    "themeAfterToggleBack": "dark",
+    "overflow_390": {
+      "sw": 390,
+      "iw": 390,
+      "bodySw": 390,
+      "ok": true
+    },
+    "mobileErrors": [],
+    "requestCount": 1,
+    "externalRequests": [],
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "asserts": {
+      "noConsoleErrors": true,
+      "noConsoleWarnings": true,
+      "noPageErrors": true,
+      "noExternalRequests": true,
+      "overflow1440": true,
+      "overflow390": true,
+      "rows63": true,
+      "chips8": true,
+      "tabs6": true,
+      "checks8": true,
+      "filterAll": true,
+      "filterClassic": true,
+      "filterPlatform": true,
+      "filterToken": true,
+      "filterLlm": true,
+      "filterTrap": true,
+      "filterIndex": true,
+      "filterTool": true,
+      "searchHoneygpt": true,
+      "searchNone": true,
+      "sortCreated": true,
+      "sortPushed": true,
+      "sortName": true,
+      "sortStars": true,
+      "tabIntent": true,
+      "tabGuard": true,
+      "checklist": true,
+      "themeToggle": true,
+      "mobileNoErrors": true
+    },
+    "allPass": true
+  }
+}

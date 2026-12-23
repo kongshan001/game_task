@@ -7,12 +7,20 @@
   python3 tools/game_team_loop.py --status [--json]
   python3 tools/game_team_loop.py tick [--dry-run]
   python3 tools/game_team_loop.py --pause [--reason "..."] / --resume
-  python3 tools/game_team_loop.py --decide pivot|iterate|stop [--note "..."] [--hypothesis "..."]
+  python3 tools/game_team_loop.py --decide pivot|iterate|stop|rebuild [--note "..."] [--hypothesis "..."] [--direction "..."]
   python3 tools/game_team_loop.py --user-verdict <ver> positive|negative [--note "..."]
+  python3 tools/game_team_loop.py --promote-major <idea_or_id> [--brief "..."] [--start-now] [--target-version vX.0.0]
+  python3 tools/game_team_loop.py --set-baseline-experience <total> [--baseline-dims "fun=6,clarity=5,..."]
   python3 tools/game_team_loop.py --abandon-version [--reason "..."]
   python3 tools/game_team_loop.py --reset-budget
   python3 tools/game_team_loop.py finalize --version <ver>
   python3 tools/game_team_loop.py digest
+
+GTL v2.0「质变迭代模型」（docs/workflows/game-team-loop.md §10）：
+  - 双轨 minor / major：--promote-major / major_due（连续 2 个 minor 强制 major）；major 多出 S2.5 红队挑战 + S7.5 红队审计；
+  - G10_major_gate（fail-closed）：blindtest + 体验分 Δ≥+2.0/跨档 + gap_closed + loop_delta + 10s 并排 GIF + boldness≥4；
+  - 去模拟自评：baseline 冻结（--set-baseline-experience）、user_verdict 是唯一 positive 出口（candidate_verdict → pending_user）。
+  - v2 语义仅在 state.config.tracks.enabled=true（--promote-major / --decide rebuild / --init --v2 开启）时生效；旧 state 按 v1 兼容运行。
 
 约束（对应设计 §5.5 不死循环不变量）：
   - tick 秒级返回：不调 LLM、不打网络、不跑 git/Godot；至多 enqueue 1 个阶段任务；
@@ -24,6 +32,7 @@
 """
 
 import argparse
+import copy
 import fcntl
 import json
 import os
@@ -56,8 +65,62 @@ STAGE_ORDER = [
     "S1_market", "S2_design", "S3a_art_brief", "S3b_art", "S4_engineer",
     "S5_qa", "S6_art_review", "S7_player_review", "S8_release",
 ]
+# GTL v2.0 major track：S2 后插 S2.5 红队挑战（攻击 idea），S7 后插 S7.5 红队审计（G10 独立裁判）
+STAGE_ORDER_MAJOR = [
+    "S1_market", "S2_design", "S2.5_red_team_challenge",
+    "S3a_art_brief", "S3b_art", "S4_engineer",
+    "S5_qa", "S6_art_review", "S7_player_review",
+    "S7.5_red_team_audit", "S8_release",
+]
+MAJOR_RED_TEAM_STAGES = ("S2.5_red_team_challenge", "S7.5_red_team_audit")
 ART_STAGES = ("S3a_art_brief", "S3b_art", "S6_art_review")
-REVIEW_STAGES = ("S5_qa", "S6_art_review")
+REVIEW_STAGES = ("S5_qa", "S6_art_review", "S2.5_red_team_challenge", "S7.5_red_team_audit")
+
+V2_TRACKS_DEFAULT = {
+    "enabled": False,
+    "major_every_minors": 2,
+    "major_min_delta": 2.0,
+    "major_requires_blindtest": True,
+    "baseline_frozen": True,
+    "major_budget_days": 2,
+    "major_budget_tasks": 24,
+    "minor_audit_every": 3,
+}
+V2_EXPERIENCE_WEIGHTS = {
+    "fun": 0.18, "clarity": 0.12, "novelty": 0.22, "depth": 0.16,
+    "polish": 0.10, "replay": 0.12, "boldness": 0.10,
+}
+SIDE_GIF_HINTS = ("side", "compare", "parallel", "并排", "vs")
+
+
+def stage_order_for(track, audit=False):
+    """major → 11 stage（含 S2.5/S7.5）；minor → 9 stage（每 3 个 minor 带 1 次 S7.5 红队审计）。"""
+    if track == "major":
+        return list(STAGE_ORDER_MAJOR)
+    if audit:
+        out = list(STAGE_ORDER)
+        out.insert(out.index("S8_release"), "S7.5_red_team_audit")
+        return out
+    return list(STAGE_ORDER)
+
+
+def is_v2(state):
+    if not isinstance(state, dict):
+        return False
+    return bool(((state.get("config") or {}).get("tracks") or {}).get("enabled"))
+
+
+def ensure_v2_config(state):
+    """开启 GTL v2.0 语义（幂等）：写 config.tracks + config.experience_weights_v2。"""
+    cfg = state.setdefault("config", {})
+    tracks = cfg.get("tracks") if isinstance(cfg.get("tracks"), dict) else {}
+    for k, v in V2_TRACKS_DEFAULT.items():
+        tracks.setdefault(k, v)
+    tracks["enabled"] = True
+    cfg["tracks"] = tracks
+    if not isinstance(cfg.get("experience_weights_v2"), dict):
+        cfg["experience_weights_v2"] = dict(V2_EXPERIENCE_WEIGHTS)
+    return tracks
 
 STAGE_INFO = {
     "S1_market": {"short": "S1", "title": "市场/品类调研", "agent": "game-market-researcher",
@@ -76,6 +139,10 @@ STAGE_INFO = {
                       "gate": "G7_art_review", "timeout": 45},
     "S7_player_review": {"short": "S7", "title": "玩家体验复盘", "agent": "game-market-researcher",
                          "gate": "G8_player_review", "timeout": 45},
+    "S2.5_red_team_challenge": {"short": "S2.5", "title": "红队前置挑战：攻击 idea（伪质变？kill 条件）",
+                                "agent": "game-red-team", "gate": "G2.5_challenge", "timeout": 45},
+    "S7.5_red_team_audit": {"short": "S7.5", "title": "红队前置审计：G10 独立裁判",
+                            "agent": "game-red-team", "gate": "G7.5_audit", "timeout": 45},
     "S8_release": {"short": "S8", "title": "版本发布 + 看板", "agent": None,
                    "gate": "G9_release", "timeout": 10},
     "S0_red_team": {"short": "S0", "title": "红队止损审计", "agent": "game-red-team",
@@ -108,6 +175,8 @@ DEFAULT_CONFIG = {
         "fun": 0.20, "clarity": 0.15, "novelty": 0.20,
         "depth": 0.15, "polish": 0.15, "replay": 0.15,
     },
+    "tracks": dict(V2_TRACKS_DEFAULT),
+    "experience_weights_v2": dict(V2_EXPERIENCE_WEIGHTS),
 }
 
 GIT_DONE_STATUSES = ("local_committed", "published", "no_changes", "skipped")
@@ -246,10 +315,18 @@ def notify(state, key, text, dry_run=False):
 
 
 def bump_minor(version):
-    m = re.match(r"^v0\.(\d+)\.\d+$", version or "")
+    m = re.match(r"^v(\d+)\.(\d+)\.\d+$", version or "")
     if not m:
         return "v0.1.0"
-    return f"v0.{int(m.group(1)) + 1}.0"
+    return f"v{m.group(1)}.{int(m.group(2)) + 1}.0"
+
+
+def bump_major(version):
+    """major = 主版本 +1（v0.x.0 → v1.0.0；v1.x.0 → v2.0.0）。"""
+    m = re.match(r"^v(\d+)\.(\d+)\.\d+$", version or "")
+    if not m:
+        return "v1.0.0"
+    return f"v{int(m.group(1)) + 1}.0.0"
 
 
 # --------------------------------------------------------------------------
@@ -376,9 +453,9 @@ def enqueue_task(task, dry_run=False):
 # 状态骨架
 # --------------------------------------------------------------------------
 
-def new_stage_entries(project, version):
+def new_stage_entries(project, version, stage_order=None):
     out = {}
-    for key in STAGE_ORDER:
+    for key in (stage_order or STAGE_ORDER):
         out[key] = {
             "status": "pending", "task_id": None, "attempt": 0, "fix_round": 0,
             "enqueued_at": None, "finished_at": None, "gate_pass": None,
@@ -515,6 +592,15 @@ def _num(v):
         return None
 
 
+def _int(v):
+    if v is None or isinstance(v, bool):
+        return None
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
 # --------------------------------------------------------------------------
 # 任务 JSON 构建
 # --------------------------------------------------------------------------
@@ -550,6 +636,12 @@ def context_paths_for(state, stage_key, version):
     elif stage_key == "S7_player_review":
         prevs = [f"{ad}/S5_qa.json", f"{ad}/S6_art_review.json"]
         extras = [f"{ad}/S2_design.json", "docs/game-team/versions.json"]
+    elif stage_key == "S2.5_red_team_challenge":
+        prevs = [f"{ad}/S2_design.md", f"{ad}/S2_design.json"]
+        extras = [f"{ad}/S1_market.md", "docs/game-team/taste-rejections.md"]
+    elif stage_key == "S7.5_red_team_audit":
+        prevs = [f"{ad}/S7_player_review.json", f"{ad}/S5_qa.json"]
+        extras = [f"{ad}/S2_design.json", f"{ad}/S6_art_review.json"]
     elif stage_key == "S8_release":
         prevs = [f"{ad}/S7_player_review.json", f"{ad}/version-metrics.json"]
     out = []
@@ -679,6 +771,25 @@ STAGE_PROMPTS = {
         "输出 {adir}/S7_player_review.md、S7_player_review.json、version-metrics.json（含 experience、perceivable_delta、"
         "one_line_change、next_hypothesis、next_backlog、perf、smoke_checks）。G8 门槛见设计 §4.1/§2.1。"
     ),
+    "S2.5_red_team_challenge": (
+        "执行 S2.5 红队前置挑战（角色 = game-red-team，major track；见 .claude/agents/game-red-team.md 与设计 §10.4）。\n"
+        "只读 S2_design.md/.json（bold_bet / boldness / loop_delta / 主假设 / kill_criteria）与 S1_market.md，"
+        "独立攻击这个 idea：① 是不是伪质变（换皮/微调包装/只改反馈层）？② 是否真的改了 ≥1 项"
+        "（核心动词 / 核心循环的一环 / 美术方向 / 世界）？③ boldness 是否 ≥4？④ 给出可证伪的 kill 条件与 major 验收建议。\n"
+        "输出 {adir}/S2.5_red_team_challenge.md 与 {adir}/S2.5_red_team_challenge.json（gate.name=G2.5_challenge）。\n"
+        "gate.pass=false 表示 idea 不成立/伪质变 → tick 会打回 S2 重新选 idea（fix_round+1，≤2）。"
+    ),
+    "S7.5_red_team_audit": (
+        "执行 S7.5 红队前置审计（G10_major_gate 独立裁判，角色 = game-red-team；见设计 §10.2/§10.4）。\n"
+        "只读 S5_qa.json（blindtest）、S7_player_review.json/version-metrics.json（experience、gap_closed）、"
+        "S2_design.json（bold_bet、boldness、loop_delta）与 {adir}/shots/（before/after + 10s 并排 GIF），"
+        "独立核对 G10 六项（fail-closed，全满足才通过）：① blindtest n>=5, real_people>=2, different>=3；"
+        "② 体验分 Δ>=+2.0 或跨档（总分>=8.0 或任一核心维>=8.0）；③ gap_closed：≥1 维对标缺口收窄>=1.0；"
+        "④ loop_delta 非空（上一版核心动词→本版）；⑤ 同机位 before/after + 10s 并排 GIF（side_by_side/compare/vs）；"
+        "⑥ boldness>=4（反伪装）。\n"
+        "输出 {adir}/S7.5_red_team_audit.md 与 {adir}/S7.5_red_team_audit.json（gate.name=G7.5_audit），"
+        "必须含 major_gate{{pass, checks[]}}；gate.pass=false 表示 G10 未通过 → tick 会打回 S2（fix_round+1，≤2）。"
+    ),
 }
 
 
@@ -700,7 +811,33 @@ def build_task_prompt(state, stage_key, task_id, version, attempt, extra_inf=Non
     else:
         body = STAGE_PROMPTS[stage_key].format(adir=adir, tid=task_id, ver=version)
         parts.append(body)
-        if state.get("hypothesis") and stage_key in ("S2_design", "S4_engineer", "S5_qa", "S6_art_review", "S7_player_review"):
+        if is_v2(state) and stage_key == "S2_design":
+            parts.append("【GTL v2.0 · S2 必填】bold_bet（不看 feasibility 的大胆提案）+ boldness（1–5，「如果做成，玩家会不会说"
+                         "『完全不一样』」，权重 ≥25%、feasibility ≤10%）+ loop_delta（「上一版核心动词 → 本版核心动词」或"
+                         "「核心循环新增的一环」，非空）；major track 若 track==major 还须含 direction_delta 或说明沿用视觉语言的理由。"
+                         "G2 门槛：boldness≥4（fast-track L1）或 bold_bet 存在；否则 G10 直接 fail。")
+        if is_v2(state) and stage_key == "S7_player_review":
+            parts.append("【GTL v2.0 · S7 必填】六维每维给三个数（上一版 / 本版 / 品类 top 基准，来自 S1 表；无 top 基准 → NOT ASSESSED 不得分）；"
+                         "S7 不再产出 verdict（只给 candidate_verdict 证据：experience、gap_closed[{dim,prev_gap,new_gap}]、loop_delta）；"
+                         "5 类模拟玩家只作证据、不产出 verdict；禁止同轮补算基线（baseline 冻结，缺 → unverified）；"
+                         "major 的 blindtest 由 S5 QA 执行并写入 S5_qa.json.blindtest{n,different,real_people}。")
+        if is_v2(state) and stage_key == "S1_market":
+            parts.append("【GTL v2.0 · S1 必填】对标差距表：top3 × 6 维（fun/clarity/novelty/depth/polish/replay）"
+                         "「本作 / top 基准 / gap」+ 来源 URL + 访问日期；写入 S1_market.json 的 "
+                         "benchmark_gaps[{dim,ours,top,gap,url,date}]（无 top 基准标 NOT ASSESSED）；"
+                         "它是后续 G10 gap_closed 的锚点（模板 docs/game-team/templates/S1_market.template.md）。")
+        if is_v2(state) and stage_key == "S3a_art_brief":
+            parts.append("【GTL v2.0 · S3a 必填】direction_delta：是否沿用上部视觉语言 + 理由；"
+                         "major track 须另交 ≥1 个 direction overhaul 提案（新色板/构图/镜头/世界方向 + before 证据与参数）。")
+        if is_v2(state) and stage_key == "S4_engineer":
+            parts.append("【GTL v2.0 · S4 必填】major 可改旧系统；回归口径 = 旧核心循环可玩路径 + 旧 P0 不回归"
+                         "（不再要求旧 smoke 100%）；在 S4_engineer.json 记录相对上一版的 diff 与保留路径。")
+        if is_v2(state) and stage_key == "S5_qa":
+            parts.append("【GTL v2.0 · S5 必填】blindtest{n,different,real_people} 写入 S5_qa.json："
+                         "10 秒盲测（看上一版 10s 录屏 → 本版 10s 录屏，答「同一个游戏 / 续作 / 另一个游戏」；"
+                         "major 需 n>=5、real_people>=2、different>=3；真人不足如实记录，不编造）。")
+        if state.get("hypothesis") and stage_key in ("S2_design", "S2.5_red_team_challenge", "S4_engineer",
+                                                      "S5_qa", "S6_art_review", "S7_player_review", "S7.5_red_team_audit"):
             h = state["hypothesis"]
             if isinstance(h, dict) and (h.get("one_line") or h.get("id")):
                 parts.append(f"【本版主假设（state.hypothesis）】id={h.get('id')} · {h.get('one_line')}；"
@@ -854,8 +991,9 @@ def in_active_hours(now, cfg):
 
 
 def is_version_start(state):
+    order = state.get("stage_order") or STAGE_ORDER
     return state.get("current_stage") == "S1_market" and all(
-        (state["stages"].get(k) or {}).get("status") == "pending" for k in STAGE_ORDER
+        (state["stages"].get(k) or {}).get("status") == "pending" for k in order
     )
 
 
@@ -1012,6 +1150,8 @@ def handle_review_reject(state, stage_key, gate, now, dry_run=False):
         target = "S4_engineer"
         if stage_key == "S6_art_review" and not state["flags"].get("art_skipped"):
             target = "S3b_art"
+        elif stage_key in MAJOR_RED_TEAM_STAGES:
+            target = "S2_design"
         ts = state["stages"][target]
         ts["status"] = "pending"
         ts["task_id"] = None
@@ -1034,6 +1174,7 @@ def handle_review_reject(state, stage_key, gate, now, dry_run=False):
 
 
 def advance_after_pass(state, stage_key, gate, now):
+    order = state.get("stage_order") or STAGE_ORDER
     nxt = None
     if stage_key == "S1_market":
         nxt = "S2_design"
@@ -1044,12 +1185,17 @@ def advance_after_pass(state, stage_key, gate, now):
         if not vd:
             state["flags"]["art_skipped"] = True
             for k in ART_STAGES:
-                state["stages"][k]["status"] = "skipped"
-                state["stages"][k]["skipped_reason"] = "S2 visual_delta=false waiver"
+                if k in state["stages"]:
+                    state["stages"][k]["status"] = "skipped"
+                    state["stages"][k]["skipped_reason"] = "S2 visual_delta=false waiver"
             nxt = "S4_engineer"
         else:
             state["flags"]["art_skipped"] = False
             nxt = "S3a_art_brief"
+        if "S2.5_red_team_challenge" in order:
+            nxt = "S2.5_red_team_challenge"
+    elif stage_key == "S2.5_red_team_challenge":
+        nxt = "S4_engineer" if state["flags"].get("art_skipped") else "S3a_art_brief"
     elif stage_key == "S3a_art_brief":
         nxt = "S3b_art"
     elif stage_key == "S3b_art":
@@ -1061,6 +1207,8 @@ def advance_after_pass(state, stage_key, gate, now):
     elif stage_key == "S6_art_review":
         nxt = "S7_player_review"
     elif stage_key == "S7_player_review":
+        nxt = "S7.5_red_team_audit" if "S7.5_red_team_audit" in order else "S8_release"
+    elif stage_key == "S7.5_red_team_audit":
         nxt = "S8_release"
     if nxt:
         state["current_stage"] = nxt
@@ -1196,6 +1344,30 @@ def finish_red_team(state, inf, now, dry_run=False):
     return {"action": "advanced", "note": "red team done → awaiting_user"}
 
 
+def major_budget_guard(state, now):
+    """major 预算 guard：≤ major_budget_days 天（自然日近似工作日）且 ≤ major_budget_tasks 个 stage 任务。"""
+    tracks = (state.get("config") or {}).get("tracks") or {}
+    mb = state.get("major_budget")
+    if not isinstance(mb, dict):
+        return None
+    max_tasks = int(mb.get("max_tasks") or tracks.get("major_budget_tasks", 24))
+    if int(mb.get("tasks_used") or 0) >= max_tasks:
+        return f"major budget: stage tasks {mb.get('tasks_used')}/{max_tasks} reached"
+    days = int(mb.get("days") or tracks.get("major_budget_days", 2))
+    started = parse_dt(mb.get("started_at"))
+    if started is not None:
+        used_days = (now.date() - started.date()).days + 1
+        if used_days > days:
+            return f"major budget: days {used_days}/{days} exceeded"
+    return None
+
+
+def _major_budget_defaults(tracks_cfg, version):
+    return {"days": int(tracks_cfg.get("major_budget_days", 2)),
+            "max_tasks": int(tracks_cfg.get("major_budget_tasks", 24)),
+            "tasks_used": 0, "started_at": None, "version": version}
+
+
 def enqueue_stage(state, stage_key, now, dry_run=False):
     cfg = state["config"]
     st = state["stages"][stage_key]
@@ -1209,6 +1381,15 @@ def enqueue_stage(state, stage_key, now, dry_run=False):
     st["task_id"] = task_id
     st["enqueued_at"] = iso(now)
     st["gate_file"] = f"{state['project']}/docs/team/{state['current_version']}/{stage_key}.json"
+    if (state.get("track") or state.get("version_kind") or "minor") == "major":
+        mb = state.get("major_budget")
+        if not isinstance(mb, dict):
+            mb = _major_budget_defaults((state.get("config") or {}).get("tracks") or {},
+                                        state.get("current_version"))
+            state["major_budget"] = mb
+        if not mb.get("started_at"):
+            mb["started_at"] = iso(now)
+        mb["tasks_used"] = int(mb.get("tasks_used") or 0) + 1
     state["inflight"] = {
         "task_id": task_id, "stage": stage_key, "version": state["current_version"],
         "attempt": attempt, "kind": "stage", "enqueued_at": iso(now), "title": task["title"],
@@ -1327,11 +1508,21 @@ def tick_run(dry_run=False, now=None):
         return {"action": "skip", "note": "daily stage-task budget reached"}
     if float(b.get("wall_min_today") or 0) >= float(cfg.get("daily_time_budget_min", 360)):
         return {"action": "skip", "note": "daily wall-time budget reached"}
+    track_now = state.get("track") or state.get("version_kind") or "minor"
+    if track_now == "major":
+        guard = major_budget_guard(state, now)
+        if guard:
+            return {"action": "skip", "note": guard}
     if stage_key == "S1_market" and is_version_start(state):
-        if int(b.get("versions_released_today") or 0) >= int(cfg.get("daily_max_versions", 1)):
-            return {"action": "skip", "note": "daily version budget reached"}
-        if int(b.get("versions_released_week") or 0) >= int(cfg.get("weekly_max_versions", 5)):
-            return {"action": "skip", "note": "weekly version budget reached"}
+        if is_v2(state) and state.get("major_due") and track_now != "major":
+            return {"action": "skip",
+                    "note": "major_due: 下一版必须是 major（--promote-major <idea> --start-now）"}
+        # major 不占「日 ≤1 版 / 周 ≤5 版」额度
+        if track_now != "major":
+            if int(b.get("versions_released_today") or 0) >= int(cfg.get("daily_max_versions", 1)):
+                return {"action": "skip", "note": "daily version budget reached"}
+            if int(b.get("versions_released_week") or 0) >= int(cfg.get("weekly_max_versions", 5)):
+                return {"action": "skip", "note": "weekly version budget reached"}
 
     return enqueue_stage(state, stage_key, now, dry_run)
 
@@ -1469,7 +1660,7 @@ def extract_next_hypothesis(s7, vm, s2):
 def collect_media(adir_rel, adir):
     shots = adir / "shots"
     before, after = [], []
-    gif = mp4 = None
+    gif = mp4 = side_by_side = None
     if shots.is_dir():
         for p in sorted(shots.iterdir()):
             if not p.is_file() or p.stat().st_size <= 0:
@@ -1482,11 +1673,118 @@ def collect_media(adir_rel, adir):
                     before.append(rel)
                 elif n.startswith("after"):
                     after.append(rel)
-            elif suf == ".gif" and gif is None:
-                gif = rel
+            elif suf == ".gif":
+                if gif is None:
+                    gif = rel
+                if side_by_side is None and any(h in n for h in SIDE_GIF_HINTS):
+                    side_by_side = rel
             elif suf == ".mp4" and mp4 is None:
                 mp4 = rel
-    return {"before": before[:3], "after": after[:3], "gif": gif, "mp4": mp4}
+    return {"before": before[:3], "after": after[:3], "gif": gif, "mp4": mp4,
+            "side_by_side": side_by_side}
+
+
+def extract_loop_delta(s2, s7, s7_5, vm):
+    for src in (s2, s7, s7_5, vm):
+        if not isinstance(src, dict):
+            continue
+        v = src.get("loop_delta")
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+        bb = src.get("bold_bet")
+        if isinstance(bb, dict) and isinstance(bb.get("loop_delta"), str) and bb["loop_delta"].strip():
+            return bb["loop_delta"].strip()
+        if isinstance(src.get("major_gate"), dict) and src["major_gate"].get("loop_delta"):
+            return str(src["major_gate"]["loop_delta"]).strip()
+    return ""
+
+
+def extract_boldness(s2, s7, vm):
+    for src in (s2, s7, vm):
+        if not isinstance(src, dict):
+            continue
+        cands = [src.get("boldness")]
+        if isinstance(src.get("bold_bet"), dict):
+            cands.append(src["bold_bet"].get("boldness"))
+        if isinstance(src.get("idea"), dict):
+            cands.append(src["idea"].get("boldness"))
+        for cand in cands:
+            v = _num(cand)
+            if v is not None:
+                return int(v) if v == int(v) else v
+    return None
+
+
+def extract_blindtest(s5, s7, s7_5, vm):
+    for src in (s5, s7_5, s7, vm):
+        if not isinstance(src, dict):
+            continue
+        cands = [src.get("blindtest")]
+        if isinstance(src.get("qa"), dict):
+            cands.append(src["qa"].get("blindtest"))
+        if isinstance(src.get("major_gate"), dict):
+            cands.append(src["major_gate"].get("blindtest"))
+        for cand in cands:
+            if isinstance(cand, dict):
+                return {"n": _int(cand.get("n")), "different": _int(cand.get("different")),
+                        "real_people": _int(cand.get("real_people"))}
+    return None
+
+
+def extract_gap_closed(s7, s7_5, vm):
+    for src in (s7, s7_5, vm):
+        if not isinstance(src, dict):
+            continue
+        v = src.get("gap_closed")
+        if isinstance(v, list) and v:
+            return v
+        mg = src.get("major_gate")
+        if isinstance(mg, dict) and isinstance(mg.get("gap_closed"), list) and mg["gap_closed"]:
+            return mg["gap_closed"]
+    return []
+
+
+def evaluate_major_gate(tracks_cfg, blindtest, experience, delta, gap_closed, loop_delta, media, boldness):
+    """G10_major_gate（fail-closed）：§10.2 五项 + §10.4 反伪装 boldness。全满足才 pass。"""
+    min_delta = float((tracks_cfg or {}).get("major_min_delta", 2.0))
+    checks = []
+    bt = blindtest if isinstance(blindtest, dict) else {}
+    n, diff, real = bt.get("n"), bt.get("different"), bt.get("real_people")
+    blind_ok = bool(_int(n) is not None and _int(diff) is not None and _int(real) is not None
+                    and n >= 5 and real >= 2 and diff >= 3)
+    checks.append({"id": "blindtest", "pass": blind_ok,
+                   "value": f"n={n} different={diff} real_people={real}（需 n>=5, real>=2, different>=3）"})
+    total = experience.get("total") if isinstance(experience, dict) else None
+    dims = experience.get("dims") if isinstance(experience, dict) else {}
+    delta_ok = delta is not None and delta >= min_delta
+    cross_tier = bool((total is not None and total >= 8.0) or any(
+        (_num(v) is not None and _num(v) >= 8.0) for v in (dims or {}).values()))
+    exp_ok = bool(delta_ok or cross_tier)
+    checks.append({"id": "experience", "pass": exp_ok,
+                   "value": f"delta={delta} total={total} cross_tier={cross_tier}（需 Δ>={min_delta} 或 跨档 >=8.0）"})
+    gap_best = None
+    for item in (gap_closed or []):
+        if not isinstance(item, dict):
+            continue
+        pg, ng = _num(item.get("prev_gap")), _num(item.get("new_gap"))
+        if pg is not None and ng is not None:
+            gap_best = (pg - ng) if gap_best is None else max(gap_best, pg - ng)
+    gap_ok = gap_best is not None and gap_best >= 1.0
+    checks.append({"id": "gap_closed", "pass": gap_ok,
+                   "value": f"best_closed={gap_best}（需 >=1.0；共 {len(gap_closed or [])} 维）"})
+    loop_ok = bool(isinstance(loop_delta, str) and loop_delta.strip())
+    checks.append({"id": "loop_delta", "pass": loop_ok, "value": (loop_delta or "")[:120]})
+    side = (media or {}).get("side_by_side")
+    media_ok = bool(media and media.get("before") and media.get("after") and side)
+    checks.append({"id": "media", "pass": media_ok,
+                   "value": f"before={len((media or {}).get('before') or [])} "
+                            f"after={len((media or {}).get('after') or [])} side_by_side={side or 'no'}"})
+    bold_ok = bool(boldness is not None and _num(boldness) is not None and _num(boldness) >= 4)
+    checks.append({"id": "boldness", "pass": bold_ok,
+                   "value": f"boldness={boldness}（反伪装：major 需 boldness>=4）"})
+    return {"pass": all(c["pass"] for c in checks), "checks": checks,
+            "blindtest": bt or None, "gap_closed": gap_closed or [],
+            "loop_delta": loop_delta or "", "boldness": boldness}
 
 
 def compute_gates_pass(s5, s6, qa, art, perf, visual_delta, cfg):
@@ -1522,6 +1820,25 @@ def recompute_streak(entries, reset_index=0):
     return streak
 
 
+def recompute_streak_v2(entries, reset_index=0):
+    """GTL v2.0 streak：只有 major positive 归零；minor positive 不清零也不 +1（只记 polished）；
+    minor negative/flat 与 major_failed → +1；pending_user / unverified 不计。"""
+    streak = 0
+    start = max(0, int(reset_index or 0))
+    for e in reversed(entries[start:]):
+        kind = e.get("kind")
+        if kind == "baseline":
+            break
+        ev = e.get("effective_verdict")
+        track = e.get("track") or ("major" if kind in ("major", "major_failed") else "minor")
+        if track == "major" and ev == "positive":
+            break
+        if ev in ("pending_user", "unverified", None, "positive"):
+            continue
+        streak += 1
+    return streak
+
+
 def _fmt_delta(d):
     if d is None:
         return "—"
@@ -1546,6 +1863,16 @@ def render_version_md(entry, prev_ver, gates_pass, g9_ok, baseline=True):
         f"判定：{entry.get('verdict')}（effective={entry.get('effective_verdict')}）"
         f" · 体验分 Δ {_fmt_delta(exp.get('delta_vs_prev'))}",
         f"- gates_pass={gates_pass} · g9_ok={g9_ok} · commit={entry.get('commit') or '—'}",
+    ]
+    if entry.get("track") == "major":
+        mg = entry.get("major_gate") or {}
+        lines.append(f"- track=major · boldness={entry.get('boldness')} · loop_delta={entry.get('loop_delta') or '—'}")
+        lines.append(f"- G10_major_gate={'PASS' if mg.get('pass') else 'FAIL'} · "
+                     f"candidate_verdict={entry.get('candidate_verdict')} · user_verdict={entry.get('user_verdict') or '未评'}")
+    elif entry.get("track"):
+        lines.append(f"- track={entry.get('track')} · candidate_verdict={entry.get('candidate_verdict')} · "
+                     f"user_verdict={entry.get('user_verdict') or '未评'}")
+    lines += [
         "",
         "## 效果对比（同机位 / 同场景）",
         "",
@@ -1655,6 +1982,9 @@ def build_dashboard_data(state, vj):
         "pause_reason": state.get("pause_reason"),
         "current_version": state.get("current_version"),
         "current_stage": state.get("current_stage"),
+        "track": state.get("track") or state.get("version_kind"),
+        "major_due": state.get("major_due", False),
+        "minors_since_major": state.get("minors_since_major", 0),
         "no_improve_streak": sl.get("no_improve_streak", (state.get("stop_loss") or {}).get("no_improve_streak", 0)),
         "threshold": sl.get("threshold", state["config"].get("no_improve_threshold", 2)),
         "iterate_count": (state.get("stop_loss") or {}).get("iterate_count", 0),
@@ -1716,15 +2046,19 @@ def cmd_finalize(args):
             return 0
 
         s2 = read_artifact_json(adir, "S2_design.json") or {}
+        s2_5 = read_artifact_json(adir, "S2.5_red_team_challenge.json") or {}
         s5 = read_artifact_json(adir, "S5_qa.json") or {}
         s6 = read_artifact_json(adir, "S6_art_review.json") or {}
         s7 = read_artifact_json(adir, "S7_player_review.json") or {}
+        s7_5 = read_artifact_json(adir, "S7.5_red_team_audit.json") or {}
         vm = read_artifact_json(adir, "version-metrics.json") or {}
+        v2 = is_v2(state)
+        track = (state.get("track") or state.get("version_kind") or "minor") if v2 else "minor"
 
-        # 1) baseline experience 回填（仅首次；append-only）
+        # 1) baseline experience 回填（仅 v1；v2 baseline 冻结 → 禁止同轮补算）
         base_entry = next((e for e in entries if e.get("kind") == "baseline"), None)
         baseline_exp = s7.get("baseline_experience") or vm.get("baseline_experience")
-        if base_entry is not None and isinstance(baseline_exp, dict):
+        if (not v2) and base_entry is not None and isinstance(baseline_exp, dict):
             bexp = base_entry.setdefault("experience", {"total": None, "dims": {}, "delta_vs_prev": None})
             if bexp.get("total") is None and baseline_exp is not None:
                 bt = baseline_exp.get("total") if isinstance(baseline_exp, dict) else _num(baseline_exp)
@@ -1746,7 +2080,21 @@ def cmd_finalize(args):
         delta = experience.get("delta_vs_prev")
         prev_entry = next((e for e in reversed(entries) if e is not base_entry), None) if entries else None
         prev_ver = prev_entry.get("version") if prev_entry else (base_entry or {}).get("version")
-        if delta is None and experience.get("total") is not None:
+        frozen_total = None
+        if v2:
+            # baseline 冻结：对比基线必须在本版开始前已存在（不能用 S7 同轮补算值）
+            if prev_entry is not None:
+                frozen_total = _num((prev_entry.get("experience") or {}).get("total"))
+            if frozen_total is None and base_entry is not None:
+                frozen_total = _num((base_entry.get("experience") or {}).get("total"))
+            total_now = experience.get("total")
+            if frozen_total is not None and total_now is not None:
+                delta = round(total_now - frozen_total, 2)
+                experience["delta_vs_prev"] = delta
+            else:
+                delta = None
+                experience["delta_vs_prev"] = None
+        elif delta is None and experience.get("total") is not None:
             prev_total = None
             if prev_entry is not None:
                 prev_total = _num((prev_entry.get("experience") or {}).get("total"))
@@ -1766,15 +2114,51 @@ def cmd_finalize(args):
         gates_pass = compute_gates_pass(s5, s6, qa, art, perf, visual_delta, cfg)
         media_ok = (len(media["before"]) > 0 and len(media["after"]) > 0) or bool(media["gif"])
         g9_ok = bool(perceivable and one_line and media_ok and gates_pass and next_hyp)
-        kind = "minor" if g9_ok else "internal"
         thr = float(cfg.get("experience_delta_threshold", 0.5))
-        if (not gates_pass) or (delta is not None and delta <= -thr):
-            auto_verdict = "negative"
-        elif g9_ok and delta is not None and delta >= thr:
-            auto_verdict = "positive"
+        loop_delta = extract_loop_delta(s2, s7, s7_5, vm)
+        boldness = extract_boldness(s2, s7, vm)
+        blindtest = extract_blindtest(s5, s7, s7_5, vm)
+        gap_closed = extract_gap_closed(s7, s7_5, vm)
+        direction_delta = s2.get("direction_delta") or s7.get("direction_delta") or vm.get("direction_delta")
+        major_gate = None
+        if v2:
+            tracks_cfg = cfg.get("tracks") or {}
+            if track == "major":
+                major_gate = evaluate_major_gate(tracks_cfg, blindtest, experience, delta, gap_closed,
+                                                 loop_delta, media, boldness)
+            frozen_ok = frozen_total is not None and experience.get("total") is not None
+            if not frozen_ok:
+                candidate = "unverified"
+            elif track == "major":
+                if major_gate and major_gate.get("pass") and gates_pass:
+                    candidate = "positive"
+                elif (not gates_pass) or (delta is not None and delta <= -thr):
+                    candidate = "negative"
+                else:
+                    candidate = "flat"
+            else:
+                if (not gates_pass) or (delta is not None and delta <= -thr):
+                    candidate = "negative"
+                elif g9_ok and delta is not None and delta >= thr:
+                    candidate = "positive"
+                else:
+                    candidate = "flat"
+            # 去模拟自评：user_verdict 是唯一 positive 出口（finalize 时尚无 user_verdict → pending_user）
+            effective = "pending_user" if candidate == "positive" else candidate
+            if track == "major":
+                kind = "major" if (major_gate and major_gate.get("pass") and g9_ok and gates_pass) else "major_failed"
+            else:
+                kind = "minor" if g9_ok else "internal"
         else:
-            auto_verdict = "flat"
-        effective = auto_verdict
+            kind = "minor" if g9_ok else "internal"
+            if (not gates_pass) or (delta is not None and delta <= -thr):
+                auto_verdict = "negative"
+            elif g9_ok and delta is not None and delta >= thr:
+                auto_verdict = "positive"
+            else:
+                auto_verdict = "flat"
+            candidate = auto_verdict
+            effective = auto_verdict
 
         def link(name):
             rel = f"{adir_rel}/{name}"
@@ -1787,7 +2171,8 @@ def cmd_finalize(args):
             "date": now.strftime("%Y-%m-%d"),
             "one_line": one_line,
             "perceivable_delta": perceivable,
-            "verdict": auto_verdict,
+            "verdict": candidate,
+            "candidate_verdict": candidate,
             "effective_verdict": effective,
             "experience": experience,
             "idea": idea,
@@ -1817,9 +2202,21 @@ def cmd_finalize(args):
             "changed_by_role": s7.get("changed_by_role") or {},
             "next_backlog": next_backlog,
         }
+        if v2:
+            entry.update({
+                "track": track,
+                "loop_delta": loop_delta,
+                "boldness": boldness,
+                "bold_bet": s2.get("bold_bet"),
+                "direction_delta": direction_delta,
+                "blindtest": blindtest,
+                "gap_closed": gap_closed,
+                "major_gate": major_gate,
+                "polished": bool(track == "minor" and candidate == "positive"),
+            })
         entries.append(entry)
         reset_index = int((vj.get("stop_loss") or {}).get("streak_reset_index", 0) or 0)
-        streak = recompute_streak(entries, reset_index)
+        streak = recompute_streak_v2(entries, reset_index) if v2 else recompute_streak(entries, reset_index)
         threshold = int(cfg.get("no_improve_threshold", 2))
         triggered = streak >= threshold
         sl_state = state.setdefault("stop_loss", {})
@@ -1849,6 +2246,8 @@ def cmd_finalize(args):
             "art_gate_pass": gate_file_passed(s6), "perf_ok": (perf.get("fps_avg") is not None
             and perf.get("p95_ms") is not None),
         }
+        if v2 and isinstance(major_gate, dict):
+            metrics_obj["gates"]["major_gate_pass"] = bool(major_gate.get("pass"))
         write_json_atomic(vdir / "metrics.json", metrics_obj)
         write_text_atomic(vdir / "VERSION.md", render_version_md(entry, prev_ver, gates_pass, g9_ok))
         write_text_atomic(VERSIONS_MD, render_versions_md(vj))
@@ -1856,34 +2255,81 @@ def cmd_finalize(args):
             update_backlog(GT_DIR, ver, next_backlog, next_hyp, now.strftime("%Y-%m-%d"))
 
         # 2) state 推进（version 前进；触发止损则进 stop_loss_review）
-        next_ver = bump_minor(ver)
+        if v2:
+            tracks_cfg = cfg.get("tracks") or {}
+            if kind in ("minor", "internal"):
+                state["minor_release_count"] = int(state.get("minor_release_count") or 0) + 1
+                state["minors_since_major"] = int(state.get("minors_since_major") or 0) + 1
+            else:
+                state["minors_since_major"] = 0
+            major_every = int(tracks_cfg.get("major_every_minors", 2))
+            major_due_cond = (int(state.get("minors_since_major") or 0) >= major_every) or (streak >= threshold)
+            pending_major = state.get("pending_major")
+            next_track = "major" if (pending_major or major_due_cond) else "minor"
+            if next_track == "major":
+                next_ver = bump_major(ver)
+                state["major_brief"] = {**(pending_major if isinstance(pending_major, dict) else {}),
+                                        "version": next_ver}
+                state["pending_major"] = None
+                state["major_budget"] = _major_budget_defaults(tracks_cfg, next_ver)
+            else:
+                next_ver = bump_minor(ver)
+                state["major_budget"] = None
+            state["major_due"] = bool(major_due_cond)
+            audit_every = int(tracks_cfg.get("minor_audit_every", 3) or 0)
+            audit_next = (next_track == "minor" and audit_every > 0
+                          and (int(state.get("minor_release_count") or 0) + 1) % audit_every == 0)
+            next_order = stage_order_for(next_track, audit=audit_next)
+            state["track"] = next_track
+            state["version_kind"] = next_track
+            state["next_version_kind"] = next_track
+        else:
+            next_ver = bump_minor(ver)
+            next_order = STAGE_ORDER
         state.setdefault("history", []).append({
             "version": ver, "kind": kind, "verdict": effective,
+            "track": track if v2 else "minor",
+            "candidate_verdict": candidate,
             "experience_total": experience.get("total"),
             "delta_vs_prev": experience.get("delta_vs_prev"),
             "streak_after": streak, "released_at": iso(now),
             "task_id": inflight.get("task_id"),
         })
-        if kind == "minor":
+        count_budget = (kind == "minor") if not v2 else (track == "minor" and kind == "minor")
+        if count_budget:
             state["budget"]["versions_released_today"] = int(state["budget"].get("versions_released_today") or 0) + 1
             state["budget"]["versions_released_week"] = int(state["budget"].get("versions_released_week") or 0) + 1
         state["metrics"].setdefault("versions", {})[ver] = {"experience": experience, "verdict": effective}
         state["last_finalize"] = {
             "version": ver, "task_id": inflight.get("task_id"), "at": iso(now),
             "kind": kind, "verdict": effective, "streak": streak,
+            "track": track if v2 else "minor",
+            "major_gate_pass": (bool(major_gate.get("pass")) if isinstance(major_gate, dict) else None),
         }
         state["current_version"] = next_ver
         keep_iterate = bool(state["flags"].get("iterate_required"))
         state["flags"] = {
             "visual_delta": None, "art_skipped": False,
-            "needs_human": bool(triggered or not gates_pass),
+            "needs_human": bool(triggered or not gates_pass or (v2 and effective in ("pending_user", "unverified"))),
             "iterate_required": keep_iterate, "fix_context": None,
+            "awaiting_user_verdict": bool(v2 and effective == "pending_user" and not triggered),
         }
-        state["stages"] = new_stage_entries(project, next_ver)
-        state["stage_order"] = STAGE_ORDER
+        state["stages"] = new_stage_entries(project, next_ver, next_order)
+        state["stage_order"] = list(next_order)
         state["current_stage"] = "S1_market"
         state["version_root_task"] = None
-        if triggered:
+        if v2 and effective == "pending_user" and not triggered:
+            state["status"] = "awaiting_user"
+            state["paused"] = False
+            state["version_state"] = "awaiting_user_verdict"
+            state["red_team"] = {"active": False, "task_id": None, "last_version": None,
+                                 "status": "idle", "attempt": 0, "gate_file": None}
+            state["pending_user_verdict"] = {"version": ver, "since": iso(now), "deadline_hours": 48}
+            notify(state, f"pending_user_verdict:{ver}",
+                   f"[GTL v2] {ver} candidate_verdict=positive（kind={kind}）→ 去模拟自评：等待用户裁定 "
+                   f"`python3 tools/game_team_loop.py --user-verdict {ver} positive|negative`；"
+                   "48h 无回复不进入下一版。", dry_run=False)
+        elif triggered:
             state["status"] = "stop_loss_review"
             state["paused"] = False
             state["version_state"] = "stop_loss_review"
@@ -1893,7 +2339,16 @@ def cmd_finalize(args):
             }
             notify(state, f"stop_loss:{ver}",
                    f"[GTL] 连续 {streak} 版非正反馈（阈值 {threshold}）→ 自动暂停开新版本并启动红队审计（{ver}），"
-                   "完成后等用户 pivot / iterate / stop。", dry_run=False)
+                   "完成后等用户 pivot / iterate / rebuild / stop。", dry_run=False)
+        elif v2 and candidate == "unverified":
+            state["red_team"] = {"active": False, "task_id": None, "last_version": None,
+                                 "status": "idle", "attempt": 0, "gate_file": None}
+            state["version_state"] = "in_progress"
+            state["status"] = "paused"
+            state["paused"] = True
+            state["pause_reason"] = (f"{ver} baseline 未在版本开始前冻结 → verdict=unverified（不计 positive）；"
+                                     "先 --set-baseline-experience 再开下一版")
+            touch_paused(state["pause_reason"])
         else:
             state["red_team"] = {"active": False, "task_id": None, "last_version": None,
                                  "status": "idle", "attempt": 0, "gate_file": None}
@@ -1919,6 +2374,16 @@ def render_finalize_summary(entry, state):
         f"一句话变更：{entry.get('one_line') or '（缺失）'}",
         f"体验分：{exp.get('total')}（Δ {_fmt_delta(exp.get('delta_vs_prev'))}） · "
         f"perceivable_delta={entry.get('perceivable_delta')} · gates_pass={entry.get('gates_pass')} · g9_ok={entry.get('g9_ok')}",
+    ]
+    if entry.get("track"):
+        lines.append(f"track={entry.get('track')} · candidate_verdict={entry.get('candidate_verdict')} · "
+                     f"effective_verdict={entry.get('effective_verdict')} · boldness={entry.get('boldness')} · "
+                     f"loop_delta={entry.get('loop_delta') or '—'}")
+    if isinstance(entry.get("major_gate"), dict):
+        mg = entry["major_gate"]
+        failed = [c["id"] for c in mg.get("checks") or [] if not c.get("pass")]
+        lines.append(f"G10_major_gate={'PASS' if mg.get('pass') else 'FAIL'} · failed={failed or '—'}")
+    lines += [
         f"止损 streak：{sl.get('no_improve_streak', 0)}/{sl.get('threshold', 2)} · status={sl.get('status')} · "
         f"当前版本→ {state.get('current_version')}（{state.get('status')}）",
         f"下一版假设：{entry.get('next_hypothesis') or '（缺失）'}",
@@ -1971,13 +2436,23 @@ def cmd_init(args):
         "baseline_version": "v0.0.0",
         "current_version": version,
         "version_kind": "minor",
+        "track": "minor",
+        "next_version_kind": "minor",
+        "major_due": False,
+        "minors_since_major": 0,
+        "minor_release_count": 0,
+        "rebuild_count": 0,
+        "pending_major": None,
+        "major_brief": None,
+        "major_budget": None,
+        "pending_user_verdict": None,
         "version_state": "in_progress",
         "stage_order": STAGE_ORDER,
         "current_stage": "S1_market",
         "stages": new_stage_entries(project, version),
         "hypothesis": {"id": None, "one_line": "", "acceptance": [], "kill_criteria": []},
         "flags": {"visual_delta": None, "art_skipped": False, "needs_human": False,
-                  "iterate_required": False, "fix_context": None},
+                  "iterate_required": False, "fix_context": None, "awaiting_user_verdict": False},
         "red_team": {"active": False, "task_id": None, "last_version": None,
                      "status": "idle", "attempt": 0, "gate_file": None},
         "backlog": backlog,
@@ -1996,8 +2471,10 @@ def cmd_init(args):
         "allocated_ids": [],
         "notified": {},
         "last_tick": {"at": None, "action": "none", "note": ""},
-        "config": dict(DEFAULT_CONFIG),
+        "config": copy.deepcopy(DEFAULT_CONFIG),
     }
+    if getattr(args, "v2", False):
+        ensure_v2_config(state)
     GT_DIR.mkdir(parents=True, exist_ok=True)
     # versions.json（基线 + 空主序列）
     vj = {
@@ -2064,6 +2541,12 @@ def cmd_status(args):
     print(f"version={state.get('current_version')}（{state.get('version_kind')}, {state.get('version_state')}）"
           f" · stage={state.get('current_stage')}"
           f" · attempt={((state.get('stages') or {}).get(state.get('current_stage')) or {}).get('attempt', 0)}")
+    if is_v2(state) or state.get("track") or state.get("major_due") is not None:
+        print(f"track={state.get('track') or state.get('version_kind')} · v2={is_v2(state)}"
+              f" · major_due={state.get('major_due', False)}"
+              f" · minors_since_major={state.get('minors_since_major', 0)}"
+              f" · next_version_kind={state.get('next_version_kind', '—')}"
+              f" · rebuild_count={state.get('rebuild_count', 0)}")
     if inf:
         print(f"inflight: {inf.get('task_id')} · {inf.get('stage')} · v{inf.get('version')} · "
               f"attempt={inf.get('attempt')} · kind={inf.get('kind')}" + (" · STALLED" if inf.get("stalled") else ""))
@@ -2122,6 +2605,114 @@ def cmd_resume(args):
         return 0
 
 
+def start_major_version(state, version, brief, idea_id, source, now):
+    """把当前版本重置为一个 major（S1 起跑）：S2.5/S7.5 入列、major 预算、清 in-flight。"""
+    ensure_v2_config(state)
+    tracks_cfg = state["config"]["tracks"]
+    state["current_version"] = version
+    state["track"] = "major"
+    state["version_kind"] = "major"
+    state["next_version_kind"] = "major"
+    state["major_due"] = True
+    state["major_brief"] = {"idea_id": idea_id, "brief": brief or "", "version": version,
+                            "source": source, "started_at": iso(now)}
+    state["pending_major"] = None
+    state["major_budget"] = _major_budget_defaults(tracks_cfg, version)
+    state["stages"] = new_stage_entries(state["project"], version, STAGE_ORDER_MAJOR)
+    state["stage_order"] = list(STAGE_ORDER_MAJOR)
+    state["current_stage"] = "S1_market"
+    state["version_state"] = "in_progress"
+    state["version_root_task"] = None
+    state["flags"] = {"visual_delta": None, "art_skipped": False, "needs_human": False,
+                      "iterate_required": False, "fix_context": None,
+                      "awaiting_user_verdict": False}
+    if state.get("inflight"):
+        inf = state["inflight"]
+        state.setdefault("incidents", []).append({
+            "at": iso(now), "type": "inflight_orphaned", "task_id": inf.get("task_id"),
+            "note": f"开始 major {version} 时仍有 in-flight", "version": inf.get("version")})
+    state["inflight"] = None
+    state["pending_user_verdict"] = None
+    if idea_id or brief:
+        state["hypothesis"] = {"id": idea_id, "one_line": brief or idea_id or "",
+                               "acceptance": [], "kill_criteria": [], "source": f"major-{source}"}
+
+
+def cmd_promote_major(args):
+    with TickLock(blocking=True):
+        state = read_state()
+        if state is None:
+            print("[GTL] state.json 不存在")
+            return 1
+        if state.get("status") == "stopped":
+            print("[GTL] stopped 状态不可 promote-major")
+            return 1
+        now = datetime.now()
+        idea = args.promote_major or "(unspecified)"
+        brief = args.brief or ""
+        ensure_v2_config(state)
+        cur = state.get("current_version") or "v0.1.0"
+        target = args.target_version or (cur if state.get("version_kind") == "major" else bump_major(cur))
+        if args.start_now or is_version_start(state):
+            start_major_version(state, target, brief, idea, "promote-major", now)
+            save_state(state)
+            print(f"[GTL] major 已就绪：{target}（track=major，stage 含 S2.5_red_team_challenge / S7.5_red_team_audit）"
+                  f" · idea={idea} · brief={brief or '—'} · 状态={state.get('status')}"
+                  f"（paused={state.get('paused')}；--resume 才开始跑）")
+            return 0
+        state["pending_major"] = {"idea_id": idea, "brief": brief, "promoted_at": iso(now),
+                                  "source": "promote-major"}
+        state["next_version_kind"] = "major"
+        save_state(state)
+        print(f"[GTL] 已标记下一版为 major（idea={idea}）：当前 {cur} 完成后生效（下一版 {bump_major(cur)}）；"
+              f"立即切换当前版本用 --promote-major {idea} --start-now [--target-version vX.0.0]")
+        return 0
+
+
+def cmd_set_baseline_experience(args):
+    """用户确认 baseline 体验分（v2 baseline 冻结：必须在版本开始前写入 versions.json）。"""
+    total = _num(args.set_baseline_experience)
+    if total is None:
+        print("[GTL] --set-baseline-experience 需要数字（0–10）")
+        return 1
+    dims = {}
+    if args.baseline_dims:
+        for part in args.baseline_dims.split(","):
+            if "=" not in part:
+                continue
+            k, v = part.split("=", 1)
+            val = _num(v)
+            if k.strip() and val is not None:
+                dims[k.strip()] = int(val) if val == int(val) else val
+    with TickLock(blocking=True):
+        state = read_state()
+        vj = read_versions()
+        base_entry = next((e for e in vj.get("versions", []) if e.get("kind") == "baseline"), None)
+        if base_entry is None:
+            print("[GTL] versions.json 中没有 baseline 条目")
+            return 1
+        if state is not None and is_v2(state):
+            prev = next((e for e in reversed(vj.get("versions", [])) if e.get("kind") != "baseline"), None)
+            if prev is not None:
+                print(f"[GTL] {prev.get('version')} 已发布，baseline 只能在首个版本开始前冻结（append-only）")
+                return 1
+        exp = base_entry.setdefault("experience", {"total": None, "dims": {}, "delta_vs_prev": None})
+        exp["total"] = total
+        if dims:
+            exp["dims"] = dims
+        base_entry["experience_source"] = "user-confirmed"
+        base_entry["experience_set_at"] = now_iso()
+        vj["updated_at"] = now_iso()
+        write_json_atomic(VERSIONS_FILE, vj)
+        if state is not None:
+            state.setdefault("metrics", {}).setdefault("baseline", {})["experience"] = dict(exp)
+            save_state(state)
+            render_versions_html(state, vj)
+        print(f"[GTL] baseline 体验分已冻结：total={total}" + (f" · dims={dims}" if dims else "")
+              + "（v2 baseline frozen · 版本开始前已存在）")
+        return 0
+
+
 def cmd_decide(args):
     with TickLock(blocking=True):
         state = read_state()
@@ -2130,6 +2721,50 @@ def cmd_decide(args):
             return 1
         decision = args.decide
         sl = state.setdefault("stop_loss", {})
+        if decision == "rebuild":
+            if state.get("status") == "stopped":
+                print("[GTL] stopped 状态不可 rebuild")
+                return 1
+            if state.get("status") not in ("awaiting_user", "stop_loss_review", "paused") and not state.get("paused"):
+                print(f"[GTL] --decide rebuild 仅在 awaiting_user / stop_loss_review / paused 可用"
+                      f"（当前 status={state.get('status')}）")
+                return 1
+            direction = (getattr(args, "direction", None) or args.hypothesis or "").strip()
+            if not direction:
+                print("[GTL] --decide rebuild 必须带 --direction \"新方向/新核心循环/新美术方向\"")
+                return 1
+            now = datetime.now()
+            state["rebuild_count"] = int(state.get("rebuild_count") or 0) + 1
+            sl["rebuild_count"] = int(sl.get("rebuild_count") or 0) + 1
+            sl["decided_at"] = iso(now)
+            sl["decision"] = "rebuild"
+            if args.note:
+                sl["note"] = args.note
+            cur = state.get("current_version") or "v0.1.0"
+            target = getattr(args, "target_version", None) or bump_major(cur)
+            idea_id = getattr(args, "idea_id", None) or f"rebuild-{state['rebuild_count']}"
+            # 保留项目，允许换核心循环 / 换美术方向；streak 不变；预算同 major
+            start_major_version(state, target, direction, idea_id, "decide-rebuild", now)
+            state["status"] = "active"
+            state["paused"] = False
+            state["pause_reason"] = None
+            sl["status"] = "ok"
+            sl["awaiting_user"] = False
+            state["red_team"] = {"active": False, "task_id": None, "last_version": None,
+                                 "status": "done", "attempt": 0, "gate_file": None}
+            clear_paused()
+            vj = read_versions()
+            vj.setdefault("stop_loss", {})
+            vj["stop_loss"]["status"] = "ok"
+            vj["stop_loss"]["rebuild_count"] = state["rebuild_count"]
+            vj["updated_at"] = iso(now)
+            write_json_atomic(VERSIONS_FILE, vj)
+            save_state(state)
+            render_versions_html(state, vj)
+            print(f"[GTL] rebuild #{state['rebuild_count']}：保留项目换方向 → {target}（major）从 S1_market 开始；"
+                  f"streak 不变（{sl.get('no_improve_streak', 0)}）；预算同 major（2 工作日 / ≤24 任务）；"
+                  f"direction={direction}")
+            return 0
         if state.get("status") not in ("awaiting_user", "stop_loss_review") and not sl.get("awaiting_user"):
             print(f"[GTL] --decide 仅用于止损回合（当前 status={state.get('status')}）")
             return 1
@@ -2244,7 +2879,9 @@ def cmd_user_verdict(args):
         if entry.get("verdict") not in ("baseline",):
             entry["verdict_is_user_overridden"] = True
         reset_index = int((vj.get("stop_loss") or {}).get("streak_reset_index", 0) or 0)
-        streak = recompute_streak(vj.get("versions", []), reset_index)
+        v2 = is_v2(state)
+        streak = recompute_streak_v2(vj.get("versions", []), reset_index) if v2 else \
+            recompute_streak(vj.get("versions", []), reset_index)
         threshold = int((state or {}).get("config", {}).get("no_improve_threshold", 2))
         vj.setdefault("stop_loss", {})
         vj["stop_loss"]["no_improve_streak"] = streak
@@ -2257,6 +2894,23 @@ def cmd_user_verdict(args):
             sl = state.setdefault("stop_loss", {})
             sl["no_improve_streak"] = streak
             sl["threshold"] = threshold
+            if v2:
+                # 去模拟自评：user_verdict positive 是唯一 positive 出口；negative → 下一版强制 major
+                tracks_cfg = state["config"].get("tracks") or {}
+                if verdict == "negative":
+                    state["major_due"] = True
+                flags = state.setdefault("flags", {})
+                if flags.get("awaiting_user_verdict"):
+                    flags["awaiting_user_verdict"] = False
+                    state["pending_user_verdict"] = None
+                    if state.get("status") == "awaiting_user":
+                        state["status"] = "stop_loss_review" if triggered else "active"
+                        state["version_state"] = "stop_loss_review" if triggered else "in_progress"
+                if not triggered and verdict != "negative":
+                    state["major_due"] = bool(
+                        int(state.get("minors_since_major") or 0) >= int(tracks_cfg.get("major_every_minors", 2)))
+                state["next_version_kind"] = "major" if state.get("major_due") else (
+                    state.get("track") or state.get("version_kind") or "minor")
             if triggered and state.get("status") == "active":
                 latest = (vj.get("versions") or [{}])[-1].get("version")
                 state["status"] = "stop_loss_review"
@@ -2270,7 +2924,8 @@ def cmd_user_verdict(args):
             save_state(state)
             render_versions_html(state, vj)
         print(f"[GTL] user-verdict {ver}={verdict} → effective_verdict={entry['effective_verdict']}; "
-              f"streak={streak}/{threshold}" + ("（已触发止损回合：下次 tick 入队红队）" if triggered else ""))
+              f"streak={streak}/{threshold}" + ("（已触发止损回合：下次 tick 入队红队）" if triggered else "")
+              + (" · major_due=true（下一版强制 major）" if v2 and state and state.get("major_due") else ""))
         return 0
 
 
@@ -2282,7 +2937,27 @@ def cmd_abandon_version(args):
             return 1
         old = state.get("current_version")
         reason = args.reason or "manual --abandon-version"
-        nxt = bump_minor(old)
+        v2 = is_v2(state)
+        if v2:
+            cur_track = state.get("track") or state.get("version_kind") or "minor"
+            if cur_track == "major":
+                nxt = bump_major(old)
+                next_track = "major"
+            else:
+                nxt = bump_minor(old)
+                next_track = "minor"
+                if state.get("pending_major") or state.get("major_due"):
+                    nxt = bump_major(old)
+                    next_track = "major"
+            next_order = stage_order_for(next_track)
+            tracks_cfg = state["config"].get("tracks") or {}
+            state["track"] = next_track
+            state["version_kind"] = next_track
+            state["next_version_kind"] = next_track
+            state["major_budget"] = _major_budget_defaults(tracks_cfg, nxt) if next_track == "major" else None
+        else:
+            nxt = bump_minor(old)
+            next_order = STAGE_ORDER
         state["incidents"].append({"at": now_iso(), "type": "abandon_version", "version": old,
                                    "reason": reason, "next_version": nxt})
         state["history"].append({"version": old, "kind": "abandoned", "verdict": "abandoned",
@@ -2294,12 +2969,13 @@ def cmd_abandon_version(args):
             state["incidents"].append({"at": now_iso(), "type": "inflight_orphaned",
                                        "task_id": inf.get("task_id"), "note": "abandon-version 时仍有 in-flight"})
         state["inflight"] = None
-        state["stages"] = new_stage_entries(state["project"], nxt)
-        state["stage_order"] = STAGE_ORDER
+        state["stages"] = new_stage_entries(state["project"], nxt, next_order)
+        state["stage_order"] = list(next_order)
         state["current_stage"] = "S1_market"
         state["version_root_task"] = None
         state["flags"] = {"visual_delta": None, "art_skipped": False, "needs_human": False,
-                          "iterate_required": False, "fix_context": None}
+                          "iterate_required": False, "fix_context": None,
+                          "awaiting_user_verdict": False}
         state["status"] = "paused" if state.get("paused") else "active"
         save_state(state)
         print(f"[GTL] 已放弃 {old}（{reason}）→ 下一版 {nxt}（status={state['status']}）")
@@ -2362,17 +3038,29 @@ def main(argv=None):
     parser.add_argument("--init-version", dest="init_version", help="--init：起始版本（默认 v0.1.0）")
     parser.add_argument("--backlog", help='--init：初始 backlog，"B2|背包即护甲|19; B9|假声源|19"')
     parser.add_argument("--baseline-smoke", dest="baseline_smoke", type=int, help="--init：基线 smoke checks")
+    parser.add_argument("--v2", action="store_true", help="--init：开启 GTL v2.0 语义（config.tracks.enabled=true）")
     parser.add_argument("--force", action="store_true", help="--init 覆盖已有 state")
     parser.add_argument("--status", action="store_true", help="打印当前状态")
     parser.add_argument("--json", action="store_true", help="--status 输出 JSON")
     parser.add_argument("--pause", action="store_true", help="暂停")
     parser.add_argument("--resume", action="store_true", help="恢复")
     parser.add_argument("--reason", help="--pause/--abandon-version 原因")
-    parser.add_argument("--decide", choices=["pivot", "iterate", "stop"], help="止损回合用户决策")
+    parser.add_argument("--decide", choices=["pivot", "iterate", "stop", "rebuild"], help="止损回合用户决策（rebuild=v2.0）")
     parser.add_argument("--hypothesis", help="--decide iterate 必需：新的主假设")
+    parser.add_argument("--direction", help="--decide rebuild 必需：新方向/新核心循环/新美术方向")
+    parser.add_argument("--idea-id", dest="idea_id", help="--decide rebuild 的 idea id（默认 rebuild-N）")
+    parser.add_argument("--promote-major", "--major", dest="promote_major", nargs="?", const="(unspecified)",
+                        metavar="IDEA_OR_ID", help="v2.0：把下一版/当前未开始版本设为 major（可带 idea id / brief）")
+    parser.add_argument("--brief", help="--promote-major 的 one_page brief / 主假设一句话")
+    parser.add_argument("--start-now", dest="start_now", action="store_true",
+                        help="--promote-major 立即把当前版本重置为 major（从 S1 开跑）")
+    parser.add_argument("--target-version", dest="target_version", help="--promote-major / --decide rebuild 的目标版本（默认主版本+1）")
+    parser.add_argument("--set-baseline-experience", dest="set_baseline_experience",
+                        help="v2.0：用户确认冻结 baseline 体验分（0–10），必须在版本开始前写")
+    parser.add_argument("--baseline-dims", dest="baseline_dims", help="--set-baseline-experience：\"fun=6,clarity=5,...\"")
     parser.add_argument("--note", help="附注（decide / user-verdict）")
     parser.add_argument("--user-verdict", nargs=2, metavar=("VERSION", "POSITIVE|NEGATIVE"),
-                        help="用户在看板上对某版的裁定：positive|negative")
+                        help="用户在看板上对某版的裁定：positive|negative（v2 唯一 positive 出口）")
     parser.add_argument("--abandon-version", action="store_true", help="放弃当前阻塞版本→下一版")
     parser.add_argument("--reset-budget", action="store_true", help="重置当日预算计数")
     sub = parser.add_subparsers(dest="cmd")
@@ -2399,6 +3087,10 @@ def main(argv=None):
         return cmd_resume(args)
     if args.decide:
         return cmd_decide(args)
+    if args.promote_major is not None:
+        return cmd_promote_major(args)
+    if args.set_baseline_experience is not None:
+        return cmd_set_baseline_experience(args)
     if args.user_verdict:
         return cmd_user_verdict(args)
     if args.abandon_version:

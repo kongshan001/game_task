@@ -1,7 +1,7 @@
 # game-artist · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：11 条（active 11 / superseded 0）· 最近更新 2026-12-20
+> 当前：12 条（active 12 / superseded 0）· 最近更新 2026-12-23
 
 ## E-20261204-001 · 像素弹簧链：卷曲按节累计 + 尾巴不能只画胶囊
 
@@ -100,4 +100,13 @@
 - 效果/证据：T-20261220-010 读上游 v3.0.1 `game-visuals/SKILL.md`（Gotchas/Verify）、`create-game-assets/SKILL.md`、`game-feel/SKILL.md`（Changed 2026-12-14）；本地 active `.claude/skills/{game-visuals,create-game-assets,game-feel}/`。
 - 来源：T-20261220-010；https://github.com/gamedev-skills/awesome-gamedev-agent-skills（commit `4a1a306d`，v3.0.1，访问日期 2026-12-20，Apache-2.0）；`docs/workflows/game-dev-skill-router.md`
 - 适用范围/限制：S3b 光照/VFX/材质/UI 反馈实现；Godot 4.6 GL Compatibility 用 R17 fallback 并真实 GPU 截图；不改变「真实 GPU + 目标尺寸 + before/after」验收。
+- 状态：active
+
+## E-20261223-001 · 新增/更新关键资产在「项目画布」资产表加一行（路径 + 来源/许可 + 用在哪）；素材 provider 走 BYOK 记账
+
+- 场景/问题：S3b 产出多张 after 图 / GIF / 3D / 音频后，下游（QA/AD/README/版本卡）要重复找路径；素材生成用了哪个 provider/许可常只留在 result 文本里。
+- 做法：每产出一个关键资产，在 `docs/PROJECT_CANVAS.md`「资产」表加一行（类型 / 相对路径 / 来源·许可〔原创 / CC0 / provider 名〕 / 用在哪），模板 `docs/game-team/templates/PROJECT_CANVAS.template.md`；图片/视频/3D/音频都登记，未做的写 `—`；素材生成 provider 只记 provider 名与产出（密钥不写），可对照 OhMyGame 内置媒体 provider（Seedream/Seedance/Seed Audio/Tripo/Meshy/ElevenLabs 等，BYOK）确认同类能力是否已有。
+- 效果/证据：模板已落地；OhMyGame 内置 12 个媒体插件、实测 49 个可配 key provider（`docs/ohmygame-eval/README.md` §2.5 / §3.2 第 15 项）。
+- 来源：T-20261223-002；`docs/game-team/templates/PROJECT_CANVAS.template.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
+- 适用范围/限制：画布不替代 README「效果展示」/ `CREDITS.md` / 来源对照；不因 OhMyGame 市场同名 Skill 就下载使用；不新增依赖/不付费。
 - 状态：active

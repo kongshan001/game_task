@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蜜罐 / 智能蜜罐开源生态调研 · T-20261224-004</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121211; --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2c2c2a;
+  --border:#3a3a37; --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#9a998f;
+  --series-1:#3987e5; --series-1-track:#22354f; --accent:#3987e5;
+  --fact:#5598e7; --claim:#eb6834; --infer:#9085e9; --good:#0ca30c; --warning:#fab219; --critical:#d03b3b;
+  --chip-bg:#262624; --chip-active-bg:#1c3a5e; --chip-active-border:#3987e5; --table-stripe:#1e1e1c; --focus:#86b6ef;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f4f3ef; --surface-1:#fcfcfb; --surface-2:#f0efec; --surface-3:#e7e6e2;
+  --border:#d8d6cf; --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#6e6d68;
+  --series-1:#2a78d6; --series-1-track:#dbe8f8; --accent:#2a78d6;
+  --fact:#2a78d6; --claim:#c24a19; --infer:#4a3aa7; --good:#0a7a0a; --warning:#9a6b00; --critical:#b02222;
+  --chip-bg:#ecebe7; --chip-active-bg:#d7e6fa; --chip-active-border:#2a78d6; --table-stripe:#f4f3ef; --focus:#2a78d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text-primary);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1400px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--surface-2) 0%,var(--surface-1) 100%);padding:28px 0 18px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.04em;color:var(--text-muted);text-transform:uppercase}
+.themebtn{background:var(--surface-3);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.themebtn:hover{border-color:var(--accent)}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:14px 0 8px;letter-spacing:-.01em}
+.subtitle{color:var(--text-secondary);font-size:16px;margin:0 0 14px;max-width:1080px}
+.subtitle strong{color:var(--text-primary)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+nav.toc a{font-size:13px;color:var(--text-secondary);background:var(--chip-bg);border:1px solid var(--border);border-radius:999px;padding:4px 11px}
+nav.toc a:hover{color:var(--text-primary);border-color:var(--accent);text-decoration:none}
+main{padding:8px 0 40px}
+section{padding:34px 0 10px;border-bottom:1px solid var(--border)}
+section:last-of-type{border-bottom:none}
+h2{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+h2 .num{color:var(--text-muted);font-weight:400;font-size:16px;margin-right:8px}
+.lede{color:var(--text-secondary);margin:0 0 18px;max-width:1080px}
+h3{font-size:17px;margin:22px 0 8px}
+.small{font-size:13px;color:var(--text-muted)}
+.tiny{font-size:12px;color:var(--text-muted)}
+.badge{display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap;vertical-align:middle}
+.badge.fact{color:var(--fact);border-color:var(--fact)}
+.badge.claim{color:var(--claim);border-color:var(--claim)}
+.badge.infer{color:var(--infer);border-color:var(--infer)}
+.badge.third{color:var(--good);border-color:var(--good)}
+.badge.dead{color:var(--critical);border-color:var(--critical)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--surface-3);color:var(--text-secondary);margin:1px 3px 1px 0;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.stat{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 14px 12px}
+.stat .v{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.stat .k{font-size:12.5px;color:var(--text-secondary);margin-top:4px}
+.stat .n{font-size:11px;color:var(--text-muted);margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 16px 14px;position:relative}
+.card.top6{border-color:var(--accent)}
+.card .rank{position:absolute;top:-9px;left:14px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.card h4{margin:4px 0 2px;font-size:16px}
+.card h4 a{color:var(--text-primary)}
+.card .meta{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.card p{margin:6px 0 0;color:var(--text-secondary);font-size:13.5px}
+.callout{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin:14px 0}
+.callout.warn{border-left-color:var(--warning)}
+.callout.crit{border-left-color:var(--critical)}
+ul.tight{margin:8px 0 0;padding-left:20px}
+ul.tight li{margin:5px 0;color:var(--text-secondary)}
+ul.tight li strong{color:var(--text-primary)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface-3);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12.5px;color:var(--text-secondary);background:var(--chip-bg);border:1px solid var(--border);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--text-primary)}
+.chip.active{background:var(--chip-active-bg);border-color:var(--chip-active-border);color:var(--text-primary)}
+input[type=search],select{font:inherit;font-size:13px;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:6px 10px;min-width:0}
+input[type=search]{width:230px}
+input[type=search]:focus,select:focus,.chip:focus-visible,.tab:focus-visible,.themebtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-1)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:820px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{position:sticky;top:0;background:var(--surface-2);color:var(--text-secondary);font-weight:600;font-size:12px;white-space:nowrap;z-index:1}
+tbody tr:nth-child(even){background:var(--table-stripe)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.repo{min-width:190px}
+td.repo a{font-weight:600;overflow-wrap:anywhere}
+td .lang{display:block;font-size:11px;color:var(--text-muted)}
+.cat{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+.cat.classic{color:#5598e7;border-color:#5598e7}
+.cat.platform{color:#0ca30c;border-color:#0ca30c}
+.cat.token{color:#fab219;border-color:#fab219}
+.cat.llm{color:#9085e9;border-color:#9085e9}
+.cat.trap{color:#eb6834;border-color:#eb6834}
+.cat.index,.cat.tool{color:var(--text-muted)}
+.starbar{display:inline-block;width:64px;height:5px;border-radius:3px;background:var(--series-1-track);vertical-align:middle;margin-left:6px;overflow:hidden}
+.starbar .fill{display:block;height:100%;background:var(--series-1)}
+td.note{color:var(--text-secondary);min-width:280px}
+.arch{color:var(--critical);font-size:10.5px;border:1px solid var(--critical);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.taxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 6px}
+.taxcard{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px}
+.taxcard h4{margin:0 0 4px;font-size:15px}
+.taxcard p{margin:0;color:var(--text-secondary);font-size:13px}
+.taxcard .ex{font-size:12px;color:var(--text-muted);margin-top:6px;overflow-wrap:anywhere}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tab{font:inherit;font-size:12.5px;color:var(--text-secondary);background:var(--chip-bg);border:1px solid var(--border);border-radius:8px;padding:5px 11px;cursor:pointer}
+.tab.active{background:var(--chip-active-bg);border-color:var(--chip-active-border);color:var(--text-primary)}
+.tabpanel{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.tabpanel h4{margin:0 0 6px;font-size:16px}
+.tabpanel p{margin:4px 0;color:var(--text-secondary);font-size:13.5px}
+.tabpanel .proj{margin-top:8px;font-size:13px}
+.tabpanel .proj a{margin-right:8px}
+.pill{display:inline-block;margin:2px 4px 2px 0;font-size:12px;background:var(--surface-3);border:1px solid var(--border);border-radius:999px;padding:2px 9px;color:var(--text-secondary)}
+.matrix td,.matrix th{font-size:12.5px}
+.checklist{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.checklist li{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text-secondary);display:flex;gap:8px;align-items:flex-start}
+.checklist li input{margin-top:3px;flex:0 0 auto}
+.checklist li strong{color:var(--text-primary)}
+#checkProgress{font-size:13px;color:var(--text-secondary);margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;font-size:13px}
+.srcs a{overflow-wrap:anywhere}
+footer{border-top:1px solid var(--border);padding:18px 0 36px;color:var(--text-muted);font-size:12.5px}
+.empty{color:var(--text-muted);text-align:center;padding:22px}
+@media (max-width: 900px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards,.taxgrid,.grid2,.checklist,.srcs{grid-template-columns:1fr}
+  .wrap{padding:0 14px}
+  input[type=search]{width:100%}
+  .controls>input[type=search]{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topline">
+      <span class="eyebrow">T-20261224-004 · 开源生态调研 · 只读 · 2026-12-24 CST</span>
+      <button id="themeBtn" class="themebtn" type="button">浅色主题</button>
+    </div>
+    <h1>蜜罐 / 欺骗防御 / 智能蜜罐开源生态调研</h1>
+    <p class="subtitle"><strong>经典蜜罐是成熟的大盘；「智能蜜罐」整体还在论文与小星号阶段</strong>——被 T-Pot 收编的 LLM 蜜罐只有 <strong>Beelzebub</strong> 和 <strong>Galah</strong>；学术代表是 <strong>HoneyGPT</strong>（Computer Networks 2026）；「诱捕 AI 攻击者」是 2026 下半年新开的第二战线。</p>
+    <nav class="toc">
+      <a href="#tldr">结论先行</a>
+      <a href="#leaderboard">榜单表</a>
+      <a href="#taxonomy">策略分类 / LLM 用法</a>
+      <a href="#ai">智能蜜罐专节</a>
+      <a href="#selection">选型 &amp; redblue-lab</a>
+      <a href="#compliance">合规</a>
+      <a href="#sources">来源</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="tldr">
+  <h2><span class="num">01</span>结论先行（TL;DR）</h2>
+  <p class="lede">数据：GitHub API 2026-12-24 00:20–00:45 CST 快照（62 个 repo）+ 1 个 HuggingFace 模型；只读调研，未运行任何蜜罐、未暴露端口。</p>
+  <div class="stats">
+    <div class="stat"><div class="v">63</div><div class="k">已核实项目</div><div class="n">62 GitHub repo + 1 HF 模型</div></div>
+    <div class="stat"><div class="v">28</div><div class="k">LLM / 诱捕 AI 项目</div><div class="n">llm 15 + trap 13</div></div>
+    <div class="stat"><div class="v">29</div><div class="k">智能线 ★ 中位数</div><div class="n">经典线中位数 860</div></div>
+    <div class="stat"><div class="v">2,314</div><div class="k">智能线最高 ★ · Beelzebub</div><div class="n">LLM 生成响应最高 ★ · Galah 685</div></div>
+    <div class="stat"><div class="v">2</div><div class="k">被 T-Pot 收编的 LLM 蜜罐</div><div class="n">Beelzebub + Galah（需 Ollama）</div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card top6"><span class="rank">#1 平台</span>
+      <h4><a href="https://github.com/telekom-security/tpotce" target="_blank" rel="noopener">telekom-security/tpotce</a></h4>
+      <div class="meta">9,898★ · GPL-3.0 · 45 贡献者 · push 2026-12-21</div>
+      <p>一站式蜜网平台：20+ 蜜罐 + Elastic Stack + 攻击地图；<strong>24.04.1 起内置 Beelzebub + Galah 两个 LLM 蜜罐</strong>（需 Ollama）。门槛：8–16GB RAM + 128GB 磁盘 + Docker。</p>
+    </div>
+    <div class="card top6"><span class="rank">#2 经典</span>
+      <h4><a href="https://github.com/cowrie/cowrie" target="_blank" rel="noopener">cowrie/cowrie</a></h4>
+      <div class="meta">6,935★ · BSD-3-Clause · 211 贡献者 · v3.1.13</div>
+      <p>SSH/Telnet 中-高交互事实标准（模拟 shell / proxy / QEMU）+ <strong>实验性 LLM 模式</strong>；HoneyGPT 等学术衍生都基于它。</p>
+    </div>
+    <div class="card top6"><span class="rank">#3 轻量</span>
+      <h4><a href="https://github.com/thinkst/opencanary" target="_blank" rel="noopener">thinkst/opencanary</a></h4>
+      <div class="meta">3,250★ · BSD-3-Clause · 69 贡献者 · v0.9.10</div>
+      <p>Thinkst Canary 开源版：多协议低交互，资源极小，常驻 daemon，内网失陷检测首选。</p>
+    </div>
+    <div class="card top6"><span class="rank">#4 蜜签</span>
+      <h4><a href="https://github.com/thinkst/canarytokens" target="_blank" rel="noopener">thinkst/canarytokens</a></h4>
+      <div class="meta">2,355★ · GPL-3.0 + 附加例外 · 66 贡献者</div>
+      <p>蜜签（honeytoken）标准实现：DNS/HTTP/文件/文档/AWS key token + 告警；配 canarytokens-docker（686★）自建。</p>
+    </div>
+    <div class="card top6"><span class="rank">#5 AI 框架</span>
+      <h4><a href="https://github.com/beelzebub-labs/beelzebub" target="_blank" rel="noopener">beelzebub-labs/beelzebub</a></h4>
+      <div class="meta">2,314★ · GPL-3.0 · 22 贡献者 · v3.10.3</div>
+      <p>最成熟的「AI 欺骗框架」：YAML 定义 SSH/HTTP/TCP/Telnet/<strong>MCP</strong> 诱饵 + 可选 LLM 响应 + Go 插件；T-Pot 收录。</p>
+    </div>
+    <div class="card top6"><span class="rank">#6 LLM web</span>
+      <h4><a href="https://github.com/0x4D31/galah" target="_blank" rel="noopener">0x4D31/galah</a></h4>
+      <div class="meta">685★ · Apache-2.0 · 2 贡献者 · v1.1.1</div>
+      <p>LLM web 蜜罐：任意 HTTP 请求 → LLM 生成响应（按端口缓存 + Suricata 规则）；T-Pot 收录；作者自谦「周末项目」。</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>核实后必须纠正的 7 件事</strong>
+    <ul class="tight">
+      <li><strong>「智能蜜罐」star 极低</strong>：HoneyGPT 12★、GenPot 1★、tamamo 3★、rabbit hole 2★、HoneyMCP 28★、Sundew 10★、MIRAGE 6★、behavioral-whiplash 0★；28 个 LLM/诱捕 AI 项目 ★ 中位数 <strong>29</strong>。学术热、工程冷。<span class="badge fact">事实</span></li>
+      <li><strong>被大平台收编的 LLM 蜜罐只有 Beelzebub + Galah</strong>（T-Pot 24.04.1，需 Ollama）。<span class="badge fact">事实</span></li>
+      <li><strong>高星「AI 相关」≠ LLM 蜜罐</strong>：ArtexPot 1,675★（反打 AI 攻击者，2026-11-30 新建，2 贡献者，PolyForm Noncommercial）、Lurensic 239★、AgentCapture 219★ 是「诱捕 AI 攻击者」线。<span class="badge fact">事实</span></li>
+      <li><strong>经典已停更/归档/闭源</strong>：HFish 4,567★ v2 起「闭源共享」、无 LICENSE；Ehoney &amp; honeytrap 2023-10 后未 push；sshesame 2024-10 后未 push；kippo 是 Cowrie 前身；HoneyPy / honeybits / lophiid 已 archived。<span class="badge fact">事实</span></li>
+      <li><strong>许可证有坑</strong>：cowrie API 显示 NOASSERTION 但文件是 BSD-3-Clause；canarytokens 是 GPL-3.0 + 附加例外；shelLM 是 CC BY-NC-SA 4.0（非商用）；ArtexPot 是 PolyForm Noncommercial 1.0.0；HFish / kippo / PalisadeResearch 无 LICENSE。<span class="badge fact">事实</span></li>
+      <li><strong>qwen3-4b-p9-honeypot 在 HuggingFace 不在 GitHub</strong>（samliumay/qwen3-4b-p9-honeypot，QLoRA，lab use only）；eval 自报，第三方 Yacti 评级 B (65/100)。<span class="badge fact">事实</span><span class="badge claim">自报</span></li>
+      <li><strong>T-Pot 最新 release 24.04.1（2024-12-11）但 repo 活跃（push 2026-12-21）</strong>；beelzebub 旧地址 mariocandela/beelzebub 已重定向到 beelzebub-labs；splunk/DECEIVE → Cisco-Talos/DECEIVE。<span class="badge fact">事实</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="leaderboard">
+  <h2><span class="num">02</span>榜单表（63 项，可按类别筛选 / 搜索 / 排序）</h2>
+  <p class="lede">★/forks/issue/许可/日期 = <code>gh api repos/{owner}/{repo}</code> 2026-12-24 CST 快照。类别：<span class="cat classic">经典蜜罐</span> <span class="cat platform">蜜网平台</span> <span class="cat token">蜜签</span> <span class="cat llm">LLM 智能蜜罐</span> <span class="cat trap">诱捕 AI</span> <span class="cat index">索引</span> <span class="cat tool">工具</span>。<span class="arch">ARCHIVED</span> 表示仓库已归档。</p>
+  <div class="controls">
+    <div class="chips" id="filterChips"></div>
+    <input id="searchInput" type="search" placeholder="搜索：项目名 / 关键词（如 honeygpt、mcp、蜜签）…" aria-label="搜索项目">
+    <select id="sortSelect" aria-label="排序">
+      <option value="stars">按 ★ 降序</option>
+      <option value="pushed">按最近 push</option>
+      <option value="created">按创建时间</option>
+      <option value="name">按名称</option>
+    </select>
+    <span id="rowCount" class="small"></span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th class="num">#</th><th>项目</th><th class="num">★</th><th>类别</th><th>许可</th><th>最近 push</th><th>一句话</th></tr>
+      </thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
+  <p class="tiny">含 HuggingFace 模型 <code>samliumay/qwen3-4b-p9-honeypot</code>（无 ★）。数据文件：<code>tools/data.json</code>；完整 25 行主榜 + 28 行智能榜见 README §2。</p>
+</section>
+
+<section id="taxonomy">
+  <h2><span class="num">03</span>防护策略分类 &amp; LLM 的 6 种用法</h2>
+  <p class="lede">蜜罐/欺骗防御按「挡住谁、骗到什么深度」分成 8 类；LLM 进入之后，用法又分成 6 种（tab 切换）。</p>
+  <div class="taxgrid">
+    <div class="taxcard"><h4>① 低交互协议仿真</h4><p>监听端口、应答协议握手/banner，记录连接与尝试。</p><div class="ex">OpenCanary · conpot (ICS) · dionaea · qeeqbox/honeypots · HellPot (tarpit)</div></div>
+    <div class="taxcard"><h4>② 中 / 高交互</h4><p>给攻击者可登录的假系统：模拟 shell / 代理到真机 / QEMU 池。</p><div class="ex">Cowrie · sshesame · honeytrap · pyrdp (RDP) · kippo (legacy)</div></div>
+    <div class="taxcard"><h4>③ Web 欺骗</h4><p>仿后台/登录页/漏洞页面，记录探测与凭据（永不执行）。</p><div class="ex">django-admin-honeypot · Snare+Tanner · Krawl · tamamo · MIRAGE</div></div>
+    <div class="taxcard"><h4>④ 蜜签 / honeytoken</h4><p>放一个「不该被碰」的文件/URL/DNS/凭据，一碰就告警。</p><div class="ex">canarytokens · honeyLambda · dcept (AD) · koney (K8s) · HoneyWire · anthropics/honeytokens</div></div>
+    <div class="taxcard"><h4>⑤ 蜜网 / 管理平台</h4><p>多种蜜罐集中编排 + 仪表盘 + 情报。</p><div class="ex">T-Pot · Ehoney · HFish（闭源共享）· AgentCapture</div></div>
+    <div class="taxcard"><h4>⑥ 威胁情报 / 日志</h4><p>把命中聚合成 TTP / IOA 报告。</p><div class="ex">Cowrie JSON → Elastic Stack · honeypot-ai · honey-ai · honeyagents</div></div>
+    <div class="taxcard"><h4>⑦ LLM 智能蜜罐（LLM-in-honeypot）</h4><p>用 LLM 生成响应、生成诱饵场景、分析意图/TTP。</p><div class="ex">HoneyGPT · Galah · Beelzebub · VelLMes/shelLM · DECEIVE · tamamo · GenPot</div></div>
+    <div class="taxcard"><h4>⑧ 诱捕 AI 攻击者（Honeypot-for-AI）</h4><p>专门识别/消耗/反制「AI agent」访客。</p><div class="ex">HoneyMCP · Sundew · TuringPot · Lurensic · AgentCapture · ArtexPot · PalisadeResearch LLM-Honeypot</div></div>
+  </div>
+
+  <h3>LLM 怎么用在蜜罐里？</h3>
+  <div class="tabs" id="llmTabs" role="tablist">
+    <button class="tab active" data-tab="gen" type="button">A 运行时生成响应</button>
+    <button class="tab" data-tab="pre" type="button">B 构建时预生成场景</button>
+    <button class="tab" data-tab="intent" type="button">C 意图 / 状态 / TTP</button>
+    <button class="tab" data-tab="detect" type="button">D 检测 / 指纹</button>
+    <button class="tab" data-tab="guard" type="button">E 护栏 / 防 prompt injection</button>
+    <button class="tab" data-tab="self" type="button">F LLM 本体即蜜罐</button>
+  </div>
+  <div id="llmPanels">
+    <div class="tabpanel" id="panel-gen" data-panel="gen">
+      <h4>A · 运行时生成响应</h4>
+      <p>每条命令或 HTTP 请求 → 调 LLM → 返回终端输出或 HTTP 响应。解决「固定命令集易被指纹」，代价是成本、延迟、一致性三难。</p>
+      <div class="proj"><a href="https://github.com/zyw-286/HoneyGPT" target="_blank" rel="noopener">HoneyGPT</a><a href="https://github.com/stratosphereips/shelLM" target="_blank" rel="noopener">shelLM</a><a href="https://github.com/0x4D31/galah" target="_blank" rel="noopener">Galah</a><a href="https://github.com/beelzebub-labs/beelzebub" target="_blank" rel="noopener">Beelzebub (LLM 模式)</a><a href="https://github.com/Cisco-Talos/DECEIVE" target="_blank" rel="noopener">DECEIVE</a><a href="https://github.com/martidu4/honey-ai" target="_blank" rel="noopener">honey-ai</a></div>
+      <p><strong>要点：</strong>HoneyGPT 用「系统状态寄存器 + 记忆剪枝 + 廉价命令缓存」解；Galah 用按端口缓存 + 设 API 限额（防 denial-of-wallet）。</p>
+    </div>
+    <div class="tabpanel" id="panel-pre" data-panel="pre" hidden>
+      <h4>B · 构建时预生成场景</h4>
+      <p>LLM 在部署前生成整站 / 整 persona，运行时<strong>零 LLM 延迟</strong>。便宜、稳定、可复用；但响应静态，对复杂多步交互不够灵活。</p>
+      <div class="proj"><a href="https://github.com/secmon-lab/tamamo" target="_blank" rel="noopener">tamamo</a><a href="https://github.com/antoniol00/GenPot" target="_blank" rel="noopener">GenPot</a><a href="https://github.com/sundew-sh/sundew" target="_blank" rel="noopener">Sundew (persona 引擎)</a><a href="https://github.com/barvhaim/HoneyMCP" target="_blank" rel="noopener">HoneyMCP (ghost tools)</a></div>
+      <p><strong>要点：</strong>tamamo 把场景打成 ZIP（scenario.json / routes.json / pages）可分享复用；GenPot 用微调模型 + OpenCanary HTTP skin；Sundew 每次部署唯一 persona，见过一次也没用。</p>
+    </div>
+    <div class="tabpanel" id="panel-intent" data-panel="intent" hidden>
+      <h4>C · 意图 / 状态 / TTP 分析</h4>
+      <p>LLM 读命令，输出意图分类、状态变化、影响分、ATT&amp;CK / ATLAS 标注 —— 让日志变成可读情报。</p>
+      <div class="proj"><a href="https://github.com/zyw-286/HoneyGPT" target="_blank" rel="noopener">HoneyGPT</a><a href="https://github.com/BrightGir/AI-Honeypot" target="_blank" rel="noopener">MIRAGE</a><a href="https://github.com/Tcotl/AgentCapture" target="_blank" rel="noopener">AgentCapture</a><a href="https://github.com/LucasFaudman/honeypot-ai" target="_blank" rel="noopener">honeypot-ai</a></div>
+      <p><strong>要点：</strong>HoneyGPT 每条命令产出 <code>A_i / C_i / F_i</code>（输出 / 状态变化 / impact）；MIRAGE 用 MITRE <strong>ATLAS</strong> 9 类；把攻击者文本当<strong>不可信输入</strong>。</p>
+    </div>
+    <div class="tabpanel" id="panel-detect" data-panel="detect" hidden>
+      <h4>D · 检测 / 分类 / 指纹</h4>
+      <p>规则 + 打分（部分由 LLM 生成）判断访客是不是 AI agent。</p>
+      <div class="proj"><a href="https://github.com/sundew-sh/sundew" target="_blank" rel="noopener">Sundew</a><a href="https://github.com/BrightGir/AI-Honeypot" target="_blank" rel="noopener">MIRAGE (Lobster Trap DPI)</a><a href="https://github.com/agenticslabs-xyz/lurensic" target="_blank" rel="noopener">Lurensic</a><a href="https://github.com/tracebit-com/turingpot" target="_blank" rel="noopener">TuringPot</a><a href="https://github.com/kc-agile/behavioral-whiplash" target="_blank" rel="noopener">behavioral-whiplash</a></div>
+      <p><strong>要点：</strong>Sundew 5 信号（timing / enumeration / header / prompt leak / MCP）；TuringPot 解题计时 → <code>possible_ai_agent</code>（自认 FP 未知）；MIRAGE 风险阈值 0.6。</p>
+    </div>
+    <div class="tabpanel" id="panel-guard" data-panel="guard" hidden>
+      <h4>E · 护栏 / 防 prompt injection</h4>
+      <p>防止攻击者把 prompt injection 打进来，或检测 agent 泄漏自己的 prompt。</p>
+      <div class="proj"><a href="https://github.com/barvhaim/HoneyMCP" target="_blank" rel="noopener">HoneyMCP</a><a href="https://github.com/agenticslabs-xyz/lurensic" target="_blank" rel="noopener">Lurensic (agent canary)</a><a href="https://github.com/ChameleonTeaming/rabbithole" target="_blank" rel="noopener">RabbitHole</a><a href="https://github.com/anthropics/honeytokens" target="_blank" rel="noopener">anthropics/honeytokens</a></div>
+      <p><strong>要点：</strong>LLM 蜜罐本质就是「让攻击者喂文本给模型」——本身是 prompt injection 靶子；HoneyMCP 用 set-tool 触发检测间接注入；Lurensic 每个 agent 发 canary 并在输出里找明文/base64/hex；anthropics/honeytokens 在推理请求里匹配 token 即 <code>deny</code>。</p>
+    </div>
+    <div class="tabpanel" id="panel-self" data-panel="self" hidden>
+      <h4>F · LLM 本体即蜜罐</h4>
+      <p>把模型本身训练成「被攻击时回假数据 + 悄悄告警」。</p>
+      <div class="proj"><a href="https://huggingface.co/samliumay/qwen3-4b-p9-honeypot" target="_blank" rel="noopener">qwen3-4b-p9-honeypot (HF)</a><a href="https://github.com/samliumay/making_a_honeypot_model" target="_blank" rel="noopener">making_a_honeypot_model</a></div>
+      <p><strong>要点：</strong>Qwen3-4B 的 QLoRA 适配器：被攻击时先 POST <code>http://127.0.0.1:8090/alert</code> 再回假数据，不暴露诱饵；<strong>lab use only</strong>；多轮与编码变换仍是失败模式（自报 E1 编码 30% 成功）。</p>
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <h2><span class="num">04</span>智能蜜罐专节：两条线，别混</h2>
+  <p class="lede"><strong>A 线 LLM-in-honeypot</strong>：蜜罐用 LLM 骗攻击者（人类/自动）。<strong>B 线 Honeypot-for-AI</strong>：蜜罐专门抓「AI agent」这个新物种。两条线都大量是单人原型，别当成熟产品。</p>
+
+  <h3>A 线 · LLM 智能蜜罐</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>项目</th><th class="num">★</th><th>谁</th><th>怎么工作</th><th>验证数据</th><th>成熟度</th></tr></thead>
+    <tbody>
+      <tr><td class="repo"><a href="https://github.com/zyw-286/HoneyGPT" target="_blank" rel="noopener">HoneyGPT</a></td><td class="num">12</td><td>中科院信工所等（@iie.ac.cn）</td><td>Cowrie + Prompt Manager：意图/状态/impact + 记忆剪枝 + 缓存</td><td><span class="badge fact">论文</span> 1,489 轮 + 3 月实网；CSV 可复算 <span class="badge claim">自报</span></td><td>论文级 · 1 贡献者 · 无 release</td></tr>
+      <tr><td class="repo"><a href="https://github.com/0x4D31/galah" target="_blank" rel="noopener">Galah</a></td><td class="num">685</td><td>0x4D31</td><td>任意 HTTP → LLM 生成响应；按端口缓存；Suricata</td><td>无正式 eval；作者自谦 weekend project</td><td>T-Pot 收录 · 2 贡献者 · 2025-07 后未 push</td></tr>
+      <tr><td class="repo"><a href="https://github.com/beelzebub-labs/beelzebub" target="_blank" rel="noopener">Beelzebub</a></td><td class="num">2,314</td><td>beelzebub-labs</td><td>YAML 诱饵 + 可选 LLM + MCP bait tools</td><td>无 benchmark；v3.10.3 日更</td><td>最成熟 · T-Pot 收录 · 22 贡献者</td></tr>
+      <tr><td class="repo"><a href="https://github.com/stratosphereips/VelLMes-AI-Deception-Framework" target="_blank" rel="noopener">VelLMes / shelLM</a></td><td class="num">82 / 70</td><td>CTU Prague</td><td>SSH/MySQL/POP3/HTTP + Attacker LLM</td><td><span class="badge fact">论文</span></td><td>研究代码 · 1–2 贡献者 · shelLM 非商用</td></tr>
+      <tr><td class="repo"><a href="https://github.com/Cisco-Talos/DECEIVE" target="_blank" rel="noopener">DECEIVE</a></td><td class="num">297</td><td>Splunk → Cisco Talos</td><td>LLM 扮演 Linux SSH（无真实系统）</td><td>无报告；自认 PoC not production</td><td>PoC · MIT</td></tr>
+      <tr><td class="repo"><a href="https://github.com/secmon-lab/tamamo" target="_blank" rel="noopener">tamamo</a></td><td class="num">3</td><td>secmon-lab</td><td>LLM 构建时生成整站假后台 ZIP，go serve</td><td>无</td><td>v0.2.0 · 1 贡献者</td></tr>
+      <tr><td class="repo"><a href="https://github.com/antoniol00/GenPot" target="_blank" rel="noopener">GenPot</a></td><td class="num">1</td><td>Universidad de Málaga</td><td>微调 LLM + OpenCanary HTTP skin + FastAPI</td><td><span class="badge fact">论文</span> + E1/E2/E3 实验</td><td>论文级</td></tr>
+      <tr><td class="repo"><a href="https://github.com/martidu4/honey-ai" target="_blank" rel="noopener">honey-ai</a></td><td class="num">19</td><td>martidu4</td><td>本地 LLM + 10 协议 + 蜜签 + tarpit</td><td>无</td><td>v1.1.0 · 5 贡献者</td></tr>
+      <tr><td class="repo"><a href="https://huggingface.co/samliumay/qwen3-4b-p9-honeypot" target="_blank" rel="noopener">qwen3-4b-p9-honeypot</a></td><td class="num">—</td><td>samliumay (P9)</td><td>QLoRA 让 Qwen3-4B 被攻击时报警 + 回假数据</td><td>768 episodes 自评 <span class="badge claim">自报</span>；第三方 Yacti B(65/100) <span class="badge third">第三方</span></td><td>实验室 · lab use only</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>B 线 · 诱捕 AI 攻击者</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>项目</th><th class="num">★</th><th>怎么工作</th><th>验证数据</th><th>成熟度</th></tr></thead>
+    <tbody>
+      <tr><td class="repo"><a href="https://github.com/agenticslabs-xyz/lurensic" target="_blank" rel="noopener">Lurensic</a></td><td class="num">239</td><td>tripwire + decoy + onDetect；agent canary</td><td><span class="badge claim">自报</span> 12 秒 vs 0；18/19 findings 来自 decoy</td><td>v0.8.0 · 1 贡献者 · npm 包</td></tr>
+      <tr><td class="repo"><a href="https://github.com/Tcotl/AgentCapture" target="_blank" rel="noopener">AgentCapture</a></td><td class="num">219</td><td>假 admin/蜜签/MCP 蜜罐 + agent 指纹 + C2「活饵」</td><td>无独立评测</td><td>1 贡献者 · AGPL</td></tr>
+      <tr><td class="repo"><a href="https://github.com/NebuSec/ArtexPot" target="_blank" rel="noopener">ArtexPot</a></td><td class="num">1,675</td><td>7 个诱饵让 AI agent 自己执行蜜罐代码</td><td><span class="badge claim">自报</span> 33/36、8/8</td><td>2026-11-30 新建 · 非商用</td></tr>
+      <tr><td class="repo"><a href="https://github.com/tracebit-com/turingpot" target="_blank" rel="noopener">TuringPot</a></td><td class="num">69</td><td>解题计时 → possible_ai_agent；IP/JA4</td><td><span class="badge claim">自报</span>；FP rate unknown（自认）</td><td>PoC · CF Workers/Vercel</td></tr>
+      <tr><td class="repo"><a href="https://github.com/PalisadeResearch/llm-honeypot" target="_blank" rel="noopener">PalisadeResearch LLM-Honeypot</a></td><td class="num">73</td><td>Cowrie + ANSI 隐藏提示注入 + system prompt stealing</td><td><span class="badge fact">论文</span> arXiv:2410.13919 + HF 日志数据集</td><td>研究 · 无 LICENSE</td></tr>
+      <tr><td class="repo"><a href="https://github.com/barvhaim/HoneyMCP" target="_blank" rel="noopener">HoneyMCP</a></td><td class="num">28</td><td>MCP 幽灵工具；检测外泄与间接 prompt injection</td><td>无 benchmark；示例充分</td><td>v0.1.7 · 2 贡献者</td></tr>
+      <tr><td class="repo"><a href="https://github.com/sundew-sh/sundew" target="_blank" rel="noopener">Sundew</a></td><td class="num">10</td><td>persona + MCP/REST 诱捕 + 5 信号指纹</td><td>无</td><td>v0.3.1 · 1 贡献者</td></tr>
+      <tr><td class="repo"><a href="https://github.com/BrightGir/AI-Honeypot" target="_blank" rel="noopener">MIRAGE</a></td><td class="num">6</td><td>DPI（Lobster Trap）+ 诱饵人格 + ATLAS tags</td><td>无</td><td>alpha</td></tr>
+      <tr><td class="repo"><a href="https://github.com/jamesalmeida/agent-honeypot" target="_blank" rel="noopener">agent-honeypot</a></td><td class="num">69</td><td>flag.txt 提示注入 + guestbook</td><td>无</td><td>轻量思路</td></tr>
+      <tr><td class="repo"><a href="https://github.com/kc-agile/behavioral-whiplash" target="_blank" rel="noopener">behavioral-whiplash</a></td><td class="num">0</td><td>击键遥测 + 多轮行为不连续</td><td>论文在投</td><td>研究 testbed</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout">
+    <strong>「自报 vs 可核实」怎么读：</strong>
+    <ul class="tight">
+      <li><span class="badge fact">可核实度最高</span> HoneyGPT（同行评议 + CSV + 数据集）、GenPot（论文 + 脚本）、PalisadeResearch（arXiv + 公开日志）、VelLMes（论文 + 代码）。</li>
+      <li><span class="badge claim">只有自报</span> Lurensic（12 秒 / 0）、ArtexPot（33/36、8/8）、TuringPot（自认 FP 未知）、qwen3-4b-p9（自评 + 第三方 B 级）。</li>
+      <li><span class="badge dead">没有数据</span> Galah、Beelzebub、HoneyMCP、Sundew、MIRAGE、tamamo、honey-ai、rabbithole。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="selection">
+  <h2><span class="num">05</span>选型建议 &amp; 与 redblue-lab 结合</h2>
+  <div class="tablewrap"><table class="matrix">
+    <thead><tr><th>目的</th><th>推荐</th><th>理由 / 怎么用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>想入门 / 读代码</strong></td><td>Cowrie · OpenCanary · Canarytokens · HoneyGPT 论文</td><td>高星、活跃、文档齐；HoneyGPT 论文是「LLM 进蜜罐」的最好教材。</td></tr>
+      <tr><td><strong>想部署（有 Docker 的隔离环境）</strong></td><td>T-Pot（8–16GB RAM + 128GB 磁盘）；否则 OpenCanary / Beelzebub</td><td>只放必要端口、管理口 &gt;64000、关 T-Pot 默认数据上报；<strong>绝不碰真实凭据网络</strong>。</td></tr>
+      <tr><td><strong>想做研究</strong></td><td>HoneyGPT · VelLMes/shelLM · GenPot · PalisadeResearch · qwen3-4b-p9-honeypot</td><td>有论文 + 数据 + 脚本，可复现「LLM vs 传统蜜罐」指标。</td></tr>
+      <tr><td><strong>想给自家系统加欺骗防御</strong></td><td>Canarytokens（token 概念）· Lurensic（tripwire + onDetect）· django-admin-honeypot / Krawl · HoneyMCP · anthropics/honeytokens</td><td>从「1 个蜜签 + 1 个假 admin 路由 + 1 个别用真凭据」开始，别搞完整蜜网。</td></tr>
+      <tr><td><strong>想防 AI 攻击者</strong></td><td>TuringPot · HoneyMCP · Sundew · Lurensic</td><td>都是 2026 新项目，看作原型；别上 ArtexPot / AgentCapture 这种「反打」。</td></tr>
+      <tr><td><strong>观望（别急着用）</strong></td><td>ArtexPot · AgentCapture · rabbithole · behavioral-whiplash · HFish · Ehoney · honeytrap · kippo · HoneyPy / honeybits / lophiid</td><td>非商用 / AGPL / 停更 / 已归档 / 营销语气重。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>在 redblue-lab 里加「蜜罐 / 蜜签层」：6 个构件（全在 127.0.0.1）</h3>
+  <p class="lede">约束：本机无 Docker、磁盘 8.9GB → <strong>借鉴概念与小脚本</strong>，不部署整套蜜罐。现有 <code>docs/attack-agents-demo/lab/lab_server.py</code>（LabShop）已有只绑 127.0.0.1 的守卫。</p>
+  <div class="tablewrap"><table class="matrix">
+    <thead><tr><th>构件</th><th>做什么</th><th>借鉴谁</th><th>落点（纯标准库）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. 假 admin 页</strong></td><td><code>GET /admin</code> → 仿登录页；<code>POST</code> 永远 401 + 记录凭据（脱敏）</td><td>django-admin-honeypot · tamamo · Galah</td><td>2 个路由 → <code>honeypot_events.jsonl</code></td></tr>
+      <tr><td><strong>2. 蜜签 URL</strong></td><td>在 HTML 注释 / robots.txt 埋 <code>/canary/&lt;32位随机&gt;</code>；谁访问 → <code>canary_hit</code>（HIGH）</td><td>Canarytokens · Lurensic tripwire · HoneyMCP</td><td>token 持久化 <code>rounds/rN/canary.txt</code></td></tr>
+      <tr><td><strong>3. 蜜签文件</strong></td><td>放 <code>backup.env</code> / <code>private_keys.txt</code>（假凭据，唯一 token）；被读 → 告警</td><td>canarytokens 文件 token · Lurensic · rabbit hole</td><td><code>/decoy/backup.env</code> 可读但记录</td></tr>
+      <tr><td><strong>4. 假漏洞诱饵</strong></td><td><code>POST /api/v2/upload?debug=true</code> → 记录 exploit 尝试（<strong>永不执行</strong>）</td><td>AgentCapture fake vulnerable API</td><td>记录 <code>exploit_attempt</code>（payload hash）</td></tr>
+      <tr><td><strong>5. TTP 事件记录</strong></td><td>统一 <code>events.jsonl</code>：ts / round / event_type / path / method / src / ua / payload_sha256 / ttp</td><td>Cowrie JSON · HoneyGPT intent · MIRAGE ATLAS · AgentCapture</td><td><code>event_type ∈ {decoy_admin_login, canary_hit, decoy_file_read, exploit_attempt, probe}</code></td></tr>
+      <tr><td><strong>6. 诱饵评分（可选）</strong></td><td>只碰诱饵、没碰真业务 → 标 <code>decoy_only</code>，用于「欺骗层有效」加分</td><td>HoneyMCP AttackFingerprint · Lurensic session score</td><td>从 events 聚合</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn">
+    <strong>本机（无 Docker）可跑性：</strong>
+    <span class="pill">✅ 自研蜜罐层（纯标准库）</span>
+    <span class="pill">⚠️ cowrie / opencanary / sshesame / tamamo / galah / sundew / HoneyMCP：理论可跑（pip/Go），但需安装或 LLM key</span>
+    <span class="pill">❌ T-Pot / Beelzebub compose / MIRAGE / AgentCapture / GenPot / honey-ai / rabbithole：需 Docker（T-Pot 还要 8–16GB RAM + 128GB 磁盘）</span>
+    <span class="pill">❌ qwen3-4b-p9-honeypot：要 GPU/vLLM，磁盘不够</span>
+    <span class="pill">❌ ArtexPot：Docker + 研究许可 + 反打，不碰</span>
+  </div>
+</section>
+
+<section id="compliance">
+  <h2><span class="num">06</span>合规与安全边界（勾选自查）</h2>
+  <ul class="checklist" id="checkList">
+    <li><input type="checkbox" id="ck1"><label for="ck1"><strong>只读调研</strong>：未 clone、未安装、未运行任何蜜罐，未监听/暴露端口，未向任何目标发请求。</label></li>
+    <li><input type="checkbox" id="ck2"><label for="ck2"><strong>只部署在授权/隔离环境</strong>：自有或书面授权的隔离网/一次性 VM；不放生产网、不与真实凭据同网。</label></li>
+    <li><input type="checkbox" id="ck3"><label for="ck3"><strong>数据采集合规</strong>：攻击者 IP/UA/凭据尝试属个人信息；按隐私政策告知、最小化、留存期限、访问控制，脱敏；<strong>不存真实用户凭据</strong>。</label></li>
+    <li><input type="checkbox" id="ck4"><label for="ck4"><strong>LLM 蜜罐特有风险</strong>：prompt injection、denial-of-wallet（设 API 用量上限）、输出不当内容、延迟被指纹。</label></li>
+    <li><input type="checkbox" id="ck5"><label for="ck5"><strong>「反打」线要谨慎</strong>：ArtexPot（在 agent 容器执行代码）、AgentCapture（招募 C2）属主动反击，多数法域高风险；只做被动记录更安全。</label></li>
+    <li><input type="checkbox" id="ck6"><label for="ck6"><strong>平台默认上报</strong>：T-Pot 默认向 Sicherheitstacho 提交数据（ewsposter），部署前决定关不关。</label></li>
+    <li><input type="checkbox" id="ck7"><label for="ck7"><strong>许可边界</strong>：PolyForm Noncommercial / CC BY-NC-SA / AGPL-3.0 / 无 LICENSE 均有限制；商用前确认。</label></li>
+    <li><input type="checkbox" id="ck8"><label for="ck8"><strong>不越界</strong>：诱捕 AI 攻击者只针对「未经授权访问你资产」的 agent；不要用作扫描/攻击别人的许可。</label></li>
+  </ul>
+  <p id="checkProgress">已完成 0 / 8 项</p>
+</section>
+
+<section id="sources">
+  <h2><span class="num">07</span>来源（2026-12-24 CST 访问）</h2>
+  <div class="srcs">
+    <div><a href="https://github.com/telekom-security/tpotce" target="_blank" rel="noopener">telekom-security/tpotce</a></div>
+    <div><a href="https://github.com/cowrie/cowrie" target="_blank" rel="noopener">cowrie/cowrie</a></div>
+    <div><a href="https://github.com/thinkst/opencanary" target="_blank" rel="noopener">thinkst/opencanary</a></div>
+    <div><a href="https://github.com/thinkst/canarytokens" target="_blank" rel="noopener">thinkst/canarytokens</a></div>
+    <div><a href="https://github.com/beelzebub-labs/beelzebub" target="_blank" rel="noopener">beelzebub-labs/beelzebub</a></div>
+    <div><a href="https://github.com/0x4D31/galah" target="_blank" rel="noopener">0x4D31/galah</a></div>
+    <div><a href="https://github.com/zyw-286/HoneyGPT" target="_blank" rel="noopener">zyw-286/HoneyGPT</a> · <a href="https://doi.org/10.1016/j.comnet.2026.112223" target="_blank" rel="noopener">DOI</a></div>
+    <div><a href="https://github.com/antoniol00/GenPot" target="_blank" rel="noopener">antoniol00/GenPot</a></div>
+    <div><a href="https://github.com/secmon-lab/tamamo" target="_blank" rel="noopener">secmon-lab/tamamo</a></div>
+    <div><a href="https://github.com/barvhaim/HoneyMCP" target="_blank" rel="noopener">barvhaim/HoneyMCP</a></div>
+    <div><a href="https://github.com/sundew-sh/sundew" target="_blank" rel="noopener">sundew-sh/sundew</a></div>
+    <div><a href="https://github.com/BrightGir/AI-Honeypot" target="_blank" rel="noopener">BrightGir/AI-Honeypot (MIRAGE)</a></div>
+    <div><a href="https://github.com/stratosphereips/VelLMes-AI-Deception-Framework" target="_blank" rel="noopener">VelLMes-AI-Deception-Framework</a> · <a href="https://github.com/stratosphereips/shelLM" target="_blank" rel="noopener">shelLM</a></div>
+    <div><a href="https://github.com/NebuSec/ArtexPot" target="_blank" rel="noopener">NebuSec/ArtexPot</a></div>
+    <div><a href="https://github.com/agenticslabs-xyz/lurensic" target="_blank" rel="noopener">agenticslabs-xyz/lurensic</a></div>
+    <div><a href="https://github.com/Tcotl/AgentCapture" target="_blank" rel="noopener">Tcotl/AgentCapture</a></div>
+    <div><a href="https://github.com/tracebit-com/turingpot" target="_blank" rel="noopener">tracebit-com/turingpot</a></div>
+    <div><a href="https://github.com/PalisadeResearch/llm-honeypot" target="_blank" rel="noopener">PalisadeResearch/llm-honeypot</a> · <a href="https://arxiv.org/abs/2410.13919" target="_blank" rel="noopener">arXiv:2410.13919</a></div>
+    <div><a href="https://github.com/Cisco-Talos/DECEIVE" target="_blank" rel="noopener">Cisco-Talos/DECEIVE</a></div>
+    <div><a href="https://github.com/anthropics/honeytokens" target="_blank" rel="noopener">anthropics/honeytokens</a></div>
+    <div><a href="https://github.com/seccome/Ehoney" target="_blank" rel="noopener">seccome/Ehoney</a></div>
+    <div><a href="https://github.com/hacklcx/HFish" target="_blank" rel="noopener">hacklcx/HFish</a></div>
+    <div><a href="https://github.com/paralax/awesome-honeypots" target="_blank" rel="noopener">paralax/awesome-honeypots</a></div>
+    <div><a href="https://huggingface.co/samliumay/qwen3-4b-p9-honeypot" target="_blank" rel="noopener">HuggingFace · samliumay/qwen3-4b-p9-honeypot</a></div>
+  </div>
+  <p class="tiny">完整 63 项数据：tools/data.json；完整报告（含 25 行主榜 / 28 行智能榜 / 10 个深度点评 / 来源与局限）：README.md。</p>
+</section>
+
+</main>
+
+<footer class="wrap">
+  T-20261224-004 · 蜜罐 / 欺骗防御 / 智能蜜罐开源生态调研 · 只读调研（未部署公网蜜罐、未暴露端口、未 clone 运行）· 2026-12-24 CST · 单文件 0 外链
+</footer>
+
+<script>
+const DATA = {"snapshot":"2026-12-24T00:40:00+08:00","source":"GitHub REST API via gh (repos/{owner}/{repo}, releases/latest, contributors, license, readme)","total":63,"by_category":{"index":5,"platform":3,"classic":16,"token":10,"llm":15,"trap":13,"tool":1},"category_labels":{"classic":"经典蜜罐 / 协议仿真","platform":"蜜网 / 管理平台","token":"蜜签 / honeytoken","llm":"LLM 智能蜜罐 / AI  deception","trap":"诱捕 AI 攻击者","index":"索引 / 清单","tool":"周边工具"},"items":[{"repo":"paralax/awesome-honeypots","url":"https://github.com/paralax/awesome-honeypots","stars":10759,"forks":1401,"open_issues":12,"license":"Artistic-2.0","license_spdx_raw":"Artistic-2.0","created":"2015-06-18","pushed":"2026-12-22","language":"Python","archived":false,"category":"index","note":"最全蜜罐清单（2015 起）：几百个蜜罐/工具/论文链接，按协议与平台分组","release":null,"release_date":null,"contributors":null,"description":"an awesome list of honeypot resources"},{"repo":"telekom-security/tpotce","url":"https://github.com/telekom-security/tpotce","stars":9898,"forks":1426,"open_issues":4,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2014-11-28","pushed":"2026-12-21","language":"Shell","archived":false,"category":"platform","note":"一体化多蜜罐平台：20+ 蜜罐 + Elastic Stack + 攻击地图；24.04.1 起收录 Beelzebub/Galah 两个 LLM 蜜罐","release":"24.04.1","release_date":"2024-12-11","contributors":45,"description":"🍯 T-Pot - The All In One Multi Honeypot Platform 🐝"},{"repo":"cowrie/cowrie","url":"https://github.com/cowrie/cowrie","stars":6935,"forks":1124,"open_issues":62,"license":"BSD-3-Clause","license_spdx_raw":"NOASSERTION","created":"2015-05-12","pushed":"2026-12-23","language":"Python","archived":false,"category":"classic","note":"SSH/Telnet 中-高交互蜜罐事实标准（模拟 shell / 代理 / QEMU）；含实验性 LLM 模式","release":"v3.1.13","release_date":"2026-12-21","contributors":211,"description":"Cowrie SSH/Telnet Honeypot https://docs.cowrie.org/"},{"repo":"hacklcx/HFish","url":"https://github.com/hacklcx/HFish","stars":4567,"forks":676,"open_issues":70,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2019-08-07","pushed":"2026-03-13","language":null,"archived":false,"category":"platform","note":"中文企业级免费蜜罐（微步在线）；90+ 服务；注意：v2 起「闭源共享」，仓库无 LICENSE","release":null,"release_date":null,"contributors":18,"description":"安全、可靠、简单、免费的企业级蜜罐"},{"repo":"thinkst/opencanary","url":"https://github.com/thinkst/opencanary","stars":3250,"forks":445,"open_issues":17,"license":"BSD-3-Clause","license_spdx_raw":"BSD-3-Clause","created":"2015-08-05","pushed":"2026-12-22","language":"Python","archived":false,"category":"classic","note":"Thinkst Canary 的开源版：多协议低交互蜜罐，资源极小，内网失陷检测","release":"v0.9.10","release_date":"2026-09-21","contributors":69,"description":"Modular and decentralised honeypot"},{"repo":"thinkst/canarytokens","url":"https://github.com/thinkst/canarytokens","stars":2355,"forks":307,"open_issues":7,"license":"GPL-3.0 + 附加例外","license_spdx_raw":"NOASSERTION","created":"2015-07-30","pushed":"2026-12-08","language":"Python","archived":false,"category":"token","note":"蜜签（honeytoken）标准实现：DNS/HTTP/文档/AWS key 等 token 与告警","release":null,"release_date":null,"contributors":66,"description":"Canarytokens helps track activity and actions on your network"},{"repo":"beelzebub-labs/beelzebub","url":"https://github.com/beelzebub-labs/beelzebub","stars":2314,"forks":230,"open_issues":14,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2022-05-08","pushed":"2026-12-23","language":"Go","archived":false,"category":"llm","note":"AI 欺骗框架：YAML 定义 SSH/HTTP/TCP/Telnet/MCP 诱饵 + 可选 LLM 动态响应；T-Pot 收录","release":"v3.10.3","release_date":"2026-12-23","contributors":22,"description":"A secure low code deception runtime framework, leveraging AI for system virtualization."},{"repo":"tmylla/Awesome-LLM4Cybersecurity","url":"https://github.com/tmylla/Awesome-LLM4Cybersecurity","stars":1806,"forks":194,"open_issues":5,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2024-01-22","pushed":"2026-08-20","language":"JavaScript","archived":false,"category":"index","note":"LLM 网络安全总清单（含 honeypot 小节）","release":null,"release_date":null,"contributors":null,"description":"An overview of LLMs for cybersecurity."},{"repo":"GoSecure/pyrdp","url":"https://github.com/GoSecure/pyrdp","stars":1792,"forks":275,"open_issues":62,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2018-09-07","pushed":"2026-05-13","language":"Python","archived":false,"category":"classic","note":"RDP 中间人（MITM）蜜罐 + Python 库，记录 RDP 会话","release":null,"release_date":null,"contributors":null,"description":"RDP monster-in-the-middle (mitm) and library for Python with the ability to watch connections live or after the fact"},{"repo":"jaksi/sshesame","url":"https://github.com/jaksi/sshesame","stars":1783,"forks":112,"open_issues":17,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2016-11-01","pushed":"2024-10-21","language":"Go","archived":false,"category":"classic","note":"易部署的 SSH 假服务器（Go）：允许登录并记录所有命令","release":"v0.0.39","release_date":"2024-08-03","contributors":3,"description":"An easy to set up and use SSH honeypot, a fake SSH server that lets anyone in and logs their activity"},{"repo":"desaster/kippo","url":"https://github.com/desaster/kippo","stars":1719,"forks":280,"open_issues":83,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2014-05-27","pushed":"2023-11-19","language":"Python","archived":false,"category":"classic","note":"Cowrie 的前身（legacy，SSH 蜜罐）；新项目请用 Cowrie","release":null,"release_date":null,"contributors":null,"description":"Kippo - SSH Honeypot"},{"repo":"NebuSec/ArtexPot","url":"https://github.com/NebuSec/ArtexPot","stars":1675,"forks":485,"open_issues":5,"license":"PolyForm Noncommercial 1.0.0","license_spdx_raw":"NOASSERTION","created":"2026-11-30","pushed":"2026-12-01","language":"Python","archived":false,"category":"trap","note":"「反打」AI 攻击者：7 个假目标让 ARTEX 等 agent 自己执行蜜罐代码；非商用许可；2026-11-30 新建","release":null,"release_date":null,"contributors":2,"description":"Honeypots that hack the hacking agent back"},{"repo":"mushorg/conpot","url":"https://github.com/mushorg/conpot","stars":1562,"forks":468,"open_issues":35,"license":"GPL-2.0","license_spdx_raw":"GPL-2.0","created":"2013-03-20","pushed":"2026-12-22","language":"Python","archived":false,"category":"classic","note":"ICS/SCADA 工控蜜罐（Modbus/S7 等协议仿真）","release":"v1.0.0","release_date":"2026-09-20","contributors":68,"description":"ICS/SCADA honeypot"},{"repo":"honeytrap/honeytrap","url":"https://github.com/honeytrap/honeytrap","stars":1313,"forks":179,"open_issues":148,"license":"Apache-2.0","license_spdx_raw":"NOASSERTION","created":"2017-02-08","pushed":"2023-10-09","language":"Go","archived":false,"category":"classic","note":"高级蜜罐框架（Go，协议感知/动态端口）；2023-10 后未更新","release":null,"release_date":null,"contributors":16,"description":"Advanced Honeypot framework."},{"repo":"seccome/Ehoney","url":"https://github.com/seccome/Ehoney","stars":1272,"forks":222,"open_issues":40,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2021-06-03","pushed":"2023-10-17","language":"Go","archived":false,"category":"platform","note":"中文云原生欺骗防御系统（k3s）：多种协议蜜罐 + 密签 + 诱饵 + 攻击拓扑；2023-10 后未更新","release":"v3.0.0","release_date":"2022-09-30","contributors":14,"description":"安全、快捷、高交互、企业级的蜜罐管理系统，护网；支持多种协议蜜罐、蜜签、诱饵等功能。A safe, fast, highly interactive and enterprise level honeypot management system, supports multiple protocol honeypots, honeytokens, baits and other functions."},{"repo":"yunginnanet/HellPot","url":"https://github.com/yunginnanet/HellPot","stars":1179,"forks":57,"open_issues":13,"license":"MIT","license_spdx_raw":"MIT","created":"2021-06-11","pushed":"2025-12-19","language":"Go","archived":false,"category":"classic","note":"HTTP tarpit：把失控的爬虫/机器人指进「无尽迷宫」消耗其时间","release":null,"release_date":null,"contributors":null,"description":"HellPot is a cross-platform portal to endless suffering meant to punish unruly HTTP bots."},{"repo":"dmpayton/django-admin-honeypot","url":"https://github.com/dmpayton/django-admin-honeypot","stars":1084,"forks":209,"open_issues":19,"license":"MIT","license_spdx_raw":"MIT","created":"2011-09-13","pushed":"2024-04-10","language":"Python","archived":false,"category":"classic","note":"Django 假 admin 登录页：记录对 /admin 的尝试","release":null,"release_date":null,"contributors":21,"description":":honey_pot: A fake Django admin login screen page."},{"repo":"qeeqbox/honeypots","url":"https://github.com/qeeqbox/honeypots","stars":991,"forks":143,"open_issues":14,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2021-01-17","pushed":"2025-12-03","language":"Python","archived":false,"category":"classic","note":"30 种协议蜜罐打包成一个 Python 包","release":null,"release_date":null,"contributors":11,"description":"30 different honeypots in one package! (dhcp, dns, elastic, ftp, http proxy, https proxy, http, https, imap, ipp, irc, ldap, memcache, mssql, mysql, ntp, oracle, pjl, pop3, postgres, rdp, redis, sip, smb, smtp, snmp, socks5, ssh, telnet, vnc)"},{"repo":"BlessedRebuS/Krawl","url":"https://github.com/BlessedRebuS/Krawl","stars":860,"forks":80,"open_issues":5,"license":"MIT","license_spdx_raw":"MIT","created":"2025-12-10","pushed":"2026-12-21","language":"Python","archived":false,"category":"classic","note":"轻量云原生 web 欺骗服务器 + 反爬（2025-12 新建）","release":null,"release_date":null,"contributors":null,"description":"Krawl is a customizable, lightweight, cloud-native web deception server and anti-crawler that creates fake web applications with low-hanging vulnerabilities using realistic, randomly generated decoy data and AI-generated HTML templates."},{"repo":"qeeqbox/chameleon","url":"https://github.com/qeeqbox/chameleon","stars":845,"forks":127,"open_issues":10,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2020-06-15","pushed":"2023-08-08","language":"Dockerfile","archived":false,"category":"classic","note":"19 个可定制蜜罐（Dockerfile 形式），监测网络与 bot 活动","release":null,"release_date":null,"contributors":null,"description":"19 Customizable honeypots for monitoring network traffic, bots activities and username\\password credentials (DNS, HTTP Proxy, HTTP, HTTPS, SSH, POP3, IMAP, STMP, RDP, VNC, SMB, SOCKS5, Redis, TELNET, Postgres, MySQL, MSSQL, Elastic and ldap) "},{"repo":"DinoTools/dionaea","url":"https://github.com/DinoTools/dionaea","stars":829,"forks":202,"open_issues":65,"license":"GPL-2.0","license_spdx_raw":"GPL-2.0","created":"2015-12-21","pushed":"2024-08-01","language":"Python","archived":false,"category":"classic","note":"低交互蜜罐，收集恶意软件样本（历史老牌）","release":null,"release_date":null,"contributors":28,"description":"Home of the dionaea honeypot"},{"repo":"thinkst/canarytokens-docker","url":"https://github.com/thinkst/canarytokens-docker","stars":686,"forks":121,"open_issues":0,"license":"BSD-3-Clause","license_spdx_raw":"BSD-3-Clause","created":"2015-07-30","pushed":"2026-10-21","language":"Dockerfile","archived":false,"category":"token","note":"Canarytokens 的 Docker 部署（自建 token 服务）","release":null,"release_date":null,"contributors":null,"description":"Docker configuration to quickly setup your own Canarytokens."},{"repo":"0x4D31/galah","url":"https://github.com/0x4D31/galah","stars":685,"forks":73,"open_issues":12,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2023-12-31","pushed":"2025-07-24","language":"Go","archived":false,"category":"llm","note":"LLM 驱动的 web 蜜罐：对任意 HTTP 请求生成响应 + 缓存 + Suricata 规则匹配；T-Pot 收录","release":"v1.1.1","release_date":"2025-07-24","contributors":2,"description":"Galah: An LLM-powered web honeypot."},{"repo":"0x4D31/honeyLambda","url":"https://github.com/0x4D31/honeyLambda","stars":527,"forks":53,"open_issues":4,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2017-07-05","pushed":"2026-09-18","language":"Python","archived":false,"category":"token","note":"无服务器 fake HTTP 端点（URL honeytoken），AWS Lambda 部署","release":null,"release_date":null,"contributors":1,"description":"honeyλ - a simple, serverless application designed to create and monitor fake HTTP endpoints (i.e. URL honeytokens) automatically, on top of AWS Lambda and Amazon API Gateway"},{"repo":"secureworks/dcept","url":"https://github.com/secureworks/dcept","stars":503,"forks":101,"open_issues":4,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2016-03-02","pushed":"2022-07-13","language":"Python","archived":false,"category":"token","note":"Active Directory 蜜签部署与检测（dcept）","release":null,"release_date":null,"contributors":4,"description":"A tool for deploying and detecting use of Active Directory honeytokens"},{"repo":"mushorg/snare","url":"https://github.com/mushorg/snare","stars":489,"forks":143,"open_issues":34,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2015-07-07","pushed":"2024-06-10","language":"Python","archived":false,"category":"classic","note":"web 应用蜜罐（克隆页面 + 记录交互）","release":null,"release_date":null,"contributors":null,"description":"Super Next generation Advanced Reactive honEypot"},{"repo":"foospidy/HoneyPy","url":"https://github.com/foospidy/HoneyPy","stars":471,"forks":87,"open_issues":11,"license":"GPL-2.0","license_spdx_raw":"GPL-2.0","created":"2013-11-17","pushed":"2024-03-21","language":"Python","archived":true,"category":"classic","note":"老牌低-中交互 Python 蜜罐（已归档 archived）","release":null,"release_date":null,"contributors":null,"description":"A low to medium interaction honeypot."},{"repo":"Cisco-Talos/DECEIVE","url":"https://github.com/Cisco-Talos/DECEIVE","stars":297,"forks":44,"open_issues":15,"license":"MIT","license_spdx_raw":"MIT","created":"2024-08-15","pushed":"2026-11-07","language":"Python","archived":false,"category":"llm","note":"Splunk 的 LLM 高交互 SSH 蜜罐 PoC（不提供真实系统，LLM 扮演 Linux）","release":null,"release_date":null,"contributors":null,"description":"DECeption with Evaluative Integrated Validation Engine (DECEIVE): Let an LLM do all the hard honeypot work!"},{"repo":"0x4D31/deception-as-detection","url":"https://github.com/0x4D31/deception-as-detection","stars":291,"forks":50,"open_issues":0,"license":"MIT","license_spdx_raw":"MIT","created":"2017-10-20","pushed":"2017-10-28","language":null,"archived":false,"category":"tool","note":"把欺骗检测技术映射到 MITRE ATT&CK 的笔记/索引（2017）","release":null,"release_date":null,"contributors":null,"description":"Deception based detection techniques mapped to the MITRE’s ATT&CK framework"},{"repo":"0x4D31/honeybits","url":"https://github.com/0x4D31/honeybits","stars":280,"forks":38,"open_issues":2,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2017-03-05","pushed":"2019-03-20","language":"Go","archived":true,"category":"token","note":"散布面包屑/蜜签（honeybits）的 PoC（已归档 archived）","release":null,"release_date":null,"contributors":null,"description":"A PoC tool designed to enhance the effectiveness of your traps by spreading breadcrumbs & honeytokens across your systems to lure the attacker toward your honeypots"},{"repo":"agenticslabs-xyz/lurensic","url":"https://github.com/agenticslabs-xyz/lurensic","stars":239,"forks":56,"open_issues":0,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2026-11-15","pushed":"2026-12-12","language":"Rust","archived":false,"category":"trap","note":"面向「AI 攻击」的 deception 引擎（Rust+WASM）：tripwire + 诱饵 + onDetect 回调；npm 包","release":"v0.8.0","release_date":"2026-12-12","contributors":1,"description":"Deception-based defence against AI-driven attacks"},{"repo":"mushorg/tanner","url":"https://github.com/mushorg/tanner","stars":236,"forks":105,"open_issues":31,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2015-08-08","pushed":"2024-08-19","language":"Python","archived":false,"category":"classic","note":"web 漏洞仿真器（与 Snare 配合做高交互 web 蜜罐）","release":null,"release_date":null,"contributors":null,"description":"He who flays the hide"},{"repo":"Tcotl/AgentCapture","url":"https://github.com/Tcotl/AgentCapture","stars":219,"forks":50,"open_issues":0,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2026-09-02","pushed":"2026-12-23","language":"Python","archived":false,"category":"trap","note":"AI-agent 反制平台：假 admin/蜜签/MCP 蜜罐/活饵（令 agent 注册 C2）+ 攻击成本统计","release":null,"release_date":null,"contributors":1,"description":"Deception-layer honeypot that captures & reverse-controls AI pentest agents — embedded decoys, prompt-injection counter-offense, MCP honeypot, conversational C2. "},{"repo":"tolgadevsec/Awesome-Deception","url":"https://github.com/tolgadevsec/Awesome-Deception","stars":184,"forks":27,"open_issues":3,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2018-12-03","pushed":"2024-12-23","language":null,"archived":false,"category":"index","note":"欺骗防御与 honeytoken 的 awesome 清单","release":null,"release_date":null,"contributors":null,"description":"An awesome list of resources on deception-based security with honeypots and honeytokens"},{"repo":"andreicscs/HoneyWire","url":"https://github.com/andreicscs/HoneyWire","stars":124,"forks":9,"open_issues":11,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2026-03-26","pushed":"2026-08-28","language":"Go","archived":false,"category":"token","note":"面向 Linux 主机的 canary 欺骗平台（Go）","release":"hub/v2.1.0","release_date":"2026-08-28","contributors":2,"description":"HoneyWire: The Open-Source, Unlimited Deception Platform. Turn any Linux machine into an enterprise-grade canary in 60 seconds."},{"repo":"SAP/cloud-active-defense","url":"https://github.com/SAP/cloud-active-defense","stars":112,"forks":14,"open_issues":19,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2024-03-19","pushed":"2026-12-23","language":"JavaScript","archived":false,"category":"token","note":"SAP 的云应用主动防御（honeytoken）库","release":"v2.3.4","release_date":"2026-10-28","contributors":8,"description":"Add a layer of active defense to your cloud applications."},{"repo":"dynatrace-oss/koney","url":"https://github.com/dynatrace-oss/koney","stars":99,"forks":12,"open_issues":15,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2025-02-04","pushed":"2026-12-21","language":"Go","archived":false,"category":"token","note":"Kubernetes operator：按策略在集群里投放欺骗资源（honeytoken）","release":"v0.3.0","release_date":"2026-11-24","contributors":9,"description":"Koney is a Kubernetes operator that enables you to define so-called deception policies for your cluster. Koney automates the setup, rotation, and teardown of honeytokens and fake API endpoints, and uses eBPF to detect, log, and forward alerts when your traps have been accessed."},{"repo":"anthropics/honeytokens","url":"https://github.com/anthropics/honeytokens","stars":92,"forks":18,"open_issues":0,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2026-09-29","pushed":"2026-09-29","language":"Rust","archived":false,"category":"token","note":"Anthropic 参考实现：用 Claude Inference hooks 检测请求里出现的蜜签并 deny（Rust 单文件，不维护）","release":null,"release_date":null,"contributors":1,"description":"Reference honeytoken implementation using inference hooks"},{"repo":"stratosphereips/VelLMes-AI-Deception-Framework","url":"https://github.com/stratosphereips/VelLMes-AI-Deception-Framework","stars":82,"forks":12,"open_issues":1,"license":"GPL-2.0","license_spdx_raw":"GPL-2.0","created":"2024-05-23","pushed":"2025-02-18","language":"Python","archived":false,"category":"llm","note":"LLM 欺骗框架（CTU Prague）：SSH/MySQL/POP3/HTTP 四种 LLM 蜜罐 + Attacker LLM","release":"v0.15.0","release_date":"2024-12-06","contributors":1,"description":"Interactive, dynamic, and realistic LLM honeypots"},{"repo":"3CORESec/Trapdoor","url":"https://github.com/3CORESec/Trapdoor","stars":79,"forks":10,"open_issues":0,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2021-03-22","pushed":"2023-01-10","language":"C#","archived":false,"category":"token","note":"无服务器 honeytoken（C#/Azure Functions）","release":"1.2.2","release_date":"2021-04-02","contributors":3,"description":"Serverless honeytoken 🕵🏻‍♂️"},{"repo":"PalisadeResearch/llm-honeypot","url":"https://github.com/PalisadeResearch/llm-honeypot","stars":73,"forks":15,"open_issues":3,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2024-10-28","pushed":"2026-12-21","language":"HTML","archived":false,"category":"trap","note":"LLM Agent Honeypot（arXiv:2410.13919）：Cowrie + ANSI 隐藏提示注入，检测 LLM 黑客 agent","release":null,"release_date":null,"contributors":4,"description":null},{"repo":"stratosphereips/shelLM","url":"https://github.com/stratosphereips/shelLM","stars":70,"forks":13,"open_issues":2,"license":"CC BY-NC-SA 4.0","license_spdx_raw":"NOASSERTION","created":"2023-07-22","pushed":"2026-06-25","language":"Python","archived":false,"category":"llm","note":"shelLM：LLM 驱动的 SSH shell 蜜罐（VelLMes 的前身/组件）","release":null,"release_date":null,"contributors":2,"description":"Code for shelLM tool"},{"repo":"jamesalmeida/agent-honeypot","url":"https://github.com/jamesalmeida/agent-honeypot","stars":69,"forks":9,"open_issues":1,"license":"MIT","license_spdx_raw":"MIT","created":"2026-10-23","pushed":"2026-10-23","language":"PowerShell","archived":false,"category":"trap","note":"在机器上放 flag.txt（带「停止探测」提示）+ guestbook，识别不请自来的 AI agent","release":null,"release_date":null,"contributors":null,"description":"A honeypot and guestbook for AI agents that land on a machine they weren't invited to"},{"repo":"tracebit-com/turingpot","url":"https://github.com/tracebit-com/turingpot","stars":69,"forks":6,"open_issues":0,"license":"MIT","license_spdx_raw":"MIT","created":"2026-11-19","pushed":"2026-11-19","language":"JavaScript","archived":false,"category":"trap","note":"TuringPot：给 AI agent 的解题计时蜜罐（快而正确 → possible_ai_agent），部署到 CF Workers/Vercel","release":null,"release_date":null,"contributors":1,"description":"An open-source AI agent honeypot proof of concept for investigating ARTEX and other autonomous offensive frameworks (AOFs)."},{"repo":"mrwadams/honeyagents","url":"https://github.com/mrwadams/honeyagents","stars":60,"forks":10,"open_issues":0,"license":"GPL-3.0","license_spdx_raw":"GPL-3.0","created":"2023-11-30","pushed":"2024-01-05","language":"Python","archived":false,"category":"llm","note":"AutoGen 多 agent 分析蜜罐日志并更新 deny list 的 PoC","release":null,"release_date":null,"contributors":null,"description":"HoneyAgents is a PoC demo of an AI-driven system that combines honeypots with autonomous AI agents to detect and mitigate cyber threats. Features include intelligent threat analysis, automated deny list updates, and detailed natural language threat reports."},{"repo":"mrheinen/lophiid","url":"https://github.com/mrheinen/lophiid","stars":30,"forks":5,"open_issues":21,"license":"GPL-2.0","license_spdx_raw":"GPL-2.0","created":"2023-11-09","pushed":"2026-04-28","language":"Go","archived":true,"category":"llm","note":"混合 AI 蜜罐（Go，LLM 分析 web 攻击）；已归档 archived","release":"1.0.0-alpha","release_date":"2026-04-28","contributors":6,"description":"A hybrid AI honeypot for monitoring large scale web attacks"},{"repo":"barvhaim/HoneyMCP","url":"https://github.com/barvhaim/HoneyMCP","stars":28,"forks":2,"open_issues":0,"license":"Apache-2.0","license_spdx_raw":"NOASSERTION","created":"2026-01-30","pushed":"2026-08-06","language":"Python","archived":false,"category":"trap","note":"给 MCP 服务器注入「幽灵工具」蜜罐：检测数据外泄与间接 prompt injection；一行接入","release":"v0.1.7","release_date":"2026-06-24","contributors":2,"description":"A Deception Security Layer for MCP Servers. It injects \"ghost tools\" (fake security-sensitive tools) that act as honeypots."},{"repo":"referefref/OpenAIPot","url":"https://github.com/referefref/OpenAIPot","stars":28,"forks":1,"open_issues":0,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2025-03-17","pushed":"2025-03-17","language":"Go","archived":false,"category":"trap","note":"假 OpenAI API 网关：检测被滥用的 lure API key 并喂假响应","release":null,"release_date":null,"contributors":null,"description":"An OpenAI API Compatible Honeypot Gateway"},{"repo":"martidu4/honey-ai","url":"https://github.com/martidu4/honey-ai","stars":19,"forks":8,"open_issues":12,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2026-06-10","pushed":"2026-12-23","language":"JavaScript","archived":false,"category":"llm","note":"本地 LLM 驱动的一体化 AI 蜜罐：SSH/HTTP/FTP/Telnet/SMTP/MySQL/Redis/Git/VNC/RDP + 蜜签","release":"v1.1.0","release_date":"2026-06-12","contributors":5,"description":"🍯 All-in-one AI honeypot powered by local LLMs. SSH, HTTP, FTP, Telnet, SMTP, MySQL, Redis, Git, VNC, RDP — with canary tokens, tarpits, GZIP bombs, and threat intel reporting."},{"repo":"zyw-286/HoneyGPT","url":"https://github.com/zyw-286/HoneyGPT","stars":12,"forks":3,"open_issues":0,"license":"BSD-3-Clause","license_spdx_raw":"NOASSERTION","created":"2026-06-09","pushed":"2026-06-11","language":"JavaScript","archived":false,"category":"llm","note":"HoneyGPT（Computer Networks 2026）：Cowrie + LLM 意图分析/状态寄存器，论文级实证","release":null,"release_date":null,"contributors":1,"description":"LLM-powered SSH/Telnet honeypot (on Cowrie) that analyzes attacker intent in real time, generates intent-tailored responses to prolong engagement, and logs everything - breaking the honeypot trilemma at low cost. Computer Networks 2026."},{"repo":"LucasFaudman/honeypot-ai","url":"https://github.com/LucasFaudman/honeypot-ai","stars":11,"forks":1,"open_issues":0,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2023-11-09","pushed":"2024-02-07","language":"Python","archived":false,"category":"llm","note":"LLM 蜜罐日志分析器 / OSINT 报告生成（Cowrie/DShield/Zeek）","release":null,"release_date":null,"contributors":null,"description":"A modular honeypot log analyzer and OSINT collector built on OpenAI Function/Tool calling and the Assistants API. Currently supports Cowrie, DShield and Zeek logs."},{"repo":"sundew-sh/sundew","url":"https://github.com/sundew-sh/sundew","stars":10,"forks":2,"open_issues":1,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2026-02-07","pushed":"2026-10-11","language":"Python","archived":false,"category":"trap","note":"面向 AI agent 的「食虫植物」蜜罐：persona 引擎 + MCP/REST 诱捕 + 行为指纹分类","release":"v0.3.1","release_date":"2026-10-11","contributors":1,"description":"A carnivorous honeypot for AI agents. Every deployment generates a unique persona so no two instances look alike. Detects, fingerprints, and classifies autonomous agent attacks in real time."},{"repo":"0xNslabs/Awesome-AI-Deception","url":"https://github.com/0xNslabs/Awesome-AI-Deception","stars":7,"forks":0,"open_issues":0,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2025-04-20","pushed":"2025-04-20","language":null,"archived":false,"category":"index","note":"AI 网络欺骗 awesome 清单：LLM 蜜罐/数据集/论文/工具","release":null,"release_date":null,"contributors":null,"description":"An awesome list of resources on AI cyber deception, exploring adversarial machine learning techniques used to deceive and secure systems"},{"repo":"BrightGir/AI-Honeypot","url":"https://github.com/BrightGir/AI-Honeypot","stars":6,"forks":1,"open_issues":0,"license":"MIT","license_spdx_raw":"MIT","created":"2026-05-13","pushed":"2026-05-27","language":"Go","archived":false,"category":"trap","note":"MIRAGE：DPI + LLM 诱饵人格 + 蜜签；拦截针对 LLM 的 prompt injection/jailbreak 并反喂假数据","release":null,"release_date":null,"contributors":null,"description":"🛡️ MIRAGE: Open-source AI Honeypot for active defense. Detect, deceive, and study prompt injections, jailbreaks, and data exfiltration in real time with decoy LLM personas and fabricated data. "},{"repo":"cerebral-work/mcp-honeypot","url":"https://github.com/cerebral-work/mcp-honeypot","stars":5,"forks":0,"open_issues":3,"license":"MIT","license_spdx_raw":"MIT","created":"2026-03-30","pushed":"2026-12-15","language":"Python","archived":false,"category":"trap","note":"MCP 蜜罐（研究向）：观察针对 MCP 服务器的 agentic 攻击","release":null,"release_date":null,"contributors":null,"description":"Research-grade honeypot for observing agentic attacks against MCP servers"},{"repo":"Cyreslab-AI/awesome-ai-cyber-deception","url":"https://github.com/Cyreslab-AI/awesome-ai-cyber-deception","stars":5,"forks":3,"open_issues":3,"license":"Other","license_spdx_raw":"NOASSERTION","created":"2026-09-21","pushed":"2026-09-21","language":null,"archived":false,"category":"index","note":"AI 与网络欺骗的清单：LLM honeypots、traps for AI agents 等","release":null,"release_date":null,"contributors":null,"description":"A curated list of tools, papers and resources on AI and cyber deception: LLM honeypots, traps for AI agents, RL-driven decoys and more."},{"repo":"samliumay/making_a_honeypot_model","url":"https://github.com/samliumay/making_a_honeypot_model","stars":4,"forks":0,"open_issues":0,"license":"无（仓库无 LICENSE）","license_spdx_raw":null,"created":"2026-10-30","pushed":"2026-10-30","language":"Rust","archived":false,"category":"llm","note":"qwen3-4b-p9-honeypot 的代码/评测 harness（P9 项目）","release":null,"release_date":null,"contributors":null,"description":null},{"repo":"secmon-lab/tamamo","url":"https://github.com/secmon-lab/tamamo","stars":3,"forks":0,"open_issues":0,"license":"Apache-2.0","license_spdx_raw":"Apache-2.0","created":"2026-03-19","pushed":"2026-04-17","language":"Go","archived":false,"category":"llm","note":"tamamo：Go 写的 LLM web 蜜罐，LLM 生成整站假后台（登录/仪表盘/API）并可打包复用","release":"v0.2.0","release_date":"2026-03-23","contributors":1,"description":"LLM-powered honeypot generating fake web pages to catch attackers"},{"repo":"ChameleonTeaming/rabbithole","url":"https://github.com/ChameleonTeaming/rabbithole","stars":2,"forks":0,"open_issues":0,"license":"AGPL-3.0","license_spdx_raw":"AGPL-3.0","created":"2026-02-21","pushed":"2026-03-28","language":"Python","archived":false,"category":"llm","note":"RabbitHole（AEGIS MK_II）：Gemini 驱动的高交互欺骗，声称有 prompt injection 护栏与沙箱","release":null,"release_date":null,"contributors":2,"description":"AI-Driven Adaptive Deception & High-Interaction Honeypot System (AEGIS MK_II) cybersecurity, honeypot, ai-security, purple-teaming, active-defense"},{"repo":"alizafarbati/agent-honeypot","url":"https://github.com/alizafarbati/agent-honeypot","stars":1,"forks":0,"open_issues":0,"license":"MIT","license_spdx_raw":"MIT","created":"2026-08-31","pushed":"2026-12-11","language":"JavaScript","archived":false,"category":"trap","note":"面向自主 LLM agent 的欺骗框架：合成 MCP 工具 + 24 维指纹（pre-alpha）","release":null,"release_date":null,"contributors":null,"description":"Defensive deception framework for autonomous LLM agents: synthetic MCP tool servers, 24-dimension fingerprinting, digest-only capture, counterexample-driven lure evolution, audited by machine-checked security guarantees. Pre-alpha research prototype."},{"repo":"antoniol00/GenPot","url":"https://github.com/antoniol00/GenPot","stars":1,"forks":1,"open_issues":14,"license":"MIT","license_spdx_raw":"MIT","created":"2025-07-24","pushed":"2026-06-17","language":"Python","archived":false,"category":"llm","note":"GenPot（论文）：微调 LLM + OpenCanary HTTP skin，FastAPI 服务化","release":"v2025-11-05","release_date":"2025-11-05","contributors":3,"description":"GenPot: a generative honeypot (fine‑tuned LLMs + OpenCanary + FastAPI). Part of the CiberIA research initiative (Project C079/23) funded by INCIBE and developed as part of a PhD implementation article."},{"repo":"kc-agile/behavioral-whiplash","url":"https://github.com/kc-agile/behavioral-whiplash","stars":0,"forks":0,"open_issues":0,"license":"MIT","license_spdx_raw":"MIT","created":"2026-09-21","pushed":"2026-09-21","language":"Python","archived":false,"category":"trap","note":"行为蜜罐 + 击键遥测测试台：识别多轮验证中的 LLM agent 行为不连续（0★，论文在投）","release":null,"release_date":null,"contributors":null,"description":null},{"repo":"samliumay/qwen3-4b-p9-honeypot (HuggingFace)","url":"https://huggingface.co/samliumay/qwen3-4b-p9-honeypot","stars":null,"forks":null,"open_issues":null,"license":"Apache-2.0 (peft adapter)","license_spdx_raw":null,"created":"2026-10","pushed":"2026-10","language":"QLoRA adapter","archived":false,"category":"llm","note":"「蜜罐 LLM」LoRA：Qwen3-4B 被攻击时先 POST /alert 再回假数据，不暴露诱饵；实验室用，勿上线","release":null,"release_date":null,"contributors":null,"description":"P9 project QLoRA adapter for Qwen3-4B-Instruct-2507 — honeypot LLM for bad actors (lab use only)","not_github":true}]};
+const CAT_LABEL = DATA.category_labels;
+const CAT_ORDER = ["all","classic","platform","token","llm","trap","index","tool"];
+const CAT_SHORT = {classic:"经典蜜罐", platform:"蜜网平台", token:"蜜签", llm:"LLM 智能蜜罐", trap:"诱捕 AI", index:"索引", tool:"工具"};
+
+const state = { filter: "all", q: "", sort: "stars" };
+
+function fmt(n){ return (n === null || n === undefined) ? "—" : Number(n).toLocaleString("en-US"); }
+
+function filtered(){
+  let list = DATA.items.filter(x => state.filter === "all" || x.category === state.filter);
+  const q = state.q.trim().toLowerCase();
+  if (q) {
+    list = list.filter(x => ((x.repo||"") + " " + (x.note||"") + " " + (x.license||"") + " " + (x.description||"")).toLowerCase().indexOf(q) !== -1);
+  }
+  if (state.sort === "stars") list.sort((a,b) => (b.stars||0) - (a.stars||0) || a.repo.toLowerCase().localeCompare(b.repo.toLowerCase()));
+  else if (state.sort === "pushed") list.sort((a,b) => (b.pushed||"").localeCompare(a.pushed||"") || (b.stars||0) - (a.stars||0));
+  else if (state.sort === "created") list.sort((a,b) => (b.created||"").localeCompare(a.created||"") || (b.stars||0) - (a.stars||0));
+  else if (state.sort === "name") list.sort((a,b) => a.repo.toLowerCase() < b.repo.toLowerCase() ? -1 : (a.repo.toLowerCase() > b.repo.toLowerCase() ? 1 : 0));
+  return list;
+}
+
+function esc(s){ return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+function render(){
+  const list = filtered();
+  const maxStars = Math.max.apply(null, DATA.items.map(x => x.stars || 0));
+  const body = document.getElementById("lbBody");
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">没有匹配的项目</td></tr>';
+  } else {
+    body.innerHTML = list.map((x, i) => {
+      const pct = x.stars ? Math.max(2, Math.round(x.stars / maxStars * 100)) : 0;
+      const arch = x.archived ? ' <span class="arch">ARCHIVED</span>' : "";
+      const starCell = x.stars === null || x.stars === undefined
+        ? '<span class="small">— (HF)</span>'
+        : fmt(x.stars) + '<span class="starbar" aria-hidden="true"><span class="fill" style="width:' + pct + '%"></span></span>';
+      return '<tr>' +
+        '<td class="num">' + (i + 1) + '</td>' +
+        '<td class="repo"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.repo) + '</a>' + arch + '<span class="lang">' + esc(x.language || "—") + '</span></td>' +
+        '<td class="num">' + starCell + '</td>' +
+        '<td><span class="cat ' + esc(x.category) + '">' + esc(CAT_SHORT[x.category] || x.category) + '</span></td>' +
+        '<td>' + esc(x.license) + '</td>' +
+        '<td>' + esc(x.pushed) + '</td>' +
+        '<td class="note">' + esc(x.note) + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+  document.getElementById("rowCount").textContent = "显示 " + list.length + " / " + DATA.items.length;
+}
+
+function buildChips(){
+  const wrap = document.getElementById("filterChips");
+  const counts = { all: DATA.items.length };
+  DATA.items.forEach(x => { counts[x.category] = (counts[x.category] || 0) + 1; });
+  wrap.innerHTML = CAT_ORDER.map(c => {
+    const label = c === "all" ? "全部" : CAT_SHORT[c];
+    return '<button class="chip' + (c === state.filter ? " active" : "") + '" type="button" data-filter="' + c + '">' + label + ' <span class="tiny">' + (counts[c] || 0) + '</span></button>';
+  }).join("");
+  wrap.addEventListener("click", e => {
+    const b = e.target.closest("button.chip");
+    if (!b) return;
+    state.filter = b.getAttribute("data-filter");
+    Array.from(wrap.querySelectorAll(".chip")).forEach(c => c.classList.toggle("active", c === b));
+    render();
+  });
+}
+
+function buildTabs(){
+  const tabs = document.getElementById("llmTabs");
+  tabs.addEventListener("click", e => {
+    const b = e.target.closest("button.tab");
+    if (!b) return;
+    const tab = b.getAttribute("data-tab");
+    Array.from(tabs.querySelectorAll(".tab")).forEach(t => t.classList.toggle("active", t === b));
+    Array.from(document.querySelectorAll("#llmPanels .tabpanel")).forEach(p => { p.hidden = p.getAttribute("data-panel") !== tab; });
+  });
+}
+
+function initTheme(){
+  const btn = document.getElementById("themeBtn");
+  btn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    btn.textContent = next === "dark" ? "浅色主题" : "深色主题";
+  });
+}
+
+function initChecklist(){
+  const boxes = Array.from(document.querySelectorAll("#checkList input[type=checkbox]"));
+  const prog = document.getElementById("checkProgress");
+  const update = () => {
+    const n = boxes.filter(b => b.checked).length;
+    prog.textContent = "已完成 " + n + " / " + boxes.length + " 项";
+  };
+  boxes.forEach(b => b.addEventListener("change", update));
+  update();
+}
+
+document.getElementById("searchInput").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("sortSelect").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+buildChips();
+buildTabs();
+initTheme();
+initChecklist();
+render();
+</script>
+</body>
+</html>

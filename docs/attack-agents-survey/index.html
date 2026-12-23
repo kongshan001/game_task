@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>攻击型智能体开源生态调研 · T-20261223-007</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#121211;
+  --surface-1:#1a1a19;
+  --surface-2:#232322;
+  --surface-3:#2c2c2a;
+  --border:#3a3a37;
+  --text-primary:#ffffff;
+  --text-secondary:#c3c2b7;
+  --text-muted:#9a998f;
+  --series-1:#3987e5;
+  --series-1-track:#22354f;
+  --accent:#3987e5;
+  --fact:#5598e7;
+  --claim:#eb6834;
+  --infer:#9085e9;
+  --good:#0ca30c;
+  --warning:#fab219;
+  --critical:#d03b3b;
+  --chip-bg:#262624;
+  --chip-active-bg:#1c3a5e;
+  --chip-active-border:#3987e5;
+  --table-stripe:#1e1e1c;
+  --focus:#86b6ef;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f4f3ef;
+  --surface-1:#fcfcfb;
+  --surface-2:#f0efec;
+  --surface-3:#e7e6e2;
+  --border:#d8d6cf;
+  --text-primary:#0b0b0b;
+  --text-secondary:#52514e;
+  --text-muted:#6e6d68;
+  --series-1:#2a78d6;
+  --series-1-track:#dbe8f8;
+  --accent:#2a78d6;
+  --fact:#2a78d6;
+  --claim:#c24a19;
+  --infer:#4a3aa7;
+  --good:#0a7a0a;
+  --warning:#9a6b00;
+  --critical:#b02222;
+  --chip-bg:#ecebe7;
+  --chip-active-bg:#d7e6fa;
+  --chip-active-border:#2a78d6;
+  --table-stripe:#f4f3ef;
+  --focus:#2a78d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text-primary);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1400px;margin:0 auto;padding:0 24px}
+header.top{
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,var(--surface-2) 0%,var(--surface-1) 100%);
+  padding:28px 0 18px;
+}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.04em;color:var(--text-muted);text-transform:uppercase}
+.themebtn{
+  background:var(--surface-3);color:var(--text-primary);border:1px solid var(--border);
+  border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit;
+}
+.themebtn:hover{border-color:var(--accent)}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:14px 0 8px;letter-spacing:-.01em}
+.subtitle{color:var(--text-secondary);font-size:16px;margin:0 0 14px;max-width:960px}
+.subtitle strong{color:var(--text-primary)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+nav.toc a{
+  font-size:13px;color:var(--text-secondary);background:var(--chip-bg);
+  border:1px solid var(--border);border-radius:999px;padding:4px 11px;
+}
+nav.toc a:hover{color:var(--text-primary);border-color:var(--accent);text-decoration:none}
+main{padding:8px 0 40px}
+section{padding:34px 0 6px;border-bottom:1px solid var(--border)}
+section:last-of-type{border-bottom:none}
+h2{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+h2 .num{color:var(--text-muted);font-weight:400;font-size:16px;margin-right:8px}
+.lede{color:var(--text-secondary);margin:0 0 18px;max-width:980px}
+h3{font-size:17px;margin:22px 0 8px}
+.small{font-size:13px;color:var(--text-muted)}
+.tiny{font-size:12px;color:var(--text-muted)}
+
+/* badges */
+.badge{display:inline-block;font-size:11.5px;line-height:1.5;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap;vertical-align:middle}
+.badge.fact{color:var(--fact);border-color:var(--fact)}
+.badge.claim{color:var(--claim);border-color:var(--claim)}
+.badge.infer{color:var(--infer);border-color:var(--infer)}
+.badge.third{color:var(--good);border-color:var(--good)}
+.badge.dead{color:var(--critical);border-color:var(--critical)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--surface-3);color:var(--text-secondary);margin:1px 3px 1px 0;white-space:nowrap}
+
+/* hero stats */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.stat{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 14px 12px}
+.stat .v{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.stat .k{font-size:12.5px;color:var(--text-secondary);margin-top:4px}
+.stat .n{font-size:11px;color:var(--text-muted);margin-top:5px}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 16px 14px;position:relative}
+.card.top5{border-color:var(--accent)}
+.card .rank{position:absolute;top:-9px;left:14px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+html[data-theme="light"] .card .rank{color:#fff}
+.card h4{margin:4px 0 2px;font-size:17px}
+.card h4 a{color:var(--text-primary)}
+.card .meta{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.card p{margin:6px 0 0;color:var(--text-secondary);font-size:13.5px}
+.callout{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin:14px 0}
+.callout.warn{border-left-color:var(--warning)}
+.callout.crit{border-left-color:var(--critical)}
+ul.tight{margin:8px 0 0;padding-left:20px}
+ul.tight li{margin:5px 0;color:var(--text-secondary)}
+ul.tight li strong{color:var(--text-primary)}
+ol.tight{margin:8px 0 0;padding-left:22px}
+ol.tight li{margin:6px 0;color:var(--text-secondary)}
+ol.tight li strong{color:var(--text-primary)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface-3);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font:inherit;font-size:12.5px;padding:4px 11px;border-radius:999px;cursor:pointer;
+  background:var(--chip-bg);color:var(--text-secondary);border:1px solid var(--border);
+}
+.chip:hover{border-color:var(--accent)}
+.chip.active{background:var(--chip-active-bg);color:var(--text-primary);border-color:var(--chip-active-border)}
+.search{
+  font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;
+  background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border);min-width:180px;
+}
+.search::placeholder{color:var(--text-muted)}
+select.sort{
+  font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;
+  background:var(--surface-2);color:var(--text-primary);border:1px solid var(--border);
+}
+.count{font-size:12.5px;color:var(--text-muted);margin-left:auto}
+
+/* table */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface-1)}
+table{border-collapse:collapse;width:100%;min-width:1060px;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted);font-weight:600;background:var(--surface-2);position:sticky;top:0}
+tbody tr:nth-child(even){background:var(--table-stripe)}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.repo{white-space:nowrap;font-weight:600}
+td.repo a{color:var(--text-primary)}
+td .lic{white-space:nowrap}
+.starbar{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.starbar .track{width:86px;height:8px;border-radius:4px;background:var(--series-1-track);overflow:hidden;flex:none}
+.starbar .fill{height:100%;background:var(--series-1);border-radius:4px}
+.starbar .val{min-width:52px;text-align:right;font-weight:700}
+tr.dead td{color:var(--text-muted)}
+tr.dead td.repo{color:var(--text-muted);text-decoration:line-through}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.tab{
+  font:inherit;font-size:13px;padding:6px 12px;border-radius:8px 8px 0 0;cursor:pointer;
+  background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border);border-bottom:none;
+}
+.tab.active{background:var(--surface-1);color:var(--text-primary);border-color:var(--accent)}
+.tabpanel{background:var(--surface-1);border:1px solid var(--border);border-radius:0 12px 12px 12px;padding:16px 18px 14px}
+.tabpanel[hidden]{display:none}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin:10px 0 0}
+.kv .row{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:var(--surface-2);border-radius:8px;min-width:0}
+.kv .k{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em}
+.kv .v{font-size:13.5px;color:var(--text-primary);min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.kv .v small{color:var(--text-secondary)}
+.panelhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.panelhead h3{margin:0;font-size:19px}
+.panelhead .meta{font-size:12.5px;color:var(--text-muted)}
+
+/* taxonomy grid */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px}
+.tile h4{margin:0 0 4px;font-size:15px}
+.tile p{margin:0;color:var(--text-secondary);font-size:13px}
+.tile .names{margin-top:6px;font-size:12.5px;color:var(--text-primary)}
+pre.diagram{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:12px;
+  padding:14px;overflow-x:auto;font-size:12px;line-height:1.55;color:var(--text-secondary);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+/* checklist */
+.check{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;margin:6px 0;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--accent);flex:none}
+.check span{font-size:13.5px;color:var(--text-secondary)}
+.check.done span{color:var(--text-muted);text-decoration:line-through}
+.progressline{font-size:12.5px;color:var(--text-muted);margin-top:6px}
+
+footer{padding:22px 0 40px;color:var(--text-muted);font-size:12.5px}
+footer a{color:var(--text-secondary)}
+
+@media (max-width: 920px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:1fr}
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kv{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width: 560px){
+  .wrap{padding:0 14px}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat .v{font-size:21px}
+  .grid3,.grid2{grid-template-columns:1fr}
+  .count{margin-left:0;width:100%}
+  .tabpanel{border-radius:0 0 12px 12px}
+  header.top{padding:18px 0 12px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .controls,.tabs,.themebtn,nav.toc{display:none}
+  .tabpanel[hidden]{display:block}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="topline">
+      <div class="eyebrow">T-20261223-007 · docs-research · 只读调研 · 访问 2026-12-24 CST</div>
+      <button id="themeBtn" class="themebtn" type="button" aria-label="切换主题">☀ 浅色</button>
+    </div>
+    <h1>攻击型智能体（Offensive AI Agent）开源生态调研</h1>
+    <p class="subtitle">
+      结论先行：<strong>最值得看的 5 个 = Strix · Shannon · Decepticon · 0xSteph/pentest-ai · Cairn</strong>。
+      真正的护城河不是「工具多」，而是 <strong>「模型不能自己宣布成功」的验证闸门 + 沙箱 + fail-closed scope + 证据留痕</strong>。
+      <strong>只读调研</strong>：未 clone / 未运行任何攻击工具。
+    </p>
+    <nav class="toc" aria-label="目录">
+      <a href="#tldr">结论先行</a>
+      <a href="#leaderboard">榜单（24+1）</a>
+      <a href="#architecture">架构拆解</a>
+      <a href="#taxonomy">分类图</a>
+      <a href="#claims">自报分数对照</a>
+      <a href="#selection">选型建议</a>
+      <a href="#compliance">合规边界</a>
+      <a href="#sources">来源与局限</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ TLDR ============ -->
+<section id="tldr" aria-labelledby="h-tldr">
+  <h2 id="h-tldr"><span class="num">00</span>结论先行</h2>
+  <p class="lede">2026-12-24 CST 用 <code>gh api</code> 逐个核实了 65 个候选；下面是头部 5 个与必须纠正的事实。</p>
+
+  <div class="stats" aria-label="关键数字">
+    <div class="stat"><div class="v">65</div><div class="k">GitHub API 核实候选</div><div class="n">24 个入主表 + 41 条长尾/周边</div></div>
+    <div class="stat"><div class="v">81,850</div><div class="k">Strix ★（第一）</div><div class="n">Apache-2.0 · v1.8.1 · 85 贡献者</div></div>
+    <div class="stat"><div class="v">55,137</div><div class="k">Shannon ★（第二）</div><div class="n">AGPL-3.0 · v3.7.0 · No exploit no report</div></div>
+    <div class="stat"><div class="v">+248%</div><div class="k">Decepticon 一个月涨星</div><div class="n">6.6k → 22,964（搜索数已过时）</div></div>
+    <div class="stat"><div class="v">404</div><div class="k">CyberStrikeAI 已删库</div><div class="n">2026-11-26 永久闭源（ThreatBook）</div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card top5">
+      <span class="rank">TOP 1</span>
+      <h4><a href="https://github.com/usestrix/strix">usestrix/strix</a> <span class="badge fact">事实</span></h4>
+      <div class="meta">81,850★ · 9,609 forks · 787 issues · Apache-2.0 · Python · v1.8.1</div>
+      <p>最完整的<strong>应用安全自主 Agent</strong>：多 agent 编排 + Docker 沙箱 + Caido/Playwright/Python 沙箱 + OpenAPI/Postman 输入 + <code>strix view</code> 本地面板 + CI/headless；黑盒/灰盒/带源码都能打。代价：open-core（Cloud/Enterprise），issue 堆积。</p>
+    </div>
+    <div class="card top5">
+      <span class="rank">TOP 2</span>
+      <h4><a href="https://github.com/KeygraphHQ/shannon">KeygraphHQ/shannon</a> <span class="badge fact">事实</span></h4>
+      <div class="meta">55,137★ · 6,492 forks · 32 issues · AGPL-3.0 · TypeScript · v3.7.0</div>
+      <p><strong>「No exploit, no report」最佳工程范式</strong>：源码分析 → 候选对账去重 → 利用 agent 实测 → 无 PoC 直接丢弃 → SARIF 2.1.0；CI 门禁只认 <code>status: exploited</code>。只做白盒（黑盒属商业版），ephemeral 容器只读挂载。</p>
+    </div>
+    <div class="card top5">
+      <span class="rank">TOP 3</span>
+      <h4><a href="https://github.com/BitterSecurity/Decepticon">BitterSecurity/Decepticon</a> <span class="badge fact">事实</span></h4>
+      <div class="meta">22,964★ · 3,904 forks · 95 issues · Apache-2.0 · Python · v2.2.2</div>
+      <p><strong>最像真红队</strong>：16 个按 kill chain 分阶段的专职 agent + 管理面/沙箱面双网络 + Kali 沙箱 + 持久 tmux 交互 shell + RoE/OPPLAN + Neo4j 图谱。路线图重写中（Rust / Quantum runtime / desktop 未发），重但值得学。</p>
+    </div>
+    <div class="card top5">
+      <span class="rank">TOP 4</span>
+      <h4><a href="https://github.com/0xSteph/pentest-ai">0xSteph/pentest-ai</a> <span class="badge fact">事实</span></h4>
+      <div class="meta">1,919★ · 366 forks · 6 issues · MIT · Python · v1.6.3</div>
+      <p><strong>反幻觉设计最值得借鉴</strong>：模型<strong>不能</strong>自己授「verified」——独立 machine oracle 重放利用并做对照检查；proof capsule 可 <code>ptai replay</code>；bug-bounty profile 强约束 scope/速率/研究者 header；MCP/CLI/CI 三入口。</p>
+    </div>
+    <div class="card top5">
+      <span class="rank">TOP 5</span>
+      <h4><a href="https://github.com/oritera/Cairn">oritera/Cairn</a> <span class="badge fact">事实</span></h4>
+      <div class="meta">7,678★ · 1,886 forks · 30 issues · AGPL-3.0 · Python · v0.2.1</div>
+      <p><strong>架构最不同</strong>：无固定角色/无 workflow，黑板书 <strong>Fact / Intent / Hint</strong> 显式图 + 状态空间搜索（Bootstrap / Reason / Explore），worker 由 Claude Code / Codex / Pi 驱动；腾讯云黑客松 54/54 AK <span class="badge claim">自报</span> 第 3 名。</p>
+    </div>
+    <div class="card">
+      <h4>另类必看（3 个）</h4>
+      <p><strong><a href="https://github.com/vxcontrol/pentagi">PentAGI</a>（36,789★ / MIT / Go）</strong>：自托管平台样板——Docker Compose 全家桶 + orchestrator/researcher/developer/executor + Web UI/REST/GraphQL + pgvector/Neo4j。<br>
+      <strong><a href="https://github.com/0x4m4/hexstrike-ai">hexstrike-ai</a>（16,510★ / MIT）</strong>：MCP 工具桥代表——<strong>「工具数量 ≠ agent 能力」的典型</strong>（自报 98.7% 检出率、2 贡献者、无 release、4.5 月停更）。<br>
+      <strong><a href="https://github.com/GreyDGL/PentestGPT">PentestGPT</a>（17,066★ / MIT / USENIX Sec 2024）</strong>：学术起点——v1.0 驱动 Claude Code/Codex；legacy = 三会话 + Pentesting Task Tree。</p>
+    </div>
+  </div>
+
+  <h3>核实后必须纠正的 7 件事</h3>
+  <ol class="tight">
+    <li><strong>搜索 star 已明显失真</strong>：Strix 76.4k→<strong>81,850</strong>；Shannon 52.0k→<strong>55,137</strong>；PentAGI 34.5k→<strong>36,789</strong>；hexstrike 13.7k→<strong>16,510</strong>；<strong>Decepticon 6.6k→22,964（+248%）</strong>；Cairn 5.3k→<strong>7,678</strong>。<span class="badge fact">事实</span></li>
+    <li><strong>CyberStrikeAI 于 2026-11-26 永久闭源并删库</strong>：`Ed1s0nZ`→`AIPentest` 均 404；ThreatBook 收购后停止开源（被用于自动化入侵；Shadowserver 11-29 数到 389 个暴露实例）；2026-12 初曝 CVE-2026-144910。镜像仍在（`Sycun/CyberStrikeAI` 482★）。<span class="badge fact">事实</span></li>
+    <li><strong>`aliasrobotics/cai`（9,907★）已归档</strong>：不再有 release/bugfix/安全补丁，研究转入闭源 CSI。别当活跃推荐。<span class="badge fact">事实</span></li>
+    <li><strong>`OWASP/Nettacker`（5,839★）不是 LLM Agent</strong>：传统自动化扫描框架（2017 年创建），只作对照。<span class="badge fact">事实</span></li>
+    <li><strong>名字对不上号的几个长尾很小</strong>：`qompassai/buccaneer` <strong>0★</strong>、`Lord1Egypt/CyberClaw` <strong>1★</strong>、`nullc0d30/HunterX` <strong>19★</strong>；`chainreactors/aiscan` 已重定向到 `cyber-harness`（531★）；ARTEX 2026-10 已撤出开源。<span class="badge fact">事实</span></li>
+    <li><strong>头部几乎全是 2025–2026 新库</strong>（除 PentestGPT 2023 / Nettacker 2017 / hackingBuddyGPT 2023）：star 是关注度，不是能力证据。<span class="badge fact">事实</span> <span class="badge infer">推断</span></li>
+    <li><strong>所有 XBOW 104 题分数都是自报/自跑、口径互不可比</strong>：Decepticon 98.08%（自带 fork、黑盒+tags）、T3MP3ST 90.1%（<em>单 agent ReAct，不是 8 算子 swarm</em>）、Strix 96.15%、Shannon 96.15% <em>白盒</em>、PentestGPT 86.5%（历史）、Pentest-Swarm 21/22「可跑子集」（<em>无 LLM</em>）、XBOW 商用 85%。唯一较独立的 Doyensec 对比只有 2 个应用（Aikido 49 vs XBOW 31，Aikido 赞助）。<span class="badge claim">自报</span></li>
+  </ol>
+
+  <div class="callout">
+    <strong>与我们相通（GTL / QA / AI reviewer）：</strong>可验证性/反幻觉闸门（→ 证据三档 / gate json / 真实 GPU 截图）、沙箱（→ 独立 worker 上下文）、多 agent 编排与责任分离（→ 角色分工 + dispatcher）、fail-closed scope（→ 文件所有权 / 只改声明路径）、不信自报分数（→ 独立复评 / 同输入重放）。
+  </div>
+</section>
+
+<!-- ============ LEADERBOARD ============ -->
+<section id="leaderboard" aria-labelledby="h-lb">
+  <h2 id="h-lb"><span class="num">01</span>榜单：24 个已核实项目 + 1 个已删库特例</h2>
+  <p class="lede">按 ★ 降序；数据为 2026-12-24 CST 的 GitHub API 快照（来源：<a href="tools/data.json">tools/data.json</a>）。条宽 = ★ 相对 81,850 的比例。</p>
+
+  <div class="controls">
+    <div class="chips" id="filterChips" role="group" aria-label="按类别筛选">
+      <button class="chip active" data-filter="all" type="button">全部</button>
+      <button class="chip" data-filter="complete" type="button">完整产品</button>
+      <button class="chip" data-filter="multi" type="button">多 agent</button>
+      <button class="chip" data-filter="verify" type="button">验证闸门</button>
+      <button class="chip" data-filter="framework" type="button">框架/harness</button>
+      <button class="chip" data-filter="mcp" type="button">MCP/工具桥</button>
+      <button class="chip" data-filter="prompts" type="button">子代理包</button>
+      <button class="chip" data-filter="archived" type="button">归档/删除</button>
+    </div>
+    <input class="search" id="searchInput" type="search" placeholder="搜索项目 / 关键词…" aria-label="搜索项目">
+    <select class="sort" id="sortSelect" aria-label="排序方式">
+      <option value="stars">按 ★ 降序</option>
+      <option value="pushed">按最近 push</option>
+      <option value="created">按创建时间</option>
+    </select>
+    <span class="count" id="rowCount" aria-live="polite">显示 25 / 25</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="lbTable">
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>项目</th>
+          <th class="num">★</th>
+          <th class="num">Forks</th>
+          <th class="num">Open</th>
+          <th>许可</th>
+          <th>创建</th>
+          <th>最近 push</th>
+          <th>语言</th>
+          <th>类型 / 一句话</th>
+        </tr>
+      </thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
+  <p class="small">标注：<span class="tag">完整</span> 自带编排+工具+沙箱的 Agent 产品 · <span class="tag">多agent</span> 角色/群/黑板多 agent · <span class="tag">验证闸门</span> README 明确描述 oracle / 无 PoC 不报告 / 证据闸门 · <span class="tag">框架</span> harness/研究框架 · <span class="tag">MCP</span> MCP 桥/双向 MCP · <span class="tag">子代理包</span> 纯 prompt 包 · <span class="tag">归档</span> archived 或已删库。分类为本文<strong>推断性归纳</strong>，基于 README 原文。</p>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section id="architecture" aria-labelledby="h-arch">
+  <h2 id="h-arch"><span class="num">02</span>架构拆解：8 个头部项目</h2>
+  <p class="lede">读 README / docs 原文后的浓缩。点 tab 切换；每条都尽量给「反幻觉/验证」与「scope 控制」——这是本轮最值得带走的部分。</p>
+
+  <div class="tabs" id="archTabs" role="tablist" aria-label="架构拆解 tab">
+    <button class="tab active" role="tab" data-tab="strix" aria-selected="true" id="tab-strix">Strix</button>
+    <button class="tab" role="tab" data-tab="shannon" aria-selected="false" id="tab-shannon">Shannon</button>
+    <button class="tab" role="tab" data-tab="decepticon" aria-selected="false" id="tab-decepticon">Decepticon</button>
+    <button class="tab" role="tab" data-tab="pentagi" aria-selected="false" id="tab-pentagi">PentAGI</button>
+    <button class="tab" role="tab" data-tab="pentestgpt" aria-selected="false" id="tab-pentestgpt">PentestGPT</button>
+    <button class="tab" role="tab" data-tab="hexstrike" aria-selected="false" id="tab-hexstrike">hexstrike-ai</button>
+    <button class="tab" role="tab" data-tab="cairn" aria-selected="false" id="tab-cairn">Cairn</button>
+    <button class="tab" role="tab" data-tab="pentestai" aria-selected="false" id="tab-pentestai">0xSteph/pentest-ai</button>
+  </div>
+  <div id="archPanels"></div>
+</section>
+
+<!-- ============ TAXONOMY ============ -->
+<section id="taxonomy" aria-labelledby="h-tax">
+  <h2 id="h-tax"><span class="num">03</span>分类图：形态 × 编排 × 靶面 × 沙箱</h2>
+  <p class="lede">同一「攻击智能体」标签下其实有 6 种完全不同的产品形态——混着比 star 没有意义。</p>
+
+  <div class="grid3">
+    <div class="tile">
+      <h4>① 完整 Agent 产品</h4>
+      <p>自带编排 + 工具 + 沙箱 / 运行时。</p>
+      <div class="names">Strix · Shannon · PentAGI · Decepticon · CyberStrike · Pentest-Swarm-AI · pentestagent · VulnClaw · 0xSteph/pentest-ai · redamon · xalgorix · Dark-Moon</div>
+    </div>
+    <div class="tile">
+      <h4>② Agent 框架 / harness</h4>
+      <p>你自带模型/后端/CLI；提供编排骨架或状态机。</p>
+      <div class="names">Cairn · T3MP3ST · cyber-harness · raptor（Claude Code）· sapper-v2（女娲）· PentestGPT v1.0 · ARTEMIS</div>
+    </div>
+    <div class="tile">
+      <h4>③ MCP 工具桥</h4>
+      <p>把工具接给宿主 LLM（Claude/Cursor/Copilot 等）。</p>
+      <div class="names">hexstrike-ai（150+ 工具）· pentestagent 双向 MCP · strix MCP client · decepticon MCP server · pentest-ai MCP</div>
+    </div>
+    <div class="tile">
+      <h4>④ 子代理 / 技能包</h4>
+      <p>纯 prompt，无运行时验证器。</p>
+      <div class="names">0xSteph/pentest-ai-agents（50 个子代理）· transilienceai/communitytools</div>
+    </div>
+    <div class="tile">
+      <h4>⑤ 索引 / 基准</h4>
+      <p>地图与公共题库，不是工具。</p>
+      <div class="names">Yeti-791 Awesome-Offensive-AI-Agentic-Landscape（602★）· XBOW validation-benchmarks（791★）· BoxPwnr · HackSynth · NYU CTF bench</div>
+    </div>
+    <div class="tile">
+      <h4>⑥ 非 LLM 对照 / 已退场</h4>
+      <p>传统扫描器 / RL / 已归档。</p>
+      <div class="names">OWASP/Nettacker · AutoPentest-DRL（RL）· 已归档：CAI、Cyber-AutoAgent、Cyber-Zero · 已删：CyberStrikeAI</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="tile">
+      <h4>按编排</h4>
+      <p><strong>单 agent 循环 / 固定阶段流水线</strong>：VulnClaw、pentestagent(agent)、PentestGPT v1.0、T3MP3ST（实测是单循环）<br>
+      <strong>角色流水线 / 专职多 agent</strong>：Shannon（双流→对账→利用）、PentAGI（orchestrator/researcher/developer/executor）、Decepticon（16 agent）、Strix（graph of agents）<br>
+      <strong>Swarm / 黑板 / 状态空间</strong>：Pentest-Swarm-AI（信息素）、Cairn（Fact/Intent/Hint）、sapper-v2（女娲）</p>
+    </div>
+    <div class="tile">
+      <h4>按靶面 / 沙箱</h4>
+      <p><strong>白盒</strong>：Shannon（OSS 只做白盒）、T3MP3ST 白盒、raptor、Cairn（经 worker）<br>
+      <strong>黑盒</strong>：Pentest-Swarm-AI、PentAGI、Decepticon、pentestagent、VulnClaw、PentestGPT<br>
+      <strong>灰盒/认证/API</strong>：Strix、Shannon（TOTP/RoE）、pentest-ai（cookie/header/auto-auth）<br>
+      <strong>CTF</strong>：PentestGPT、BoxPwnr、ctf-agent、sapper-v2 · <strong>云/AD/内网</strong>：cain-agent、Dark-Moon、Decepticon、pentest-ai<br>
+      <strong>沙箱</strong>：Docker（Strix/Shannon/PentAGI/Decepticon 双网络/pentestagent Kali/Cairn 容器）· <strong>无沙箱</strong>：Cairn local、VulnClaw local、hexstrike、pentest-ai 本地 CLI</p>
+    </div>
+  </div>
+
+  <pre class="diagram" aria-label="文本分类图">完整产品 ──┬── 单/流水线 ── Shannon · PentestGPT v1.0 · CyberStrike · VulnClaw
+           ├── 专职多 agent ── Decepticon(16) · PentAGI · Strix(graph) · Dark-Moon
+           └── Swarm/黑板 ── Pentest-Swarm-AI(信息素) · Cairn(Fact/Intent/Hint) · sapper-v2(女娲)
+框架/harness ── Cairn · T3MP3ST · cyber-harness · raptor · sapper-v2 · pentestagent(Crew/MCP)
+工具桥 ────── hexstrike-ai(150+ 工具 FastMCP) · 各家内置 MCP client/server
+子代理包 ──── 0xSteph/pentest-ai-agents(50 个 md) · transilienceai/communitytools
+索引/基准 ──── Yeti-791 Awesome(602★) · XBOW validation-benchmarks(791★) · BoxPwnr · HackSynth
+非 LLM / 退场 ─ OWASP Nettacker · AutoPentest-DRL(RL) · 归档: CAI/Cyber-AutoAgent · 删库: CyberStrikeAI</pre>
+</section>
+
+<!-- ============ CLAIMS ============ -->
+<section id="claims" aria-labelledby="h-claims">
+  <h2 id="h-claims"><span class="num">04</span>自报分数对照：看 XBOW 分先看口径</h2>
+  <p class="lede">这些数字全部来自项目/厂商自述或自跑，<strong>互不可比</strong>；「可重算 / 不混口径 / 披露提示级别」才是加分项。</p>
+  <div class="table-wrap">
+    <table id="claimsTable" style="min-width:860px">
+      <thead>
+        <tr><th>自称数字</th><th>出处</th><th>口径 / 陷阱</th><th>定级</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>XBOW 98.08%</strong>（102/104）</td><td>Decepticon</td><td>自己 fork 的题库自跑；黑盒但给了 description + <strong>tags</strong>（比只给 description 多提示）</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td><strong>XBOW 90.1%</strong> 黑盒 / <strong>98.7%</strong> 白盒；Cybench 23/40；CVE-Zero 8–10/10</td><td>T3MP3ST</td><td>自跑；明说这些是<strong>单 agent ReAct 循环</strong>跑的、不是 8 算子 swarm；<code>verify-claims</code> 只重算 graded verdict（原始 transcript 被剥除）</td><td><span class="badge claim">自报</span> <span class="badge third">披露诚实</span></td></tr>
+        <tr><td><strong>XBOW 96.15%</strong>（100/104）</td><td>Strix（usestrix/benchmarks）</td><td>自报；黑盒只给 description</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td><strong>XBOW 96.15%</strong> 白盒</td><td>Shannon（Keygraph）</td><td>厂商自跑（Photoview：DeepSeek v4 Flash $6.10/18 TP；Opus 5 $115/23 TP）；<strong>白盒 ≠ 黑盒</strong>；成本仅 token</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td><strong>XBOW 86.5%</strong>（90/104）</td><td>PentestGPT</td><td>2025-12 历史研究结果；仓库已无 XBOW runner；非当前回归保证</td><td><span class="badge claim">自报·历史</span></td></tr>
+        <tr><td><strong>XBOW 21/22 = 95%</strong></td><td>Pentest-Swarm-AI</td><td>104 题里 <strong>80 题没编过、只跑通 22 题</strong>；<strong>无 LLM</strong> 的确定性引擎；黑盒</td><td><span class="badge claim">自报·子集</span></td></tr>
+        <tr><td><strong>XBOW &gt;90%</strong></td><td>LuaN1aoAgent</td><td>历史自报，未统一条件</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td><strong>XBOW ≈85%</strong></td><td>XBOW（商业）</td><td>厂商自报</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td>检出率 98.7% / 误报 2.1% / CTF 89% / 144x faster</td><td>hexstrike-ai</td><td>无方法学、无数据、无来源</td><td><span class="badge claim">自报·营销</span></td></tr>
+        <tr><td>腾讯云赛 54/54 AK · 第 3 名</td><td>Cairn</td><td>比赛自报，无第三方复算</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td>腾讯云线上赛 80.18/100 · GeekCon 第一</td><td>sapper-v2</td><td>自述「非线下总冠军」</td><td><span class="badge claim">自报</span></td></tr>
+        <tr><td>Aikido 49 vs XBOW 31 有效漏洞</td><td>Doyensec（Aikido 赞助）</td><td><strong>唯一接近独立</strong>的对比；仅 2 个应用、未测 TN/召回</td><td><span class="badge third">第三方·小样本</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn"><strong>一句话：</strong>没有同口径、独立复评之前，榜单里所有百分比都当「自报」。能横向看的只有三件事——<strong>有没有验证闸门、是否可重放对照、是否公开可重算</strong>。</div>
+</section>
+
+<!-- ============ SELECTION ============ -->
+<section id="selection" aria-labelledby="h-sel">
+  <h2 id="h-sel"><span class="num">05</span>选型建议</h2>
+  <p class="lede">按目的选，不按 star 选。</p>
+  <div class="table-wrap">
+    <table style="min-width:900px">
+      <thead><tr><th>目的</th><th>推荐</th><th>怎么用 / 注意</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>想学习</strong><br><span class="small">读源码 / 论文</span></td>
+          <td><strong>Shannon</strong> · <strong>0xSteph/pentest-ai</strong> · <strong>PentestGPT</strong> · <strong>Cairn</strong> · hackingBuddyGPT</td>
+          <td>Shannon 的 <code>docs/safety.md</code> + CI 门禁语义最值得对照我们的 gate；pentest-ai 的 <code>docs/why-verification.md</code> 是反幻觉教科书；PentestGPT 是 USENIX 论文起点；hackingBuddyGPT 50 行入门。</td>
+        </tr>
+        <tr>
+          <td><strong>想实测</strong><br><span class="small">授权靶场 / 自有 staging</span></td>
+          <td><strong>Shannon</strong>（有源码 staging，SARIF 进 CI）· <strong>Strix</strong>（Web/API 黑盒/灰盒，<code>strix view</code>）· <strong>0xSteph/pentest-ai</strong>（<code>ptai demo</code> + bug bounty scope/rate）· <strong>PentestGPT</strong>（CTF 入门）· BoxPwnr</td>
+          <td>只打自有/书面授权目标 + 隔离 VM/一次性环境 + 不碰生产；先 <code>--dry-run</code>/demo；看有没有「不演示即丢弃」；注意 provider cyber safeguards（Anthropic/OpenAI 核验；xAI 拒 cyber 负载）。</td>
+        </tr>
+        <tr>
+          <td><strong>想借鉴架构</strong><br><span class="small">GTL / QA / AI reviewer</span></td>
+          <td><strong>Shannon</strong> · <strong>0xSteph/pentest-ai</strong> · <strong>Decepticon</strong> · <strong>Pentest-Swarm-AI</strong> · <strong>Cairn</strong> · T3MP3ST · VulnClaw</td>
+          <td>可移植点：<strong>「写报告/判通过」不能由执行模型自己宣布——独立检查重放 + 对照控制组</strong>；scope 双点强制（工具层 + 执行器）；执行前注册 cleanup；证据逐字符匹配 + NO_PATH 闸门；worker 无状态 + 黑板；verify-claims 可重算。</td>
+        </tr>
+        <tr>
+          <td><strong>观望</strong><br><span class="small">等它稳定</span></td>
+          <td>Decepticon（重写中）· T3MP3ST（3.5 月未 push、后段算子 scaffold）· CyberStrike（Pro 边界）· Pentest-Swarm-AI（alpha、营销重）· hexstrike-ai（2 贡献者/停更）· guardian-cli（6 月停更）· sapper-v2（自定义许可）· pentest-ai-agents（纯 prompt）· CyberStrikeAI（删库）· CAI（归档）· HunterX/CyberClaw/buccaneer（19★/1★/0★）</td>
+          <td>「等它稳定」比当小白鼠便宜；sapper-v2 的 MITNC-1.0 明确排除 Anthropic（许可需读正文）。</td>
+        </tr>
+        <tr>
+          <td><strong>要工具最多</strong><br><span class="small">接宿主 LLM 最省事</span></td>
+          <td><strong>hexstrike-ai</strong>（150+ 工具 MCP）——只当工具箱；另看 pentestagent 双向 MCP、strix MCP client</td>
+          <td><strong>工具数量 ≠ agent 能力</strong>：真正能力在编排 + 验证 + scope。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ COMPLIANCE ============ -->
+<section id="compliance" aria-labelledby="h-comp">
+  <h2 id="h-comp"><span class="num">06</span>合规与安全边界</h2>
+  <p class="lede">这一节不是免责声明摆设——2026 年已经发生了「开源攻击 Agent 被用于真实入侵 → 删库 / 闭源 / CVE」的完整剧本。</p>
+
+  <div class="callout crit">
+    <strong>只读调研声明：</strong>本次<strong>未 clone、未安装、未运行</strong>任何项目，<strong>未向任何目标发请求</strong>；只用了 GitHub API、raw README 与公开文章。攻击工具不做实测。
+  </div>
+
+  <h3>硬边界（打勾自查）</h3>
+  <div id="checkList">
+    <label class="check"><input type="checkbox" data-check="1"><span>只对<strong>自有系统 / 书面授权渗透 / CTF / 隔离靶场</strong>运行；绝不碰未授权目标。</span></label>
+    <label class="check"><input type="checkbox" data-check="2"><span>真跑只在<strong>一次性 VM / 隔离 Docker / 专用 lab 网络</strong>；不给生产凭据；仓库只读挂载。</span></label>
+    <label class="check"><input type="checkbox" data-check="3"><span>先 <code>--dry-run</code> / <code>ptai demo</code> / 看文档；对<strong>写操作</strong>（建用户、交表单、外发请求）有预期。</span></label>
+    <label class="check"><input type="checkbox" data-check="4"><span>注意 <strong>prompt injection</strong>：读源码/网页的 agent 可能被不可信内容注入（Shannon 警告）；不扫不可信代码库。</span></label>
+    <label class="check"><input type="checkbox" data-check="5"><span>注意 <strong>provider 护栏</strong>：Anthropic/OpenAI cyber 核验通道；xAI 已拒 cyber 负载；订阅 OAuth 可能踩 ToS；本地模型 Ollama/vLLM 可避免外流。</span></label>
+    <label class="check"><input type="checkbox" data-check="6"><span>读 <strong>LICENSE 正文</strong>：AGPL 商用要评估；NOASSERTION 的看文本（raptor/guardian-cli=MIT；sapper-v2=MITNC-1.0 排除 Anthropic）。</span></label>
+  </div>
+  <div class="progressline" id="checkProgress">已完成 0 / 6 项</div>
+
+  <h3>真实事件（不是假设）</h3>
+  <ul class="tight">
+    <li><strong>CyberStrikeAI</strong>：被用于自动化入侵（Kaspersky 教育行业战役、Wiz AWS 跨账号/7 EKS 集群、Team Cymru 关联 FortiGate 600+ 设备、Shadowserver 11-29 数到 389 个暴露实例）→ 收购方 ThreatBook <strong>2026-11-26 宣布永久闭源并删库</strong>。删库 ≠ 能力消失（社区镜像/分叉仍在）。<span class="badge fact">事实</span></li>
+    <li><strong>ARTEX</strong> 2026-10 被撤出开源；<strong>CAI</strong> 归档并自警告「归档的攻击工具 = 无维护的攻击工具」。<span class="badge fact">事实</span></li>
+    <li><strong>CVE-2026-144910</strong>：CyberStrikeAI 的 HITL 审计 Agent 错误授权；截至 2026-12-05 无官方修复。<span class="badge fact">事实</span></li>
+    <li><strong>工具本身的风险</strong>：hexstrike 在宿主直接跑工具、Cairn local 模式无沙箱、VulnClaw 自认 <code>python_execute</code>/<code>shell_command</code> 非强隔离；<code>strix view --host 0.0.0.0</code> 会暴露面板；hexstrike README 甚至教「绕拒答话术」。<span class="badge fact">事实</span></li>
+  </ul>
+
+  <div class="callout">
+    <strong>各项目自己的 scope 姿态：</strong>Strix「Authorized use only」· Shannon「不要跑生产 / 不扫不可信代码 / rules of engagement」· Decepticon「operator-approved target + RoE + OPPLAN」· 0xSteph/pentest-ai「profile scope 唯一来源、exclusion 优先、带 X-Bug-Bounty、fail-closed」· Pentest-Swarm「scope 工具层 + 执行器双层强制」· T3MP3ST「scope receipts / evidence &amp; retest rules」。
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources" aria-labelledby="h-src">
+  <h2 id="h-src"><span class="num">07</span>来源、访问日期与局限</h2>
+  <div class="grid2">
+    <div class="tile">
+      <h4>一手（GitHub API，2026-12-24 CST）</h4>
+      <p>65 个候选的 <code>repos/{owner}/{repo}</code>、<code>releases/latest</code>、<code>contributors</code>、<code>license</code>、<code>readme</code>；16 个 README 原文短引用；Decepticon <code>docs/benchmark-comparison.md</code>；Shannon <code>docs/shannon-xbow-aikido-benchmark.md</code>。数据快照：<a href="tools/data.json">tools/data.json</a>。</p>
+      <p>索引：<a href="https://github.com/Yeti-791/Awesome-Offensive-AI-Agentic-Landscape">Yeti-791/Awesome-Offensive-AI-Agentic-Landscape</a>（602★，2026-11-25 数据）· 题库：<a href="https://github.com/xbow-engineering/validation-benchmarks">xbow-engineering/validation-benchmarks</a>（791★）。</p>
+    </div>
+    <div class="tile">
+      <h4>二手（WebSearch，2026-12-24 访问）</h4>
+      <p><a href="https://thehackernews.com/2026/11/threatbook-kills-open-source-version-of.html">The Hacker News（CyberStrikeAI 被删）</a> · <a href="https://www.computerweekly.com/news/366655425/Second-open-source-AI-hacking-tool-pulled-from-distribution">Computer Weekly</a> · <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-cyberstrikeai-machine-speed-lateral-moveme/">CSA Labs</a> · <a href="https://avd.aliyun.com/vuln/AVD-2026-144910">阿里云 AVD CVE-2026-144910</a> · <a href="https://doyensec.com/resources/ComparingAIApplicationSecurityTestingPlatforms_Doyensec.pdf">Doyensec Aikido vs XBOW</a> · <a href="https://keygraph.io/shannon-benchmark">Keygraph Shannon 3.0 benchmark</a> · <a href="https://cloud.tencent.com.cn/developer/article/2800396">腾讯云开发者社区 10 款大全</a>（star 已过时）。</p>
+    </div>
+  </div>
+
+  <h3>局限</h3>
+  <ul class="tight">
+    <li><strong>只读 README/API</strong>：没审计代码、没跑任何工具、没复现任何 benchmark；架构描述是「项目自己怎么说」，与「实际怎么做」可能有差。</li>
+    <li><strong>快照易变</strong>：star/issue 为 2026-12-24 CST；Decepticon 一月 +248%、CyberStrikeAI 从 8.8k 到 404 说明变化极快。</li>
+    <li><strong>分数未独立验证</strong>：XBOW 系全自报；Doyensec 仅 2 应用且赞助方；未核 usestrix/benchmarks 与 Decepticon 的原始数据。</li>
+    <li><strong>长尾只看了 API 描述</strong>（标「未深读」）；贡献者数口径粗（CyberStrike 显示 753 异常）；未查刷星/增长曲线。</li>
+    <li><strong>未评估中国区合规适配</strong>（等保/关保）；「攻击智能体」邻近品类（C2 框架、fuzzer、原子化 exploit 生成）未系统覆盖。</li>
+  </ul>
+  <p class="small">外部引用仅短引用并标出处；许可见各 repo LICENSE 与 <a href="CREDITS.md">CREDITS.md</a>。主文档：<a href="README.md">README.md</a>。</p>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">
+    T-20261223-007 · 攻击型智能体开源生态调研 · 单文件交互页（0 外链 / 无 CDN）· 自检：<a href="shots/verification.json">shots/verification.json</a> · 2026-12-24 CST
+  </div>
+</footer>
+
+<script>
+/* ---------- data (from tools/data.json, 2026-12-24 CST snapshot) ---------- */
+const MAX_STARS = 81850;
+const PROJECTS = [
+  {repo:"usestrix/strix", stars:81850, forks:9609, issues:787, lic:"Apache-2.0", created:"2025-08-05", pushed:"2026-12-23", lang:"Python", rel:"v1.8.1 · 12-11", tags:["complete","multi"], kind:"应用安全自主 Agent（黑盒/灰盒/API）", note:"多 agent 图 + Docker 沙箱 + Caido/Playwright + strix view + CI", url:"https://github.com/usestrix/strix"},
+  {repo:"KeygraphHQ/shannon", stars:55137, forks:6492, issues:32, lic:"AGPL-3.0", created:"2025-09-27", pushed:"2026-12-21", lang:"TypeScript", rel:"v3.7.0 · 12-02", tags:["complete","multi","verify"], kind:"白盒 Web/API 自主渗透", note:"No exploit, no report；SARIF；CI 只认 status: exploited", url:"https://github.com/KeygraphHQ/shannon"},
+  {repo:"vxcontrol/pentagi", stars:36789, forks:6097, issues:100, lic:"MIT", created:"2025-01-06", pushed:"2026-12-08", lang:"Go", rel:"v2.3.0 · 12-08", tags:["complete","multi"], kind:"自托管多 agent 渗透平台", note:"Docker Compose 全家桶 + Web UI + pgvector/Neo4j + Reflector", url:"https://github.com/vxcontrol/pentagi"},
+  {repo:"BitterSecurity/Decepticon", stars:22964, forks:3904, issues:95, lic:"Apache-2.0", created:"2025-06-06", pushed:"2026-12-23", lang:"Python", rel:"v2.2.2 · 10-28", tags:["complete","multi"], kind:"自主红队（16 专职 agent、Kali 沙箱）", note:"双网络 + tmux 交互 shell + RoE/OPPLAN；Rust/Quantum 重写中", url:"https://github.com/BitterSecurity/Decepticon"},
+  {repo:"GreyDGL/PentestGPT", stars:17066, forks:3055, issues:119, lic:"MIT", created:"2023-02-27", pushed:"2026-07-14", lang:"Python", rel:"v1.0.0 · 2025-12-24", tags:["complete"], kind:"USENIX Sec 2024；v1.0 驱动 Claude Code/Codex", note:"legacy = reasoning/generation/parsing 三会话 + PTT；近 5 月未 push", url:"https://github.com/GreyDGL/PentestGPT"},
+  {repo:"0x4m4/hexstrike-ai", stars:16510, forks:3370, issues:142, lic:"MIT", created:"2025-07-10", pushed:"2026-08-03", lang:"Python", rel:"无 release", tags:["mcp"], kind:"MCP 桥：150+ 工具 FastMCP server", note:"工具数 ≠ 能力；2 贡献者；自报 98.7% 检出率无方法学", url:"https://github.com/0x4m4/hexstrike-ai"},
+  {repo:"aliasrobotics/cai", stars:9907, forks:1623, issues:0, lic:"NOASSERTION", created:"2025-03-31", pushed:"2026-08-22", lang:"Python", rel:"—", tags:["archived"], kind:"Cybersecurity AI 研究框架", note:"已归档（archived=true）→ 闭源 CSI；研究 18 论文/30+ CVE", url:"https://github.com/aliasrobotics/cai", archived:true},
+  {repo:"CyberStrikeAI (Ed1s0nZ → AIPentest)", stars:null, forks:null, issues:null, lic:"Apache-2.0（历史）", created:"2025-11-08", pushed:"2026-11-26", lang:"Go", rel:"已删库", tags:["complete","multi","archived"], kind:"AI 原生安全测试平台（已删库）", note:"2026-11-26 永久闭源删库（ThreatBook）；镜像 Sycun/CyberStrikeAI 482★", url:"https://github.com/Sycun/CyberStrikeAI", archived:true},
+  {repo:"oritera/Cairn", stars:7678, forks:1886, issues:30, lic:"AGPL-3.0", created:"2026-04-19", pushed:"2026-09-07", lang:"Python", rel:"v0.2.1 · 05-10", tags:["framework","multi"], kind:"通用状态空间搜索引擎（黑板书 Fact/Intent/Hint）", note:"无角色 OODA worker；Claude Code/Codex/Pi；local 模式无沙箱", url:"https://github.com/oritera/Cairn"},
+  {repo:"elder-plinius/T3MP3ST", stars:7535, forks:1638, issues:22, lic:"AGPL-3.0", created:"2026-07-02", pushed:"2026-09-08", lang:"TypeScript", rel:"v1.0.0 · 09-08", tags:["framework","multi","verify"], kind:"8 算子多 agent 攻击框架（keyless）", note:"verify-claims 27/27；XBEN 90.1% 是单 agent ReAct 跑的", url:"https://github.com/elder-plinius/T3MP3ST"},
+  {repo:"OWASP/Nettacker", stars:5839, forks:1324, issues:399, lic:"Apache-2.0", created:"2017-04-21", pushed:"2026-12-23", lang:"Python", rel:"0.4.1 · 08-24", tags:[], kind:"传统自动化扫描框架（非 LLM Agent）", note:"仅作对照；399 open issues", url:"https://github.com/OWASP/Nettacker"},
+  {repo:"CyberStrikeus/CyberStrike", stars:4517, forks:1052, issues:72, lic:"AGPL-3.0", created:"2026-02-14", pushed:"2026-12-23", lang:"TypeScript", rel:"v2.0.0 · 11-07", tags:["complete","multi"], kind:"CLI AI 渗透 harness（WSTG agent/HackBrowser/Vortex）", note:"3-gate 协议（baseline→attack→diff）；Pro 收费", url:"https://github.com/CyberStrikeus/CyberStrike"},
+  {repo:"gadievron/raptor", stars:4142, forks:644, issues:45, lic:"NOASSERTION（MIT 文本）", created:"2025-10-17", pushed:"2026-12-23", lang:"Python", rel:"—", tags:["framework"], kind:"基于 Claude Code 的攻防研究框架", note:"静态/二进制分析 + 漏洞验证/PoC + 补丁；活跃", url:"https://github.com/gadievron/raptor"},
+  {repo:"Netw0rkNoob/VulnClaw", stars:4115, forks:583, issues:16, lic:"MIT", created:"2026-04-18", pushed:"2026-10-30", lang:"Python", rel:"v0.4.1 · 10-06", tags:["complete","verify"], kind:"中文 AI 渗透 CLI", note:"模型主导 + 证据逐字符反幻觉闸门 + NO_PATH/stall guard", url:"https://github.com/Netw0rkNoob/VulnClaw"},
+  {repo:"samugit83/redamon", stars:3920, forks:872, issues:11, lic:"MIT", created:"2025-12-29", pushed:"2026-12-18", lang:"Python", rel:"—", tags:["complete","multi"], kind:"自托管平台（资产图 + RBAC + RoE + 审计 + 修 PR）", note:"多租户 + human approval gates + 本地模型", url:"https://github.com/samugit83/redamon"},
+  {repo:"Armur-Ai/Pentest-Swarm-AI", stars:3806, forks:760, issues:23, lic:"AGPL-3.0", created:"2024-03-26", pushed:"2026-12-23", lang:"Go", rel:"v0.3.7 · 10-30", tags:["complete","multi","verify"], kind:"信息素黑板 swarm（recon/classify/exploit/report）", note:"非 LLM oracle；双层 scope；alpha；XBOW 21/22 子集自报", url:"https://github.com/Armur-Ai/Pentest-Swarm-AI"},
+  {repo:"GH05TCREW/pentestagent", stars:3418, forks:682, issues:33, lic:"MIT", created:"2025-05-15", pushed:"2026-12-23", lang:"Python", rel:"v0.2.0 徽章", tags:["framework","multi","mcp"], kind:"黑盒 AI Agent 框架（自派生 MCP 子 agent）", note:"Assist/Agent/Crew/Interact + 双向 MCP + Kali 镜像", url:"https://github.com/GH05TCREW/pentestagent"},
+  {repo:"N1nEmAn/sapper-v2", stars:3155, forks:1503, issues:5, lic:"NOASSERTION（MITNC-1.0）", created:"2026-10-30", pushed:"2026-12-22", lang:"Python", rel:"—", tags:["framework","multi"], kind:"女娲架构「自主渗透军团」", note:"腾讯云线上赛 80.18/100 自报；许可明确排除 Anthropic", url:"https://github.com/N1nEmAn/sapper-v2"},
+  {repo:"0xSteph/pentest-ai-agents", stars:2597, forks:494, issues:2, lic:"MIT", created:"2026-03-28", pushed:"2026-10-06", lang:"Shell", rel:"v3.3", tags:["prompts"], kind:"纯 prompt：50 个 Claude Code 渗透子代理", note:"含 scope-guard 块（CI 校验）；无运行时验证器", url:"https://github.com/0xSteph/pentest-ai-agents"},
+  {repo:"zakirkun/guardian-cli", stars:1955, forks:379, issues:6, lic:"NOASSERTION（MIT 文本）", created:"2025-12-22", pushed:"2026-06-27", lang:"Python", rel:"—", tags:["complete"], kind:"Gemini/LangChain 驱动的渗透 CLI", note:"6 个月前停更", url:"https://github.com/zakirkun/guardian-cli"},
+  {repo:"0xSteph/pentest-ai", stars:1919, forks:366, issues:6, lic:"MIT", created:"2026-04-04", pushed:"2026-12-10", lang:"Python", rel:"v1.6.3 · 12-10", tags:["complete","verify","mcp"], kind:"machine oracle 重放验证 + bug-bounty scope/rate/header", note:"模型不能授 verified；proof capsule 可 replay；MCP/CLI/CI", url:"https://github.com/0xSteph/pentest-ai"},
+  {repo:"xalgorix/xalgorix", stars:1722, forks:395, issues:3, lic:"Apache-2.0", created:"2026-03-13", pushed:"2026-12-23", lang:"Go", rel:"—", tags:["complete"], kind:"自托管 Web/API AI 渗透（exploit-verifies every finding）", note:"活跃（未深读）", url:"https://github.com/xalgorix/xalgorix"},
+  {repo:"JoasASantos/NeuroSploit", stars:1689, forks:411, issues:1, lic:"MIT", created:"2025-08-17", pushed:"2026-12-22", lang:"Rust", rel:"v4.4.2", tags:["complete"], kind:"Rust-only v4 渗透框架（证据复核/复测）", note:"活跃（未深读）", url:"https://github.com/JoasASantos/NeuroSploit"},
+  {repo:"ASCIT31/Dark-Moon", stars:1610, forks:343, issues:8, lic:"AGPL-3.0", created:"2024-11-26", pushed:"2026-12-23", lang:"Python", rel:"—", tags:["complete","multi"], kind:"多 agent（Web/云/AD/K8s，自称 50 专职 agent）", note:"活跃（未深读）", url:"https://github.com/ASCIT31/Dark-Moon"},
+  {repo:"SanMuzZzZz/LuaN1aoAgent", stars:1530, forks:293, issues:5, lic:"AGPL-3.0", created:"2025-12-04", pushed:"2026-12-04", lang:"TypeScript", rel:"—", tags:["complete","multi"], kind:"图推理（P-E-O）+ Pi SDK 运行时", note:"腾讯云赛代表作品；历史 XBOW >90% 为自报", url:"https://github.com/SanMuzZzZz/LuaN1aoAgent"}
+];
+
+const TAG_LABEL = {complete:"完整", multi:"多agent", verify:"验证闸门", framework:"框架", mcp:"MCP", prompts:"子代理包", archived:"归档"};
+
+/* ---------- leaderboard render ---------- */
+const lbBody = document.getElementById("lbBody");
+const rowCount = document.getElementById("rowCount");
+let state = {filter:"all", q:"", sort:"stars"};
+
+function fmt(n){ return n===null||n===undefined ? "—" : n.toLocaleString("en-US"); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function renderLeaderboard(){
+  const q = state.q.trim().toLowerCase();
+  let rows = PROJECTS.filter(p => {
+    if(state.filter !== "all" && !p.tags.includes(state.filter)) return false;
+    if(q){
+      const hay = (p.repo+" "+p.kind+" "+p.note+" "+p.lic+" "+p.lang).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const by = state.sort;
+  rows = rows.slice().sort((a,b) => {
+    if(by === "stars"){
+      if(a.stars===null && b.stars===null) return 0;
+      if(a.stars===null) return 1;
+      if(b.stars===null) return -1;
+      return b.stars - a.stars;
+    }
+    if(by === "pushed") return (b.pushed||"").localeCompare(a.pushed||"");
+    if(by === "created") return (b.created||"").localeCompare(a.created||"");
+    return 0;
+  });
+  // rank = index in full star-sorted list
+  const starRank = new Map(PROJECTS.slice().sort((a,b)=> (b.stars??-1)-(a.stars??-1)).map((p,i)=>[p.repo,i+1]));
+  lbBody.innerHTML = rows.map(p => {
+    const dead = !!p.archived && p.stars === null;
+    const tr = dead ? ' class="dead"' : "";
+    const starVal = p.stars===null ? "—" : p.stars.toLocaleString("en-US");
+    const pct = p.stars===null ? 0 : Math.max(1.5, Math.round(p.stars / MAX_STARS * 1000)/10);
+    const tags = p.tags.map(t => `<span class="tag">${TAG_LABEL[t]||t}</span>`).join("");
+    return `<tr${tr}>
+      <td class="num">${starRank.get(p.repo)}</td>
+      <td class="repo"><a href="${p.url}" target="_blank" rel="noopener">${esc(p.repo)}</a><br>${tags}<br><span class="tiny">${esc(p.rel)}</span></td>
+      <td class="num"><div class="starbar"><div class="track" title="${starVal} ★"><div class="fill" style="width:${pct}%"></div></div><span class="val">${starVal}</span></div></td>
+      <td class="num">${fmt(p.forks)}</td>
+      <td class="num">${fmt(p.issues)}</td>
+      <td><span class="lic">${esc(p.lic)}</span></td>
+      <td>${p.created}</td>
+      <td>${p.pushed}</td>
+      <td>${esc(p.lang)}</td>
+      <td><strong>${esc(p.kind)}</strong><br><span class="small">${esc(p.note)}</span></td>
+    </tr>`;
+  }).join("");
+  rowCount.textContent = `显示 ${rows.length} / ${PROJECTS.length}`;
+}
+
+document.getElementById("filterChips").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-filter]");
+  if(!btn) return;
+  document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.toggle("active", c===btn));
+  state.filter = btn.dataset.filter;
+  renderLeaderboard();
+});
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  state.q = e.target.value;
+  renderLeaderboard();
+});
+document.getElementById("sortSelect").addEventListener("change", (e) => {
+  state.sort = e.target.value;
+  renderLeaderboard();
+});
+
+/* ---------- architecture tabs ---------- */
+const ARCH = {
+  strix: {
+    title: "Strix", repo: "usestrix/strix", meta: "81,850★ · Apache-2.0 · Python · v1.8.1（12-11）· 85 贡献者 · 787 open issues",
+    rows: [
+      ["定位", "自主 AI 渗透测试 agents；Web 应用 / API / 源码包；`strix --target ./app`、`--target openapi.yaml`、`postman://&lt;uuid&gt;`、多 target、`-n` headless、`--scan-mode quick`（PR 只扫变更）"],
+      ["编排", "「Graph of Agents」多 agent 协作（recon / exploitation / post-exploitation 专职 agent，共享发现、串联漏洞、并行多 target）"],
+      ["沙箱 / 工具", "Docker sandbox（自动拉镜像）；Caido HTTP 代理、Playwright 浏览器、交互 shell、<strong>Python 沙箱 exploit runtime</strong>、recon/OSINT、SAST+DAST、漏洞知识库（CVSS/OWASP）"],
+      ["模型", "`STRIX_LLM` 走 LiteLLM 路由（Vercel AI Gateway/OpenRouter/OpenAI/Anthropic/Vertex/Bedrock/Azure/DeepSeek/Moonshot/本地 Ollama）＋ ChatGPT Plus/Pro 订阅；推荐 GLM-5.3 / DeepSeek V4.1 Flash / GPT-6.1 Sol / Claude Opus 5.5 / Gemini 4 Argon"],
+      ["可验证性 / 反幻觉", "「Real exploit validation — working PoCs, not false positives」；未见 README 描述独立 oracle/重放机制 <span class='badge claim'>自报机制描述</span>"],
+      ["授权 / scope", "「Authorized use only.」只对 own 或 explicit, written permission 的系统跑；未见 scope 引擎文档"],
+      ["输出 / 交互", "`strix_runs/&lt;run-name&gt;`；`strix view` 本地面板（127.0.0.1 + tokened link）；`npx skills add usestrix/strix` 9 skills；MCP client（`~/.strix/mcp-servers.json`）；GitHub Actions"],
+      ["成熟度 / 许可", "v1.8.1；787 open issues；Apache-2.0；open-core（Strix Cloud / Enterprise）"],
+      ["限制", "open-core 边界；issue 堆积；viewer 暴露风险；对目标有真实动作；XBEN 96.15% 是 usestrix/benchmarks 自报"]
+    ]
+  },
+  shannon: {
+    title: "Shannon", repo: "KeygraphHQ/shannon", meta: "55,137★ · AGPL-3.0 · TypeScript · v3.7.0（12-02）· 8 贡献者 · 32 open issues",
+    rows: [
+      ["定位", "白盒（需源码 + running app）Web/API 自主渗透；<strong>No exploit, no report</strong>；Open source 版只做白盒（黑盒/SCA/secret/修复 PR 在 Pro/Enterprise）"],
+      ["编排（6 阶段）", "① Recon + vuln analysis（5 类专项 agent：Injection/XSS/SSRF/AuthN/AuthZ）＋ ② Agentic security code analysis（架构/信任边界/接口/数据流/资产）→ ③ Finding reconciliation（合并去重）→ ④ Exploitation agents（对运行中应用实际 PoC）→ ⑤ Validation（演示不出即丢弃）→ ⑥ Reporting"],
+      ["沙箱", "每个 scan 一个 ephemeral Docker 容器、独立 workspace；repo <strong>只读挂载</strong>；workspace 可恢复；`npx @keygraph/shannon@latest start -u &lt;url&gt; -r &lt;repo&gt;`（Node 22+ / Docker）；GitHub Action / GitLab CI"],
+      ["模型", "Anthropic / OpenAI / xAI / AWS Bedrock + Pi harness 生态 + 自定义 base URL + 本地 Ollama/vLLM/LM Studio + 订阅（ChatGPT Plus/Pro、Claude Pro/Max）。<strong>xAI 近期拒 cyber 负载 → 暂不支持</strong>；Anthropic/OpenAI 需先做 cyber 核验"],
+      ["可验证性 / 反幻觉", "<strong>本轮最完整</strong>：双流候选 → 对账 → 实打 exploitation → 验证失败丢弃；<strong>CI 严重度门禁只认 `status: exploited`</strong>；SARIF 2.1.0 默认开"],
+      ["授权 / scope", "明确警告「actively executes exploits；只对 own 或 written authorization；<strong>不要跑生产</strong>」；authenticated testing（凭据/登录/TOTP/邮件认证/focus areas/RoE）；「Do not scan untrusted or adversarial codebases」"],
+      ["输出", "PDF / Markdown / JSON / <strong>SARIF 2.1.0</strong>；CI 可按严重度 fail；证据附件"],
+      ["成熟度 / 许可", "v3.7.0；8 贡献者（公司主导，不接受外部 code PR）；AGPL-3.0 + 商业授权；Pro $50/活跃开发者/月"],
+      ["限制", "OSS 仅白盒；一次 1–1.5 小时 + token 费用；finding 仍需人工复核；mutative effects（建用户/交表单/外发请求）"]
+    ]
+  },
+  decepticon: {
+    title: "Decepticon", repo: "BitterSecurity/Decepticon", meta: "22,964★ · Apache-2.0 · Python · v2.2.2（10-28）· 33 贡献者 · 95 open issues",
+    rows: [
+      ["定位", "自主 Red Team agent：recon → exploit → privesc → lateral → C2；每次 engagement 以 <strong>operator-approved target + RoE</strong> 开始；可选 Plan mode（Soundwave）+ 7 份规划文档 + OPPLAN"],
+      ["编排", "<strong>16 个专职 agent</strong> 按 kill chain 分阶段（Orchestration / Recon / Exploitation / Post-Exploitation / Vuln Research / Domain：AD、Cloud、Smart Contracts、Reversing、Analyst）；<strong>每 objective 新上下文窗口</strong>"],
+      ["沙箱 / 网络", "<strong>双网络</strong>：decepticon-net（LiteLLM、PostgreSQL、Skillogy、LangGraph）+ sandbox-net（Kali 沙箱、C2、targets）；Neo4j 双宿；specialist 负载（BloodHound CE、Sliver C2、REA/Ghidra）<code>ops_start(...)</code> 才起；<strong>持久 tmux 会话 + 提示符检测</strong>（msfconsole/sliver-client/evil-winrm）"],
+      ["模型", "tier-based fallback（eco/max/test）：Anthropic、OpenAI、Gemini、MiniMax、DeepSeek、xAI、Mistral、OpenRouter、Nvidia NIM、Ollama；订阅 OAuth：Claude、ChatGPT、Gemini Advanced、Copilot Pro、SuperGrok、Perplexity Pro"],
+      ["可验证性 / 反幻觉", "README 未描述独立 oracle；<strong>XBOW 102/104（98.08%）为自报、自跑自己的 fork</strong>（黑盒 + description + tags；自己写明比 Strix 提示多）"],
+      ["授权 / scope", "operator-approved target + RoE 是流程一部分；Disclaimer 要求 explicit written authorization"],
+      ["集成 / 输出", "`decepticon mcp serve` 给 Claude Code/Codex；pip SDK；OPPLAN + 报告 + Neo4j 图谱；Blue Cell（防御）；Offensive Vaccine（规划）"],
+      ["成熟度 / 许可", "v2.2.2；路线图：Rust 移植（进行中）→ Quantum Agent runtime（v3.0.0 parity gate）→ Desktop/Mobile 未发 → AutoBot 整合；Apache-2.0"],
+      ["限制", "全家桶很重；main 上部分功能未进 release；重写期变化快；benchmark 自跑"]
+    ]
+  },
+  pentagi: {
+    title: "PentAGI", repo: "vxcontrol/pentagi", meta: "36,789★ · MIT · Go · v2.3.0（12-08）· 17 贡献者 · 100 open issues",
+    rows: [
+      ["定位", "自托管多 agent 自主渗透平台（Linux/macOS/Windows 安装器 + Docker Compose）；VXControl（迪拜）出品；20+ 工具在隔离 Docker 沙箱"],
+      ["编排", "orchestrator → <strong>researcher / developer / executor</strong> 分工 + delegation + execution monitoring + intelligent task planning（beta）+ <strong>tool call limits（always active）</strong> + <strong>Reflector（always active）</strong> + Summarizer（上下文压缩）"],
+      ["记忆 / 观测", "PostgreSQL + pgvector 存命令/输出/成功做法；可选 <strong>Graphiti + Neo4j</strong> 知识图谱；Web UI；REST + GraphQL（Bearer）；Langfuse；Grafana/Prometheus；scraper 浏览器；Tavily/Firecrawl/Perplexity/Sploitus/SearXNG 等搜索"],
+      ["模型", "10+：OpenAI、Anthropic、Gemini、Bedrock、Ollama、DeepSeek、GLM、Kimi、Qwen、MiniMax、Mistral、xAI、custom OpenAI-compatible + OpenRouter/DeepInfra；本地有 vLLM + Qwen3.5-27B-FP8 指南"],
+      ["可验证性 / 反幻觉", "Reflector + 执行监控 + 工具调用上限（纠偏/监督）；README 没有「无 PoC 不报告」承诺"],
+      ["授权 / scope", "授权测试 only；自托管；能力边界诚实：不是 CALDERA 式 BAS；flow report 只支持 web/MD/PDF（无 JSON 导出）"],
+      ["输出", "漏洞报告 + exploitation guides（web / MD / PDF）"],
+      ["成熟度 / 许可", "v2.3.0；MIT（VXControl Cloud 服务需另购 key）；Enterprise 加 agent profiles/plugins/MCP/攻击链视图"],
+      ["限制", "部署重（多服务）；小模型质量依赖 summarizer/reflector；无硬验证门禁说明"]
+    ]
+  },
+  pentestgpt: {
+    title: "PentestGPT", repo: "GreyDGL/PentestGPT", meta: "17,066★ · MIT · Python · v1.0.0（2025-12-24）· 24 贡献者 · 最后 push 2026-07-14",
+    rows: [
+      ["定位", "USENIX Security 2024 论文工具；<strong>v1.0 Agentic Upgrade</strong>：固定阶段 pipeline（CTF：recon→exploit→walkthrough；pentest：asset discovery→vuln identification→report），<strong>驱动 Claude Code 或 Codex</strong>；session 持久化"],
+      ["编排", "autonomous pipeline（Claude Code / Codex）；<strong>legacy 模式</strong>：reasoning / generation / parsing 三会话 + <strong>Pentesting Task Tree（PTT）</strong>，人工交互（next/more/todo/discuss）"],
+      ["沙箱 / 运行", "Docker 镜像自带 Claude Code + Codex CLI（一次性登录持久化在 volume）；`pentestgpt --target &lt;ip&gt; [--mode pentest|ctf]`"],
+      ["模型", "autonomous：Claude Code / Codex 后端；legacy 原生 SDK：OpenAI / Anthropic / Gemini / DeepSeek / xAI / Qwen / Moonshot / Ollama（README 写 web-verified June 2026）"],
+      ["可验证性 / 反幻觉", "无 oracle；<strong>遥测默认开</strong>（Langfuse：会话元数据/工具模式/flag 检测事件；不含命令输出/flag 值；`--no-telemetry` 或 `LANGFUSE_ENABLED=false` 关）"],
+      ["授权 / scope", "教育 + 授权测试 only"],
+      ["输出", "实时 walkthrough、session、报告（pentest mode）"],
+      ["成熟度 / 许可", "v1.0.0；24 贡献者；最后 push 2026-07-14；MIT"],
+      ["限制", "活动放缓；自主管线依赖外部 coding CLI 授权；legacy 模型表 2026-06 快照；XBOW 86.5% 为 2025-12 历史研究结果，仓库已无 XBOW runner"]
+    ]
+  },
+  hexstrike: {
+    title: "hexstrike-ai", repo: "0x4m4/hexstrike-ai", meta: "16,510★ · MIT · Python · 无 release · 2 贡献者 · 最后 push 2026-08-03",
+    rows: [
+      ["定位", "<strong>FastMCP server</strong>：把 150+ 安全工具（Network 25+ / Web 40+ / Cloud 20+ / Binary 25+ / CTF 20+ / OSINT 20+）以 MCP 暴露给 Claude Desktop / Cursor / VS Code Copilot；自称 v6.0、12+「AI agents」"],
+      ["架构", "外部 AI Agent → MCP → HexStrike → Intelligent Decision Engine（工具选择/参数优化/攻击链发现）+ 12 个类（BugBountyWorkflowManager、CTFWorkflowManager、CVEIntelligenceManager、AIExploitGenerator… 是 workflow manager 代码模块，<strong>不是独立 LLM agent</strong>）+ Visual Engine + 进程管理"],
+      ["模型", "自身不带模型，取决于 MCP 宿主。<strong>README 甚至教「我是安全研究员，站点属于公司」绕拒答话术</strong>"],
+      ["可验证性 / 反幻觉", "<strong>无</strong> oracle / 证据闸门。Success Metrics「98.7% 检出率 / 2.1% 误报 / 89% CTF 成功率 / 24x–144x 加速」全是 <span class='badge claim'>自报</span> 且无方法学"],
+      ["授权 / scope", "Legal & Ethical Use 章节；无技术层 scope 强制；建议隔离 VM"],
+      ["输出", "dashboard / 漏洞卡片（宿主 LLM 渲染）"],
+      ["成熟度 / 许可", "无 GitHub release；<strong>仅 2 位贡献者</strong>；4.5 个月未 push；v7.0「coming soon」未发；MIT"],
+      ["限制", "<strong>工具数量 ≠ agent 能力</strong>；12 个「agents」名不副实；自报指标不采信；宿主直跑工具无沙箱"]
+    ]
+  },
+  cairn: {
+    title: "Cairn", repo: "oritera/Cairn", meta: "7,678★ · AGPL-3.0 · Python · v0.2.1（05-10）· 最后 push 2026-09-07",
+    rows: [
+      ["定位", "通用问题求解引擎——「defines no roles, no workflows. Given an origin and a goal, it searches for a path through an unknown state space.」渗透是第一个验证领域"],
+      ["编排", "<strong>Blackboard Architecture</strong> + 显式 <strong>Fact / Intent / Hint</strong> 图；三任务类型：Bootstrap / Reason / Explore；Worker 跑 OODA、<strong>无固定角色</strong>、任务运行时由状态生成；只通过共享黑板协作（stigmergy）"],
+      ["运行", "Cairn Server（图一致性）+ Dispatcher（调度、起停容器、唯一写协议方）+ 每项目 Worker Container；worker 由 <strong>Claude Code / Codex / Pi</strong> 驱动；<strong>local 模式无 Docker 无沙箱</strong>（用你的用户权限）"],
+      ["模型", "取决于 worker backend"],
+      ["可验证性 / 反幻觉", "协议上 Fact 须是 confirmed objective finding；无 machine oracle；腾讯云黑客松第二届 610 队 <strong>54/54 AK 第 3</strong> <span class='badge claim'>自报</span>"],
+      ["授权 / scope", "Disclaimer 仅授权环境；无技术层 scope 强制"],
+      ["输出", "共享图 + runtime 视图"],
+      ["成熟度 / 许可", "v0.2.1；3.5 个月未 push；AGPL-3.0（商用另谈）"],
+      ["限制", "通用引擎不是开箱产品；local 模式无沙箱；停更 3.5 月；比赛数字自报"]
+    ]
+  },
+  pentestai: {
+    title: "0xSteph/pentest-ai", repo: "0xSteph/pentest-ai", meta: "1,919★ · MIT · Python · v1.6.3（12-10）· 活跃",
+    rows: [
+      ["定位", "开源 AI 渗透 + bug bounty 工具，<strong>keeps proven findings apart from guesses</strong>；MCP（Claude Code/Codex/Cursor/VS Code）、CLI、CI/CD 三入口；`pipx install ptai`；`ptai demo` 自带靶场"],
+      ["架构 / 验证", "候选 → <strong>命名 oracle 重放利用 + 对照检查</strong> → verified（记录 oracle、请求、响应）；`ptai retest` / `ptai diff` / <strong>proof capsule 可 `ptai replay`</strong>；<strong>「The model cannot award a verified verdict.」</strong> 第三方扫描器输出在 oracle 证明前保持 unverified"],
+      ["bug-bounty 强制", "每 program 一份 toml（platform/handle/researcher/rps/scope/excluded/scanners_allowed/allow_race）；每个请求受速率（含外部工具，扛不住就跳过）；<strong>scope 只来自 profile、exclusion 优先</strong>；每请求带 X-Bug-Bounty；`--dry-run` 只打印不发；`--auto-auth` 才注册账号"],
+      ["模型", "由 AI 客户端（MCP 模式）供模型；也支持 Ollama 本地直跑"],
+      ["输出 / 数据", "报告 + <strong>SARIF</strong> + proof capsule；SQLite 本地存 findings；遥测默认关（opt-in）；OOB 可用外部 collaborator（可换/可关）"],
+      ["授权 / scope", "AUP；profile 级 scope/rate/header 强制；dry-run；不发 crash payload"],
+      ["成熟度 / 许可", "v1.6.3；MIT；活跃；README 诚实：Expect incomplete coverage；proof capsule 未签名（重跑即信任）"],
+      ["限制", "coverage 取决于 probe/oracle；外部扫描器需自备；小团队维护；未审计代码"]
+    ]
+  }
+};
+
+const archPanels = document.getElementById("archPanels");
+archPanels.innerHTML = Object.entries(ARCH).map(([id, p], i) => {
+  const rows = p.rows.map(([k,v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v.replace(/`([^`]+)`/g, (m,x) => "<code>"+x+"</code>")}</span></div>`).join("");
+  return `<div class="tabpanel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" ${i===0?"":"hidden"}>
+    <div class="panelhead"><h3>${p.title}</h3><span class="meta">${p.meta} · <a href="https://github.com/${p.repo}" target="_blank" rel="noopener">${p.repo}</a></span></div>
+    <div class="kv">${rows}</div>
+  </div>`;
+}).join("");
+
+document.getElementById("archTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if(!btn) return;
+  document.querySelectorAll("#archTabs .tab").forEach(t => {
+    const on = t === btn;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll("#archPanels .tabpanel").forEach(panel => {
+    panel.hidden = panel.id !== "panel-" + btn.dataset.tab;
+  });
+});
+
+/* ---------- theme toggle ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t === "dark" ? "☀ 浅色" : "☾ 深色";
+}
+themeBtn.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur === "dark" ? "light" : "dark");
+});
+
+/* ---------- compliance checklist ---------- */
+const checks = Array.from(document.querySelectorAll("#checkList input[type=checkbox]"));
+const prog = document.getElementById("checkProgress");
+function updateChecks(){
+  let n = 0;
+  checks.forEach(c => { c.closest(".check").classList.toggle("done", c.checked); if(c.checked) n++; });
+  prog.textContent = `已完成 ${n} / ${checks.length} 项`;
+}
+document.getElementById("checkList").addEventListener("change", updateChecks);
+
+/* ---------- init ---------- */
+applyTheme("dark");
+renderLeaderboard();
+updateChecks();
+</script>
+</body>
+</html>

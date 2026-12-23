@@ -1,0 +1,22 @@
+ptai 1.6.3
+
+LLM Provider
+  Resolved provider: openai
+  Model:             deepseek-flash
+  Endpoint:          https://api.deepseek.com/v1
+
+Environment
+  PENTEST_AI_LLM_PROVIDER: openai
+  PENTEST_AI_MODEL: deepseek-flash
+  ANTHROPIC_API_KEY: not set
+  OPENAI_API_KEY: set (35 chars)
+  OPENAI_BASE_URL: https://api.deepseek.com/v1
+  OLLAMA_HOST: not set
+  OLLAMA_BASE_URL: not set
+
+Storage
+  Findings DB:  /Users/ks_128/.local/share/pentest-ai/findings.db (missing)
+  Evidence dir: /Users/ks_128/Documents/modelfw_demo/docs/attack-agents-demo/lab/evidence (missing)
+
+Reachability
+  OK - provider validated

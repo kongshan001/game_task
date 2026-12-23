@@ -53,12 +53,37 @@ python3 tools/game_team_loop.py --abandon-version [--reason "..."]
 python3 tools/game_team_loop.py --reset-budget
 python3 tools/game_team_loop.py finalize --version v0.1.0   # 仅 S8 exec 任务调用（确定性、0 LLM）
 python3 tools/game_team_loop.py digest                       # 每日摘要
+
+# --- GTL v2.0「质变迭代模型」（docs/workflows/game-team-loop.md §10）---
+python3 tools/game_team_loop.py --set-baseline-experience 5.5 \
+  --baseline-dims "fun=6,clarity=5,novelty=6,depth=5,polish=6,replay=5"   # 版本开始前冻结 baseline（v2）
+python3 tools/game_team_loop.py --promote-major W1 --brief "W1 折痕即路"   # 版本未开始/已暂停在 S1 → 当前版本变 major（v1.0.0）
+python3 tools/game_team_loop.py --promote-major W1 --start-now --target-version v1.0.0  # 立即重置当前版本为 major（S1 起跑）
+python3 tools/game_team_loop.py --major W2                    # 别名；进行中版本 → 标记「下一版 major」（pending_major）
+python3 tools/game_team_loop.py --decide rebuild --direction "W1 折痕即路" --idea-id W1   # 保留项目换方向（major，streak 不变）
+python3 tools/game_team_loop.py --user-verdict v1.0.0 positive   # v2 唯一 positive 出口（否则 finalize 记 pending_user）
 ```
+
+### GTL v2.0 要点（`config.tracks.enabled=true` 才启用；旧 state 缺省 v1 兼容）
+
+- **双轨**：`minor`（打磨）| `major`（质变，主版本 +1）。轨道字段 `track` / `version_kind` / `next_version_kind` / `major_due` / `minors_since_major`。
+  连续 2 个 minor → `major_due=true`，下一版强制 major；major 预算 2 工作日 / ≤24 stage 任务（`state.major_budget`），**不占日 ≤1 版额度**。
+- **major stage 11 步**：`S1 → S2 → S2.5_red_team_challenge → S3a → S3b → S4 → S5 → S6 → S7 → S7.5_red_team_audit → S8`；
+  S2.5 红队攻击 idea（fail → 回 S2），S7.5 红队做 G10 独立裁判（fail → 回 S2）。minor 每 3 个带 1 次 S7.5 审计。
+- **G10_major_gate（fail-closed，全满足才过）**：`blindtest{n≥5,real_people≥2,different≥3}` + 体验分 Δ≥+2.0 或跨档（≥8.0）+
+  `gap_closed` ≥1 维收窄 ≥1.0 + `loop_delta` 非空 + 同机位 before/after + 10s 并排 GIF（`side_by_side`/`compare`/`vs`）+ `boldness≥4`。
+  不过 → `kind=major_failed`（不能标 positive）。
+- **去模拟自评**：baseline 冻结（`--set-baseline-experience`，同轮不得补算，缺 → `unverified`）；`candidate_verdict` 改名；
+  `effective_verdict=positive` 只来自 `user_verdict`（无 → `pending_user` + `awaiting_user`，48h 无回复不开下一版）；
+  模拟玩家只作证据；S2 需 `bold_bet` + `loop_delta` + `boldness`；S1 出 top3×6 维对标差距表；S7 不再产出 verdict。
+- **分支**：`--decide rebuild --direction "..."`、`--promote-major/--major`、`--user-verdict ... negative` → 下一版强制 major。
+- 旧条款（§3.1 版本号 / §4.3 单版判定 / §4.5-1 单一主假设 / §2.1 stage 表）对 v2 track 已 **superseded**，详见 `docs/workflows/game-team-loop.md` §10。
+- 模板：`templates/S2.5_red_team_challenge.template.md`、`templates/S7.5_red_team_audit.template.md`；S1/S2/S3a/S5/S7/VERSION 模板已加 v2 字段。
 
 ### 跑一次最小演练（隔离，不烧 token）
 
 ```bash
-python3 docs/game-team/tools/drill_game_team_loop.py        # 106/106 checks，临时目录自动清理
+python3 docs/game-team/tools/drill_game_team_loop.py        # 230/230 checks（原 114 + v2.0 116），临时目录自动清理
 NODE_PATH=$(npm root -g) node docs/game-team/tools/verify_versions_html.js   # Playwright 自检
 ```
 

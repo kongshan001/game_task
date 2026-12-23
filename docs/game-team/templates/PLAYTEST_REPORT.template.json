@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "protocol": "playtest-v1",
+  "project": "<project>",
+  "version": "<v0.1.0>",
+  "target": {
+    "kind": "web",
+    "url_or_path": "http://127.0.0.1:<port>/",
+    "viewport": [1280, 720],
+    "headless": false,
+    "stateHook": "window.__GAME_PLAYTEST__"
+  },
+  "startedAt": "2026-12-23T21:00:00+08:00",
+  "durationMs": 0,
+  "players": [
+    {"id": 1, "isolation": "browser-context", "profile": "playtest-p1"}
+  ],
+  "steps": [
+    {"index": 0, "player": 1, "cmd": "wait", "args": "state=ready", "status": "pass", "durationMs": 0},
+    {"index": 1, "player": 1, "cmd": "expect", "args": "state <path> == <value>", "status": "pass", "durationMs": 0},
+    {"index": 2, "player": 1, "cmd": "shot", "args": "<after_input>", "status": "pass", "durationMs": 0},
+    {"index": 3, "player": 1, "cmd": "snapshot", "args": "end", "status": "pass", "durationMs": 0}
+  ],
+  "expects": [
+    {"id": "e1", "index": 1, "player": 1, "expr": "state <path> == <value>", "status": "pass", "expected": "<value>", "actual": "<value>"}
+  ],
+  "stateSnapshots": [
+    {"label": "start", "atMs": 0, "player": 1, "state": {"ready": true}},
+    {"label": "end", "atMs": 0, "player": 1, "state": {"ready": true}}
+  ],
+  "screenshots": [
+    {"label": "<after_input>", "index": 2, "player": 1, "path": "shots/playtest_02_<after_input>.png", "atMs": 0}
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "video": null,
+  "verdict": "pass",
+  "failedStep": null,
+  "limitations": "自动试玩只证明能跑/状态对/无报错，不证明好玩或质变，不等于真人试玩"
+}

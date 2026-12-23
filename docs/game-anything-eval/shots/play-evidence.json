@@ -1,0 +1,1032 @@
+{
+  "generated_at": "2026-12-23 (CST)",
+  "repo_snapshot": {
+    "repo": "HKUDS/Game-Anything",
+    "commit": "e77034eb7a71973204a062cdcc15d6c3e3f1adc4",
+    "commit_date": "2026-12-23T15:36:20+08:00",
+    "note": "shallow partial clone in /tmp/ga_src (not committed to modelfw_demo)"
+  },
+  "environment": {
+    "os": "macOS 12.7.6 (x86_64)",
+    "node": "v22.19.0",
+    "playwright": "1.61.1",
+    "browser": "Chromium headless",
+    "viewport": "1440x900",
+    "locale": "zh-CN",
+    "server": "python3 -m http.server 8765 --bind 127.0.0.1 serving /tmp/ga_src/games"
+  },
+  "remote_probe": {
+    "agx_cool": {
+      "url": "https://agx.cool/#/gamehub",
+      "curl": "timeout after 12.14s",
+      "playwright": "TimeoutError after 20s, domcontentloaded",
+      "dns": "43.129.251.250"
+    },
+    "gameanything_cc": {
+      "circuits": "HTTP 200 (HTML/JS loaded)",
+      "genetics": "HTTP 200",
+      "hanzi": "HTTP 200",
+      "sorter": "HTTP 200"
+    },
+    "asset_speed_measurements": [
+      {
+        "url": "https://circuits.gameanything.cc/game/assets/gen/bg-wide.jpg",
+        "bytes": 41431,
+        "seconds": 2.8,
+        "kbps": 14.8
+      },
+      {
+        "url": "https://circuits.gameanything.cc/game/main.js",
+        "bytes": 65319,
+        "seconds": 3.81,
+        "kbps": 17.1
+      },
+      {
+        "url": "https://hanzi.gameanything.cc/game/assets/art/street-wide.webp",
+        "bytes": 417892,
+        "seconds": 16.94,
+        "kbps": 24.7
+      },
+      {
+        "url": "https://genetics.gameanything.cc/game/assets/bg-wide.jpg",
+        "bytes": 405774,
+        "result": "timed out at 20.07s after 370816 bytes (~18.5 KB/s)"
+      }
+    ],
+    "remote_circuits_state_at_6s": {
+      "console_errors": 0,
+      "visible": "HUD + title only; town scene blank; 15+ asset requests still pending",
+      "screenshot": "shots/00-remote-circuits-stalled.webp"
+    },
+    "conclusion": "GameHub lobby unreachable from this network; direct game origins reachable but static assets ~15-25 KB/s, so full remote load impractical. Hands-on used the same game packages from the repository served locally."
+  },
+  "games": [
+    {
+      "id": "circuits",
+      "title": "点亮小镇 / Light the Town",
+      "url_local": "http://127.0.0.1:8765/circuits/game/index.html?lang=zh-CN",
+      "package": "games/circuits (MIT, v0.1.1, 20 MB on disk including store/QA/i18n)",
+      "driver": "repo agents/informed.mjs policy logic adapted to Node; every action clicked a real DOM button [data-ga-action]",
+      "actions": 21,
+      "wall_ms": 16721,
+      "outcome": "won (24:00)",
+      "key_metrics": {
+        "litTicks": 58,
+        "blows": 1,
+        "patience": 8,
+        "patienceMax": 16,
+        "totalAmps": 23,
+        "main": 70
+      },
+      "console_errors": 0,
+      "page_errors": 0,
+      "evidence": "shots/01-circuits-opening.webp, 02-circuits-overload.webp, 03-circuits-win.webp",
+      "raw_log": [
+        {
+          "i": 0,
+          "tick": 0,
+          "clock": "18:00",
+          "status": "playing",
+          "patience": 16,
+          "act": "hang-b",
+          "pending": 2,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 0,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 1,
+          "tick": 0,
+          "clock": "18:00",
+          "status": "playing",
+          "patience": 16,
+          "act": "hang-b",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 3,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 2,
+          "tick": 0,
+          "clock": "18:00",
+          "status": "playing",
+          "patience": 16,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 3,
+          "tick": 1,
+          "clock": "18:30",
+          "status": "playing",
+          "patience": 16,
+          "act": "hang-a",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 4,
+          "tick": 1,
+          "clock": "18:30",
+          "status": "playing",
+          "patience": 16,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 5,
+          "tick": 2,
+          "clock": "19:00",
+          "status": "playing",
+          "patience": 16,
+          "act": "run",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 6,
+          "tick": 3,
+          "clock": "19:30",
+          "status": "playing",
+          "patience": 13,
+          "act": "swap-c",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 15,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 7,
+          "tick": 3,
+          "clock": "19:30",
+          "status": "playing",
+          "patience": 13,
+          "act": "swap-c",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 20,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 8,
+          "tick": 3,
+          "clock": "19:30",
+          "status": "playing",
+          "patience": 13,
+          "act": "chain-c",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 0,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 9,
+          "tick": 3,
+          "clock": "19:30",
+          "status": "playing",
+          "patience": 13,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 2,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 10,
+          "tick": 4,
+          "clock": "20:00",
+          "status": "playing",
+          "patience": 13,
+          "act": "hang-c",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 2,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 11,
+          "tick": 4,
+          "clock": "20:00",
+          "status": "playing",
+          "patience": 13,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 7,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 12,
+          "tick": 5,
+          "clock": "20:30",
+          "status": "playing",
+          "patience": 13,
+          "act": "hang-c",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 7,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 13,
+          "tick": 5,
+          "clock": "20:30",
+          "status": "playing",
+          "patience": 13,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 13,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 14,
+          "tick": 6,
+          "clock": "21:00",
+          "status": "playing",
+          "patience": 13,
+          "act": "run",
+          "pending": 1,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 12,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 14,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 22,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 15,
+          "tick": 7,
+          "clock": "21:30",
+          "status": "playing",
+          "patience": 10,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 12,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 14,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 22,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 16,
+          "tick": 8,
+          "clock": "22:00",
+          "status": "playing",
+          "patience": 8,
+          "act": "mend-a",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": true
+            },
+            {
+              "id": "b",
+              "amps": 14,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 13,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 17,
+          "tick": 8,
+          "clock": "22:00",
+          "status": "playing",
+          "patience": 8,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 14,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 13,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 18,
+          "tick": 9,
+          "clock": "22:30",
+          "status": "playing",
+          "patience": 8,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 14,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 13,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 19,
+          "tick": 10,
+          "clock": "23:00",
+          "status": "playing",
+          "patience": 8,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 13,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 20,
+          "tick": 11,
+          "clock": "23:30",
+          "status": "playing",
+          "patience": 8,
+          "act": "run",
+          "pending": 0,
+          "lines": [
+            {
+              "id": "a",
+              "amps": 4,
+              "fuse": 15,
+              "blown": false
+            },
+            {
+              "id": "b",
+              "amps": 6,
+              "fuse": 20,
+              "blown": false
+            },
+            {
+              "id": "c",
+              "amps": 13,
+              "fuse": 30,
+              "blown": false
+            }
+          ]
+        },
+        {
+          "i": 21,
+          "status": "won",
+          "cause": null,
+          "tick": 12,
+          "patience": 8,
+          "blows": 1
+        }
+      ]
+    },
+    {
+      "id": "genetics",
+      "title": "开什么花 / What Will Bloom",
+      "url_local": "http://127.0.0.1:8765/genetics/game/index.html?lang=zh-CN",
+      "package": "games/genetics (MIT, v0.1.1, 18 MB)",
+      "driver": "repo agents/informed.mjs policy logic; real DOM buttons [data-ga-action]",
+      "actions": 30,
+      "wall_ms": 32065,
+      "outcome": "won (4/4 orders, week 7)",
+      "key_metrics": {
+        "filled": 4,
+        "orders": 4,
+        "weeks": 7,
+        "strikes": 0,
+        "reward": 1
+      },
+      "console_errors": 0,
+      "page_errors": 0,
+      "evidence": "shots/04-genetics-cross.webp, 05-genetics-seedline.webp, 06-genetics-win.webp",
+      "raw_log": [
+        {
+          "i": 0,
+          "week": 1,
+          "oi": 0,
+          "order": "pink",
+          "filled": 0,
+          "strikes": 0,
+          "act": "pick-1"
+        },
+        {
+          "i": 1,
+          "week": 1,
+          "oi": 0,
+          "order": "pink",
+          "filled": 0,
+          "strikes": 0,
+          "act": "cross-0"
+        },
+        {
+          "i": 2,
+          "week": 2,
+          "oi": 0,
+          "order": "pink",
+          "filled": 0,
+          "strikes": 0,
+          "act": "pick-2"
+        },
+        {
+          "i": 3,
+          "week": 2,
+          "oi": 0,
+          "order": "pink",
+          "filled": 0,
+          "strikes": 0,
+          "act": "deliver"
+        },
+        {
+          "i": 4,
+          "week": 2,
+          "oi": 1,
+          "order": "dwarf",
+          "filled": 1,
+          "strikes": 0,
+          "act": "pick-0"
+        },
+        {
+          "i": 5,
+          "week": 2,
+          "oi": 1,
+          "order": "dwarf",
+          "filled": 1,
+          "strikes": 0,
+          "act": "cross-2"
+        },
+        {
+          "i": 6,
+          "week": 3,
+          "oi": 1,
+          "order": "dwarf",
+          "filled": 1,
+          "strikes": 0,
+          "act": "pick-3"
+        },
+        {
+          "i": 7,
+          "week": 3,
+          "oi": 1,
+          "order": "dwarf",
+          "filled": 1,
+          "strikes": 0,
+          "act": "deliver"
+        },
+        {
+          "i": 8,
+          "week": 3,
+          "oi": 2,
+          "order": "twins",
+          "filled": 2,
+          "strikes": 0,
+          "act": "pick-0"
+        },
+        {
+          "i": 9,
+          "week": 3,
+          "oi": 2,
+          "order": "twins",
+          "filled": 2,
+          "strikes": 0,
+          "act": "self"
+        },
+        {
+          "i": 10,
+          "week": 4,
+          "oi": 2,
+          "order": "twins",
+          "filled": 2,
+          "strikes": 0,
+          "act": "pick-5"
+        },
+        {
+          "i": 11,
+          "week": 4,
+          "oi": 2,
+          "order": "twins",
+          "filled": 2,
+          "strikes": 0,
+          "act": "deliver"
+        },
+        {
+          "i": 12,
+          "week": 4,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-0"
+        },
+        {
+          "i": 13,
+          "week": 4,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "self"
+        },
+        {
+          "i": 14,
+          "week": 5,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-0"
+        },
+        {
+          "i": 15,
+          "week": 5,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "compost"
+        },
+        {
+          "i": 16,
+          "week": 5,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-3"
+        },
+        {
+          "i": 17,
+          "week": 5,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "cross-1"
+        },
+        {
+          "i": 18,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-0"
+        },
+        {
+          "i": 19,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "compost"
+        },
+        {
+          "i": 20,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-7"
+        },
+        {
+          "i": 21,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "compost"
+        },
+        {
+          "i": 22,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-8"
+        },
+        {
+          "i": 23,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "compost"
+        },
+        {
+          "i": 24,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-2"
+        },
+        {
+          "i": 25,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "compost"
+        },
+        {
+          "i": 26,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-5"
+        },
+        {
+          "i": 27,
+          "week": 6,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "cross-1"
+        },
+        {
+          "i": 28,
+          "week": 7,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "pick-5"
+        },
+        {
+          "i": 29,
+          "week": 7,
+          "oi": 3,
+          "order": "seed",
+          "filled": 3,
+          "strikes": 0,
+          "act": "deliver"
+        },
+        {
+          "i": 30,
+          "status": "won",
+          "lost": null,
+          "week": 7,
+          "filled": 4,
+          "oi": 4
+        }
+      ]
+    },
+    {
+      "id": "hanzi",
+      "title": "拼出个字 / Piece by Piece",
+      "url_local": "http://127.0.0.1:8765/hanzi/game/index.html?lang=zh-CN",
+      "package": "games/hanzi (MIT, v0.1.1, 25 MB)",
+      "driver": "target mapping from window.GAME_RULES.target(); real DOM buttons [data-ga-action]",
+      "actions": 28,
+      "outcome": "won (14/14 signs, goal 11)",
+      "key_metrics": {
+        "served": 14,
+        "goal": 11,
+        "coins": 238,
+        "lanterns": 5,
+        "lanternsMax": 5,
+        "blunders": 0,
+        "walkouts": 0
+      },
+      "console_errors": 0,
+      "page_errors": 0,
+      "evidence": "shots/07-hanzi-opening.webp, 08-hanzi-wrong.webp, 09-hanzi-dusk.webp, 10-hanzi-win.webp",
+      "extra_probe": "deliberate wrong pick 日 + 青 -> 晴 for order 清; UI feedback: 这写的是「晴」（晴天），不是我要的！ / 学字时段，不灭灯笼。 (screenshot 08-hanzi-wrong.webp)"
+    }
+  ],
+  "caveats": [
+    "Operated through rule-aware baselines from the repo, not blind human play; does not replace human playtest or learning-outcome evaluation.",
+    "Wall times include screenshot pauses and fixed waits between clicks.",
+    "Remote GameHub/live-origin full load not verified due network; local package bytes served from clone commit e77034eb."
+  ]
+}

@@ -1,0 +1,17 @@
+pentest-ai performs real network operations. Authorized targets only.
+AUP: https://pentestai.xyz/aup  ·  Terms: https://pentestai.xyz/terms
+
+╭─────────────── Engagement preflight — authorized targets only ────────────────╮
+│ Target: http://127.0.0.1:8765                                                 │
+│ Intensity: safe                                                               │
+│ In scope: 127.0.0.1/32                                                        │
+│ Excluded: (none)                                                              │
+│ Settings: strict-scope: per-request host confinement; OAST callbacks disabled │
+╰───────────────────────────────────────────────────────────────────────────────╯
+CI/airgap mode (--no-llm). ptai is an AI pentester; this flag turns the planner off. If you are an agent, drop the flag. Use MCP (`ptai setup --mcp`) or set ANTHROPIC_API_KEY / OPENAI_API_KEY.
+╭───── Starting Engagement ─────╮
+│ pentest-ai v1.6.3             │
+│ Target: http://127.0.0.1:8765 │
+│ Scope: web                    │
+│ Intensity: safe               │
+╰───────────────────────────────╯

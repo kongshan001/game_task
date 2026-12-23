@@ -176,6 +176,8 @@ a{color:var(--teal)}
     var v = e.effective_verdict || e.verdict || "flat";
     if (v === "positive") return { label: "正反馈", cls: "ok" };
     if (v === "negative") return { label: "负反馈", cls: "warn" };
+    if (v === "pending_user") return { label: "待用户裁定", cls: "gold" };
+    if (v === "unverified") return { label: "未验证", cls: "flat" };
     return { label: "持平", cls: "flat" };
   }
 
@@ -316,7 +318,9 @@ a{color:var(--teal)}
         e.visual_delta === false ? "waived" : (fmt(art.score) + " / " + fmt(art.verdict)), "—", "m"));
       rows.push(row("用户裁定", "—", fmt(e.user_verdict, "未评"), "—", "m"));
 
-      var kindTag = e.kind === "internal" ? '<span class="badge flat">工程构建（无体验 delta）</span>' : "";
+      var kindTag = e.kind === "internal" ? '<span class="badge flat">工程构建（无体验 delta）</span>'
+        : (e.kind === "major" ? '<span class="badge gold">major 质变</span>'
+        : (e.kind === "major_failed" ? '<span class="badge warn">major 未过 G10</span>' : ""));
       var chg = "";
       var cb = e.changed_by_role || {};
       var chgKeys = Object.keys(cb);

@@ -3,11 +3,12 @@
 > 由 `tools/game_team_loop.py finalize --version <version>` 自动组装，写到 `docs/game-team/versions/<version>/VERSION.md`；
 > 同时写 `metrics.json`（机读）、更新 `versions.json` / `versions.html` / `VERSIONS.md` / `backlog.md` / `state.json`。
 
-- 日期：YYYY-MM-DD · 上一版：`<prev>` · 类型：`minor | internal | baseline`
+- 日期：YYYY-MM-DD · 上一版：`<prev>` · 类型：`minor | major | major_failed | internal | baseline`
 - 主假设：`<idea id>` `<one_line>`（N/D/C/F/A = 总分）
 - 一句话变更（玩家语言）：`<one_line_change ≤40 字>`（不得写「重构/优化」）
-- 用户可感知 delta：是/否 · 判定：`positive | flat | negative | baseline`（effective_verdict；用户裁定可覆盖）
+- 用户可感知 delta：是/否 · 判定：`positive | flat | negative | pending_user | unverified | baseline`（effective_verdict；v2 下 user_verdict 是唯一 positive 出口）
 - gates_pass / g9_ok / commit
+- v2 major 追加：`track=major` · `boldness` · `loop_delta` · `G10_major_gate=PASS|FAIL` · `candidate_verdict`
 
 ## 效果对比（同机位 / 同场景）
 | 之前（before_*.png） | 之后（after_*.png） |

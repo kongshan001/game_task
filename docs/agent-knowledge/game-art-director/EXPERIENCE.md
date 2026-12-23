@@ -1,7 +1,7 @@
 # game-art-director · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：13 条（active 13 / superseded 0）· 最近更新 2026-12-20
+> 当前：14 条（active 14 / superseded 0）· 最近更新 2026-12-23
 
 ## E-20261205-001 · 夜景截图可能只是黄昏：等够光照过渡（≥90 帧 @60）
 
@@ -118,4 +118,13 @@
 - 效果/证据：T-20261220-010 读上游 v3.0.1 `skills/disciplines/game-visuals/SKILL.md` + `references/looks.md` / `renderers.md`（Reviewed 2026-12-14，Apache-2.0）；本地 active `.claude/skills/game-visuals/`；与既有 E-20261220-006（CSS 渐变按每个色标算 WCAG）互补。
 - 来源：T-20261220-010；https://github.com/gamedev-skills/awesome-gamedev-agent-skills（commit `4a1a306d`，v3.0.1，访问日期 2026-12-20，Apache-2.0）；`docs/workflows/game-dev-skill-router.md`
 - 适用范围/限制：S3a 视觉 brief 与 S6 复评中的光照/材质/氛围类改动；Godot 4.6 GL Compatibility 先查 `game-tech` R17 fallback（4.7+ 的 Forward+/AgX 等按 4.6 实测）；不替代 9 维 rubric 与 fail-closed 门槛。
+- 状态：active
+
+## E-20261223-001 · 美术证据用「统一画布」一页互引（before/after、GIF、风格参考），不散在目录里
+
+- 场景/问题：美术 brief/复评的参考图、before/after、GIF 分散在 `shots/`、`docs/team/<ver>/`，评审与被评审者靠路径口口相传；素材来源/许可容易只写在 CREDITS 里没和画面挂钩。
+- 做法：在项目 `docs/PROJECT_CANVAS.md`（模板 `docs/game-team/templates/PROJECT_CANVAS.template.md`）的「资产」表逐行登记：类型 / 文件相对路径 / 来源·许可 / 用在哪（如 `after_*.png` → VERSION 效果对比；`demo.gif` → README）；S3a/S6 引用画布行而不是复制路径；素材 provider 只记「BYOK 用了哪家产出什么」，不写 key（OhMyGame 的 49 provider / 12 内置媒体插件仅作 provider 对照，不装 beta）。
+- 效果/证据：模板已落地；OhMyGame 统一画布把文档/图/视频/3D/音频节点互引、`.ohmygame/media/` 原始件不随分享上传（`docs/ohmygame-eval/README.md` §2.2 / §2.5）。
+- 来源：T-20261223-002；`docs/game-team/templates/PROJECT_CANVAS.template.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
+- 适用范围/限制：只做索引，不改评分 rubric/门禁；复刻项目仍须 `docs/复刻来源与效果对照.md` + `CREDITS.md`；外部素材许可必须真核实。
 - 状态：active

@@ -15,6 +15,14 @@
  10 --decide iterate（需新主假设、仅 1 次）/ pivot（streak 归零）/ stop（永久 no-op）
  11 wall-time 跨夜回归：S4 22:07 enqueue → 22:24 finished；次日 08:07 tick → wall_min_today≈17（不是 600）、
     不 skip 且入队 S5；无 finished 按 active_hours 裁剪 + 单任务封顶
+ 12 GTL v2.0 major 通过路径：--set-baseline-experience 冻结基线 → --promote-major W1 → v1.0.0 major；
+    S2→S2.5_red_team_challenge→S4→S5→S7→S7.5_red_team_audit→S8；G10 PASS → candidate positive 但
+    effective=pending_user（user_verdict 是唯一 positive 出口）→ --user-verdict positive → active → 下一版 minor
+ 13 G10 FAIL + 连续 2 minor 强制 major + major 预算 guard：blindtest/delta 不达标 → major_failed（不能 positive）；
+    minor positive 不清零 streak；2 个 minor 后 next=v2.0.0 major（含 S2.5/S7.5）；major 预算 tasks/days guard；
+    major 不占「日 ≤1 版」额度
+ 14 baseline 冻结：S7 同轮补算 baseline 不得回填 → verdict=unverified（不计 positive）；发布后不得补写
+ 15 --decide rebuild：保留项目换方向 → major v1.0.0 从 S1 起跑（streak 不变，预算同 major）；中途 --major 标记 pending_major
 """
 
 import json
@@ -23,7 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 REAL_REPO = Path(__file__).resolve().parents[3]
@@ -204,6 +212,13 @@ def main():
         root2 = root / "wall-time"
         _seed_skeleton(root2)
         _run_wall_time(Drill(root2))
+        for name, fn in (("v2-major-pass", _run_v2_major_pass),
+                         ("v2-major-fail", _run_v2_major_fail_cadence),
+                         ("v2-baseline", _run_v2_baseline_frozen),
+                         ("v2-rebuild", _run_v2_rebuild)):
+            r = root / name
+            _seed_skeleton(r)
+            fn(Drill(r))
     finally:
         if keep:
             print(f"[drill] kept: {root}")
@@ -684,6 +699,336 @@ def _run_all(d):
     check("10 status --json valid", json.loads(out)["status"] == "stopped")
     out = d.run("digest")
     check("10 digest prints", "每日摘要" in out)
+
+
+# --------------------------------------------------------------------------
+# GTL v2.0 演练（T-20261223-003）：major 轨道 / G10 / 去模拟自评 / 强制 major / rebuild / 预算
+# --------------------------------------------------------------------------
+
+def _mk_side_gif(d, version):
+    shots = d.p(PROJECT, "docs", "team", version, "shots")
+    shots.mkdir(parents=True, exist_ok=True)
+    (shots / "side_by_side_demo.gif").write_bytes(b"GIF89a-side-by-side")
+
+
+def _gate_stage(d, version, stage, gate_name, extra=None):
+    """写 gate → complete_stage → tick（断言入队的是该 stage）。返回 task id。"""
+    tid = d.pending()[0].stem
+    t = d.task_json(tid)
+    check(f"v2 {version} enqueued {stage}",
+          t["team"]["stage"] == stage and t["team"]["version"] == version, str(t.get("team")))
+    d.write_gate(version, stage, dict({"status": "pass",
+                                       "gate": {"name": gate_name, "pass": True, "checks": []}},
+                                      **(extra or {})))
+    d.complete_stage(tid, version, stage, gate_name, write_gate=False)
+    d.run("tick")
+    return tid
+
+
+def _s2_major_extra():
+    return {
+        "ideas_count": 22, "visual_delta": False,
+        "idea": {"id": "W1", "novelty": 5, "depth": 4, "clarity": 4, "feasibility": 3,
+                 "audience": 4, "total": 20, "boldness": 5},
+        "main_hypothesis": {"id": "W1", "one_line": "折痕即路：折出通路",
+                            "acceptance": ["H1"], "kill_criteria": ["K1"]},
+        "bold_bet": {"id": "W1", "one_line": "把纸镇折成解谜游戏", "boldness": 5,
+                     "loop_delta": "核心动词：折叠开关 → 折出通路"},
+        "boldness": 5, "loop_delta": "核心动词：折叠开关 → 折出通路",
+    }
+
+
+def _s5_v2_extra(blindtest=None):
+    extra = {
+        "qa": {"verdict": "PASS", "p0": 0, "p1": 0, "smoke_checks": 330},
+        "perf": {"fps_avg": 50.0, "p95_ms": 29.5, "dc_max": 240, "loadavg": "5.0"},
+        "regression": True,
+    }
+    if blindtest is not None:
+        extra["blindtest"] = blindtest
+    return extra
+
+
+def _s7_v2_extra(total, one_line, gap_closed=None, baseline_experience=None, dims=None):
+    extra = {
+        "experience": {"total": total,
+                       "dims": dims or {"fun": 7, "clarity": 6, "novelty": 7,
+                                        "depth": 6, "polish": 7, "replay": 6}},
+        "perceivable_delta": True, "one_line_change": one_line,
+        "next_backlog": ["a", "b", "c"], "next_hypothesis": "下一版：…",
+        "gap_closed": gap_closed if gap_closed is not None else [
+            {"dim": "depth", "prev_gap": 2.4, "new_gap": 1.2}],
+        "loop_delta": "核心动词：折叠开关 → 折出通路",
+    }
+    if baseline_experience is not None:
+        extra["baseline_experience"] = baseline_experience
+    return extra
+
+
+def _walk_major(d, version, blindtest, s7_extra, s2_extra=None):
+    """按 major stage 序走完一个版本（visual_delta=false：S2→S2.5→S4→S5→S7→S7.5→S8 finalize）。"""
+    _gate_stage(d, version, "S1_market", "G1_market")
+    _gate_stage(d, version, "S2_design", "G2_design", s2_extra or _s2_major_extra())
+    t25 = d.task_json(d.pending()[0].stem)
+    check(f"v2 {version} S2 → S2.5_red_team_challenge enqueued",
+          t25["team"]["stage"] == "S2.5_red_team_challenge" and t25["agent"] == "game-red-team",
+          str(t25.get("team")))
+    _gate_stage(d, version, "S2.5_red_team_challenge", "G2.5_challenge")
+    check(f"v2 {version} S2.5 PASS → S4 (art waived)",
+          d.task_json(d.pending()[0].stem)["team"]["stage"] == "S4_engineer")
+    _gate_stage(d, version, "S4_engineer", "G5_engineer")
+    _gate_stage(d, version, "S5_qa", "G6_qa", _s5_v2_extra(blindtest))
+    check(f"v2 {version} S5 PASS → S7 (art waived)",
+          d.task_json(d.pending()[0].stem)["team"]["stage"] == "S7_player_review")
+    d.mk_media(version)
+    _mk_side_gif(d, version)
+    _gate_stage(d, version, "S7_player_review", "G8_player_review", s7_extra)
+    t75 = d.task_json(d.pending()[0].stem)
+    check(f"v2 {version} S7 → S7.5_red_team_audit enqueued",
+          t75["team"]["stage"] == "S7.5_red_team_audit" and t75["agent"] == "game-red-team",
+          str(t75.get("team")))
+    _gate_stage(d, version, "S7.5_red_team_audit", "G7.5_audit")
+    t8 = d.task_json(d.pending()[0].stem)
+    check(f"v2 {version} S7.5 PASS → S8 exec enqueued",
+          t8["team"]["stage"] == "S8_release" and "finalize" in t8.get("exec", ""))
+    _, out = d.complete_exec_finalize(t8["id"], version)
+    return out
+
+
+def _walk_minor_v2(d, version, total, one_line):
+    """v2 minor（visual_delta=false）：S1→S2→S4→S5→S7→S8 finalize。"""
+    _gate_stage(d, version, "S1_market", "G1_market")
+    _gate_stage(d, version, "S2_design", "G2_design", {
+        "ideas_count": 20, "visual_delta": False,
+        "idea": {"id": "M1", "novelty": 4, "depth": 3, "clarity": 4, "feasibility": 4,
+                 "audience": 4, "total": 19},
+        "main_hypothesis": {"id": "M1", "one_line": "minor 打磨", "acceptance": ["H1"], "kill_criteria": ["K1"]},
+        "boldness": 3, "loop_delta": "同核心动词（minor 打磨）",
+    })
+    check(f"v2 {version} minor S2 → S4 (no S2.5)",
+          d.task_json(d.pending()[0].stem)["team"]["stage"] == "S4_engineer"
+          and "S2.5_red_team_challenge" not in d.state()["stages"])
+    _gate_stage(d, version, "S4_engineer", "G5_engineer")
+    _gate_stage(d, version, "S5_qa", "G6_qa", _s5_v2_extra())
+    check(f"v2 {version} minor S5 → S7",
+          d.task_json(d.pending()[0].stem)["team"]["stage"] == "S7_player_review")
+    d.mk_media(version)
+    _gate_stage(d, version, "S7_player_review", "G8_player_review",
+                _s7_v2_extra(total, one_line))
+    t8 = d.task_json(d.pending()[0].stem)
+    check(f"v2 {version} minor S7 → S8 (no S7.5)",
+          t8["team"]["stage"] == "S8_release")
+    _, out = d.complete_exec_finalize(t8["id"], version)
+    return out
+
+
+def _run_v2_major_pass(d):
+    d.run("--init", "--project", PROJECT, "--category", "2d-extraction-raid",
+          "--category-label", "2D 俯视角搜打撤", "--baseline-smoke", "286")
+    d.run("--set-baseline-experience", "5.5",
+          "--baseline-dims", "fun=6,clarity=5,novelty=6,depth=5,polish=6,replay=5")
+    base = next(e for e in d.versions()["versions"] if e["kind"] == "baseline")
+    check("12 baseline frozen before version start (user-confirmed)",
+          base["experience"]["total"] == 5.5 and base.get("experience_source") == "user-confirmed",
+          str(base.get("experience")))
+    d.run("--promote-major", "W1", "--brief", "W1 折痕即路：折出通路")
+    s = d.state()
+    check("12 promote-major at version start → v1.0.0 major (S2.5/S7.5 in stage_order)",
+          s["current_version"] == "v1.0.0" and s["track"] == "major" and s["version_kind"] == "major"
+          and s["paused"] is True and s["config"]["tracks"]["enabled"] is True
+          and "S2.5_red_team_challenge" in s["stage_order"]
+          and "S7.5_red_team_audit" in s["stage_order"]
+          and s["stages"]["S2.5_red_team_challenge"]["status"] == "pending"
+          and s["stages"]["S7.5_red_team_audit"]["status"] == "pending"
+          and s["major_brief"]["idea_id"] == "W1",
+          str({k: s.get(k) for k in ("current_version", "track", "version_kind", "paused")}))
+    check("12 promote-major keeps paused", "skip" in d.run("tick") and not d.pending())
+    d.edit_state(lambda st: st["config"].update({"active_hours": [0, 24]}))
+    d.run("--resume")
+    d.run("tick")
+    check("12 v1.0.0 S1 enqueued",
+          d.task_json(d.pending()[0].stem)["team"]["stage"] == "S1_market"
+          and d.task_json(d.pending()[0].stem)["team"]["version"] == "v1.0.0")
+    fin = _walk_major(d, "v1.0.0", {"n": 5, "different": 4, "real_people": 2},
+                      _s7_v2_extra(7.6, "折痕即路：把纸镇折成解谜游戏"))
+    check("12 G10 PASS finalize output", "kind=major" in fin and "verdict=pending_user" in fin
+          and "G10_major_gate=PASS" in fin, fin)
+    vj = d.versions()
+    e = next(x for x in vj["versions"] if x["version"] == "v1.0.0")
+    check("12 major entry + G10 all-pass recorded",
+          e["kind"] == "major" and e["track"] == "major" and e["major_gate"]["pass"] is True
+          and e["candidate_verdict"] == "positive" and e["effective_verdict"] == "pending_user"
+          and e["user_verdict"] is None and e["boldness"] == 5 and e["loop_delta"]
+          and e["blindtest"]["different"] == 4 and len(e["gap_closed"]) == 1
+          and e["media"]["side_by_side"], str(e.get("major_gate")))
+    check("12 delta computed vs frozen baseline (7.6-5.5=2.1)",
+          e["experience"]["delta_vs_prev"] == 2.1, str(e["experience"]))
+    s = d.state()
+    check("12 no user_verdict → pending_user（不是 positive）+ awaiting_user",
+          s["status"] == "awaiting_user" and s["flags"]["awaiting_user_verdict"] is True
+          and s["pending_user_verdict"]["version"] == "v1.0.0"
+          and s["stop_loss"]["no_improve_streak"] == 0
+          and s["current_version"] == "v1.1.0" and s["track"] == "minor")
+    check("12 awaiting_user tick noop", "skip" in d.run("tick") and not d.pending())
+    out = d.run("--user-verdict", "v1.0.0", "positive", "--note", "质变成立")
+    e = next(x for x in d.versions()["versions"] if x["version"] == "v1.0.0")
+    s = d.state()
+    check("12 user_verdict positive = 唯一 positive 出口",
+          e["effective_verdict"] == "positive" and e["user_verdict"] == "positive"
+          and s["status"] == "active" and s["flags"].get("awaiting_user_verdict") is False
+          and s["stop_loss"]["no_improve_streak"] == 0 and s["major_due"] is False)
+    d.edit_state(lambda st: st["budget"].update({"day": "2000-01-01", "week": "2000-W01"}))
+    out = d.run("tick")
+    check("12 major positive → next minor v1.1.0 S1",
+          len(d.pending()) == 1
+          and d.task_json(d.pending()[0].stem)["team"]["version"] == "v1.1.0"
+          and d.task_json(d.pending()[0].stem)["team"]["stage"] == "S1_market")
+
+
+def _run_v2_major_fail_cadence(d):
+    d.run("--init", "--project", PROJECT, "--category", "2d-extraction-raid",
+          "--category-label", "2D 俯视角搜打撤", "--baseline-smoke", "286")
+    d.run("--set-baseline-experience", "5.5")
+    d.run("--promote-major", "W1", "--brief", "W1 折痕即路")
+    d.edit_state(lambda st: st["config"].update({"active_hours": [0, 24]}))
+    d.run("--resume")
+    d.run("tick")
+    fin = _walk_major(d, "v1.0.0", {"n": 5, "different": 2, "real_people": 2},
+                      _s7_v2_extra(7.0, "折痕即路（证据不足）"))
+    check("13 G10 FAIL finalize output", "kind=major_failed" in fin and "G10_major_gate=FAIL" in fin, fin)
+    e = next(x for x in d.versions()["versions"] if x["version"] == "v1.0.0")
+    failed = sorted(c["id"] for c in e["major_gate"]["checks"] if not c["pass"])
+    check("13 G10 FAIL → major_failed 不能 positive (failed=blindtest+experience)",
+          e["kind"] == "major_failed" and e["major_gate"]["pass"] is False
+          and failed == ["blindtest", "experience"]
+          and e["candidate_verdict"] == "flat" and e["effective_verdict"] == "flat"
+          and e["user_verdict"] is None, str(failed))
+    s = d.state()
+    check("13 major_failed → streak=1, next minor v1.1.0",
+          s["stop_loss"]["no_improve_streak"] == 1 and s["status"] == "active"
+          and s["current_version"] == "v1.1.0" and s["track"] == "minor"
+          and "S2.5_red_team_challenge" not in s["stage_order"] and s["minors_since_major"] == 0)
+    # minor #1（v1.1.0）：candidate positive → pending_user；minor positive 不清零 streak
+    d.edit_state(lambda st: st["budget"].update({"day": "2000-01-01", "week": "2000-W01"}))
+    d.run("tick")
+    fin = _walk_minor_v2(d, "v1.1.0", 7.6, "minor：提示与手感打磨")
+    check("13 v1.1.0 minor candidate positive → pending_user",
+          "kind=minor" in fin and "verdict=pending_user" in fin, fin)
+    e = next(x for x in d.versions()["versions"] if x["version"] == "v1.1.0")
+    s = d.state()
+    check("13 minor pending_user + polished + streak 仍为 1",
+          e["kind"] == "minor" and e["track"] == "minor" and e.get("polished") is True
+          and e["candidate_verdict"] == "positive" and e["effective_verdict"] == "pending_user"
+          and s["stop_loss"]["no_improve_streak"] == 1 and s["status"] == "awaiting_user"
+          and s["minors_since_major"] == 1 and s["current_version"] == "v1.2.0"
+          and s["track"] == "minor")
+    d.run("--user-verdict", "v1.1.0", "positive")
+    s = d.state()
+    check("13 minor positive 不清零 streak（仍 1）+ active",
+          s["stop_loss"]["no_improve_streak"] == 1 and s["status"] == "active"
+          and s["major_due"] is False and s["flags"].get("awaiting_user_verdict") is False)
+    # minor #2（v1.2.0）：连续 2 个 minor 后强制 major → next v2.0.0（major）
+    d.edit_state(lambda st: st["budget"].update({"day": "2000-01-01", "week": "2000-W01"}))
+    d.run("tick")
+    fin = _walk_minor_v2(d, "v1.2.0", 8.2, "minor：第二版打磨")
+    s = d.state()
+    check("13 连续 2 minor → 强制 major：next v2.0.0 + S2.5/S7.5 + major_due",
+          s["current_version"] == "v2.0.0" and s["track"] == "major"
+          and s["version_kind"] == "major" and s["major_due"] is True
+          and s["minors_since_major"] == 2 and s["next_version_kind"] == "major"
+          and "S2.5_red_team_challenge" in s["stage_order"]
+          and "S7.5_red_team_audit" in s["stage_order"]
+          and s["stages"]["S2.5_red_team_challenge"]["status"] == "pending"
+          and isinstance(s["major_budget"], dict) and s["major_budget"]["tasks_used"] == 0,
+          str({k: s.get(k) for k in ("current_version", "track", "major_due", "minors_since_major")}))
+    d.run("--user-verdict", "v1.2.0", "positive")
+    s = d.state()
+    check("13 user positive → active + major_due 保留", s["status"] == "active" and s["major_due"] is True)
+    # major 预算 guard：tasks 上限 24 / days 上限 2；major 不占「日 ≤1 版」额度
+    now = datetime.now()
+    iw = now.isocalendar()
+    cur_day, cur_week = now.strftime("%Y-%m-%d"), f"{iw[0]}-W{iw[1]:02d}"
+    d.edit_state(lambda st: st["budget"].update(
+        {"day": cur_day, "week": cur_week, "versions_released_today": 1,
+         "tasks_enqueued_today": 0, "wall_min_today": 0}))
+    d.edit_state(lambda st: st["major_budget"].update({"tasks_used": 24}))
+    out = d.run("tick")
+    check("13 major budget guard: tasks 24/24 skip", "major budget: stage tasks" in out and not d.pending())
+    d.edit_state(lambda st: st["major_budget"].update(
+        {"tasks_used": 0, "started_at": (datetime.now() - timedelta(days=3)).isoformat(timespec="seconds")}))
+    out = d.run("tick")
+    check("13 major budget guard: days exceeded skip", "major budget: days" in out and not d.pending())
+    d.edit_state(lambda st: st["major_budget"].update({"started_at": None}))
+    out = d.run("tick")
+    check("13 major start bypasses daily version budget (versions_released_today=1)",
+          len(d.pending()) == 1
+          and d.task_json(d.pending()[0].stem)["team"]["version"] == "v2.0.0"
+          and d.task_json(d.pending()[0].stem)["team"]["stage"] == "S1_market"
+          and d.state()["major_budget"]["tasks_used"] == 1
+          and d.state()["budget"]["versions_released_today"] == 1, out)
+
+
+def _run_v2_baseline_frozen(d):
+    d.run("--init", "--project", PROJECT, "--category", "2d-extraction-raid",
+          "--category-label", "2D 俯视角搜打撤", "--baseline-smoke", "286")
+    base = next(e for e in d.versions()["versions"] if e["kind"] == "baseline")
+    check("14 baseline starts null", base["experience"]["total"] is None)
+    d.run("--promote-major", "W1", "--brief", "W1 折痕即路")
+    d.edit_state(lambda st: st["config"].update({"active_hours": [0, 24]}))
+    d.run("--resume")
+    d.run("tick")
+    s7 = _s7_v2_extra(7.6, "折痕即路", baseline_experience={"total": 5.5, "dims": {}},
+                      dims={"fun": 8, "clarity": 7, "novelty": 8, "depth": 7, "polish": 7, "replay": 7})
+    fin = _walk_major(d, "v1.0.0", {"n": 5, "different": 4, "real_people": 2}, s7)
+    check("14 baseline 冻结 → verdict=unverified", "verdict=unverified" in fin, fin)
+    vj = d.versions()
+    base = next(e for e in vj["versions"] if e["kind"] == "baseline")
+    e = next(x for x in vj["versions"] if x["version"] == "v1.0.0")
+    check("14 同轮不得补算 baseline（S7 baseline_experience 不回填）",
+          base["experience"]["total"] is None)
+    check("14 unverified 不计 positive（即使 G10 数据齐全）",
+          e["candidate_verdict"] == "unverified" and e["effective_verdict"] == "unverified"
+          and e["major_gate"]["pass"] is True)
+    s = d.state()
+    check("14 unverified → paused 等人工",
+          s["status"] == "paused" and s["paused"] is True
+          and "unverified" in (s.get("pause_reason") or "")
+          and s["stop_loss"]["no_improve_streak"] == 0)
+    out = d.run("--set-baseline-experience", "5.5", expect_rc=1)
+    check("14 baseline 冻结后不得补写", "只能在首个版本开始前冻结" in out, out)
+
+
+def _run_v2_rebuild(d):
+    d.run("--init", "--project", PROJECT, "--category", "2d-extraction-raid",
+          "--category-label", "2D 俯视角搜打撤", "--baseline-smoke", "286")
+    out = d.run("--decide", "rebuild", expect_rc=1)
+    check("15 rebuild requires --direction", "--direction" in out)
+    out = d.run("--decide", "rebuild", "--direction", "W1 折痕即路：折出通路", "--idea-id", "W1")
+    s = d.state()
+    check("15 rebuild → major v1.0.0 from S1（保留项目，streak 不变，预算同 major）",
+          s["config"]["tracks"]["enabled"] is True and s["rebuild_count"] == 1
+          and s["track"] == "major" and s["current_version"] == "v1.0.0"
+          and s["status"] == "active" and s["paused"] is False
+          and s["current_stage"] == "S1_market"
+          and "S2.5_red_team_challenge" in s["stage_order"]
+          and "S7.5_red_team_audit" in s["stage_order"]
+          and s["hypothesis"]["one_line"] == "W1 折痕即路：折出通路"
+          and s["major_brief"]["source"] == "decide-rebuild"
+          and s["stop_loss"]["no_improve_streak"] == 0
+          and isinstance(s["major_budget"], dict)
+          and s["major_budget"]["max_tasks"] == 24 and s["major_budget"]["days"] == 2)
+    check("15 rebuild clears PAUSED sentinel", not d.p("docs", "game-team", "PAUSED").exists())
+    d.edit_state(lambda st: st["config"].update({"active_hours": [0, 24]}))
+    out = d.run("tick")
+    check("15 rebuild major S1 enqueued", len(d.pending()) == 1
+          and d.task_json(d.pending()[0].stem)["team"]["version"] == "v1.0.0"
+          and d.task_json(d.pending()[0].stem)["team"]["stage"] == "S1_market")
+    out = d.run("--major", "W2", "--brief", "下一版 major")
+    s = d.state()
+    check("15 mid-version --major → pending_major（不改当前版本）",
+          s["pending_major"]["idea_id"] == "W2" and s["next_version_kind"] == "major"
+          and s["current_version"] == "v1.0.0" and s["track"] == "major"
+          and len(d.pending()) == 1)
 
 
 if __name__ == "__main__":
