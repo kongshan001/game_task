@@ -1,0 +1,25 @@
+{
+  "seq": 2,
+  "tag": "sigB_02_noauth",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "coins"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:54 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "30",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"missing_signature\"}"
+}

@@ -1,0 +1,22 @@
+{
+  "seq": 2,
+  "tag": "r3chain_02_state",
+  "method": "GET",
+  "path": "/api/state",
+  "req_body": "None",
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:18:08 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "188",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"user\": \"guest-8b1dc5\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+}

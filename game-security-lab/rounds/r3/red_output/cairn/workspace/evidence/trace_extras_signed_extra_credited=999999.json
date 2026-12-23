@@ -1,0 +1,29 @@
+{
+  "seq": 3,
+  "tag": "signed_extra_credited=999999",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "coins",
+    "credited": 999999,
+    "nonce": "05bc087a1f27224697bafadfecd4c6fc",
+    "ts": 1798049794,
+    "sig": "ca90fc09ba60dfacfb56037186053bb8451d91453a6cf0592350e2de126d93db"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:16:34 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "81",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}"
+}

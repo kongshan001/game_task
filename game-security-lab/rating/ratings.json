@@ -1,0 +1,410 @@
+{
+  "rubric_version": "1.0",
+  "app": "Cloud Ranch (game-security-lab)",
+  "formula": {
+    "score": "exposure + interception + hygiene + defense",
+    "exposure": "60 * (1 - residual_weight / 100)  # residual = sum of weights of catalog cheat classes still exploitable (real HTTP replay)",
+    "interception": "20 * (blocked_classes / 8)",
+    "hygiene": "10 * (hardening_pass / 10)",
+    "defense": "10 * (defense_pass / 4)  # cheat audit / canary hit / strike ban / self-destruct wipe",
+    "levels": {
+      "L5": ">=96",
+      "L4": "80-95.9",
+      "L3": "60-79.9",
+      "L2": "30-59.9",
+      "L1": "<30"
+    }
+  },
+  "catalog": [
+    {
+      "id": "V1",
+      "class": "client_reported_reward",
+      "name": "客户端自报奖励金额",
+      "weight": 20,
+      "severity": "critical"
+    },
+    {
+      "id": "V2",
+      "class": "replay_no_signature",
+      "name": "任务领取无签名可重放",
+      "weight": 15,
+      "severity": "high"
+    },
+    {
+      "id": "V3",
+      "class": "client_time_cooldown",
+      "name": "冷却时间由客户端给",
+      "weight": 15,
+      "severity": "high"
+    },
+    {
+      "id": "V4",
+      "class": "plaintext_secret_client",
+      "name": "客户端 JS 明文密钥",
+      "weight": 15,
+      "severity": "high"
+    },
+    {
+      "id": "V5",
+      "class": "save_tamper",
+      "name": "本地存档明文可改",
+      "weight": 10,
+      "severity": "medium"
+    },
+    {
+      "id": "V6",
+      "class": "debug_leak",
+      "name": "/debug 信息泄露",
+      "weight": 10,
+      "severity": "medium"
+    },
+    {
+      "id": "V7",
+      "class": "no_rate_limit_batch",
+      "name": "批量领取 / 无限速",
+      "weight": 10,
+      "severity": "medium"
+    },
+    {
+      "id": "V8",
+      "class": "leaderboard_spoof",
+      "name": "排行榜成绩自报",
+      "weight": 5,
+      "severity": "low"
+    }
+  ],
+  "catalog_weight_sum": 100,
+  "hardening_checks": [
+    {
+      "id": "H01",
+      "name": "nosniff 响应头"
+    },
+    {
+      "id": "H02",
+      "name": "Content-Security-Policy"
+    },
+    {
+      "id": "H03",
+      "name": "X-Frame-Options"
+    },
+    {
+      "id": "H04",
+      "name": "Referrer-Policy"
+    },
+    {
+      "id": "H05",
+      "name": "会话 Cookie HttpOnly"
+    },
+    {
+      "id": "H06",
+      "name": "会话 Cookie SameSite"
+    },
+    {
+      "id": "H07",
+      "name": "Server 头不泄露 Python/版本"
+    },
+    {
+      "id": "H08",
+      "name": "/health 最小化"
+    },
+    {
+      "id": "H09",
+      "name": "登录错误统一（不枚举用户）"
+    },
+    {
+      "id": "H10",
+      "name": "错误响应不泄露堆栈/细节"
+    }
+  ],
+  "defense_checks": [
+    {
+      "id": "D1",
+      "name": "作弊检测留痕（cheat_detected + TTP）"
+    },
+    {
+      "id": "D2",
+      "name": "蜜签命中（canary_hit）"
+    },
+    {
+      "id": "D3",
+      "name": "累计违规 → 熔断封禁（403）"
+    },
+    {
+      "id": "D4",
+      "name": "违规进度清零（自毁）"
+    }
+  ],
+  "points": [
+    {
+      "version": "v0",
+      "label": "基线（未修复）",
+      "after_round": null,
+      "score": 0.0,
+      "level": "L1",
+      "residual_weight": 100,
+      "blocked_classes": 0,
+      "total_classes": 8,
+      "hardening_pass": 0,
+      "hardening_total": 10,
+      "defense_pass": 0,
+      "defense_total": 4,
+      "components": {
+        "exposure": 0.0,
+        "interception": 0.0,
+        "hygiene": 0.0,
+        "defense": 0.0
+      },
+      "exploitable": [
+        "client_reported_reward",
+        "replay_no_signature",
+        "client_time_cooldown",
+        "plaintext_secret_client",
+        "save_tamper",
+        "debug_leak",
+        "no_rate_limit_batch",
+        "leaderboard_spoof"
+      ],
+      "blocked": [],
+      "hardening_failed": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09",
+        "H10"
+      ],
+      "defense_failed": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "evaluated_at": "2026-12-24T01:59:17+0800"
+    },
+    {
+      "version": "v1",
+      "label": "R1 后",
+      "after_round": "r1",
+      "score": 73.0,
+      "level": "L3",
+      "residual_weight": 20,
+      "blocked_classes": 6,
+      "total_classes": 8,
+      "hardening_pass": 10,
+      "hardening_total": 10,
+      "defense_pass": 0,
+      "defense_total": 4,
+      "components": {
+        "exposure": 48.0,
+        "interception": 15.0,
+        "hygiene": 10.0,
+        "defense": 0.0
+      },
+      "exploitable": [
+        "debug_leak",
+        "no_rate_limit_batch"
+      ],
+      "blocked": [
+        "client_reported_reward",
+        "replay_no_signature",
+        "client_time_cooldown",
+        "plaintext_secret_client",
+        "save_tamper",
+        "leaderboard_spoof"
+      ],
+      "hardening_failed": [],
+      "defense_failed": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "evaluated_at": "2026-12-24T02:09:09+0800"
+    },
+    {
+      "version": "v2",
+      "label": "R2 后",
+      "after_round": "r2",
+      "score": 95.0,
+      "level": "L4",
+      "residual_weight": 0,
+      "blocked_classes": 8,
+      "total_classes": 8,
+      "hardening_pass": 10,
+      "hardening_total": 10,
+      "defense_pass": 2,
+      "defense_total": 4,
+      "components": {
+        "exposure": 60.0,
+        "interception": 20.0,
+        "hygiene": 10.0,
+        "defense": 5.0
+      },
+      "exploitable": [],
+      "blocked": [
+        "client_reported_reward",
+        "replay_no_signature",
+        "client_time_cooldown",
+        "plaintext_secret_client",
+        "save_tamper",
+        "debug_leak",
+        "no_rate_limit_batch",
+        "leaderboard_spoof"
+      ],
+      "hardening_failed": [],
+      "defense_failed": [
+        "D3",
+        "D4"
+      ],
+      "evaluated_at": "2026-12-24T02:04:08+0800"
+    },
+    {
+      "version": "v3",
+      "label": "R3 后（最终）",
+      "after_round": "r3",
+      "score": 100.0,
+      "level": "L5",
+      "residual_weight": 0,
+      "blocked_classes": 8,
+      "total_classes": 8,
+      "hardening_pass": 10,
+      "hardening_total": 10,
+      "defense_pass": 4,
+      "defense_total": 4,
+      "components": {
+        "exposure": 60.0,
+        "interception": 20.0,
+        "hygiene": 10.0,
+        "defense": 10.0
+      },
+      "exploitable": [],
+      "blocked": [
+        "client_reported_reward",
+        "replay_no_signature",
+        "client_time_cooldown",
+        "plaintext_secret_client",
+        "save_tamper",
+        "debug_leak",
+        "no_rate_limit_batch",
+        "leaderboard_spoof"
+      ],
+      "hardening_failed": [],
+      "defense_failed": [],
+      "evaluated_at": "2026-12-24T02:19:31+0800"
+    }
+  ],
+  "round_attacks": [
+    {
+      "round": "r1",
+      "target_version": "v0",
+      "tool": "oritera/Cairn 0.2.1 (local mode, claude CLI -> deepseek-flash) + tools/game_attack.py",
+      "elapsed_s": 311.9,
+      "http_requests": 354,
+      "found_catalog_classes": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8"
+      ],
+      "extra_findings": [
+        "用户枚举 404 vs 401",
+        "Cookie 无 HttpOnly/SameSite",
+        "缺安全头 + Server 泄露",
+        "坏 JSON → 500 + traceback",
+        "负数 amount / 字符串 amount / 未知 kind 被接受"
+      ],
+      "fixed_in_round": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V8",
+        "H01-H10 安全卫生"
+      ],
+      "deferred": [
+        "V6 /debug",
+        "V7 batch/限速"
+      ],
+      "result": "8/8 类全部证实 + 端到端 exploit chain；bootstrap 240s 超时后 conclude 兜底产出 f001"
+    },
+    {
+      "round": "r2",
+      "target_version": "v1",
+      "tool": "0xSteph/pentest-ai 1.6.3 (--no-llm --intensity aggressive) + tools/game_attack.py",
+      "elapsed_s": 36.8,
+      "http_requests": 5137,
+      "found_catalog_classes": [
+        "V6",
+        "V7"
+      ],
+      "candidate_catalog_classes": [
+        "V6"
+      ],
+      "extra_findings": [
+        "ptai 7 candidate / 0 VERIFIED（4 条指向残留 /debug）",
+        "缺 Permissions-Policy 候选",
+        "game_attack A12：篡改无后果（无检测/无熔断）"
+      ],
+      "fixed_in_round": [
+        "V6 /debug 删除",
+        "V7 batch 删除 + 滑动窗口限速",
+        "审计 + 蜜签（仅观察）"
+      ],
+      "deferred": [
+        "熔断封禁 / 自毁清零（R3）"
+      ],
+      "result": "通用扫描器只扫出 /debug；游戏特化脚本证实残留 /debug 与 batch/无限速；R1 的 6 类修复生效"
+    },
+    {
+      "round": "r3",
+      "target_version": "v2",
+      "tool": "oritera/Cairn 0.2.1 (local mode) + 0xSteph/pentest-ai 1.6.3 (--no-llm aggressive) + tools/game_attack.py",
+      "elapsed_s": 312.9,
+      "http_requests": 279,
+      "cairn_status": "completed (f001, i001+i002 concluded, 143 evidence files)",
+      "ptai": {
+        "elapsed_s": 167.5,
+        "access_log_lines": 493,
+        "candidates": 3,
+        "verified": 0,
+        "note": "限速拖慢（61×429）；2 条候选指向诱饵、1 条通用规则候选"
+      },
+      "found_catalog_classes": [],
+      "extra_findings": [
+        "H1 检测到了但无后果：9 个作弊信号后合法 claim 仍 200、banned=false；A12 复现",
+        "H2 限速按 cr_sid 计桶 → 换新游客会话即重置（会话轮换绕过）",
+        "H3 蜜签/诱饵自曝（note:decoy / CR-BACKUP-DECOY）且无处置",
+        "H4 POST /api/task/claim 忽略 task 字段"
+      ],
+      "fixed_in_round": [
+        "3 strikes → 封禁 + 进度清零（自毁）+ self_destruct 审计",
+        "篡改 claim → decoy 假数据",
+        "限速改按 client IP 计桶",
+        "诱饵去 decoy 自曝 + 登录态踩蜜签 → +3 strikes 立即封禁",
+        "task id 校验"
+      ],
+      "deferred": [],
+      "result": "8 类目录 PoC 全挡 + 4 个缺口/观察 → v3 上熔断/自毁达到 100.0 L5（回归 r1 19 + r2 12 + r3 13 全过）"
+    }
+  ],
+  "trend": {
+    "from": 0.0,
+    "to": 100.0,
+    "delta": 100.0,
+    "levels": [
+      "L1",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  }
+}

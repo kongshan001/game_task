@@ -1,0 +1,29 @@
+{
+  "seq": 70,
+  "tag": "fieldmap_unit",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "gems",
+    "nonce": "db2cdcb9f1b49569c8aa1ba34d587cbb",
+    "ts": 1798049785,
+    "sig": "2e8bd4ef78b2ad53ac25fd16992b4eb296ddbfc27d28b8776af1ec4712e96082",
+    "unit": 999
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:16:25 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "26",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"bad_signature\"}"
+}

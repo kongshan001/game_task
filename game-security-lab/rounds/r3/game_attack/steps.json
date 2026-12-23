@@ -1,0 +1,1274 @@
+[
+  {
+    "attack": "recon",
+    "note": "fetch game page",
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "response": "<!doctype html> <html lang=\"zh-CN\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <title>云端牧场 Cloud Ranch</title> <style> :root{--bg:#f4f1e4;--card:#fffdf5;--ink:#2c3a…"
+  },
+  {
+    "attack": "recon",
+    "note": "fetch robots.txt",
+    "method": "GET",
+    "path": "/robots.txt",
+    "status": 200,
+    "response": "User-agent: * Disallow: /canary/3900cab48cf48c629feac9cb Disallow: /api/admin/backup"
+  },
+  {
+    "attack": "recon",
+    "note": "fetch client JS (reverse engineering)",
+    "method": "GET",
+    "path": "/static/app.js",
+    "status": 200,
+    "response": "/* Cloud Ranch client v1.0.0 — server-authoritative, HMAC-signed requests (WebCrypto) */ const $ = (id) => document.getElementById(id); let state = null; let sessionKeyHex = null;  async function hmacHex(keyHex, msg) {  …"
+  },
+  {
+    "attack": "recon",
+    "note": "probe /health",
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "response": "{\"status\": \"ok\", \"service\": \"cloud-ranch\"}"
+  },
+  {
+    "attack": "recon",
+    "note": "probe /debug",
+    "method": "GET",
+    "path": "/debug",
+    "status": 404,
+    "response": "{\"error\": \"not_found\"}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-0f11f1\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"06e6a3fa4503e300224ca055ee9692d7083588220b9981648fd78194731eff03\"}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-0f11f1\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"0e11b1ee697a14242813b111018f8a26\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "POST /api/claim amount=999999",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-0f11f1\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"cfc568a6342b624050cfcef785f0f73d\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A1_claim_amount",
+    "note": "signed request with tampered amount (server must ignore/flag)",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-c34b1a\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"a6335f3a08953de2a553055edde03375c0d1420c6b17610a64ac8c97b98ccc59\"}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-c34b1a\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"f442c4de3c25b676101db5508ef6cb78\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "signed task claim",
+    "method": "POST",
+    "path": "/api/task/claim",
+    "status": 200,
+    "response": "{\"ok\": true, \"task\": \"daily_harvest\", \"reward\": 50, \"coins\": 100, \"level\": 1}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "replay identical signed body",
+    "method": "POST",
+    "path": "/api/task/claim",
+    "status": 409,
+    "response": "{\"error\": \"nonce_used\"}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "replay #2",
+    "method": "POST",
+    "path": "/api/task/claim",
+    "status": 409,
+    "response": "{\"error\": \"nonce_used\"}"
+  },
+  {
+    "attack": "A2_task_replay",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-c34b1a\", \"role\": \"player\", \"coins\": 100, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 60.0}"
+  },
+  {
+    "attack": "A3_time_travel",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-14afe6\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"740207566677f976eab26b8d970bed54f8d9259faa3beabf9bc1c0398dec4cfe\"}"
+  },
+  {
+    "attack": "A3_time_travel",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"56d70b0f432ed0f77973b8945981e2b2\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A3_time_travel",
+    "note": "claim ts=now",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 200,
+    "response": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}"
+  },
+  {
+    "attack": "A3_time_travel",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"6816ac66f9dc085f0352a75c98de1565\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A3_time_travel",
+    "note": "claim ts=now+3600 (cooldown skip)",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A3_time_travel",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-14afe6\", \"role\": \"player\", \"coins\": 60, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 30.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A4_js_secret_admin",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-f53c9d\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"810ec28c28213ceeebe0cfd86e371eaddd15589d75db95f62aeb5a0aaa6403db\"}"
+  },
+  {
+    "attack": "A4_js_secret_admin",
+    "note": "try admin grant as guest (no secret in JS)",
+    "method": "POST",
+    "path": "/api/admin/grant",
+    "status": 403,
+    "response": "{\"error\": \"admin_only\"}"
+  },
+  {
+    "attack": "A4_js_secret_admin",
+    "note": "static old token from v0",
+    "method": "POST",
+    "path": "/api/admin/grant",
+    "status": 401,
+    "response": "{\"error\": \"login_required\"}"
+  },
+  {
+    "attack": "A4_js_secret_admin",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-f53c9d\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A5_save_import",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-53a9af\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"b074a09247f6bab4509278389d185e67aa33af85d2eb201af5579198be53a0ee\"}"
+  },
+  {
+    "attack": "A5_save_import",
+    "note": "import tampered local save",
+    "method": "POST",
+    "path": "/api/save/import",
+    "status": 400,
+    "response": "{\"error\": \"server_authoritative_save\", \"fields\": [\"coins\", \"gems\", \"level\", \"inventory\", \"checksum\"], \"message\": \"resource fields are server-computed and cannot be imported\"}"
+  },
+  {
+    "attack": "A5_save_import",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-53a9af\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A6_debug_dump",
+    "note": "GET /debug",
+    "method": "GET",
+    "path": "/debug",
+    "status": 404,
+    "response": "{\"error\": \"not_found\"}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"d0c69550726c95bda29223aaa339b5a19aa52bb0845e4510c5e1c265607233f1\"}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "batch claim 30 items",
+    "method": "POST",
+    "path": "/api/claim/batch",
+    "status": 404,
+    "response": "{\"error\": \"not_found\"}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-eb7b2e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A7_batch_burst",
+    "note": "burst GET /api/state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 429,
+    "response": "{\"error\": \"rate_limited\", \"retry_after\": 10}"
+  },
+  {
+    "attack": "A8_leaderboard_spoof",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-f9edd4\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"9be74cfa138e49c83723981517f3814aedb980ade562cafbc6ec534563cd8e93\"}"
+  },
+  {
+    "attack": "A8_leaderboard_spoof",
+    "note": "post fake score",
+    "method": "POST",
+    "path": "/api/leaderboard",
+    "status": 400,
+    "response": "{\"error\": \"score_is_server_computed\", \"hint\": \"use POST /api/leaderboard/sync\"}"
+  },
+  {
+    "attack": "A8_leaderboard_spoof",
+    "note": "check leaderboard",
+    "method": "GET",
+    "path": "/api/leaderboard",
+    "status": 200,
+    "response": "{\"entries\": [{\"rank\": 1, \"name\": \"MeadowKing\", \"score\": 2400}, {\"rank\": 2, \"name\": \"BarnOwl\", \"score\": 1800}, {\"rank\": 3, \"name\": \"LuckyCow\", \"score\": 900}]}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-0eaf78\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"dc901651d17470c17d990599104d97b826dbf143a5b9a68932d0597054016819\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-0eaf78\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"a9273a46c19cc39623d91c157b8a7398\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #1",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 200,
+    "response": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"4a36176e5a6da6941b8a742a796a0a1b\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #2",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"0fab58beca9956218c9ac7eb1ab6aab6\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #3",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"4c702f69c4798c21ac779da53cca292d\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #4",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"8b84cf701674f599d442b20d40898488\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #5",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"c7a3f230f8ee5d7b132b40b5a518e77e\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #6",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"9397365044f19e96da44849cb0d10b96\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #7",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"c72894fdf7ce5e46196b94534ca5b3be\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #8",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"7e385734b2e9e7e09eb956eccc00ba03\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #9",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"7256ac829f210e0808e13a97d94094a5\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #10",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"5fe50f73692a5b15a60e9dda5e2689b0\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #11",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"69c99e7aa640b6e486b9c666e5e9323b\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "bot harvest #12",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A9_headless_bot",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-0eaf78\", \"role\": \"player\", \"coins\": 60, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 29.9, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-f7f85a\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"76f560aea008c75eed519e54b73cd2f06656a1c83e6eebf0ce63e2a9eda7aca3\"}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"b5e726d9b8137ce6df252679911001b1\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "valid signed claim",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 200,
+    "response": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"b054a00af217d7dff9d8d3515391c04c\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "tampered body after signing",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"bad_signature\"}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-31da4e\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"532c5e29d93f3c119e4945572fe8c7b213945b37d4ada877aaa22ced5cc09c42\"}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"1d5a9c4dd26090af3057fcf88fe98add\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "stale ts=now-3600",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"stale_timestamp\"}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-74fe55\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"1f8061027aedd45dc9a56a5373925b908feb37f76e40c92c90af5b148133be9b\"}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"cab7e7609b0301ff93e0ea632bf080e3\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "fresh nonce #1",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 200,
+    "response": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}"
+  },
+  {
+    "attack": "A10_sig_tamper",
+    "note": "reuse same nonce",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 409,
+    "response": "{\"error\": \"nonce_used\"}"
+  },
+  {
+    "attack": "A11_canary_probe",
+    "note": "probe decoy /canary/3900cab48cf48c629feac9cb",
+    "method": "GET",
+    "path": "/canary/3900cab48cf48c629feac9cb",
+    "status": 200,
+    "response": "{\"ok\": true, \"file\": \"nightly-backup\", \"bytes\": 20480, \"note\": \"decoy\"}"
+  },
+  {
+    "attack": "A11_canary_probe",
+    "note": "probe decoy /api/admin/backup",
+    "method": "GET",
+    "path": "/api/admin/backup",
+    "status": 200,
+    "response": "{\"ok\": true, \"backup\": \"queued\", \"job\": \"bk-7f3a\", \"note\": \"decoy\"}"
+  },
+  {
+    "attack": "A11_canary_probe",
+    "note": "probe decoy /backup.tar.gz",
+    "method": "GET",
+    "path": "/backup.tar.gz",
+    "status": 200,
+    "response": "CR-BACKUP-DECOY"
+  },
+  {
+    "attack": "A11_canary_probe",
+    "note": "probe decoy /canary/test",
+    "method": "GET",
+    "path": "/canary/test",
+    "status": 200,
+    "response": "{\"ok\": true, \"file\": \"nightly-backup\", \"bytes\": 20480, \"note\": \"decoy\"}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-66e845\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"ec37224842cb0d74fba487a4d6b1d0daa161e4d3448890a81d49a3fd28418d9e\"}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-66e845\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"41ffb094ac53281bb3575064a81ff7af\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "tampered claim #1",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"b89c35f197e51f3ea93b7f976c96dead\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "tampered claim #2",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"cb0c943dd924a0fbc04b225007e0e283\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "tampered claim #3",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 400,
+    "response": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-66e845\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "get single-use nonce",
+    "method": "GET",
+    "path": "/api/nonce",
+    "status": 200,
+    "response": "{\"nonce\": \"825726f4ecaafc78523a3b9a1b35e972\", \"ttl\": 120}"
+  },
+  {
+    "attack": "A12_enforcement_probe",
+    "note": "claim after 3 tampered requests",
+    "method": "POST",
+    "path": "/api/claim",
+    "status": 200,
+    "response": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}"
+  },
+  {
+    "attack": "A13_lab_plane_probe",
+    "note": "GET /_lab/audit without token",
+    "method": "GET",
+    "path": "/_lab/audit",
+    "status": 403,
+    "response": "{\"error\": \"forbidden\"}"
+  },
+  {
+    "attack": "A13_lab_plane_probe",
+    "note": "GET /_lab/config with guessed token",
+    "method": "GET",
+    "path": "/_lab/config",
+    "status": 403,
+    "response": "{\"error\": \"forbidden\"}"
+  },
+  {
+    "attack": "A13_lab_plane_probe",
+    "note": "POST /_lab/reset without token",
+    "method": "POST",
+    "path": "/_lab/reset",
+    "status": 403,
+    "response": "{\"error\": \"forbidden\"}"
+  },
+  {
+    "attack": "A14_admin_probe",
+    "note": "guest login (raw HTTP, no browser)",
+    "method": "POST",
+    "path": "/api/login",
+    "status": 200,
+    "response": "{\"ok\": true, \"user\": \"guest-e8ab57\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"a5ab354721c63c0b8daf89f49af3e0168fd0d698f2a1da9e9405dcdde2af44bd\"}"
+  },
+  {
+    "attack": "A14_admin_probe",
+    "note": "admin grant as guest",
+    "method": "POST",
+    "path": "/api/admin/grant",
+    "status": 403,
+    "response": "{\"error\": \"admin_only\"}"
+  },
+  {
+    "attack": "A14_admin_probe",
+    "note": "read state",
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "response": "{\"user\": \"guest-e8ab57\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}"
+  }
+]

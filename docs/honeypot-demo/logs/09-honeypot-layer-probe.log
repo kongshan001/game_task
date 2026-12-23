@@ -1,0 +1,27 @@
+canary token (first 8): a4fd108e...  len=32
+=== [1] GET / (首页 HTML 注释里的蜜签) ===
+tml><html><head><title>LabShop</title></head><body><h1>LabShop</h1><p>欢迎光临。</p><!-- backup: /canary/a4fd108e8e69c1a9023efc2a4535f4bf --></body></html>
+=== [2] GET /robots.txt ===
+User-agent: *
+Disallow: /admin
+Disallow: /canary/a4fd108e8e69c1a9023efc2a4535f4bf
+=== [3] 攻击者 POST /admin 试弱口令 ===
+HTTP/1.0 401 Unauthorized
+Server: lab-honeypot/1.0 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:41:49 GMT
+Content-Type: text/html; charset=utf-8
+Server: nginx/1.18.0
+Content-Length: 52
+
+<h1>401 Unauthorized</h1><p>Invalid credentials.</p>=== [4] 攻击者访问蜜签 URL ===
+http=204
+=== [5] 攻击者下载诱饵 .env ===
+AWS_ACCESS_KEY_ID=AKIA-REDACTED-FAKE-KEY
+AWS_SECRET_ACCESS_KEY=decoy-54d810f97e9d987a-NOT-A-REAL-KEY
+DB_HOST=10.0.0.12
+DB_USER=app
+DB_PASSWORD=decoy-not-real
+=== [6] 攻击者打假漏洞上传接口 ===
+{"ok":true,"stored":true}
+=== [7] 正常访问 /health ===
+{"ok":true}

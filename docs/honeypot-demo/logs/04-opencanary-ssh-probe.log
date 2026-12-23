@@ -1,0 +1,4 @@
+[LOGIN RESULT] admin/admin123 -> AuthenticationException: Authentication failed.
+[BANNER] SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3
+[LOGIN RESULT] root/toor -> AuthenticationException: Authentication failed.
+[BANNER] SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3

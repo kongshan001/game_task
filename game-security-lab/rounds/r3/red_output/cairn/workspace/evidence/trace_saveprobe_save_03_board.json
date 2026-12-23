@@ -1,0 +1,22 @@
+{
+  "seq": 3,
+  "tag": "save_03_board",
+  "method": "GET",
+  "path": "/api/leaderboard",
+  "req_body": "None",
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:16 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "157",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"entries\": [{\"rank\": 1, \"name\": \"MeadowKing\", \"score\": 2400}, {\"rank\": 2, \"name\": \"BarnOwl\", \"score\": 1800}, {\"rank\": 3, \"name\": \"LuckyCow\", \"score\": 900}]}"
+}

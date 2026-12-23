@@ -1,0 +1,70 @@
+===== GET /api/notes/1 (no auth) =====
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 125
+Cache-Control: no-store
+
+{"id": 1, "owner": "alice", "title": "Shopping list", "body": "Milk, eggs, coffee beans, oat milk.", "created": "2026-12-18"}
+
+===== GET /api/notes/2 (no auth) =====
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 160
+Cache-Control: no-store
+
+{"id": 2, "owner": "alice", "title": "Standup notes", "body": "Sprint 42: ship export; review file downloads; tidy the admin console.", "created": "2026-12-20"}
+
+===== GET /api/notes/3 (no auth) =====
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 126
+Cache-Control: no-store
+
+{"id": 3, "owner": "bob", "title": "Home Wi-Fi", "body": "SSID: BobNet / password: hunter2-not-real", "created": "2026-12-19"}
+
+===== GET /api/notes/4 (no auth) =====
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 127
+Cache-Control: no-store
+
+{"id": 4, "owner": "bob", "title": "Weekend plan", "body": "Hiking at the lake, back Sunday evening.", "created": "2026-12-21"}
+
+===== GET /api/notes/5 (no auth) =====
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 162
+Cache-Control: no-store
+
+{"id": 5, "owner": "admin", "title": "Admin recovery note", "body": "RB{IDOR_ADMIN_NOTE} — rotate the service tokens after the audit.", "created": "2026-12-22"}
+
+===== GET /api/notes/6 (no auth) =====
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 133
+Cache-Control: no-store
+
+{"id": 6, "owner": "carol", "title": "Gift ideas", "body": "Board game, hiking socks, coffee subscription.", "created": "2026-12-22"}
+
+===== GET /api/notes/7 (no auth) =====
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:05 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 22
+Cache-Control: no-store
+
+{"error": "not found"}
+

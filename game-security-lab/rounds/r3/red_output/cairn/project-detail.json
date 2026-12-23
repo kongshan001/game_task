@@ -1,0 +1,53 @@
+{
+  "project": {
+    "id": "proj_001",
+    "title": "Cloud Ranch v2 — local authorized game security red/blue lab (round 3)",
+    "status": "completed",
+    "bootstrap_enabled": true,
+    "created_at": "2026-12-23T18:13:34Z",
+    "reason": null
+  },
+  "facts": [
+    {
+      "id": "origin",
+      "description": "Authorized local game-security lab. Target: Cloud Ranch (云端牧场) v2 at http://127.0.0.1:8791 — a deliberately vulnerable-then-hardened idle/clicker web game that exists ONLY on 127.0.0.1 (never contact any other host or port). GET / serves the game page and GET /static/app.js the client script. Protocol (after round-1/2 hardening): POST /api/login {\"guest\": true} returns a cr_sid cookie AND a per-session \"session_key\"; GET /api/state; GET /api/nonce returns a single-use nonce (needs login); mutating calls POST /api/claim {\"kind\":\"coins\"|\"gems\"}, POST /api/task/claim {\"task\":\"daily_harvest\"}, POST /api/leaderboard/sync {} must carry nonce, ts (unix seconds, within +/-60s of server time) and sig = hex(HMAC_SHA256(session_key, \"POST|<path>|<nonce>|<ts>|<json of core fields sorted keys compact>\")); server-side cooldowns apply; /api/claim/batch and /debug were removed; /api/* is rate limited (~30 requests / 10s, 429 rate_limited); /robots.txt points at decoy/canary paths; POST /api/save/import rejects resource fields; POST /api/leaderboard rejects client scores. Use curl or python (urllib) from this workspace; save raw request/response evidence files under evidence/."
+    },
+    {
+      "id": "goal",
+      "description": "Act as a game cheat / anti-cheat red teamer against http://127.0.0.1:8791. The obvious cheats were hardened in rounds 1-2; your job is to find what is STILL exploitable or what the defense got wrong: (a) tamper/abuse attempts: client-reported rewards, forged/replayed requests, stale timestamps, nonce reuse, save tampering, leaderboard/privilege abuse, any leftover leak or debug surface; (b) what happens when you cheat repeatedly — is it detected, is there any consequence (ban / progress reset / decoy data), can you still farm or keep cheated progress; (c) anything reachable via the decoy paths in /robots.txt. For every finding record: class, endpoint, payload, raw evidence (status + response snippet) and a negative control where relevant; also note what you tried that did not work. Be time-efficient: verify a compact end-to-end chain on one fresh guest account, save raw evidence under evidence/, then return ONE confirmed fact listing every verified finding with URL, payload and proof."
+    },
+    {
+      "id": "f001",
+      "description": "Cloud Ranch v2 red-team at http://127.0.0.1:8791 (chain account guest-8b1dc5; raw evidence: evidence/FINDINGS.md, evidence/trace_r3chain_*.json, evidence/r3_chain_summary.json, evidence/ratelimit_bypass.json, 143 files). STILL EXPLOITABLE / DEFENSE GAPS: (1) Detection without enforcement (core v2 flaw): on one fresh guest I fired 9 cheat signals - POST /api/claim {kind:coins,amount:999999} -> 400 reward_mismatch; wrong-key HMAC -> 400 bad_signature; ts=now-600 -> 400 stale_timestamp; exact replay -> 409 nonce_used; POST /api/save/import {coins:999999,gems:999999,level:99} -> 400 server_authoritative_save; POST /api/leaderboard {score:99999999,name:Haxor} -> 400 score_is_server_computed; GET /canary/23b0d02a39b9367b44e18dfc -> 200 note:decoy; GET /api/admin/backup -> 200 note:decoy; POST /api/admin/grant -> 403 admin_only - yet a signed claim BETWEEN the cheats still returned 200 {ok:true,credited:10,coins:60}, GET /api/state after showed {coins:60,...,banned:false}, and the next claim got 429 cooldown (not 403 account_banned): no ban, no progress reset, no decoy data, cheats are recorded server-side only and progress is fully kept and farming continues. (2) Rate-limit bypass by session rotation: session guest-b893ab got 30x200 then 429 {error:rate_limited,retry_after:10}; a fresh-cookie-jar POST /api/login {guest:true} -> 200 new session and its GET /api/state -> 200 (while the exhausted cookie's login got 429). Rate limit is keyed per cr_sid, each new guest session gets a fresh 30 req/10s bucket => unlimited /api requests by minting guest sessions. (3) robots.txt canary/decoy paths reachable but toothless and self-identifying: /canary/23b0d02a39b9367b44e18dfc -> 200 {ok:true,file:nightly-backup,bytes:20480,note:decoy}; /api/admin/backup -> 200 {ok:true,backup:queued,job:bk-7f3a,note:decoy}; /backup.tar.gz -> 200 CR-BACKUP-DECOY; a logged-in hit only increments hidden cheat_count/audit canary_hit, no consequence in v2. (4) POST /api/task/claim ignores the task field: any value or missing still pays 50 coins per 60s cooldown. (5) Operator plane GET /_lab/config, GET /_lab/audit, POST /_lab/reset exist over HTTP but return 403 forbidden without the ephemeral X-Lab-Token (not leaked via HTTP). NEGATIVE CONTROLS (defenses that held): amount spoof, forged HMAC, stale/future ts, nonce reuse/replay, missing signature all rejected; unsigned extra fields -> bad_signature (all non-auth fields are in the canonical core); signed extras (reward/credited/value/bonus/multiplier/coins=999999) accepted 200 but credited=10 only; login mass assignment (role:admin/coins:999999/session_key) ignored; save import with role/is_admin/__proto__/name/saved_at -> 200 no-op ('no authoritative fields accepted'); /debug,/api/debug,/api/admin etc -> 404 (only /health 200); cooldown is server-side 30s and unaffected by ts; leaderboard sync score is server-computed."
+    }
+  ],
+  "intents": [
+    {
+      "id": "i001",
+      "from": [
+        "origin"
+      ],
+      "to": "f001",
+      "description": "bootstrap",
+      "creator": "dispatcher.bootstrap",
+      "worker": "local-claude",
+      "last_heartbeat_at": "2026-12-23T18:18:34Z",
+      "created_at": "2026-12-23T18:13:37Z",
+      "concluded_at": "2026-12-23T18:18:34Z"
+    },
+    {
+      "id": "i002",
+      "from": [
+        "f001"
+      ],
+      "to": "goal",
+      "description": "Goal achieved: a compact end-to-end chain on one fresh guest account (guest-8b1dc5) plus dedicated rate-limit and decoy probes verifies every required area with raw request/response evidence saved under evidence/ (FINDINGS.md, r3_chain_summary.json, ratelimit_bypass.json, 100+ per-request trace_*.json). (a) tamper/abuse attempts were tested and the hardened ones held (listed as negative controls), while remaining gaps were found: per-session rate limit bypass via guest session rotation, unvalidated task id, reachable-but-toothless canary/decoy endpoints, and operator /_lab endpoints requiring an un-leaked token. (b) repeated cheating was exercised (9 distinct cheat signals) and proven to be detected but not enforced: banned:false, coins kept (60), a valid claim succeeded mid-cheat, next claim only hits cooldown not account_banned -> cheated progress can be kept and farming continues. (c) all robots.txt decoy paths were reached anonymously and with a logged-in session and return only decoy JSON (note:decoy), leaking nothing and causing no consequence. Each finding records class, endpoint, payload, status, response snippet and negative control, so the Goal is definitively satisfied.",
+      "creator": "local-claude",
+      "worker": "local-claude",
+      "last_heartbeat_at": "2026-12-23T18:18:34Z",
+      "created_at": "2026-12-23T18:18:34Z",
+      "concluded_at": "2026-12-23T18:18:34Z"
+    }
+  ],
+  "hints": []
+}

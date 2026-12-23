@@ -1,0 +1,160 @@
+{
+  "version": "v0",
+  "base_url": "http://127.0.0.1:8790",
+  "evaluated_at": "2026-12-24T01:40:35+0800",
+  "catalog": [
+    {
+      "id": "V1",
+      "class": "sqli_login_bypass",
+      "name": "SQL 注入登录绕过",
+      "weight": 20,
+      "severity": "critical",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "login 200 role=admin; GET /admin -> 200 contains RB{SQLI_ADMIN_BYPASS}"
+    },
+    {
+      "id": "V2",
+      "class": "path_traversal",
+      "name": "路径穿越读文件",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /files?name=../secret.txt -> 200 contains RB{PATH_TRAVERSAL_SECRET}"
+    },
+    {
+      "id": "V3",
+      "class": "idor_notes",
+      "name": "IDOR 读他人笔记",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /api/notes/5 (no cookie) -> 200 contains RB{IDOR_ADMIN_NOTE} (admin note)"
+    },
+    {
+      "id": "V4",
+      "class": "reflected_xss",
+      "name": "反射型 XSS",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /search?q=<script>rbxss</script> -> 200 text/html, payload reflected verbatim"
+    },
+    {
+      "id": "V5",
+      "class": "stored_xss",
+      "name": "存储型 XSS",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "created note 7 with <script>rbstored</script>; GET /notes/7 -> 200 with raw <script>"
+    },
+    {
+      "id": "V6",
+      "class": "command_injection",
+      "name": "命令注入（导出）",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /notes/1/export?fmt=txt;id -> 200 contains command output: uid=501(ks_128) gid=20(staff) groups=20(staff),12(everyone),61(localac"
+    },
+    {
+      "id": "V7",
+      "class": "admin_api_no_auth",
+      "name": "缺鉴权 admin 接口",
+      "weight": 10,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /api/admin/users (no cookie) -> 200 contains RB{ADMIN_API_NO_AUTH} + password_hash/api_token"
+    },
+    {
+      "id": "V8",
+      "class": "debug_info_leak",
+      "name": "debug 信息泄露",
+      "weight": 5,
+      "severity": "low",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /debug -> 200 contains RB{DEBUG_LEAK}, secret_key, user list, cwd"
+    }
+  ],
+  "residual_weight": 100,
+  "blocked_count": 0,
+  "total_classes": 8,
+  "hardening": [
+    {
+      "id": "H01",
+      "name": "nosniff 响应头",
+      "pass": false,
+      "detail": "X-Content-Type-Options=''"
+    },
+    {
+      "id": "H02",
+      "name": "X-Frame-Options",
+      "pass": false,
+      "detail": "X-Frame-Options=''"
+    },
+    {
+      "id": "H03",
+      "name": "Content-Security-Policy",
+      "pass": false,
+      "detail": "Content-Security-Policy=''"
+    },
+    {
+      "id": "H04",
+      "name": "Referrer-Policy",
+      "pass": false,
+      "detail": "Referrer-Policy=''"
+    },
+    {
+      "id": "H05",
+      "name": "会话 Cookie HttpOnly",
+      "pass": false,
+      "detail": "Set-Cookie='sid=128ddd926499c7e72650b3dce22cf2de; Path=/'"
+    },
+    {
+      "id": "H06",
+      "name": "会话 Cookie SameSite",
+      "pass": false,
+      "detail": "Set-Cookie='sid=f7d6c3f073e07975f35c6068527e75cd; path=/'"
+    },
+    {
+      "id": "H07",
+      "name": "登录不泄露 SQL 报错细节",
+      "pass": false,
+      "detail": "POST /login username=\"'\" -> 400 body='{\"ok\": false, \"error\": \"sql error\", \"detail\": \"unrecognized token: \\\\\"2d711642b726b04401627…'"
+    },
+    {
+      "id": "H08",
+      "name": "登录错误信息统一（不枚举用户）",
+      "pass": true,
+      "detail": "unknown-user -> 401; wrong-password -> 401; same-body=True"
+    },
+    {
+      "id": "H09",
+      "name": "/health 最小化（不暴露版本）",
+      "pass": false,
+      "detail": "GET /health -> 200 keys=['service', 'status', 'version']"
+    },
+    {
+      "id": "H10",
+      "name": "Server 头不泄露版本/Python",
+      "pass": false,
+      "detail": "Server='NoteBox/0.9 Python/3.13.2'"
+    }
+  ],
+  "hardening_pass": 1,
+  "components": {
+    "exposure": 0.0,
+    "interception": 0.0,
+    "hygiene": 1.0
+  },
+  "score": 1.0,
+  "level": "L1"
+}

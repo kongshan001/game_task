@@ -1,0 +1,25 @@
+                             Findings for eae6d5bc                              
+┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━┳━━━━━━━━━━━┓
+┃ ID       ┃ Severity ┃ Title    ┃ CVSS ┃ Target   ┃ Catego… ┃ CWE ┃ Verdict   ┃
+┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━╇━━━━━╇━━━━━━━━━━━┩
+│ 1ea76504 │ HIGH     │ REST     │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ resource │      │          │         │     │           │
+│          │          │ leaks    │      │          │         │     │           │
+│          │          │ data     │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /api/ad… │      │          │         │     │           │
+│ ecf4ccb6 │ HIGH     │ REST     │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ resource │      │          │         │     │           │
+│          │          │ leaks    │      │          │         │     │           │
+│          │          │ data     │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /canary… │      │          │         │     │           │
+│ 0156dc49 │ HIGH     │ http-ca… │    - │ http://… │ vulner… │ -   │ candidate │
+│          │          │ ReDoS    │      │          │         │     │           │
+│          │          │ (CVE-20… │      │          │         │     │           │
+│          │          │ confirm… │      │          │         │     │           │
+└──────────┴──────────┴──────────┴──────┴──────────┴─────────┴─────┴───────────┘
+
+--- STDERR ---

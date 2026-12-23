@@ -1,0 +1,27 @@
+{
+  "seq": 1,
+  "tag": "login_username",
+  "method": "POST",
+  "path": "/api/login",
+  "req_body": {
+    "guest": true,
+    "username": "Haxor"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:09 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "207",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer",
+    "Set-Cookie": "cr_sid=115aae2af8fdd4e596692d2420ec4e29; Path=/; HttpOnly; SameSite=Strict"
+  },
+  "resp_body": "{\"ok\": true, \"user\": \"guest-df93b8\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"0d723191eef56eb8088da644b63ad2717f224b29fe3bdd167e2f0e047ce9afe8\"}"
+}

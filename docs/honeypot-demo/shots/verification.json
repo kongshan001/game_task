@@ -1,0 +1,113 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/docs/honeypot-demo/index.html",
+  "generated": "2026-12-23T17:53:51.629Z",
+  "checks": {
+    "title": "蜜罐 / 智能蜜罐 · 本地实测：作用、最佳实践、效果核对 · T-20261224-005",
+    "h1": "蜜罐 / 智能蜜罐 · 本地实测：作用、最佳实践与效果核对",
+    "sections": [
+      "summary",
+      "matrix",
+      "practices",
+      "redblue",
+      "limits"
+    ],
+    "counts": {
+      "cards": 8,
+      "okCards": 6,
+      "partCards": 1,
+      "blockCards": 1,
+      "chips": 4,
+      "tabs": 5,
+      "panels": 5,
+      "compliance": 7,
+      "summaryRows": 7,
+      "tocLinks": 5
+    },
+    "overflow_1440": {
+      "sw": 1440,
+      "iw": 1440,
+      "bodySw": 1440,
+      "ok": true
+    },
+    "filters": {
+      "ok": {
+        "visible": 6,
+        "total": 8,
+        "label": "显示 6 / 8",
+        "active": "ok"
+      },
+      "part": {
+        "visible": 1,
+        "total": 8,
+        "label": "显示 1 / 8",
+        "active": "part"
+      },
+      "block": {
+        "visible": 1,
+        "total": 8,
+        "label": "显示 1 / 8",
+        "active": "block"
+      },
+      "all": {
+        "visible": 8,
+        "total": 8,
+        "label": "显示 8 / 8",
+        "active": "all"
+      }
+    },
+    "searchCowrie": {
+      "visible": 1,
+      "label": "显示 1 / 8"
+    },
+    "searchNone": {
+      "visible": 0,
+      "label": "显示 0 / 8"
+    },
+    "tabs": {
+      "t2": {
+        "visible": [
+          "t2"
+        ],
+        "active": "t2"
+      },
+      "t3": {
+        "visible": [
+          "t3"
+        ],
+        "active": "t3"
+      },
+      "t4": {
+        "visible": [
+          "t4"
+        ],
+        "active": "t4"
+      },
+      "t5": {
+        "visible": [
+          "t5"
+        ],
+        "active": "t5"
+      },
+      "t1": {
+        "visible": [
+          "t1"
+        ],
+        "active": "t1"
+      }
+    },
+    "themeAfterClick": "light",
+    "themeAfterSecondClick": "dark",
+    "overflow_390": {
+      "sw": 390,
+      "iw": 390,
+      "bodySw": 390,
+      "ok": true
+    }
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "externalRequests": [],
+  "totalRequests": 1,
+  "pass": true
+}

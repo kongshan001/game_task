@@ -1,0 +1,11 @@
+01:50:30.609 INFO loading scenario path="/tmp/honeypot-run/tamamo/hand_scenario" 
+01:50:30.610 INFO webhook emitter config url="http://127.0.0.1:9099/tamamo" secret="(set)" 
+01:50:30.610 INFO pubsub emitter config project_id="" topic_id="" sa_key="(not set)" 
+01:50:30.610 INFO starting honeypot server addr="127.0.0.1:18082" tls=false scenario="Northwind HR Portal" node_id="tamamo-lab" 
+01:50:32.749 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="GET" path="/" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:32.749512 +0000 UTC 
+01:50:32.827 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="GET" path="/login" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:32.827209 +0000 UTC 
+01:50:32.881 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="POST" path="/login" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:32.881286 +0000 UTC 
+01:50:32.912 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="POST" path="/login" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:32.912146 +0000 UTC 
+01:50:32.944 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="POST" path="/login" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:32.944198 +0000 UTC 
+01:50:32.971 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="GET" path="/dashboard" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:32.970982 +0000 UTC 
+01:50:33.002 INFO honeypot event event_type="http_request" node_id="tamamo-lab" source_ip="127.0.0.1" method="GET" path="/robots.txt" scenario="Northwind HR Portal" timestamp=2026-12-23 17:50:33.002809 +0000 UTC 

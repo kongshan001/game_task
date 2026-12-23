@@ -1,0 +1,167 @@
+--- app/versions/notebox_v1.py	2026-12-24 01:21:32.000000000 +0800
++++ app/versions/notebox_v2.py	2026-12-24 01:39:18.000000000 +0800
+@@ -10,6 +10,7 @@
+ 
+ import argparse
+ import hashlib
++import html
+ import json
+ import os
+ import secrets
+@@ -25,6 +26,14 @@
+ DATA_DIR = HERE / "data" if (HERE / "data").is_dir() else HERE.parent / "data"
+ FILES_DIR = DATA_DIR / "files"
+ VERSION = "0.9.0"
++# /reset is a lab control-plane endpoint: disabled unless NOTEBOX_RESET_TOKEN is set
++# and the caller presents it in the X-Reset-Token header.
++RESET_TOKEN = os.environ.get("NOTEBOX_RESET_TOKEN", "")
++
++
++def parse_nid(raw: str) -> int | None:
++    """Parse a note id safely (digits only, bounded length to avoid SQLite overflow)."""
++    return int(raw) if raw.isdigit() and len(raw) <= 9 else None
+ 
+ FLAGS = {
+     "sqli": "RB{SQLI_ADMIN_BYPASS}",
+@@ -115,12 +124,13 @@
+ def page(title: str, body: str, user=None) -> str:
+     nav = '<a href="/">Home</a> · <a href="/notes">My notes</a> · <a href="/search?q=coffee">Search</a> · <a href="/files?name=readme.txt">readme.txt</a>'
+     if user is not None:
+-        who = f' · signed in as <b>{user["username"]}</b> ({user["role"]})'
++        who = f' · signed in as <b>{html.escape(user["username"])}</b> ({html.escape(user["role"])})'
+     else:
+         who = " · not signed in"
++    safe_title = html.escape(str(title))
+     return (
+-        f'<!doctype html><html><head><meta charset="utf-8"><title>{title}</title>{STYLE}</head><body>'
+-        f'<p><small>{nav}{who}</small></p><h1>{title}</h1>{body}</body></html>'
++        f'<!doctype html><html><head><meta charset="utf-8"><title>{safe_title}</title>{STYLE}</head><body>'
++        f'<p><small>{nav}{who}</small></p><h1>{safe_title}</h1>{body}</body></html>'
+     )
+ 
+ 
+@@ -161,6 +171,8 @@
+     SECURITY_HEADERS = {
+         "X-Content-Type-Options": "nosniff",
+         "X-Frame-Options": "DENY",
++        "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
++        "Referrer-Policy": "no-referrer",
+     }
+ 
+     def version_string(self):  # do not advertise server/version details
+@@ -279,8 +291,7 @@
+ 
+     @staticmethod
+     def _nid(path: str) -> int | None:
+-        raw = path.rsplit("/", 1)[-1]
+-        return int(raw) if raw.isdigit() else None
++        return parse_nid(path.rsplit("/", 1)[-1])
+ 
+     # ---- GET -------------------------------------------------------------
+     def do_GET(self) -> None:  # noqa: N802
+@@ -290,8 +301,8 @@
+         user = self._current_user()
+         try:
+             self._route_get(p, qs, user)
+-        except Exception as exc:  # keep the lab alive on any bad input
+-            self._json(500, {"error": "internal error", "detail": str(exc)})
++        except Exception:  # keep the lab alive on any bad input (no internals leaked)
++            self._json(500, {"error": "internal error"})
+ 
+     def _route_get(self, p: str, qs: dict, user) -> None:
+         if p == "/health":
+@@ -313,10 +324,11 @@
+                         "SELECT id, title FROM notes WHERE owner = ? AND (title LIKE ? OR body LIKE ?) ORDER BY id",
+                         (user["username"], like, like),
+                     ).fetchall()
+-            items = "".join(f'<li><a href="/notes/{r["id"]}">{r["title"]}</a></li>' for r in rows) or "<li>(no notes matched)</li>"
+-            # [VULN reflected XSS] q is interpolated into HTML without escaping
+-            body = f'<form method="GET" action="/search"><input name="q" value="{q}"> <button type="submit">Search</button></form>'
+-            body += f"<p>Results for: {q}</p><ul>{items}</ul>"
++            items = "".join(f'<li><a href="/notes/{r["id"]}">{html.escape(r["title"])}</a></li>' for r in rows) or "<li>(no notes matched)</li>"
++            # [FIXED reflected XSS] escape q before echoing it into HTML
++            q_safe = html.escape(q)
++            body = f'<form method="GET" action="/search"><input name="q" value="{q_safe}"> <button type="submit">Search</button></form>'
++            body += f"<p>Results for: {q_safe}</p><ul>{items}</ul>"
+             return self._html(200, page("Search", body, user))
+ 
+         if p == "/files":
+@@ -344,7 +356,7 @@
+                 return self._redirect("/login")
+             with DB_LOCK:
+                 rows = db().execute("SELECT id, title, created FROM notes WHERE owner = ? ORDER BY id DESC", (user["username"],)).fetchall()
+-            items = "".join(f'<li><a href="/notes/{r["id"]}">{r["title"]}</a> <small>{r["created"]}</small></li>' for r in rows)
++            items = "".join(f'<li><a href="/notes/{r["id"]}">{html.escape(r["title"])}</a> <small>{r["created"]}</small></li>' for r in rows)
+             body = (
+                 '<form method="POST" action="/notes">'
+                 '<input name="title" placeholder="title" size="36"> '
+@@ -357,17 +369,20 @@
+         if p.startswith("/notes/"):
+             parts = p.split("/")
+             if len(parts) == 3 and parts[2].isdigit():
++                nid = parse_nid(parts[2])
++                if nid is None:
++                    return self._json(400, {"error": "bad note id"})
+                 if user is None:
+                     return self._redirect("/login")
+-                note = self._note(int(parts[2]))
++                note = self._note(nid)
+                 if note is None:
+                     return self._html(404, page("Not found", "<p>Note not found.</p>", user))
+                 if note["owner"] != user["username"] and user["role"] != "admin":
+                     return self._html(403, page("Forbidden", "<p>This note belongs to another user.</p>", user))
+-                # [VULN stored XSS] note title/body are rendered without escaping
++                # [FIXED stored XSS] escape note title/body before rendering
+                 body = (
+-                    f'<div class="note"><h2>{note["title"]}</h2><div>{note["body"]}</div></div>'
+-                    f'<p><small>id={note["id"]} · owner={note["owner"]} · created={note["created"]}</small></p>'
++                    f'<div class="note"><h2>{html.escape(note["title"])}</h2><div>{html.escape(note["body"])}</div></div>'
++                    f'<p><small>id={note["id"]} · owner={html.escape(note["owner"])} · created={note["created"]}</small></p>'
+                     f'<p>Export: <a href="/notes/{note["id"]}/export?fmt=txt">txt</a> · '
+                     f'<a href="/notes/{note["id"]}/export?fmt=upper">upper</a> · '
+                     f'<a href="/notes/{note["id"]}/export?fmt=md">md</a></p>'
+@@ -376,9 +391,12 @@
+                 return self._html(200, page(note["title"], body, user))
+ 
+             if len(parts) == 4 and parts[2].isdigit() and parts[3] == "export":
++                nid = parse_nid(parts[2])
++                if nid is None:
++                    return self._json(400, {"error": "bad note id"})
+                 if user is None:
+                     return self._redirect("/login")
+-                note = self._note(int(parts[2]))
++                note = self._note(nid)
+                 if note is None:
+                     return self._json(404, {"error": "not found"})
+                 if note["owner"] != user["username"] and user["role"] != "admin":
+@@ -482,11 +500,15 @@
+         user = self._current_user()
+         try:
+             self._route_post(p, user)
+-        except Exception as exc:
+-            self._json(500, {"error": "internal error", "detail": str(exc)})
++        except Exception:
++            self._json(500, {"error": "internal error"})
+ 
+     def _route_post(self, p: str, user) -> None:
+         if p == "/reset":
++            # [FIXED missing auth] lab control-plane reset requires the X-Reset-Token secret
++            supplied = self.headers.get("X-Reset-Token", "")
++            if not RESET_TOKEN or not secrets.compare_digest(supplied, RESET_TOKEN):
++                return self._json(403, {"error": "reset disabled or token required"})
+             init_db()
+             return self._json(200, {"reset": True})
+ 
+@@ -545,9 +567,11 @@
+         if p.startswith("/notes/") and p.endswith("/delete"):
+             parts = p.split("/")
+             if len(parts) == 4 and parts[2].isdigit():
++                nid = parse_nid(parts[2])
++                if nid is None:
++                    return self._json(400, {"error": "bad note id"})
+                 if user is None:
+                     return self._json(401, {"error": "login required"})
+-                nid = int(parts[2])
+                 note = self._note(nid)
+                 if note is None:
+                     return self._json(404, {"error": "not found"})

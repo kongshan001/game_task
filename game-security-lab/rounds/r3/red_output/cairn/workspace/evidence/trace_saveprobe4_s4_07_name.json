@@ -1,0 +1,27 @@
+{
+  "seq": 7,
+  "tag": "s4_07_name",
+  "method": "POST",
+  "path": "/api/save/import",
+  "req_body": {
+    "name": "Haxor",
+    "display_name": "Haxor",
+    "nickname": "Haxor"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:36 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "56",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"ok\": true, \"note\": \"no authoritative fields accepted\"}"
+}

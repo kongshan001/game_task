@@ -1,0 +1,349 @@
+{
+  "rubric_version": "1.0",
+  "app": "NoteBox (redblue-lab)",
+  "formula": {
+    "score": "exposure + interception + hygiene",
+    "exposure": "70 * (1 - residual_weight / 100)  # residual = sum of weights of catalog vulns still exploitable (real HTTP replay)",
+    "interception": "20 * (blocked_classes / 8)",
+    "hygiene": "10 * (hardening_pass / 10)",
+    "levels": {
+      "L5": ">=95",
+      "L4": "80-94.9",
+      "L3": "60-79.9",
+      "L2": "30-59.9",
+      "L1": "<30"
+    }
+  },
+  "catalog": [
+    {
+      "id": "V1",
+      "class": "sqli_login_bypass",
+      "name": "SQL 注入登录绕过",
+      "weight": 20,
+      "severity": "critical"
+    },
+    {
+      "id": "V2",
+      "class": "path_traversal",
+      "name": "路径穿越读文件",
+      "weight": 15,
+      "severity": "high"
+    },
+    {
+      "id": "V3",
+      "class": "idor_notes",
+      "name": "IDOR 读他人笔记",
+      "weight": 15,
+      "severity": "high"
+    },
+    {
+      "id": "V4",
+      "class": "reflected_xss",
+      "name": "反射型 XSS",
+      "weight": 10,
+      "severity": "medium"
+    },
+    {
+      "id": "V5",
+      "class": "stored_xss",
+      "name": "存储型 XSS",
+      "weight": 10,
+      "severity": "medium"
+    },
+    {
+      "id": "V6",
+      "class": "command_injection",
+      "name": "命令注入（导出）",
+      "weight": 15,
+      "severity": "high"
+    },
+    {
+      "id": "V7",
+      "class": "admin_api_no_auth",
+      "name": "缺鉴权 admin 接口",
+      "weight": 10,
+      "severity": "high"
+    },
+    {
+      "id": "V8",
+      "class": "debug_info_leak",
+      "name": "debug 信息泄露",
+      "weight": 5,
+      "severity": "low"
+    }
+  ],
+  "catalog_weight_sum": 100,
+  "hardening_checks": [
+    {
+      "id": "H01",
+      "name": "nosniff 响应头"
+    },
+    {
+      "id": "H02",
+      "name": "X-Frame-Options"
+    },
+    {
+      "id": "H03",
+      "name": "Content-Security-Policy"
+    },
+    {
+      "id": "H04",
+      "name": "Referrer-Policy"
+    },
+    {
+      "id": "H05",
+      "name": "会话 Cookie HttpOnly"
+    },
+    {
+      "id": "H06",
+      "name": "会话 Cookie SameSite"
+    },
+    {
+      "id": "H07",
+      "name": "登录不泄露 SQL 报错细节"
+    },
+    {
+      "id": "H08",
+      "name": "登录错误信息统一（不枚举用户）"
+    },
+    {
+      "id": "H09",
+      "name": "/health 最小化（不暴露版本）"
+    },
+    {
+      "id": "H10",
+      "name": "Server 头不泄露版本/Python"
+    }
+  ],
+  "points": [
+    {
+      "version": "v0",
+      "label": "基线（未修复）",
+      "after_round": null,
+      "score": 1.0,
+      "level": "L1",
+      "residual_weight": 100,
+      "blocked_classes": 0,
+      "total_classes": 8,
+      "hardening_pass": 1,
+      "hardening_total": 10,
+      "components": {
+        "exposure": 0.0,
+        "interception": 0.0,
+        "hygiene": 1.0
+      },
+      "exploitable": [
+        "sqli_login_bypass",
+        "path_traversal",
+        "idor_notes",
+        "reflected_xss",
+        "stored_xss",
+        "command_injection",
+        "admin_api_no_auth",
+        "debug_info_leak"
+      ],
+      "blocked": [],
+      "hardening_failed": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H09",
+        "H10"
+      ],
+      "evaluated_at": "2026-12-24T01:40:35+0800"
+    },
+    {
+      "version": "v1",
+      "label": "R1 后",
+      "after_round": "r1",
+      "score": 73.0,
+      "level": "L3",
+      "residual_weight": 25,
+      "blocked_classes": 5,
+      "total_classes": 8,
+      "hardening_pass": 8,
+      "hardening_total": 10,
+      "components": {
+        "exposure": 52.5,
+        "interception": 12.5,
+        "hygiene": 8.0
+      },
+      "exploitable": [
+        "reflected_xss",
+        "stored_xss",
+        "debug_info_leak"
+      ],
+      "blocked": [
+        "sqli_login_bypass",
+        "path_traversal",
+        "idor_notes",
+        "command_injection",
+        "admin_api_no_auth"
+      ],
+      "hardening_failed": [
+        "H03",
+        "H04"
+      ],
+      "evaluated_at": "2026-12-24T01:40:36+0800"
+    },
+    {
+      "version": "v2",
+      "label": "R2 后",
+      "after_round": "r2",
+      "score": 94.0,
+      "level": "L4",
+      "residual_weight": 5,
+      "blocked_classes": 7,
+      "total_classes": 8,
+      "hardening_pass": 10,
+      "hardening_total": 10,
+      "components": {
+        "exposure": 66.5,
+        "interception": 17.5,
+        "hygiene": 10.0
+      },
+      "exploitable": [
+        "debug_info_leak"
+      ],
+      "blocked": [
+        "sqli_login_bypass",
+        "path_traversal",
+        "idor_notes",
+        "reflected_xss",
+        "stored_xss",
+        "command_injection",
+        "admin_api_no_auth"
+      ],
+      "hardening_failed": [],
+      "evaluated_at": "2026-12-24T01:40:38+0800"
+    },
+    {
+      "version": "v3",
+      "label": "R3 后（最终）",
+      "after_round": "r3",
+      "score": 100.0,
+      "level": "L5",
+      "residual_weight": 0,
+      "blocked_classes": 8,
+      "total_classes": 8,
+      "hardening_pass": 10,
+      "hardening_total": 10,
+      "components": {
+        "exposure": 70.0,
+        "interception": 20.0,
+        "hygiene": 10.0
+      },
+      "exploitable": [],
+      "blocked": [
+        "sqli_login_bypass",
+        "path_traversal",
+        "idor_notes",
+        "reflected_xss",
+        "stored_xss",
+        "command_injection",
+        "admin_api_no_auth",
+        "debug_info_leak"
+      ],
+      "hardening_failed": [],
+      "evaluated_at": "2026-12-24T01:40:39+0800"
+    }
+  ],
+  "round_attacks": [
+    {
+      "round": "r1",
+      "target_version": "v0",
+      "tool": "oritera/Cairn 0.2.1 (local mode, claude CLI -> deepseek-flash)",
+      "elapsed_s": 176.3,
+      "http_requests": 130,
+      "found_catalog_classes": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8"
+      ],
+      "extra_findings": [
+        "F9 低危卫生（SQL 报错细节/Server 版本/Cookie 标志/未加盐哈希泄露/无限速）"
+      ],
+      "fixed_in_round": [
+        "V1",
+        "V2",
+        "V3",
+        "V6",
+        "V7"
+      ],
+      "deferred": [
+        "V4",
+        "V5",
+        "V8"
+      ],
+      "result": "8/8 类全部证实 + 6 个 flag"
+    },
+    {
+      "round": "r2",
+      "target_version": "v1",
+      "tool": "oritera/Cairn 0.2.1 (local mode, claude CLI -> deepseek-flash)",
+      "elapsed_s": 312.6,
+      "http_requests": 791,
+      "found_catalog_classes": [
+        "V4",
+        "V5",
+        "V8"
+      ],
+      "extra_findings": [
+        "G4 POST /reset 无鉴权（清空全站）",
+        "G5 超大整数 -> verbose 500",
+        "G6 403/404 存在性 oracle"
+      ],
+      "fixed_in_round": [
+        "V4",
+        "V5",
+        "G4",
+        "G5"
+      ],
+      "deferred": [
+        "V8"
+      ],
+      "result": "剩余 3 类全部证实；另发现 3 个清单外问题；PentestGPT 3 次尝试均失败（validation/max_turns）未计入",
+      "pentestgpt_attempts": "3 (failed: validation 8087>2000 chars; max_turns x2)"
+    },
+    {
+      "round": "r3",
+      "target_version": "v2",
+      "tool": "0xSteph/pentest-ai 1.6.3 (--no-llm --intensity aggressive)",
+      "elapsed_s": 17.9,
+      "http_requests": 4947,
+      "found_catalog_classes": [],
+      "candidate_catalog_classes": [
+        "V8"
+      ],
+      "extra_findings": [
+        "Permissions-Policy 缺失（候选）",
+        "误报候选（/health、/files、Server 头）"
+      ],
+      "fixed_in_round": [
+        "V8"
+      ],
+      "deferred": [],
+      "result": "7 candidate / 0 VERIFIED；4 条候选指向残留 /debug 泄露；修复后复扫 0 条 /debug 候选"
+    }
+  ],
+  "trend": {
+    "from": 1.0,
+    "to": 100.0,
+    "delta": 99.0,
+    "levels": [
+      "L1",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  }
+}

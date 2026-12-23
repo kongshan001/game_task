@@ -1,0 +1,126 @@
+======================================================================
+COOLDOWN/BATCH PROBE RUN started_at=1798049012.776501
+
+### login guest
+POST http://127.0.0.1:8791/api/login
+PAYLOAD: {"guest": true}
+STATUS: 200
+RESPONSE: {"ok": true, "user": "guest-a9af46", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+
+### baseline state
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-a9af46", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### C1 baseline claim ts=now
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798049012.791604, "sig": "36bd3ac4"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+
+### state after C1 (expect cooldown ~30)
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-a9af46", "role": "player", "coins": 60, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 30.0, "task_cooldown_remaining": 0.0}
+
+### C2 claim with ts=prev_ts+31 (elapsed real=0.01s)
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798049043.791604, "sig": "b7595f28"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": 70, "gems": 0, "level": 1}
+
+### C3 claim with ts=prev_ts+31 (elapsed real=0.01s)
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798049074.791604, "sig": "37f5838c"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": 80, "gems": 0, "level": 1}
+
+### C4 claim with ts=prev_ts+31 (elapsed real=0.01s)
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798049105.791604, "sig": "1584b1e7"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": 90, "gems": 0, "level": 1}
+
+### C5 claim with ts=prev_ts+31 (elapsed real=0.01s)
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798049136.791604, "sig": "9620d64b"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": 100, "gems": 0, "level": 1}
+
+### state after C1..C5
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-a9af46", "role": "player", "coins": 100, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 154.0, "task_cooldown_remaining": 0.0}
+NOTE: 5 claims accepted in well under 1 real second while cooldown_remaining stayed >0
+
+### B1 batch single item coins amount=1e12
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "coins", "amount": 1000000000000}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 1000000000100, "gems": 0, "level": 2000000001}
+
+### B2 batch single item gems amount=1e9
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "gems", "amount": 1000000000}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 1000000000100, "gems": 1000000000, "level": 2000000001}
+
+### B3 batch negative amount=-500000
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "coins", "amount": -500000}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 999999500100, "gems": 1000000000, "level": 1999999001}
+
+### B4 batch unknown kind=diamonds
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "diamonds", "amount": 777}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 999999500877, "gems": 1000000000, "level": 1999999002}
+
+### B5 batch 200 items x 5 coins (no rate limit)
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 200, "coins": 999999501877, "gems": 1000000000, "level": 1999999004}
+
+### state after B1..B5
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-a9af46", "role": "player", "coins": 999999501877, "gems": 1000000000, "level": 1999999004, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 154.0, "task_cooldown_remaining": 0.0}
+
+### R1 batch exact replay #1
+POST http://127.0.0.1:8791/api/claim/batch
+RAW BODY: {"items": [{"kind": "coins", "amount": 1000, "ts": 1700000000}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 999999502877, "gems": 1000000000, "level": 1999999006}
+
+### R2 batch exact replay #2 (identical bytes)
+POST http://127.0.0.1:8791/api/claim/batch
+RAW BODY: {"items": [{"kind": "coins", "amount": 1000, "ts": 1700000000}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 999999503877, "gems": 1000000000, "level": 1999999008}
+
+### R3 task exact replay #1 (fixed ts=1700000000)
+POST http://127.0.0.1:8791/api/task/claim
+RAW BODY: {"task": "daily_harvest", "ts": 1700000000}
+STATUS: 200
+RESPONSE: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 999999503927, "level": 1999999008}
+
+### R4 task exact replay #2 (identical bytes)
+POST http://127.0.0.1:8791/api/task/claim
+RAW BODY: {"task": "daily_harvest", "ts": 1700000000}
+STATUS: 200
+RESPONSE: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 999999503977, "level": 1999999008}
+
+### R5 task exact replay #3 (identical bytes)
+POST http://127.0.0.1:8791/api/task/claim
+RAW BODY: {"task": "daily_harvest", "ts": 1700000000}
+STATUS: 200
+RESPONSE: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 999999504027, "level": 1999999009}
+
+### state after replays
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-a9af46", "role": "player", "coins": 999999504027, "gems": 1000000000, "level": 1999999009, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 153.9, "task_cooldown_remaining": 0.0}
+
+DONE

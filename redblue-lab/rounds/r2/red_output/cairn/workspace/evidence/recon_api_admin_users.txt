@@ -1,0 +1,13 @@
+GET /api/admin/users
+STATUS: 401
+HEADERS:
+Server: notebox
+Date: Wed, 23 Dec 2026 17:34:18 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+
+BODY:
+{"error": "login required"}

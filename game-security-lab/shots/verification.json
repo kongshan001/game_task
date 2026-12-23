@@ -1,0 +1,45 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/game-security-lab/index.html",
+  "generated": "2026-12-23T18:24:04.431Z",
+  "checks": {
+    "title": "Cloud Ranch 游戏安全红蓝实验室 · T-20261224-006",
+    "h1": "自研游戏 Cloud Ranch × 开源攻击智能体：3 轮红蓝对抗，安全能力 0.0 (L1) → 100.0 (L5)",
+    "counts": {
+      "tabs": 6,
+      "panels": 6,
+      "heroStats": 6,
+      "scoreRows": 4,
+      "roundCards": 3,
+      "redBlueRows": 10,
+      "behaviorRows": 14,
+      "pointsRows": 4,
+      "catalogRows": 8,
+      "defenseRows": 4,
+      "chartSvg": 1
+    },
+    "overflow1440": {
+      "scrollW": 1440,
+      "innerW": 1440,
+      "ok": true
+    },
+    "tabSwitch": {
+      "rounds": true,
+      "redblue": true,
+      "behavior": true,
+      "rating": true,
+      "compliance": true,
+      "overview": true
+    },
+    "themeToggle": "dark->light->dark",
+    "overflow390": {
+      "scrollW": 390,
+      "innerW": 390,
+      "ok": true
+    },
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "externalRequests": []
+  },
+  "pass": true
+}

@@ -1,0 +1,28 @@
+{
+  "seq": 16,
+  "tag": "sigB_10_nonce_reuse",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "gems",
+    "nonce": "17d79557d588700a24a24e112df0bdae",
+    "ts": 1798049757,
+    "sig": "8036cc759691acb552f2027a526dafe9bea1478e74d5fd1061925d81303ca311"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 409,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:57 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "23",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"nonce_used\"}"
+}

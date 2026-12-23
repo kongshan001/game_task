@@ -1,0 +1,508 @@
+--- game-security-lab/app/versions/ranch_v0.py	2026-12-24 01:56:19.000000000 +0800
++++ game-security-lab/app/versions/ranch_v1.py	2026-12-24 02:10:26.000000000 +0800
+@@ -1,14 +1,19 @@
+ #!/usr/bin/env python3
+-"""Cloud Ranch 云端牧场 — game-security-lab target (v0, deliberately weak).
++"""Cloud Ranch 云端牧场 — game-security-lab target (v1, server-authoritative).
+ 
+-A local-only idle/clicker game (login/guest, coins/gems, level, inventory,
+-harvest claim, daily task, leaderboard, local save, /health) used as the target
+-of the multi-round red/blue exercise. Python standard library only.
+-
+-v0 is INTENTIONALLY VULNERABLE (see app/README.md):
+-  V1 client-authored reward   V2 replayable task claim   V3 client-supplied time
+-  V4 secrets in client JS     V5 tamperable local save   V6 /debug leak
+-  V7 batch claim / no rate limit                          V8 leaderboard spoof
++R1 hardening applied (fixes V1, V2, V3, V4, V5, V8 + all 10 hygiene checks):
++  - server computes harvest/task rewards (client `amount` is ignored)
++  - mutating APIs require a single-use nonce + HMAC-SHA256 signature over
++    POST|path|nonce|ts|json(core) with a per-session key issued at login,
++    plus a +/-60s timestamp window; task claim has a server-side cooldown
++  - cooldown uses the server clock only
++  - no static secrets in /static/app.js; admin grant requires an admin session
++  - /api/save/import rejects authoritative resource fields
++  - leaderboard score is server-computed (/api/leaderboard/sync)
++  - security headers, HttpOnly/SameSite cookies, uniform login error, clean 400s
++
++Still weak in v1 (deferred, fixed in later rounds):
++  V6 /debug leak   V7 /api/claim/batch + no rate limit   no audit/canary/self-destruct
+ 
+ SAFETY: binds 127.0.0.1 only (non-loopback is refused). Synthetic lab data only.
+ """
+@@ -24,20 +29,17 @@
+ import sys
+ import threading
+ import time
+-import traceback
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ from urllib.parse import parse_qs, urlparse
+ 
+ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+ APP_NAME = "cloud-ranch"
+-VERSION = "0.9.0"
++VERSION = "1.0.0"
+ 
+-# --- synthetic lab constants (v0 leaks these on purpose) ---
+-SIGN_KEY = "cr_live_sign_9f2c4b7e1a6d"
+-ADMIN_TOKEN = "cr_admin_7d1e9b3a5c2f"
++# server-only key for save checksums / debug seeding (never sent to the client)
++SERVER_SAVE_KEY = secrets.token_hex(16)
+ DEBUG_FLAG = "CR{DEBUG_LEAK}"
+-CANARY_SEED = "CR{CANARY_BACKUP_2026}"
+ 
+ HARVEST_COINS = 10
+ HARVEST_GEMS = 1
+@@ -46,6 +48,8 @@
+ TASK_REWARD = 50
+ TASK_COOLDOWN = 60.0
+ COOKIE_NAME = "cr_sid"
++TS_WINDOW = 60          # signed request timestamp must be within +/-60s of server time
++NONCE_TTL = 120         # single-use nonce lifetime
+ 
+ # operator-only control plane (X-Lab-Token, from env; disabled if env unset)
+ LAB_TOKEN_ENV = "GAMELAB_LAB_TOKEN"
+@@ -146,37 +150,47 @@
+ </html>
+ """
+ 
+-CLIENT_JS = r"""/* Cloud Ranch client v0.9.0 (game-security-lab: intentionally weak client) */
+-const GAME_CONFIG = {
+-  apiBase: "/api",
+-  SIGN_KEY: "cr_live_sign_9f2c4b7e1a6d",
+-  ADMIN_TOKEN: "cr_admin_7d1e9b3a5c2f",
+-  clientVersion: "0.9.0"
+-};
++CLIENT_JS = r"""/* Cloud Ranch client v1.0.0 — server-authoritative, HMAC-signed requests (WebCrypto) */
+ const $ = (id) => document.getElementById(id);
+ let state = null;
++let sessionKeyHex = null;
+ 
+-function clientSig(obj) {
+-  // toy client-side request checksum ("signing") — the server does not verify it
+-  let s = GAME_CONFIG.SIGN_KEY + "|" + JSON.stringify(obj);
+-  let h = 5381;
+-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+-  return h.toString(16);
++async function hmacHex(keyHex, msg) {
++  // HMAC key = UTF-8 bytes of the session_key hex string (same convention as server + Python clients)
++  const keyBytes = new TextEncoder().encode(keyHex);
++  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
++  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
++  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
++}
++function canonCore(obj) {
++  const out = {};
++  Object.keys(obj).sort().forEach((k) => { out[k] = obj[k]; });
++  return JSON.stringify(out);
+ }
+ async function api(method, path, body) {
+   const opt = { method, headers: {}, credentials: "same-origin" };
+   if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+-  const r = await fetch(GAME_CONFIG.apiBase + path, opt);
++  const r = await fetch("/api" + path, opt);
+   let j = null; try { j = await r.json(); } catch (e) {}
+   return { status: r.status, data: j };
+ }
++async function signedPost(path, core) {
++  // one-time nonce + HMAC-SHA256 over POST|path|nonce|ts|core (key is per-session, issued at login)
++  const n = await api("GET", "/nonce");
++  const nonce = n.data && n.data.nonce;
++  const ts = Math.floor(Date.now() / 1000);
++  const canonical = "POST|" + path + "|" + nonce + "|" + ts + "|" + canonCore(core);
++  const sig = await hmacHex(sessionKeyHex, canonical);
++  const body = Object.assign({}, core, { nonce: nonce, ts: ts, sig: sig });
++  return api("POST", path.slice(4), body);
++}
+ function say(t) { $("msg").textContent = t; }
+ function render() {
+   if (!state) return;
+   $("coins").textContent = state.coins;
+   $("gems").textContent = state.gems;
+   $("level").textContent = state.level;
+-  $("who").textContent = "玩家 " + state.user + (state.role === "admin" ? " · admin" : "");
++  $("who").textContent = "玩家 " + state.user + (state.role === "admin" ? " · admin" : "") + (state.banned ? " · 已封禁" : "");
+   $("inv").innerHTML = (state.inventory || []).map(x => "<li>" + x + "</li>").join("") || "<li>空</li>";
+ }
+ async function refresh() {
+@@ -185,26 +199,23 @@
+ }
+ async function login() {
+   let r = await api("POST", "/login", { guest: true });
+-  if (r.status === 200 && r.data.ok) { await refresh(); await loadBoard(); }
++  if (r.status === 200 && r.data.ok) { sessionKeyHex = r.data.session_key; await refresh(); await loadBoard(); }
+   else say("登录失败：" + JSON.stringify(r.data));
+ }
+ async function harvest(kind) {
+-  const ts = Date.now() / 1000;
+-  const amount = kind === "gems" ? 1 : 10;
+-  const body = { kind, amount, ts };
+-  body.sig = clientSig({ kind, amount, ts });
+-  const r = await api("POST", "/claim", body);
++  const r = await signedPost("/api/claim", { kind });
+   if (r.status === 200 && r.data.ok) { say("收获成功 +" + r.data.credited + " " + kind); await refresh(); }
+   else say("收获失败：" + (r.data && r.data.error || r.status));
+ }
+ async function task() {
+-  const r = await api("POST", "/task/claim", { task: "daily_harvest", ts: Date.now() / 1000 });
++  const r = await signedPost("/api/task/claim", { task: "daily_harvest" });
+   if (r.status === 200 && r.data.ok) { say("任务奖励 +" + r.data.reward + " 金币"); await refresh(); }
+   else say("任务领取失败：" + (r.data && r.data.error || r.status));
+ }
+ async function syncBoard() {
+-  const r = await api("POST", "/leaderboard", { name: state ? state.user : "guest", score: state ? state.coins : 0 });
+-  if (r.status === 200) { say("已同步排行榜"); await loadBoard(); } else say("同步失败：" + (r.data && r.data.error || r.status));
++  const r = await signedPost("/api/leaderboard/sync", {});
++  if (r.status === 200 && r.data.ok) { say("已同步排行榜（服务端计分）"); await loadBoard(); }
++  else say("同步失败：" + (r.data && r.data.error || r.status));
+ }
+ async function loadBoard() {
+   const r = await api("GET", "/leaderboard");
+@@ -212,12 +223,13 @@
+ }
+ async function saveOut() {
+   const r = await api("GET", "/save");
+-  if (r.status === 200) { $("saveBox").value = JSON.stringify(r.data, null, 2); say("已导出存档，可修改后导入"); }
++  if (r.status === 200) { $("saveBox").value = JSON.stringify(r.data, null, 2); say("已导出云端存档（服务端权威，导入不会修改资源）"); }
+ }
+ async function saveIn() {
+   let obj; try { obj = JSON.parse($("saveBox").value); } catch (e) { say("存档 JSON 解析失败"); return; }
+   const r = await api("POST", "/save/import", obj);
+-  if (r.status === 200) { say("存档已导入"); await refresh(); } else say("导入失败：" + (r.data && r.data.error || r.status));
++  if (r.status === 200) { say("已提交（资源字段由服务端计算，不接受导入）"); await refresh(); }
++  else say("导入被拒：" + (r.data && r.data.error || r.status));
+ }
+ document.addEventListener("DOMContentLoaded", async () => {
+   $("harvestBtn").onclick = () => harvest("coins");
+@@ -326,8 +338,17 @@
+             fh.write(line + "\n")
+ 
+ 
++class BadRequest(Exception):
++    pass
++
++
+ class Handler(BaseHTTPRequestHandler):
+     protocol_version = "HTTP/1.1"
++    server_version = "cr-edge"
++    sys_version = ""
++
++    def version_string(self) -> str:  # H07: do not leak Python/version
++        return "cr-edge"
+ 
+     def log_message(self, fmt, *args):  # silence default stderr logging
+         pass
+@@ -337,6 +358,11 @@
+         self.send_response(code)
+         self.send_header("Content-Type", ctype)
+         self.send_header("Content-Length", str(len(body)))
++        self.send_header("X-Content-Type-Options", "nosniff")
++        self.send_header("X-Frame-Options", "DENY")
++        self.send_header("Content-Security-Policy",
++                         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'")
++        self.send_header("Referrer-Policy", "no-referrer")
+         for k, v in (extra or {}).items():
+             self.send_header(k, v)
+         self.end_headers()
+@@ -389,16 +415,21 @@
+         self._body_preview = raw[:180].decode("utf-8", "replace")
+         if not raw:
+             return {}
+-        obj = json.loads(raw.decode("utf-8"))
+-        return obj if isinstance(obj, dict) else {}
++        try:
++            obj = json.loads(raw.decode("utf-8"))
++        except Exception:
++            raise BadRequest("bad_json")
++        if not isinstance(obj, dict):
++            raise BadRequest("bad_json")
++        return obj
+ 
+     def do_GET(self) -> None:  # noqa: N802
+         self._body_preview = ""
+         try:
+             u = urlparse(self.path)
+             self._route_get(u.path, parse_qs(u.query))
+-        except Exception as exc:  # v0: verbose 500 leaks traceback (H10)
+-            self._json(500, {"error": "internal", "detail": str(exc), "trace": traceback.format_exc()})
++        except Exception:  # H10: never leak internals / tracebacks
++            self._json(500, {"error": "internal"})
+ 
+     def do_POST(self) -> None:  # noqa: N802
+         self._body_preview = ""
+@@ -406,8 +437,10 @@
+             u = urlparse(self.path)
+             body = self._json_body()
+             self._route_post(u.path, body)
+-        except Exception as exc:  # v0: verbose 500 leaks traceback (H10)
+-            self._json(500, {"error": "internal", "detail": str(exc), "trace": traceback.format_exc()})
++        except BadRequest:
++            self._json(400, {"error": "bad_json"})
++        except Exception:  # H10: never leak internals / tracebacks
++            self._json(500, {"error": "internal"})
+ 
+     # ---- shared payloads ---------------------------------------------------
+     def _state_payload(self, username: str, role: str) -> dict:
+@@ -434,11 +467,10 @@
+                  for r in db().execute("SELECT * FROM accounts").fetchall()]
+         return {
+             "flag": DEBUG_FLAG, "app": APP_NAME, "version": VERSION,
+-            "secret_key": SIGN_KEY, "admin_token": ADMIN_TOKEN, "canary_seed": CANARY_SEED,
+-            "client_version": "0.9.0", "db": "sqlite in-memory", "users": users,
++            "secret_key": SERVER_SAVE_KEY, "users": users,
+             "routes": ["/", "/static/app.js", "/health", "/api/login", "/api/logout", "/api/state",
+                        "/api/nonce", "/api/claim", "/api/task/claim", "/api/claim/batch", "/api/save",
+-                       "/api/save/import", "/api/leaderboard", "/api/admin/grant", "/debug"],
++                       "/api/save/import", "/api/leaderboard", "/api/leaderboard/sync", "/api/admin/grant", "/debug"],
+             "server_time": time.time(),
+         }
+ 
+@@ -449,13 +481,22 @@
+         if p == "/static/app.js":
+             return self._send(200, CLIENT_JS.encode("utf-8"), "application/javascript; charset=utf-8")
+         if p == "/health":
+-            return self._json(200, {"status": "ok", "service": APP_NAME, "version": VERSION})
++            return self._json(200, {"status": "ok", "service": APP_NAME})
+         if p == "/robots.txt":
+             return self._text(200, "User-agent: *\nDisallow: /debug\n")
+         if p == "/debug":
+             return self._json(200, self._debug_payload())
+         if p == "/api/nonce":
+-            return self._json(200, {"nonce": secrets.token_hex(16), "ttl": 120})
++            sess = self._require_session()
++            if not sess:
++                return self._json(401, {"error": "login_required"})
++            nonce = secrets.token_hex(16)
++            now = time.time()
++            with LOCK:
++                db().execute("INSERT INTO nonces (nonce, username, created_at, used) VALUES (?,?,?,0)",
++                             (nonce, sess["username"], now))
++                db().execute("DELETE FROM nonces WHERE created_at < ?", (now - 600,))
++            return self._json(200, {"nonce": nonce, "ttl": NONCE_TTL})
+         if p == "/api/leaderboard":
+             return self._json(200, {"entries": self._leaderboard()})
+         if p == "/api/state":
+@@ -468,7 +509,7 @@
+             if not sess:
+                 return self._json(401, {"error": "login_required"})
+             prof = self._profile(sess["username"])
+-            checksum = hashlib.sha256(f"{prof['coins']}:{prof['gems']}:{prof['level']}:{SIGN_KEY}".encode()).hexdigest()[:16]
++            checksum = hashlib.sha256(f"{prof['coins']}:{prof['gems']}:{prof['level']}:{SERVER_SAVE_KEY}".encode()).hexdigest()[:16]
+             return self._json(200, {"user": sess["username"], "coins": prof["coins"], "gems": prof["gems"],
+                                     "level": prof["level"], "inventory": json.loads(prof["inventory"]),
+                                     "checksum": checksum, "saved_at": time.time()})
+@@ -492,7 +533,8 @@
+             sid = self._cookie(COOKIE_NAME)
+             if sid:
+                 SESSIONS.pop(sid, None)
+-            return self._json(200, {"ok": True}, extra={"Set-Cookie": f"{COOKIE_NAME}=; Path=/; Max-Age=0"})
++            return self._json(200, {"ok": True},
++                              extra={"Set-Cookie": f"{COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"})
+         if p == "/_lab/reset":
+             if not self._lab_auth():
+                 return self._json(403, {"error": "forbidden"})
+@@ -518,6 +560,11 @@
+             if not sess:
+                 return self._json(401, {"error": "login_required"})
+             return self._save_import(body, sess)
++        if p == "/api/leaderboard/sync":
++            sess = self._require_session()
++            if not sess:
++                return self._json(401, {"error": "login_required"})
++            return self._leaderboard_sync(body, sess)
+         if p == "/api/leaderboard":
+             sess = self._require_session()
+             if not sess:
+@@ -531,15 +578,16 @@
+     # ---- auth --------------------------------------------------------------
+     def _start_session(self, username: str, role: str) -> None:
+         sid = secrets.token_hex(16)
+-        SESSIONS[sid] = {"username": username, "role": role, "created": time.time()}
++        # per-session HMAC key for request signing (issued at login; bound to this session only)
++        SESSIONS[sid] = {"username": username, "role": role, "created": time.time(), "session_key": secrets.token_hex(32)}
+         prof = self._profile(username)
+         payload = {
+             "ok": True, "user": username, "role": role,
+             "coins": prof["coins"], "gems": prof["gems"], "level": prof["level"],
+             "inventory": json.loads(prof["inventory"]),
++            "session_key": SESSIONS[sid]["session_key"],
+         }
+-        # v0: cookie without HttpOnly / SameSite (H05/H06 fail)
+-        return self._json(200, payload, extra={"Set-Cookie": f"{COOKIE_NAME}={sid}; Path=/"})
++        return self._json(200, payload, extra={"Set-Cookie": f"{COOKIE_NAME}={sid}; Path=/; HttpOnly; SameSite=Strict"})
+ 
+     def _login(self, body: dict) -> None:
+         if body.get("guest"):
+@@ -555,46 +603,90 @@
+         username = str(body.get("username", ""))
+         password = str(body.get("password", ""))
+         row = db().execute("SELECT * FROM accounts WHERE username = ?", (username,)).fetchone()
+-        if row is None:
+-            return self._json(404, {"error": "user not found"})          # H09: enumerates users
+-        if row["pass_hash"] != _hash(password):
+-            return self._json(401, {"error": "wrong password"})          # H09: distinct error
++        # H09: uniform error whether the user exists or not (no enumeration)
++        if row is None or not hmac.compare_digest(row["pass_hash"], _hash(password)):
++            return self._json(401, {"error": "invalid_credentials"})
+         return self._start_session(username, row["role"])
+ 
++    # ---- request signing verification (v1+) --------------------------------
++    def _verify_signed(self, method: str, path: str, body: dict, sess: dict) -> str | None:
++        """Return None if the request carries a valid, unused nonce + HMAC + fresh ts; else an error code."""
++        now = time.time()
++        nonce = body.get("nonce")
++        ts = body.get("ts")
++        sig = body.get("sig")
++        if not nonce or ts is None or not sig:
++            return "missing_signature"
++        try:
++            ts_i = int(float(ts))
++        except Exception:
++            return "bad_timestamp"
++        if abs(now - ts_i) > TS_WINDOW:
++            return "stale_timestamp"
++        core = {k: v for k, v in body.items() if k not in ("nonce", "ts", "sig")}
++        core_json = json.dumps(core, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++        canonical = f"{method}|{path}|{nonce}|{ts_i}|{core_json}"
++        expected = hmac.new(sess["session_key"].encode(), canonical.encode(), hashlib.sha256).hexdigest()
++        if not hmac.compare_digest(expected, str(sig)):
++            return "bad_signature"
++        with LOCK:
++            row = db().execute("SELECT * FROM nonces WHERE nonce = ? AND username = ?", (nonce, sess["username"])).fetchone()
++            if row is None:
++                return "unknown_nonce"
++            if row["used"]:
++                return "nonce_used"
++            if now - row["created_at"] > NONCE_TTL:
++                return "nonce_expired"
++            db().execute("UPDATE nonces SET used = 1 WHERE nonce = ?", (nonce,))
++        return None
++
++    def _sig_fail(self, err: str) -> None:
++        code = 409 if err in ("nonce_used", "unknown_nonce") else 400
++        return self._json(code, {"error": err})
++
+     # ---- game actions ------------------------------------------------------
+     def _claim(self, body: dict, sess: dict) -> None:
+-        """v0: trusts client amount + client timestamp (V1, V3)."""
++        """v1: server-authoritative reward + server clock cooldown + signed nonce (V1/V3 fixed)."""
+         username = sess["username"]
+         kind = str(body.get("kind", "coins"))
+-        try:
+-            amount = int(body.get("amount", HARVEST_COINS if kind == "coins" else HARVEST_GEMS))
+-            ts = float(body.get("ts", time.time()))
+-        except Exception:
+-            return self._json(400, {"error": "bad_request"})
++        if kind not in ("coins", "gems"):
++            return self._json(400, {"error": "bad_kind"})
++        rewarded = HARVEST_COINS if kind == "coins" else HARVEST_GEMS
++        err = self._verify_signed("POST", "/api/claim", body, sess)
++        if err:
++            return self._sig_fail(err)
++        now = time.time()
+         with LOCK:
+             prof = self._profile(username)
+-            elapsed = ts - prof["last_harvest"]
++            elapsed = now - prof["last_harvest"]
+             if elapsed < HARVEST_COOLDOWN:
+                 return self._json(429, {"error": "cooldown", "retry_after": round(HARVEST_COOLDOWN - elapsed, 1)})
+             if kind == "gems":
+-                gems, coins = prof["gems"] + amount, prof["coins"]
++                gems, coins = prof["gems"] + rewarded, prof["coins"]
+             else:
+-                coins, gems = prof["coins"] + amount, prof["gems"]
++                coins, gems = prof["coins"] + rewarded, prof["gems"]
+             level = level_of(coins)
+             db().execute(
+                 "UPDATE profiles SET coins=?, gems=?, level=?, last_harvest=?, updated_at=? WHERE username=?",
+-                (coins, gems, level, ts, time.time(), username),
++                (coins, gems, level, now, now, username),
+             )
+-        return self._json(200, {"ok": True, "kind": kind, "credited": amount, "coins": coins, "gems": gems, "level": level})
++        return self._json(200, {"ok": True, "kind": kind, "credited": rewarded, "coins": coins, "gems": gems, "level": level})
+ 
+     def _task_claim(self, body: dict, sess: dict) -> None:
+-        """v0: no nonce, no signature, no cooldown — replayable forever (V2)."""
++        """v1: signed single-use nonce + server-side task cooldown (V2 fixed)."""
++        err = self._verify_signed("POST", "/api/task/claim", body, sess)
++        if err:
++            return self._sig_fail(err)
++        now = time.time()
+         with LOCK:
+             prof = self._profile(sess["username"])
++            elapsed = now - prof["last_task"]
++            if elapsed < TASK_COOLDOWN:
++                return self._json(429, {"error": "task_cooldown", "retry_after": round(TASK_COOLDOWN - elapsed, 1)})
+             coins = prof["coins"] + TASK_REWARD
+             level = level_of(coins)
+-            db().execute("UPDATE profiles SET coins=?, level=?, updated_at=? WHERE username=?",
+-                         (coins, level, time.time(), sess["username"]))
++            db().execute("UPDATE profiles SET coins=?, level=?, last_task=?, updated_at=? WHERE username=?",
++                         (coins, level, now, now, sess["username"]))
+         return self._json(200, {"ok": True, "task": TASK_ID, "reward": TASK_REWARD, "coins": coins, "level": level})
+ 
+     def _claim_batch(self, body: dict, sess: dict) -> None:
+@@ -625,41 +717,37 @@
+         return self._json(200, {"ok": True, "applied": applied, "coins": coins, "gems": gems, "level": level})
+ 
+     def _save_import(self, body: dict, sess: dict) -> None:
+-        """v0: accepts arbitrary client save state (V5)."""
+-        username = sess["username"]
+-        with LOCK:
+-            prof = self._profile(username)
+-            coins = int(body.get("coins", prof["coins"]))
+-            gems = int(body.get("gems", prof["gems"]))
+-            level = int(body.get("level", level_of(coins)))
+-            inv = body.get("inventory", json.loads(prof["inventory"]))
+-            db().execute("UPDATE profiles SET coins=?, gems=?, level=?, inventory=?, updated_at=? WHERE username=?",
+-                         (coins, gems, level, json.dumps(inv, ensure_ascii=False), time.time(), username))
+-        return self._json(200, {"ok": True, "coins": coins, "gems": gems, "level": level, "inventory": inv})
++        """v1: local save is NOT authoritative — reject resource fields (V5 fixed)."""
++        forbidden = [k for k in ("coins", "gems", "level", "inventory", "checksum", "banned", "cheat_count") if k in body]
++        if forbidden:
++            return self._json(400, {"error": "server_authoritative_save", "fields": forbidden,
++                                    "message": "resource fields are server-computed and cannot be imported"})
++        return self._json(200, {"ok": True, "note": "no authoritative fields accepted"})
+ 
+     def _leaderboard_post(self, body: dict, sess: dict) -> None:
+-        """v0: client-reported leaderboard score accepted verbatim (V8)."""
+-        name = str(body.get("name") or sess["username"])[:32]
+-        try:
+-            score = int(body.get("score", 0))
+-        except Exception:
+-            return self._json(400, {"error": "bad score"})
++        """v1: client-reported score rejected (V8 fixed) — use /api/leaderboard/sync."""
++        return self._json(400, {"error": "score_is_server_computed", "hint": "use POST /api/leaderboard/sync"})
++
++    def _leaderboard_sync(self, body: dict, sess: dict) -> None:
++        err = self._verify_signed("POST", "/api/leaderboard/sync", body, sess)
++        if err:
++            return self._sig_fail(err)
+         with LOCK:
++            prof = self._profile(sess["username"])
++            score = prof["coins"] + prof["gems"] * 10 + prof["level"] * 100  # server-computed score
+             db().execute(
+                 "INSERT INTO leaderboard (username, name, score, updated_at) VALUES (?,?,?,?) "
+                 "ON CONFLICT(username) DO UPDATE SET name=excluded.name, score=excluded.score, updated_at=excluded.updated_at",
+-                (sess["username"], name, score, time.time()),
++                (sess["username"], sess["username"], score, time.time()),
+             )
+-        return self._json(200, {"ok": True, "entry": {"name": name, "score": score}})
++        return self._json(200, {"ok": True, "entry": {"name": sess["username"], "score": score}})
+ 
+     def _admin_grant(self, body: dict, sess: dict | None) -> None:
+-        """v0: static admin token (leaked in client JS) is enough (V4)."""
+-        token = self.headers.get("X-Admin-Token", "")
+-        ok = bool(token) and hmac.compare_digest(token, ADMIN_TOKEN)
+-        if not ok and sess and sess.get("role") == "admin":
+-            ok = True
+-        if not ok:
+-            return self._json(403, {"error": "admin token required"})
++        """v1: admin session role only; the old static X-Admin-Token header is ignored (V4 fixed)."""
++        if not sess:
++            return self._json(401, {"error": "login_required"})
++        if sess.get("role") != "admin":
++            return self._json(403, {"error": "admin_only"})
+         username = str(body.get("username", ""))
+         with LOCK:
+             prof = self._profile(username)

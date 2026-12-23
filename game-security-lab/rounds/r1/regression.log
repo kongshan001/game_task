@@ -1,0 +1,21 @@
+[eval] v1 up on http://127.0.0.1:8795 (log: <none>)
+PASS R1-01 未签名 claim amount=999999 被拒/诱饵且不入账 — status=400 coins=50
+PASS R1-02 signed claim 带篡改 amount：服务端只按 10 金币结算或诱饵，绝不入 999999 — coins 50 -> 60
+PASS R1-03 客户端时间 +3600s 被拒（时间窗） — status=400 coins=50
+PASS R1-04 服务端冷却：连续两次合法收获 → 第 2 次 429 — 1st=200 2nd=429 coins=60
+PASS R1-05 未签名 task claim 被拒 — status=400
+PASS R1-06 同一签名请求重放：首次 200，重放 409，金币只 +50 — 200/409/409 coins=100
+PASS R1-07 任务服务端冷却：换 nonce 立即再领 → 429 — 200/429
+PASS R1-08 签名后篡改 body → 400 bad_signature — status=400
+PASS R1-09 伪造签名 → 400 bad_signature — status=400
+PASS R1-10 客户端 JS 无静态密钥（无 cr_live_/cr_admin_） — status=200 len=4203
+PASS R1-11 admin grant：guest 403 / 旧静态 token 403 / 无会话 401，金币不变 — guest=403 old-token=403 anon=401
+PASS R1-12 篡改存档 import 被拒（服务端权威） — status=400 coins=50
+PASS R1-13 排行榜自报 score=999999 被拒 — status=400 top={'rank': 1, 'name': 'MeadowKing', 'score': 2400}
+PASS R1-14 排行榜同步用服务端计分 — status=200 entry={'name': 'guest-db2b74', 'score': 150}
+PASS R1-15 正常玩法：登录→收获 +10→任务 +50 — claim=200 task=200 coins=110
+PASS R1-16 farmer 密码登录 / 登出 / 会话失效 — 200/200/401
+PASS R1-17 安全卫生：头/Cookie/Server/登录统一/错误不泄露 — csp=True cookie_httpOnly=True server='cr-edge' bad_json=400
+PASS R1-18 /health 最小化 — {'status': 'ok', 'service': 'cloud-ranch'}
+PASS R1-19 控制面无 token → 403 — status=403
+== regression_r1: 19/19 PASS

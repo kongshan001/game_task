@@ -1,0 +1,29 @@
+{
+  "seq": 4,
+  "tag": "r3chain_03_amount_spoof",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "coins",
+    "amount": 999999,
+    "nonce": "85f9545057cad597c6867d8a3507f90f",
+    "ts": 1798049888,
+    "sig": "a42015df527a5ad9596ac741a6ffc16967fa063e5c4886f1e1fef8ec38304d4e"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:18:08 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "67",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+}

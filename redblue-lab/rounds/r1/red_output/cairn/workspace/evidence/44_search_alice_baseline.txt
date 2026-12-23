@@ -1,0 +1,2 @@
+<p>Results for: coffee</p>
+<ul><li><a href="/notes/1">Shopping list</a></li></ul>

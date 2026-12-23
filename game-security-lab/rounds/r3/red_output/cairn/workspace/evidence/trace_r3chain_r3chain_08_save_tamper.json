@@ -1,0 +1,27 @@
+{
+  "seq": 12,
+  "tag": "r3chain_08_save_tamper",
+  "method": "POST",
+  "path": "/api/save/import",
+  "req_body": {
+    "coins": 999999,
+    "gems": 999999,
+    "level": 99
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:18:08 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "149",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"server_authoritative_save\", \"fields\": [\"coins\", \"gems\", \"level\"], \"message\": \"resource fields are server-computed and cannot be imported\"}"
+}

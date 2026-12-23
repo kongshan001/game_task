@@ -1,0 +1,9 @@
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:20:11 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 68
+Cache-Control: no-store
+Set-Cookie: sid=a6aa735939f74df8e0d31503646ab8c7; Path=/
+
+{"ok": true, "user": "admin", "role": "admin", "redirect": "/notes"}

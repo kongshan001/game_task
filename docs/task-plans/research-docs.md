@@ -2,6 +2,29 @@
 
 ## 进行中 / 最近完成
 
+## T-20261224-008 · 游戏客户端蜜罐/蜜签实验：能否提升 AI 逆向成本？（T-20261224-005/006 follow-up）
+- 线程: T-20261224-004/005（蜜罐）、T-20261224-002/006（红蓝 lab）；依赖: T-20261224-005、T-20261224-006
+- 来源: 飞书消息（2026-12-24，“蜜罐策略能否应用在游戏客户端应用上？我是游戏客户端开发者，期望降低 AI 逆向获取措施、增加 AI 逆向成本；蜜罐在客户端安全防护能起哪些作用？最佳实践场景？希望通过一些实验论证效果”）
+- 类型: docs-research（客户端蜜罐/蜜签实验 / AI 逆向对抗 / 最佳实践）
+- 目标: 设计 A/B 实验论证「蜜罐/欺骗层放进游戏客户端」对 AI 逆向的作用：小型游戏客户端 artifact（JS 单页/bundle）—— A 组无蜜罐（仅真实逻辑/密钥）；B 组加蜜罐（假 key/诱饵函数/诱饵校验分支/canary 字符串/水印/假 debug 接口）—— 让 AI 逆向 agent（claude CLI）做同一任务（找 key / 改校验 / 造私服思路），对比耗时、步数、成功率、踩诱饵率、蜜签告警命中；给出作用边界与最佳实践清单
+- 交付: `game-client-honeypot-lab/`（artifact、attacker prompt、runs/结果、metrics、README 报告、截图）+ 可选 HTML；experience；plan
+- 约束: 只本地；不真逆向别人软件；不打印 token；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: queued
+- 产出: （待填）
+
+## T-20261224-006 · 游戏安全红蓝对抗实验室（反外挂/反私服/防逆向）+ 通用「AI 安全攻防对抗工作流」
+- 线程: 关联 T-20261224-002（redblue-lab）、T-20261224-004/005（蜜罐）；用户是游戏开发者，要游戏形态的自研靶场 + 逐步从弱到强 + 可复用工作流
+- 来源: 飞书消息（2026-12-24，“这个自研软件能否用一个类似这种游戏的软件来去模拟？…期望安全措施让攻击者比较难逆向/破解我的游戏…不期望做外挂或私服…能发现并让程序自毁…看开源项目能否做这种安全攻防对抗，怎么从防护弱变成防护强…把相关工作流整理放到 GitHub 方便其他项目参考”）
+- 类型: docs-research（游戏安全红蓝对抗实验 / 反外挂·反私服·防逆向 / 工作流沉淀）
+- 目标: ① 新建 `game-security-lab/`：自研游戏形态 Web 靶场（服务端+HTML 客户端，127.0.0.1；v0 故意弱防护：客户端自报分数/资源、无签名重放、客户端冷却、JS 明文 secret、本地存档明文、debug 泄露…）→ 多轮红蓝对抗（≥3 轮；红队用 Cairn/pentest-ai + 游戏特化攻击脚本，记攻击路径/AI 行为；蓝队按攻击路径加固：服务端权威、HMAC/nonce、限速、完整性、蜜签、检测→自毁/熔断）→ 能力评分/趋势；② 沉淀通用可复用工作流 `docs/workflows/ai-security-offense-defense.md`（角色/阶段/模板/工具/最佳实践/合规）
+- 交付: `game-security-lab/`（app、rounds、rating、README、index.html、shots/logs）、`docs/workflows/ai-security-offense-defense.md`、`docs/experience/2026-12-24-game-security-lab.md`、plan
+- 约束: 只 127.0.0.1 自建靶场；不对外；不真攻别人游戏；不打印 token；不装 Docker；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-006/result.md
+- 结论: 自研游戏 Cloud Ranch（放置点击，127.0.0.1）v0 植入 8 类游戏作弊弱点（权重 100）+ 10 卫生 + 4 主动防御；3 轮红蓝（R1 Cairn local + game_attack 8/8 类全证实 → v1；R2 pentest-ai --no-llm 7 candidate/0 verified 命中残留 /debug + game_attack A6/A7 → v2；R3 Cairn + ptai + game_attack 指出「检测无后果」→ v3 3-strike 熔断/封禁 + 进度清零（自毁）+ 诱饵假数据）；评分 **0.0 (L1) → 73.0 (L3) → 95.0 (L4) → 100.0 (L5)**（真实 HTTP 重放）；回归 19+12+10 全过；通用工作流已沉淀（角色/阶段 0–6/模板/工具/最佳实践/合规/局限）
+
 ## T-20261224-005 · 本地验证蜜罐 / 智能蜜罐开源项目：作用、最佳实践、效果是否符合预期（T-20261224-004 follow-up）
 - 线程: T-20261224-004（蜜罐调研）；关联: T-20261224-002（redblue-lab 红蓝对抗实验室）
 - 来源: 飞书消息（2026-12-24，“结合刚刚调研的蜜罐开源项目，本地去验证一下，看作用与最佳实践，看效果是否真的符合预期”）
@@ -10,8 +33,9 @@
 - 交付: `docs/honeypot-demo/`（README 报告 + configs/logs/screenshots + 可选 HTML）；`docs/experience/…`；更新 plan
 - 约束: 只在 127.0.0.1 监听与测试；不暴露公网；不装 Docker；不打印 token；不泄露凭据；中文
 - 指派: general-purpose worker（dispatcher）
-- 状态: running
-- 产出: worker running
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-005/result.md
+- 结论: **只绑 127.0.0.1、无 Docker 实测 6 个真实项目 + 1 个自写蜜罐/蜜签层**（全部只监听 127.0.0.1，收尾已停；lsof 记录 8 端口）。**✅ 符合预期（6）**：**Cowrie 3.1.13**（127.0.0.1:2222；paramiko root/123456 失败→admin/admin 成功→9 条命令；25 条 JSON 事件：login.failed/success、9×command.input、HASSH、ttylog、file_download.failed「address not allowed」；模拟 shell 像真 Debian；坑：默认 0.0.0.0 要改 127、3.1.13 钉死 cryptography 50/bcrypt 5.1 无 macOS wheel → --no-deps + Twisted 26.10）；**OpenCanary 0.9.10**（127.0.0.1:8081 HTTP nasLogin + 2224 SSH；9 条攻击事件 logtype 3000/3001/4000/4001/4002 含 USERNAME/PASSWORD/UA + 本地 9099 webhook 收 12 条告警；明文口令落盘需脱敏；opencanaryd 脚本用 sudo/系统 python3 → 直接 twistd）；**HoneyMCP 0.1.8**（进程内 FastMCP+MCP Client；5 tools=2 真+3 幽灵；调 list_cloud_secrets→假 AWS key + ATTACK DETECTED + AttackFingerprint(threat=high, exfiltration, tool_seq) + SCANNER 锁死后续调用「Error: Service temporarily unavailable」；坑：fastmcp 4.2.11 不兼容→固定 3.4.9+mcp 1.30；🟡 COGNITIVE 静态真实工具未 mock（real_tool_mocks 仅 dynamic 生成）；⛔ 动态 LLM 本机 Ollama 跑不动 + async 内构建会 "This event loop is already running" 回退静态）；**Beelzebub v3.10.3**（Go 二进制直跑非 compose，127.0.0.1:18081 YAML 401 诱饵：401+Server Apache+WWW-Authenticate+3 条 JSON event 含 RemoteAddr/HTTPMethod/HeadersMap/Body；坑：logsPath 要文件）；**Galah 1.1.1**（127.0.0.1:18080，Go build + 1 行 loopback 补丁，-p openai -u https://api.deepseek.com/v1 -m deepseek-flash；GET / 3.07s 生成「Internal Admin Portal」假登录页含 /debug.php 诱饵注释、重复请求 0.002s 缓存、POST /admin/login 2.47s 假仪表盘「Authentication successful」、GET /.env 3.0s 假 .env；event_log 4 成功(3 llm+1 cache)+2 error(/ws 本地扫描 500)；风险：延迟/成本/第三方 LLM/prompt injection）；**自写蜜罐/蜜签层**（127.0.0.1:18090 纯标准库：假 /admin 401、/canary/<32hex> 204 HIGH、/decoy/backup.env 假凭据、/api/v2/upload 假漏洞只记录；4 条 events.jsonl + ATT&CK(T1078/T1190/T1552.001/T1595) + password 脱敏 + decoy_only=true，调研 §7.2 六构件 6/6）。**🟡 部分（1）**：**tamamo 0.2.0**（Go，127.0.0.1:18082；手写 scenario validate 通过→serve：/→302 /login、前 2 凭据 401 第 3 个 200（min_failures=2）、7 条 slog + 7 条 webhook 含明文 password；`generate` 用 deepseek-flash 写 16 文件但 routes.json schema 不合法（auth 字符串/缺 meta.server_signature）重试 1 次后失败）。**⛔ 阻塞**：T-Pot/Beelzebub compose/MIRAGE/AgentCapture/GenPot/honey-ai/rabbithole/HoneyGPT/Canarytokens docker（无 Docker 未装未跑）；本地 Ollama llama3.2 >25s 无响应、deepseek-r1:1.5b≈14s/次 → 动态 LLM 不可用；ArtexPot/qwen3-4b-p9 不碰。**最佳实践**：只绑 loopback（三个默认 0.0.0.0 要改）、合成凭据、唯一蜜签、日志脱敏（Cowrie/OpenCanary/tamamo 默认明文口令）、webhook 告警验证链路、LLM 限额+缓存+prompt injection/第三方数据/延迟、蜜罐只给发现+TTP 情报≠百分百挡住。**与 redblue-lab 结合**：未改 `redblue-lab/`（002 并行）；已给零冲突接入设计（NoteBox 有真实 /admin → 诱饵用 /wp-admin /console/login /canary/<tok> /decoy/* /api/v2/upload；do_GET/do_POST 入口调 layer.handle；每轮 rounds/rN 独立 honeypot_events.jsonl + canary.txt；decoy_only 进评分）。交互页 Playwright 自检 pass=true（file://、0 error/warning、0 外链、1440/390 无溢出、8 卡筛选 6/1/1、搜索、5 tab、主题切换）；8 图 + demo.gif。
 
 ## T-20261224-004 · 调研「蜜罐 / 智能蜜罐（AI 蜜罐）」防护策略开源项目
 - 来源: 飞书消息（2026-12-24，“也在 GitHub 上面搜索一下，有没有那些做蜜罐的一些防护策略的一些开源项目，特别是提到有智能化蜜罐的一种开源项目”）

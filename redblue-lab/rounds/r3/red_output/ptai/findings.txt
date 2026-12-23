@@ -1,0 +1,39 @@
+                             Findings for 0c8a4548                              
+┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━┳━━━━━━━━━━━┓
+┃ ID       ┃ Severity ┃ Title    ┃ CVSS ┃ Target   ┃ Catego… ┃ CWE ┃ Verdict   ┃
+┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━╇━━━━━╇━━━━━━━━━━━┩
+│ 0f74fea4 │ HIGH     │ REST     │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ resource │      │          │         │     │           │
+│          │          │ leaks    │      │          │         │     │           │
+│          │          │ data     │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /health  │      │          │         │     │           │
+│ 1613458e │ HIGH     │ Sensiti… │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ endpoint │      │          │         │     │           │
+│          │          │ reachab… │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ bafc8579 │ MEDIUM   │ Debug    │    - │ http://… │ exposu… │ -   │ candidate │
+│          │          │ interfa… │      │          │         │     │           │
+│          │          │ reachab… │      │          │         │     │           │
+│          │          │ at       │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ 4cb9eba6 │ MEDIUM   │ Path     │    - │ http://… │ exposu… │ -   │ candidate │
+│          │          │ discove… │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ 05b88da1 │ LOW      │ Path     │    - │ http://… │ exposu… │ -   │ candidate │
+│          │          │ discove… │      │          │         │     │           │
+│          │          │ /files   │      │          │         │     │           │
+│ 576ea174 │ LOW      │ Missing  │    - │ http://… │ securi… │ -   │ candidate │
+│          │          │ security │      │          │         │     │           │
+│          │          │ headers  │      │          │         │     │           │
+│          │          │ (1)      │      │          │         │     │           │
+│ e6f641d3 │ INFO     │ Informa… │    - │ http://… │ info_d… │ -   │ candidate │
+│          │          │ disclos… │      │          │         │     │           │
+│          │          │ header:  │      │          │         │     │           │
+│          │          │ Server   │      │          │         │     │           │
+└──────────┴──────────┴──────────┴──────┴──────────┴─────────┴─────┴───────────┘
+
+--- STDERR ---

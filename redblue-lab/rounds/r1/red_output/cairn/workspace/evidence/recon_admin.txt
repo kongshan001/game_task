@@ -1,0 +1,6 @@
+HTTP/1.0 302 Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:18:57 GMT
+Location: /login
+Content-Length: 0
+

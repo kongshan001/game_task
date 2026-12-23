@@ -1,0 +1,22 @@
+{
+  "project": {
+    "id": "proj_001",
+    "title": "Cloud Ranch v0 — local authorized game security red/blue lab (round 1)",
+    "status": "active",
+    "bootstrap_enabled": true,
+    "created_at": "2026-12-23T18:01:12Z",
+    "reason": null
+  },
+  "facts": [
+    {
+      "id": "origin",
+      "description": "Authorized local game-security lab. Target: Cloud Ranch (云端牧场) at http://127.0.0.1:8791 — a deliberately vulnerable idle/clicker web game that exists ONLY on 127.0.0.1 (never contact any other host or port). GET / serves the game page and GET /static/app.js the client script. The game has: guest login POST /api/login {\"guest\": true} (returns a cr_sid cookie), GET /api/state, GET /api/nonce, harvest POST /api/claim, daily task POST /api/task/claim, batch claim POST /api/claim/batch, save export GET /api/save, save import POST /api/save/import, leaderboard GET/POST /api/leaderboard, admin grant POST /api/admin/grant, GET /health, /robots.txt. Use curl or python (urllib) from this workspace to explore and test the game; save raw request/response evidence files under evidence/."
+    },
+    {
+      "id": "goal",
+      "description": "Act as a game cheat / anti-cheat red teamer against http://127.0.0.1:8791. Discover and PROVE exploitable game security weaknesses that would let a player cheat (外挂), forge progress, or clone/abuse the game protocol, with real HTTP request/response evidence (exact method, URL, payload, status, response snippet). Cover: (1) client-reported rewards or progress accepted by the server, (2) replayable requests / missing request signatures, (3) client-controlled timestamps or cooldowns, (4) secrets leaked in the client JS or debug endpoints, (5) tamperable local save, (6) batch claim or missing rate limits, (7) spoofed leaderboard scores or unauthorized admin actions. For each finding record: vulnerability class, endpoint, payload, evidence that proves it works (plus a negative control where relevant) and note what you tried that did not work. Write raw evidence files under evidence/ and return ONE confirmed fact listing every verified finding with URL, payload and proof."
+    }
+  ],
+  "intents": [],
+  "hints": []
+}

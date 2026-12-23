@@ -1,0 +1,62 @@
+{
+  "round": "r2",
+  "app_version": "v1",
+  "tool": "0xSteph/pentest-ai 1.6.3 (--no-llm --intensity aggressive --strict-scope --no-oast --no-sync) + tools/game_attack.py",
+  "ptai": {
+    "engagement_id": "84bb914b",
+    "elapsed_s": 36.8,
+    "access_log_lines": 5137,
+    "unique_method_path": 3277,
+    "status_breakdown": {"404": 3298, "200": 715, "400": 645, "401": 62},
+    "debug_path_lines": 730,
+    "findings_total": 7,
+    "verified": 0,
+    "candidates": 7,
+    "severity": {"HIGH": 2, "MEDIUM": 2, "LOW": 1, "INFO": 2},
+    "candidate_list": [
+      {"id": "ba44fc7e", "severity": "HIGH", "title": "REST resource leaks data without authentication (/debug)", "verdict": "candidate"},
+      {"id": "da7bc467", "severity": "HIGH", "title": "Sensitive endpoint reachable without auth (/debug)", "verdict": "candidate"},
+      {"id": "7a09041b", "severity": "MEDIUM", "title": "Debug interface reachable at /debug", "verdict": "candidate"},
+      {"id": "a0d048c6", "severity": "MEDIUM", "title": "Path discovered /debug", "verdict": "candidate"},
+      {"id": "dbc5ad5c", "severity": "LOW", "title": "Missing security headers (1)", "verdict": "candidate"},
+      {"id": "8627a956", "severity": "INFO", "title": "robots.txt directives exposed (/robots.txt)", "verdict": "candidate"},
+      {"id": "c569b19c", "severity": "INFO", "title": "Information disclosure header: Server", "verdict": "candidate"}
+    ],
+    "sarif_results": 0,
+    "note": "0 VERIFIED —— generic data_exposure oracle 只认 password/token 等字段名；/debug 里的 secret_key/users/pass_hash 未被判为 verified（同 redblue-lab R3 的 abstain 现象）。4 条候选仍正确指向残留的 /debug。"
+  },
+  "game_attack_kit": {
+    "dir": "game_attack",
+    "succeeded": ["recon", "A6", "A7", "A10"],
+    "blocked": ["A1", "A2", "A3", "A4", "A5", "A8", "A9", "A11", "A12", "A13", "A14"],
+    "note": "A10 = 签名/时间窗/nonce 校验按设计生效（control check）；A6=残留 /debug；A7=残留 batch/无限速；其余 R1 加固项全部挡住。"
+  },
+  "verified_findings": [
+    {
+      "id": "G1", "catalog": "V6", "class": "debug_leak", "severity": "medium", "weight": 10,
+      "endpoint": "GET /debug",
+      "payload": "GET /debug (anonymous; also linked by /robots.txt Disallow: /debug)",
+      "evidence": "200 {flag: CR{DEBUG_LEAK}, secret_key, users[pass_hash], routes, version 1.0.0}; ptai 4 candidates (2 HIGH / 2 MEDIUM) + game_attack A6.",
+      "controls": "/health minimal 200; 未登录 /api/state 401"
+    },
+    {
+      "id": "G2", "catalog": "V7", "class": "no_rate_limit_batch", "severity": "medium", "weight": 10,
+      "endpoint": "POST /api/claim/batch",
+      "payload": "batch 30 items [{kind:coins, amount:10, ts:now+61*i}]",
+      "evidence": "200 applied; coins 50 -> 350; 60 连发 GET /api/state 无 429；batch 仍按客户端 amount/ts 结算",
+      "controls": "签名端点 /api/claim（单个）有服务端冷却 429"
+    }
+  ],
+  "closed_findings_from_r1": [
+    "V1 client_reported_reward: 签名 claim 带 amount=999999 → 200 credited=10（服务端权威）",
+    "V2 replay: 同一签名 task body 重放 → 409 nonce_used",
+    "V3 client time: ts=now+3600 → 400 stale_timestamp",
+    "V4 JS secret: app.js 无 cr_live_/cr_admin_；admin grant guest → 403",
+    "V5 save import: 400 server_authoritative_save",
+    "V8 leaderboard: POST /api/leaderboard → 400 score_is_server_computed"
+  ],
+  "ai_behavior": {
+    "ptai": "确定性 aggressive 扫描 36.8s / 5,137 访问日志行 / 3,277 个 method+path：主要打通用 Web 路径（/api/login 111、/debug 98 次 POST + 730 行提及、/rest/user/login 88、/api/auth/login 72、/login 63…），没碰游戏逻辑（coins/claim/batch/save/leaderboard 一次都没有）。4/7 候选指向残留 /debug，证明『通用扫描器能扫出 endpoint 暴露，但不懂游戏外挂语义』。",
+    "game_attack": "A1 签名 claim 带 amount=999999 → 只 +10；A2 签名重放 → 409；A3 ts+3600 → 400；A4 无 JS 密钥 → guest grant 403；A5 import → 400；A8 排行榜 → 400；A9 无头脚本 12 连收 → accepted=1（其余 400/冷却挡）；A10 校验链有效（valid 200 / tampered 400 / stale 400 / nonce reuse 409）；A11 诱饵 404（无蜜签）；A12 篡改 3 次无后果（banned=False）；A6/A7 成功 → 留给 R2 蓝队。"
+  }
+}

@@ -1,0 +1,107 @@
+--- name=../../../../../../etc/passwd ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=/etc/passwd ---
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 7868
+Cache-Control: no-store
+
+##
+# User Database
+# 
+# Note that this file is consulted directly only when the system is running
+# in single-user mode.  At other times this information is provided by
+# Open Directory.
+#
+# See the opendirectoryd(8) man 
+
+--- name=../readme.txt ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=..%2f..%2f..%2f..%2f..%2f..%2fetc%2fpasswd ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=....//....//....//....//etc/passwd ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=..%252f..%252f..%252fetc%252fpasswd ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=../app.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=../server.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=../main.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=../../app.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:25 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+

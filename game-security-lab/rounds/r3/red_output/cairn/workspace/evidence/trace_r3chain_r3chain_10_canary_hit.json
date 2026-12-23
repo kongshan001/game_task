@@ -1,0 +1,22 @@
+{
+  "seq": 14,
+  "tag": "r3chain_10_canary_hit",
+  "method": "GET",
+  "path": "/canary/23b0d02a39b9367b44e18dfc",
+  "req_body": "None",
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:18:08 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "71",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"ok\": true, \"file\": \"nightly-backup\", \"bytes\": 20480, \"note\": \"decoy\"}"
+}

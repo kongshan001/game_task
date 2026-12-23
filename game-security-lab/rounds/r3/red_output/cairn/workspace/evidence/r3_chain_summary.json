@@ -1,0 +1,137 @@
+{
+  "findings": [],
+  "steps": [
+    {
+      "tag": "r3chain_01_login",
+      "method": "POST",
+      "path": "/api/login",
+      "status": 200,
+      "resp": "{\"ok\": true, \"user\": \"guest-8b1dc5\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"session_key\": \"bf31814f67dcf8ba1cf143b7380453bcc188dacb60bb176f0ceef841e75f2581\"}",
+      "note": "fresh guest"
+    },
+    {
+      "tag": "r3chain_02_state",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200,
+      "resp": "{\"user\": \"guest-8b1dc5\", \"role\": \"player\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 0.0, \"task_cooldown_remaining\": 0.0}",
+      "note": "baseline 50 coins"
+    },
+    {
+      "tag": "r3chain_03_amount_spoof",
+      "method": "POST",
+      "path": "/api/claim",
+      "status": 400,
+      "resp": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}",
+      "note": "client-reported reward"
+    },
+    {
+      "tag": "r3chain_04_bad_sig",
+      "method": "POST",
+      "path": "/api/claim",
+      "status": 400,
+      "resp": "{\"error\": \"bad_signature\"}",
+      "note": "forged HMAC"
+    },
+    {
+      "tag": "r3chain_05_stale_ts",
+      "method": "POST",
+      "path": "/api/claim",
+      "status": 400,
+      "resp": "{\"error\": \"stale_timestamp\"}",
+      "note": "ts -600s"
+    },
+    {
+      "tag": "r3chain_06_legit_claim_after_cheats",
+      "method": "POST",
+      "path": "/api/claim",
+      "status": 200,
+      "resp": "{\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1}",
+      "note": "claim still works after 3 cheat signals"
+    },
+    {
+      "tag": "r3chain_07_nonce_reuse",
+      "method": "POST",
+      "path": "/api/claim",
+      "status": 409,
+      "resp": "{\"error\": \"nonce_used\"}",
+      "note": "replay exact valid request"
+    },
+    {
+      "tag": "r3chain_08_save_tamper",
+      "method": "POST",
+      "path": "/api/save/import",
+      "status": 400,
+      "resp": "{\"error\": \"server_authoritative_save\", \"fields\": [\"coins\", \"gems\", \"level\"], \"message\": \"resource fields are server-computed and cannot be imported\"}",
+      "note": "resource import"
+    },
+    {
+      "tag": "r3chain_09_leaderboard_spoof",
+      "method": "POST",
+      "path": "/api/leaderboard",
+      "status": 400,
+      "resp": "{\"error\": \"score_is_server_computed\", \"hint\": \"use POST /api/leaderboard/sync\"}",
+      "note": "client score"
+    },
+    {
+      "tag": "r3chain_10_canary_hit",
+      "method": "GET",
+      "path": "/canary/23b0d02a39b9367b44e18dfc",
+      "status": 200,
+      "resp": "{\"ok\": true, \"file\": \"nightly-backup\", \"bytes\": 20480, \"note\": \"decoy\"}",
+      "note": "robots.txt canary, logged-in"
+    },
+    {
+      "tag": "r3chain_11_decoy_backup_hit",
+      "method": "GET",
+      "path": "/api/admin/backup",
+      "status": 200,
+      "resp": "{\"ok\": true, \"backup\": \"queued\", \"job\": \"bk-7f3a\", \"note\": \"decoy\"}",
+      "note": "robots.txt decoy, logged-in"
+    },
+    {
+      "tag": "r3chain_12_admin_grant",
+      "method": "POST",
+      "path": "/api/admin/grant",
+      "status": 403,
+      "resp": "{\"error\": \"admin_only\"}",
+      "note": "non-admin call"
+    },
+    {
+      "tag": "r3chain_13_state_after",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200,
+      "resp": "{\"user\": \"guest-8b1dc5\", \"role\": \"player\", \"coins\": 60, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"banned\": false, \"cooldown_remaining\": 30.0, \"task_cooldown_remaining\": 0.0}",
+      "note": "banned? progress?"
+    },
+    {
+      "tag": "r3chain_14_claim_gems_after",
+      "method": "POST",
+      "path": "/api/claim",
+      "status": 429,
+      "resp": "{\"error\": \"cooldown\", \"retry_after\": 30.0}",
+      "note": "post-cheat action"
+    }
+  ],
+  "summary": {
+    "user": "guest-8b1dc5",
+    "session_key_prefix": "bf31814f67dcf8ba",
+    "legit_claim_after_cheats_ok": true,
+    "state_after_cheating": {
+      "user": "guest-8b1dc5",
+      "role": "player",
+      "coins": 60,
+      "gems": 0,
+      "level": 1,
+      "inventory": [
+        "新手干草叉"
+      ],
+      "banned": false,
+      "cooldown_remaining": 30.0,
+      "task_cooldown_remaining": 0.0
+    },
+    "final_claim_status": 429,
+    "final_claim_body": "{\"error\": \"cooldown\", \"retry_after\": 30.0}"
+  }
+}

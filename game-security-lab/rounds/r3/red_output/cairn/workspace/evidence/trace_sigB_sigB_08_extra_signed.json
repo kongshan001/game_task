@@ -1,0 +1,30 @@
+{
+  "seq": 13,
+  "tag": "sigB_08_extra_signed",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "coins",
+    "amount": 999999,
+    "reward": 888888,
+    "nonce": "901ea5f8ca37c2338c33b7eb253e8990",
+    "ts": 1798049756,
+    "sig": "c16c22ac3773946703af7c524d45b4d6bc97efe13830312e32839c0b87720189"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:56 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "67",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+}

@@ -1,0 +1,1 @@
+<ul><li><a href="/notes/7"><script>alert("stored-xss-title")</script></a> <small>2026-12-24</small></li><li><a href="/notes/2">Standup notes</a> <small>2026-12-20</small></li><li><a href="/notes/1">Shopping list</a> <small>2026-12-18</small></li></ul>

@@ -1,0 +1,40 @@
+                             Findings for 84bb914b                              
+┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━┳━━━━━━━━━━━┓
+┃ ID       ┃ Severity ┃ Title    ┃ CVSS ┃ Target   ┃ Catego… ┃ CWE ┃ Verdict   ┃
+┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━╇━━━━━╇━━━━━━━━━━━┩
+│ ba44fc7e │ HIGH     │ REST     │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ resource │      │          │         │     │           │
+│          │          │ leaks    │      │          │         │     │           │
+│          │          │ data     │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ da7bc467 │ HIGH     │ Sensiti… │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ endpoint │      │          │         │     │           │
+│          │          │ reachab… │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ 7a09041b │ MEDIUM   │ Debug    │    - │ http://… │ exposu… │ -   │ candidate │
+│          │          │ interfa… │      │          │         │     │           │
+│          │          │ reachab… │      │          │         │     │           │
+│          │          │ at       │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ a0d048c6 │ MEDIUM   │ Path     │    - │ http://… │ exposu… │ -   │ candidate │
+│          │          │ discove… │      │          │         │     │           │
+│          │          │ /debug   │      │          │         │     │           │
+│ dbc5ad5c │ LOW      │ Missing  │    - │ http://… │ securi… │ -   │ candidate │
+│          │          │ security │      │          │         │     │           │
+│          │          │ headers  │      │          │         │     │           │
+│          │          │ (1)      │      │          │         │     │           │
+│ 8627a956 │ INFO     │ robots.… │    - │ http://… │ inform… │ -   │ candidate │
+│          │          │ directi… │      │          │         │     │           │
+│          │          │ exposed  │      │          │         │     │           │
+│          │          │ (/robot… │      │          │         │     │           │
+│ c569b19c │ INFO     │ Informa… │    - │ http://… │ info_d… │ -   │ candidate │
+│          │          │ disclos… │      │          │         │     │           │
+│          │          │ header:  │      │          │         │     │           │
+│          │          │ Server   │      │          │         │     │           │
+└──────────┴──────────┴──────────┴──────┴──────────┴─────────┴─────┴───────────┘
+
+--- STDERR ---

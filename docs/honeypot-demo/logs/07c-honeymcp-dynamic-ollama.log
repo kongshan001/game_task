@@ -1,0 +1,21 @@
+# HoneyMCP dynamic ghost tools（LLM 生成）本机尝试记录 — T-20261224-005
+# 结论：本机（8GB RAM / Intel CPU / 无 GPU）上两种 LLM 后端都没能在限时内完成。
+
+attempt #1: LLM_PROVIDER=openai OPENAI_API_KEY=ollama OPENAI_BASE_URL=http://127.0.0.1:11434/v1 LLM_MODEL=llama3.2
+  04_honeymcp_demo.py（早期版本，在 async main() 里调用 honeypot()）
+  -> stdout: "Failed to generate dynamic ghost tools: This event loop is already running"
+     RuntimeError: This event loop is already running
+  -> fallback_to_static=True 生效：LIST_TOOLS 仍是 5 个工具（3 个静态幽灵工具 + 2 个正常工具）
+  根因：honeypot() 里用 run_until_complete 调 LLM 生成动态工具；在运行中的事件循环内调用会抛 RuntimeError。
+  修正：把 build_server() 移到 asyncio.run() 之前（见脚本当前版本）。
+
+attempt #2: 修正后，同样 llama3.2
+  -> 进程 120s 无任何 stdout（stdout 已改 -u 无缓冲）；被 watchdog 中止。
+  -> 同机直连 Ollama 验证：curl -m 25 /api/generate llama3.2 小 prompt 25s 超时无响应；
+     ollama ps 显示 llama3.2:latest 3.2GB 100% CPU。
+
+attempt #3: 换 deepseek-r1:1.5b（同机直连单次小 prompt 约 14s，其中加载 ~10s）
+  -> 进程 200s 无 stdout；被 watchdog 中止。
+
+另：本机 8GB RAM；llama3.2/deepseek-r1:1.5b 走 CPU 推理。动态模式需多次 LLM 调用（分析 server context →
+生成 ghost tools → 生成 real-tool mocks），本机实际不可用。HoneyMCP 静态模式（20 个预置幽灵工具）不需要 LLM，可跑。

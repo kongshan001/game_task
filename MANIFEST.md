@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-12-24T02:04:42+08:00
-- 来源：`kongshan001/modelfw_demo` @ `b61a2912f1d5fa8fa44699b4c5adacbaad149dcb`（`feat/ai-slice`，短 SHA `b61a291`）
-- 文件数：10232；工作树体积：2.7 GiB
+- 生成时间：2026-12-24T02:40:04+08:00
+- 来源：`kongshan001/modelfw_demo` @ `81a41be7cacd0739241657a0347d76e478cd5324`（`feat/ai-slice`，短 SHA `81a41be`）
+- 文件数：10815；工作树体积：2.7 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -23,6 +23,7 @@
 | `craft-island` | Three.js / Craft 复刻 | 40 | Craft Island — 用 Craft Anything 复刻 Water Pro 海岛 |
 | `foliage-forge` | 程序化植被工具 | 88 | 植造工坊 · Foliage Forge |
 | `game-assets` | 其他 | 77 | game-assets · 共享美术资产库 |
+| `game-security-lab` | AI 游戏安全红蓝对抗实验室（反外挂靶场） | 279 | 游戏安全红蓝对抗实验室 · game-security-lab（T-20261224-006） |
 | `game-tech` | 通用游戏技术方案库 | 30 | game-tech · 通用游戏技术方案库 |
 | `godot-3d-pixel-water-fish` | Godot 4.6 demo | 51 | 像素水塘 · Pixel Pond |
 | `godot-3d-tower-defense` | Godot 4.6 demo | 61 | 暮苔隘口 · Emberwatch |
@@ -104,6 +105,7 @@
 | `godot-wfc` | Godot 4.6 demo | 45 | 坍缩花园 · Wave Function Collapse |
 | `godot-wukong-ultimate` | Godot 4.6 demo | 58 | 齐天大圣 · 极意 — 极意试炼场 |
 | `portable-core` | 跨引擎核心层 | 11 | Portable Core — 跨引擎核心层 |
+| `redblue-lab` | AI 红蓝对抗实验室（安全靶场） | 253 | AI 红蓝对抗实验室 · redblue-lab（T-20261224-002） |
 | `third_party` | 其他 | 280 | — |
 | `threejs-cinderwatch-sandbox` | Three.js 场景 | 33 | 微光沙盘 · Glimmer Diorama |
 | `threejs-face-illusions` | Three.js 场景 | 30 | 谁在看着你？· 空心脸 × 蒙娜丽莎效应 |
@@ -115,7 +117,7 @@
 
 ## 2. 文档、工作流与工具
 
-- `docs/`：787 个文件（art-review 68、qa-review 110、shots 97、experience 31、design 21）
+- `docs/`：838 个文件（art-review 68、qa-review 110、shots 97、experience 33、design 21）
 - 工作流：[`docs/workflows/agent-routing.md`](docs/workflows/agent-routing.md)
 - 任务路由协议：[`docs/task-routing.md`](docs/task-routing.md)
 - `docs/task-plans/`：6 个规划文件（任务索引见第 4 节）
@@ -173,7 +175,7 @@
 | [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 15 | T-20261220-009、T-20261220-011、T-20261223-006 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 1 | T-20261215-015 |
 | [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 23 | T-20261223-002、T-20261223-003、T-20261223-004 |
-| [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 44 | T-20261224-002、T-20261224-004、T-20261224-005 |
+| [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 46 | T-20261224-005、T-20261224-006、T-20261224-008 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。
 

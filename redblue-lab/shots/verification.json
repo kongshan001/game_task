@@ -1,0 +1,40 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/redblue-lab/index.html",
+  "generated": "2026-12-23T17:42:28.855Z",
+  "checks": {
+    "title": "NoteBox 红蓝对抗实验室 · T-20261224-002",
+    "h1": "自研 NoteBox × 开源攻击智能体：3 轮红蓝对抗，安全能力从 1.0 (L1) 升到 100.0 (L5)",
+    "counts": {
+      "tabs": 5,
+      "panels": 5,
+      "heroStats": 6,
+      "roundSummaryRows": 4,
+      "redBlueRows": 10,
+      "ratingRows": 4,
+      "chartSvg": 1
+    },
+    "overflow1440": {
+      "scrollW": 1440,
+      "innerW": 1440,
+      "ok": true
+    },
+    "tabSwitch": {
+      "rounds": true,
+      "behavior": true,
+      "rating": true,
+      "compliance": true,
+      "overview": true
+    },
+    "themeToggle": "dark->light->dark",
+    "overflow390": {
+      "scrollW": 390,
+      "innerW": 390,
+      "ok": true
+    },
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "externalRequests": []
+  },
+  "pass": true
+}

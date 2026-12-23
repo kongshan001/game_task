@@ -1,0 +1,22 @@
+{
+  "seq": 2,
+  "tag": "s2_02_get",
+  "method": "GET",
+  "path": "/api/save",
+  "req_body": "None",
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:21 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "157",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"user\": \"guest-256441\", \"coins\": 50, \"gems\": 0, \"level\": 1, \"inventory\": [\"新手干草叉\"], \"checksum\": \"525e8ad74de4b10d\", \"saved_at\": 1798049721.115357}"
+}

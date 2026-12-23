@@ -1,0 +1,60 @@
+--- name=/Users/ks_128/Documents/modelfw_demo/readme.txt ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:36 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=/Users/ks_128/Documents/modelfw_demo/app.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:36 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=/Users/ks_128/Documents/modelfw_demo/server.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:36 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=/Users/ks_128/Documents/modelfw_demo/notebox.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:36 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=/Users/ks_128/Documents/modelfw_demo/main.py ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:36 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+
+--- name=/etc/hostname ---
+HTTP/1.0 404 Not Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:36 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 27
+Cache-Control: no-store
+
+{"error": "file not found"}
+

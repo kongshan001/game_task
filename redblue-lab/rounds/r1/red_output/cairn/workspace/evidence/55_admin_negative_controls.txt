@@ -1,0 +1,14 @@
+HTTP/1.0 302 Found
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:20:12 GMT
+Location: /login
+Content-Length: 0
+
+HTTP/1.0 403 Forbidden
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:20:12 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 926
+Cache-Control: no-store
+
+<!doctype html><html><head><meta charset="utf-8"><title>Forbidden</title><style>

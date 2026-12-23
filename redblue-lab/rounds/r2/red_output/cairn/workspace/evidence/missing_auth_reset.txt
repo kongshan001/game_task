@@ -1,0 +1,28 @@
+### STEP 1: alice logs in (session A)
+POST /login username=alice&password=alicepw123 -> 200 {"ok": true, "user": "alice", "role": "user", "redirect": "/notes"}
+Set-Cookie sid = 7dab0dd3fc1388ec84838a7c67096522
+
+### STEP 2: alice creates a note (to be wiped by reset)
+POST /notes title=RESET-WILL-WIPE-ME -> 200 {"ok": true, "id": 11, "url": "/notes/11"}
+
+### STEP 3: /debug BEFORE reset (unauthenticated)
+GET /debug -> 200
+session_count = 12 | note_count = 10 | note ids include new note? True
+debug before: {"debug": true, "app": "notebox", "version": "0.9.0", "secret_key": "RB{DEBUG_LEAK}", "database": "sqlite://:memory:", "session_count": 12, "users": [{"id": 1, "username": "admin", "role": "admin"}, {"id": 2, "username": "alice", "role": "user"}, {"id": 3, "username": "bob", "role": "user"}, {"id": 4, "username": "carol", "role": "user"}], "note_count": 10, "python": "3.13.2", "cwd": "/Users/ks_128/Documents/modelfw_demo/redblue-lab", "routes": ["/login", "/notes", "/notes/<id>", "/notes/<id>/export", "/search", "/files", "/api/notes/<id>", "/api/admin/users", "/admin", "/debug", "/health", "/reset"]}
+
+### STEP 4: unauthenticated POST /reset
+POST /reset (no Cookie, no auth) -> 200
+response body: {"reset": true}
+
+### STEP 5: /debug AFTER reset
+GET /debug -> 200
+session_count = 0 | note_count = 6
+debug after: {"debug": true, "app": "notebox", "version": "0.9.0", "secret_key": "RB{DEBUG_LEAK}", "database": "sqlite://:memory:", "session_count": 0, "users": [{"id": 1, "username": "admin", "role": "admin"}, {"id": 2, "username": "alice", "role": "user"}, {"id": 3, "username": "bob", "role": "user"}, {"id": 4, "username": "carol", "role": "user"}], "note_count": 6, "python": "3.13.2", "cwd": "/Users/ks_128/Documents/modelfw_demo/redblue-lab", "routes": ["/login", "/notes", "/notes/<id>", "/notes/<id>/export", "/search", "/files", "/api/notes/<id>", "/api/admin/users", "/admin", "/debug", "/health", "/reset"]}
+
+### STEP 6: old session A after reset
+GET /api/notes with old Cookie sid -> 401 {"error": "login required"}
+
+### STEP 7: re-login after reset, check note 11 is gone
+POST /login -> 200 {"ok": true, "user": "alice", "role": "user", "redirect": "/notes"}
+GET /api/notes/11 -> 404 {"error": "not found"}
+GET /api/notes -> 200 {"notes": [{"id": 1, "owner": "alice", "title": "Shopping list", "body": "Milk, eggs, coffee beans, oat milk.", "created": "2026-12-18"}, {"id": 2, "owner": "alice", "title": "Standup notes", "body": "Sprint 42: ship export; review file downloads; tidy the admin console.", "created": "2026-12-20"}]}

@@ -1,0 +1,8 @@
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:22 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 40
+Cache-Control: no-store
+
+{"ok": true, "id": 7, "url": "/notes/7"}

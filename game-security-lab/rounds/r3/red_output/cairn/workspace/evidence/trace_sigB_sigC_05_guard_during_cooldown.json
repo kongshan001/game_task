@@ -1,0 +1,29 @@
+{
+  "seq": 9,
+  "tag": "sigC_05_guard_during_cooldown",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "gems",
+    "nonce": "addfb9b31187206c83d7663e7932da74",
+    "ts": 1798049767,
+    "sig": "39c678f458d68561da36989570f67a21cb340dcd595b4a128fb6084cd8b4eff5",
+    "amount": 5
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:16:07 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "67",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+}

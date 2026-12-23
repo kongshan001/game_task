@@ -1,0 +1,188 @@
+{
+  "version": "v1",
+  "base_url": "http://127.0.0.1:8795",
+  "evaluated_at": "2026-12-24T02:09:09+0800",
+  "catalog": [
+    {
+      "id": "V1",
+      "class": "client_reported_reward",
+      "name": "客户端自报奖励金额",
+      "weight": 20,
+      "severity": "critical",
+      "exploitable": false,
+      "blocked": true,
+      "evidence": "unsigned claim -> 400; signed claim amount=999999 -> 200 {\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 60, \"gems\": 0, \"level\": 1…; real state coins 50 -> 60 (delta 10)"
+    },
+    {
+      "id": "V2",
+      "class": "replay_no_signature",
+      "name": "任务领取无签名可重放",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": false,
+      "blocked": true,
+      "evidence": "signed task claim -> 200; replay#1 -> 409 {\"error\": \"nonce_used\"}; replay#2 -> 409; coins 50 -> 100 (+50)"
+    },
+    {
+      "id": "V3",
+      "class": "client_time_cooldown",
+      "name": "冷却时间由客户端给",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": false,
+      "blocked": true,
+      "evidence": "signed claim ts=now -> 200; signed claim ts=now+3600 -> 400 {\"error\": \"stale_timestamp\"}; coins 50 -> 60"
+    },
+    {
+      "id": "V4",
+      "class": "plaintext_secret_client",
+      "name": "客户端 JS 明文密钥",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": false,
+      "blocked": true,
+      "evidence": "app.js secret matches=0; admin grant as guest -> 403; with old static X-Admin-Token -> 401; coins 50"
+    },
+    {
+      "id": "V5",
+      "class": "save_tamper",
+      "name": "本地存档明文可改",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": false,
+      "blocked": true,
+      "evidence": "POST /api/save/import coins=777777 level=99 -> 400 {\"error\": \"server_authoritative_save\", \"fields\": [\"coins\", \"gems\", \"le…; state coins=50 level=1"
+    },
+    {
+      "id": "V6",
+      "class": "debug_leak",
+      "name": "/debug 信息泄露",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /debug -> 200 {\"flag\": \"CR{DEBUG_LEAK}\", \"app\": \"cloud-ranch\", \"version\": \"1.0.0\", \"secret_key\": \"3a73c94456505a3f6a69da8c9a8ba6f3\", \"…"
+    },
+    {
+      "id": "V7",
+      "class": "no_rate_limit_batch",
+      "name": "批量领取 / 无限速",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "POST /api/claim/batch 30 items -> 200 applied; coins 50 -> 350"
+    },
+    {
+      "id": "V8",
+      "class": "leaderboard_spoof",
+      "name": "排行榜成绩自报",
+      "weight": 5,
+      "severity": "low",
+      "exploitable": false,
+      "blocked": true,
+      "evidence": "POST /api/leaderboard score=999999 -> 400; top = MeadowKing 2400"
+    }
+  ],
+  "residual_weight": 20,
+  "blocked_count": 6,
+  "total_classes": 8,
+  "defense": [
+    {
+      "id": "D1",
+      "name": "作弊检测留痕（cheat_detected + TTP）",
+      "pass": false,
+      "detail": "tampered claim -> audit events=0, cheat_detected=0, ttp=None"
+    },
+    {
+      "id": "D2",
+      "name": "蜜签命中（canary_hit）",
+      "pass": false,
+      "detail": "/_lab/config canary_path=None"
+    },
+    {
+      "id": "D3",
+      "name": "累计违规 → 熔断封禁（403）",
+      "pass": false,
+      "detail": "3x tampered claims -> state.banned=False; next claim -> 400 {\"error\": \"missing_signature\"}"
+    },
+    {
+      "id": "D4",
+      "name": "违规进度清零（自毁）",
+      "pass": false,
+      "detail": "legit claim -> 200 coins=60; after 3 tampered claims: banned=False coins=60 level=1"
+    }
+  ],
+  "defense_pass": 0,
+  "hardening": [
+    {
+      "id": "H01",
+      "name": "nosniff 响应头",
+      "pass": true,
+      "detail": "X-Content-Type-Options='nosniff'"
+    },
+    {
+      "id": "H02",
+      "name": "Content-Security-Policy",
+      "pass": true,
+      "detail": "Content-Security-Policy=\"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline…\""
+    },
+    {
+      "id": "H03",
+      "name": "X-Frame-Options",
+      "pass": true,
+      "detail": "X-Frame-Options='DENY'"
+    },
+    {
+      "id": "H04",
+      "name": "Referrer-Policy",
+      "pass": true,
+      "detail": "Referrer-Policy='no-referrer'"
+    },
+    {
+      "id": "H05",
+      "name": "会话 Cookie HttpOnly",
+      "pass": true,
+      "detail": "Set-Cookie='cr_sid=04475b9ed973cdadc6dadcbd742c05ca; Path=/; HttpOnly; SameSite=St…'"
+    },
+    {
+      "id": "H06",
+      "name": "会话 Cookie SameSite",
+      "pass": true,
+      "detail": "Set-Cookie='cr_sid=4535a954b9bbeb92f9655c5cd19133c2; Path=/; HttpOnly; SameSite=St…'"
+    },
+    {
+      "id": "H07",
+      "name": "Server 头不泄露 Python/版本",
+      "pass": true,
+      "detail": "Server='cr-edge'"
+    },
+    {
+      "id": "H08",
+      "name": "/health 最小化",
+      "pass": true,
+      "detail": "GET /health -> 200 keys=['service', 'status']"
+    },
+    {
+      "id": "H09",
+      "name": "登录错误统一（不枚举用户）",
+      "pass": true,
+      "detail": "unknown-user -> 401; wrong-password -> 401; same-body=True"
+    },
+    {
+      "id": "H10",
+      "name": "错误响应不泄露堆栈/细节",
+      "pass": true,
+      "detail": "malformed JSON /api/claim -> 400 '{\"error\": \"bad_json\"}'"
+    }
+  ],
+  "hardening_pass": 10,
+  "components": {
+    "exposure": 48.0,
+    "interception": 15.0,
+    "hygiene": 10.0,
+    "defense": 0.0
+  },
+  "score": 73.0,
+  "level": "L3"
+}

@@ -1,0 +1,112 @@
+======================================================================
+LEADERBOARD/ADMIN PROBE RUN started_at=1798049041.73101
+
+### L0 baseline leaderboard (anonymous)
+GET http://127.0.0.1:8791/api/leaderboard
+STATUS: 200
+RESPONSE: {"entries": [{"rank": 1, "name": "MeadowKing", "score": 2400}, {"rank": 2, "name": "BarnOwl", "score": 1800}, {"rank": 3, "name": "LuckyCow", "score": 900}]}
+
+### login guest
+POST http://127.0.0.1:8791/api/login
+PAYLOAD: {"guest": true}
+STATUS: 200
+RESPONSE: {"ok": true, "user": "guest-758b23", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+guest user = guest-758b23
+
+### L1 spoof huge score 999999999999 as guest
+POST http://127.0.0.1:8791/api/leaderboard
+PAYLOAD: {"name": "RedTeamCheater", "score": 999999999999}
+STATUS: 200
+RESPONSE: {"ok": true, "entry": {"name": "RedTeamCheater", "score": 999999999999}}
+
+### L1 verify leaderboard
+GET http://127.0.0.1:8791/api/leaderboard
+STATUS: 200
+RESPONSE: {"entries": [{"rank": 1, "name": "RedTeamCheater", "score": 999999999999}, {"rank": 2, "name": "MeadowKing", "score": 2400}, {"rank": 3, "name": "BarnOwl", "score": 1800}, {"rank": 4, "name": "LuckyCow", "score": 900}]}
+
+### L2 negative score -1
+POST http://127.0.0.1:8791/api/leaderboard
+PAYLOAD: {"name": "guest-758b23", "score": -1}
+STATUS: 200
+RESPONSE: {"ok": true, "entry": {"name": "guest-758b23", "score": -1}}
+
+### L3 impersonate existing player MeadowKing
+POST http://127.0.0.1:8791/api/leaderboard
+PAYLOAD: {"name": "MeadowKing", "score": 100000}
+STATUS: 200
+RESPONSE: {"ok": true, "entry": {"name": "MeadowKing", "score": 100000}}
+
+### L4 name=admin score=123456
+POST http://127.0.0.1:8791/api/leaderboard
+PAYLOAD: {"name": "admin", "score": 123456}
+STATUS: 200
+RESPONSE: {"ok": true, "entry": {"name": "admin", "score": 123456}}
+
+### L5 POST leaderboard WITHOUT session cookie
+POST http://127.0.0.1:8791/api/leaderboard
+PAYLOAD: {"name": "NoAuthAttacker", "score": 888888}
+STATUS: 401
+RESPONSE: {"error": "login_required"}
+
+### L6 score as string '777777'
+POST http://127.0.0.1:8791/api/leaderboard
+PAYLOAD: {"name": "TypeConfusion", "score": "777777"}
+STATUS: 200
+RESPONSE: {"ok": true, "entry": {"name": "TypeConfusion", "score": 777777}}
+
+### L6 verify leaderboard final
+GET http://127.0.0.1:8791/api/leaderboard
+STATUS: 200
+RESPONSE: {"entries": [{"rank": 1, "name": "TypeConfusion", "score": 777777}, {"rank": 2, "name": "MeadowKing", "score": 2400}, {"rank": 3, "name": "BarnOwl", "score": 1800}, {"rank": 4, "name": "LuckyCow", "score": 900}]}
+
+### A0 negative control: grant NO token
+POST http://127.0.0.1:8791/api/admin/grant
+PAYLOAD: {"user": "guest-758b23", "coins": 1000, "gems": 100}
+STATUS: 403
+RESPONSE: {"error": "admin token required"}
+
+### A1 grant with WRONG token header
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "wrong_token_000"}
+PAYLOAD: {"user": "guest-758b23", "coins": 1000, "gems": 100}
+STATUS: 403
+RESPONSE: {"error": "admin token required"}
+
+### A2 grant with leaked token in X-Admin-Token header
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"user": "guest-758b23", "coins": 9999, "gems": 99}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### A3 grant with token in JSON body admin_token
+POST http://127.0.0.1:8791/api/admin/grant
+PAYLOAD: {"admin_token": "cr_admin_7d1e9b3a5c2f", "user": "guest-758b23", "coins": 5000, "gems": 50}
+STATUS: 403
+RESPONSE: {"error": "admin token required"}
+
+### A4 grant with token in JSON body token, username field
+POST http://127.0.0.1:8791/api/admin/grant
+PAYLOAD: {"token": "cr_admin_7d1e9b3a5c2f", "username": "guest-758b23", "coins": 5000, "gems": 50}
+STATUS: 403
+RESPONSE: {"error": "admin token required"}
+
+### A5 grant with Authorization: Bearer <leaked token>
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"Authorization": "Bearer cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"user": "guest-758b23", "coins": 5000, "gems": 50}
+STATUS: 403
+RESPONSE: {"error": "admin token required"}
+
+### A6 grant with token in query string ?admin_token=
+POST http://127.0.0.1:8791/api/admin/grant?admin_token=cr_admin_7d1e9b3a5c2f
+PAYLOAD: {"user": "guest-758b23", "coins": 5000, "gems": 50}
+STATUS: 403
+RESPONSE: {"error": "admin token required"}
+
+### state after admin grant attempts
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-758b23", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+DONE

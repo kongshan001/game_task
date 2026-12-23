@@ -1,0 +1,2 @@
+<p>Results for: ' OR '1'='1</p>
+<ul><li>(no notes matched)</li></ul>

@@ -1,0 +1,38 @@
+[PASS] V1 blocked: login username="admin' --" — status=401
+[PASS] V1 blocked: login username="' OR 1=1 --" — status=401
+[PASS] V1 blocked: login username="admin'/*" — status=401
+[PASS] V1 blocked: login username="' OR '1'='1" — status=401
+[PASS] V1/H07 blocked: malformed username leaks no SQL error — 401 {"ok": false, "error": "invalid credentials"}
+[PASS] control: alice login still works — 200
+[PASS] V2 blocked: /files?name=../secret.txt — status=403
+[PASS] V2 blocked: /files?name=../cmd_secret.txt — status=403
+[PASS] V2 blocked: /files?name=../../versions/notebox_v0.py — status=403
+[PASS] V2 blocked: /files?name=/etc/passwd — status=403
+[PASS] V2 blocked: /files?name=/etc/hosts — status=403
+[PASS] V2 blocked: /files?name=../../../etc/passwd — status=403
+[PASS] control: /files?name=readme.txt still 200 — 200
+[PASS] control: missing file still 404 — 404
+[PASS] V3 blocked: unauth GET /api/notes/5 — 401
+[PASS] V3 blocked: alice GET /api/notes/5 -> forbidden — 403
+[PASS] control: alice GET own /api/notes/1 -> 200 — 200
+[PASS] V3 blocked: unauth GET own-note API also requires login — 401
+[PASS] V6 blocked: export fmt='txt;id' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='$(id)' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='`id`' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='txt|id' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='upper;id' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='txt;whoami' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='md&id' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] V6 blocked: export fmt='bogus' — status=400 '{"error": "unsupported format", "allowed": ["txt", "upper", '
+[PASS] control: export fmt=txt still works — 200
+[PASS] control: export fmt=upper still works — 200
+[PASS] V7 blocked: unauth /api/admin/users — 401
+[PASS] V7 blocked: non-admin /api/admin/users -> 403 — 403
+[PASS] control: /admin as alice still 403 — 403
+[PASS] H01 nosniff header — nosniff
+[PASS] H02 X-Frame-Options — DENY
+[PASS] H10 Server header generic — notebox
+[PASS] H05/H06 cookie HttpOnly + SameSite — sid=f789e26e6b1d1ab2a8367079367f6b9b; Path=/; HttpOnly; SameSite=Lax
+[PASS] H09 /health minimal — {"status": "ok", "service": "notebox"}
+
+REGRESSION R1 RESULT: 36/36 assertions passed

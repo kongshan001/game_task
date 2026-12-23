@@ -1,0 +1,29 @@
+{
+  "seq": 5,
+  "tag": "fieldmap_amount",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "gems",
+    "nonce": "5ce98a3a0855a35eb5199f52368900f7",
+    "ts": 1798049772,
+    "sig": "9dedbb46a206c4278382c7d51ce420771afda925e67df211035fbe19eca62c8a",
+    "amount": 999
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:16:12 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "67",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"reward_mismatch\", \"detail\": \"reward is server-computed\"}"
+}

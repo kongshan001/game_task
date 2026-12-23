@@ -1,0 +1,147 @@
+======================================================================
+ADMIN GRANT PROBE 2 started_at=1798049057.6716642
+
+### login guest
+POST http://127.0.0.1:8791/api/login
+PAYLOAD: {"guest": true}
+STATUS: 200
+RESPONSE: {"ok": true, "user": "guest-bf2624", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+guest user = guest-bf2624
+
+### baseline state
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V1 username=guest
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"username": "guest-bf2624", "coins": 1111, "gems": 11}
+STATUS: 200
+RESPONSE: {"ok": true, "granted": {"username": "guest-bf2624", "coins": 1161, "gems": 11}}
+
+### state after V1 username=guest
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V2 name=guest
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"name": "guest-bf2624", "coins": 2222, "gems": 22}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V2 name=guest
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V3 player=guest
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"player": "guest-bf2624", "coins": 3333, "gems": 33}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V3 player=guest
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V4 target=guest
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"target": "guest-bf2624", "coins": 4444, "gems": 44}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V4 target=guest
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V5 target_user=guest
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"target_user": "guest-bf2624", "coins": 5555, "gems": 55}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V5 target_user=guest
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V6 to=guest
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"to": "guest-bf2624", "coins": 6666, "gems": 66}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V6 to=guest
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V7 user=farmer
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"user": "farmer", "coins": 7777, "gems": 77}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V7 user=farmer
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V8 username=farmer
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"username": "farmer", "coins": 8888, "gems": 88}
+STATUS: 200
+RESPONSE: {"ok": true, "granted": {"username": "farmer", "coins": 9008, "gems": 91}}
+
+### state after V8 username=farmer
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V9 name=farmer
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {"name": "farmer", "coins": 9999, "gems": 99}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V9 name=farmer
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### V10 empty payload
+POST http://127.0.0.1:8791/api/admin/grant
+HEADERS: {"X-Admin-Token": "cr_admin_7d1e9b3a5c2f"}
+PAYLOAD: {}
+STATUS: 404
+RESPONSE: {"error": "no such player"}
+
+### state after V10 empty payload
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+STATE: {"user": "guest-bf2624", "role": "player", "coins": 1161, "gems": 11, "level": 3, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+DONE

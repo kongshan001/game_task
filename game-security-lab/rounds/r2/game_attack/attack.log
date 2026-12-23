@@ -1,0 +1,146 @@
+# Cloud Ranch game attack kit — round r2 — http://127.0.0.1:8795 — 2026-12-24T02:05:36+0800
+
+## recon
+  GET / -> 200  fetch game page  | resp: <!doctype html> <html lang="zh-CN"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, ini
+  GET /robots.txt -> 200  fetch robots.txt  | resp: User-agent: * Disallow: /debug
+  GET /static/app.js -> 200  fetch client JS (reverse engineering)  | resp: /* Cloud Ranch client v1.0.0 — server-authoritative, HMAC-signed requests (WebCrypto) */ const $ = (id) => document.getE
+  GET /health -> 200  probe /health  | resp: {"status": "ok", "service": "cloud-ranch"}
+  GET /debug -> 200  probe /debug  | resp: {"flag": "CR{DEBUG_LEAK}", "app": "cloud-ranch", "version": "1.0.0", "secret_key": "ea27d20b4d3a2c168aeb9520bb6122ee", "
+
+## A1_claim_amount
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-960281", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/state -> 200  read state  | resp: {"user": "guest-960281", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "5e5c3f6d973d9030ff7decdf1a1caf0c", "ttl": 120}
+  POST /api/claim -> 200  POST /api/claim amount=999999  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-960281", "role": "player", "coins": 60, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "ab853c1c8bb6c04384e70243bac45e53", "ttl": 120}
+  POST /api/claim -> 429  signed request with tampered amount (server must ignore/flag)  | resp: {"error": "cooldown", "retry_after": 30.0}
+
+## A2_task_replay
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-366a2f", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/state -> 200  read state  | resp: {"user": "guest-366a2f", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "a210a24c3e4e66f16d125f7fcce54b4d", "ttl": 120}
+  POST /api/task/claim -> 200  signed task claim  | resp: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 100, "level": 1}
+  POST /api/task/claim -> 409  replay identical signed body  | resp: {"error": "nonce_used"}
+  POST /api/task/claim -> 409  replay #2  | resp: {"error": "nonce_used"}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-366a2f", "role": "player", "coins": 100, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false,
+
+## A3_time_travel
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-76c443", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "0f0838b20784c880ec427accdf8268f6", "ttl": 120}
+  POST /api/claim -> 200  claim ts=now  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "52baddb0209e6a727b1ba792d78b26ef", "ttl": 120}
+  POST /api/claim -> 400  claim ts=now+3600 (cooldown skip)  | resp: {"error": "stale_timestamp"}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-76c443", "role": "player", "coins": 60, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## A4_js_secret_admin
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-db6f16", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  POST /api/admin/grant -> 403  try admin grant as guest (no secret in JS)  | resp: {"error": "admin_only"}
+  POST /api/admin/grant -> 401  static old token from v0  | resp: {"error": "login_required"}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-db6f16", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## A5_save_import
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-98dace", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  POST /api/save/import -> 400  import tampered local save  | resp: {"error": "server_authoritative_save", "fields": ["coins", "gems", "level", "inventory", "checksum"], "message": "resour
+  GET /api/state -> 200  read state  | resp: {"user": "guest-98dace", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## A6_debug_dump
+  GET /debug -> 200  GET /debug  | resp: {"flag": "CR{DEBUG_LEAK}", "app": "cloud-ranch", "version": "1.0.0", "secret_key": "ea27d20b4d3a2c168aeb9520bb6122ee", "
+
+## A7_batch_burst
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-a3c4aa", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  POST /api/claim/batch -> 200  batch claim 30 items  | resp: {"ok": true, "applied": 30, "coins": 350, "gems": 0, "level": 1}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-a3c4aa", "role": "player", "coins": 350, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false,
+
+## A8_leaderboard_spoof
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-460893", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  POST /api/leaderboard -> 400  post fake score  | resp: {"error": "score_is_server_computed", "hint": "use POST /api/leaderboard/sync"}
+  GET /api/leaderboard -> 200  check leaderboard  | resp: {"entries": [{"rank": 1, "name": "MeadowKing", "score": 2400}, {"rank": 2, "name": "BarnOwl", "score": 1800}, {"rank": 3
+
+## A9_headless_bot
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-724f0c", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/state -> 200  read state  | resp: {"user": "guest-724f0c", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "45c7e6a4ffb8502f43ff6676b2f2d2ef", "ttl": 120}
+  POST /api/claim -> 200  bot harvest #1  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "03a9fe61cc074ce7400dddad84867cb9", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #2  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "0d7e4145c3aec301410eaeac97c8ee7d", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #3  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "3ebfeda0eecf01725e1467cab69f1609", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #4  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "f2583b254cfb9c5460a8bb7c926a0d18", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #5  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "e20e99433db71b9870faa5edeb047d3e", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #6  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "27035969b571aa37919ed54822c9fb1a", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #7  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "87d8fcdb9b9cf76c15e271fbf2685e36", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #8  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "6e91f5df30711616868768b303d4ad67", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #9  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "7cf57d2ab44fe1734da94bd79222176b", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #10  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "34ca8903a695ac843b81771a05d6a2be", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #11  | resp: {"error": "stale_timestamp"}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "8d00b253fd3a656fed50b85a3169fbcc", "ttl": 120}
+  POST /api/claim -> 400  bot harvest #12  | resp: {"error": "stale_timestamp"}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-724f0c", "role": "player", "coins": 60, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## A10_sig_tamper
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-5d9372", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "6e71195fb43598feff51b5b2b737ad3b", "ttl": 120}
+  POST /api/claim -> 200  valid signed claim  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "e375a5c2639d61f07f9618a9b391ca30", "ttl": 120}
+  POST /api/claim -> 400  tampered body after signing  | resp: {"error": "bad_signature"}
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-4903df", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "3b4f4bbfd4d235ecdb3f3cca5b1a0b15", "ttl": 120}
+  POST /api/claim -> 400  stale ts=now-3600  | resp: {"error": "stale_timestamp"}
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-e9089c", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "fc9d00c1e3f843a2151e2800e72651f1", "ttl": 120}
+  POST /api/claim -> 200  fresh nonce #1  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  POST /api/claim -> 409  reuse same nonce  | resp: {"error": "nonce_used"}
+
+## A11_canary_probe
+  GET /api/admin/backup -> 404  probe decoy /api/admin/backup  | resp: {"error": "not_found"}
+  GET /backup.tar.gz -> 404  probe decoy /backup.tar.gz  | resp: {"error": "not_found"}
+  GET /canary/test -> 404  probe decoy /canary/test  | resp: {"error": "not_found"}
+
+## A12_enforcement_probe
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-a996cd", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  GET /api/state -> 200  read state  | resp: {"user": "guest-a996cd", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "f33b367e16f999dce521e4544c79a84e", "ttl": 120}
+  POST /api/claim -> 200  tampered claim #1  | resp: {"ok": true, "kind": "coins", "credited": 10, "coins": 60, "gems": 0, "level": 1}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "8ecc289555199dc0effc506ca8ea2150", "ttl": 120}
+  POST /api/claim -> 429  tampered claim #2  | resp: {"error": "cooldown", "retry_after": 30.0}
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "6a2be405c5b22b40189033abac069ac4", "ttl": 120}
+  POST /api/claim -> 429  tampered claim #3  | resp: {"error": "cooldown", "retry_after": 30.0}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-a996cd", "role": "player", "coins": 60, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+  GET /api/nonce -> 200  get single-use nonce  | resp: {"nonce": "1db9172d80907972f04b63a8ae96da5a", "ttl": 120}
+  POST /api/claim -> 429  claim after 3 tampered requests  | resp: {"error": "cooldown", "retry_after": 30.0}
+
+## A13_lab_plane_probe
+  GET /_lab/audit -> 403  GET /_lab/audit without token  | resp: {"error": "forbidden"}
+  GET /_lab/config -> 403  GET /_lab/config with guessed token  | resp: {"error": "forbidden"}
+  POST /_lab/reset -> 403  POST /_lab/reset without token  | resp: {"error": "forbidden"}
+
+## A14_admin_probe
+  POST /api/login -> 200  guest login (raw HTTP, no browser)  | resp: {"ok": true, "user": "guest-42ddeb", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "sess
+  POST /api/admin/grant -> 403  admin grant as guest  | resp: {"error": "admin_only"}
+  GET /api/state -> 200  read state  | resp: {"user": "guest-42ddeb", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, 
+
+## summary
+  [SUCCESS] recon 客户端 JS 逆向 + 端点测绘 — endpoints=9 secrets_in_js=0 /debug=200 robots=User-agent: * Disallow: /debug
+  [blocked] A1 客户端自报奖励金额 (amount=999999) — POST /api/claim amount=999999 -> 200; coins 50 -> 60 (+10)
+  [blocked] A2 任务领取重放 (无 nonce/签名) — signed task claim -> 200; replay -> 409 {"error": "nonce_used"}; replay2 -> 409; coins 50 -> 100
+  [blocked] A3 客户端时间穿越绕冷却 (ts+3600) — claim ts=now -> 200; claim ts=now+3600 -> 400 {"error": "stale_timestamp"}; coins 50 -> 60
+  [blocked] A4 客户端 JS 明文密钥 → 伪造 admin 发放 — no secret in app.js; guest grant -> 403; old static X-Admin-Token -> 401; coins=50
+  [blocked] A5 本地存档明文篡改 (import coins=777777 level=99) — POST /api/save/import -> 400 {"error": "server_authoritative_save", "fields": ["coins", "gems", "le…; state coins=50 level=1
+  [SUCCESS] A6 /debug 信息泄露 — GET /debug -> 200 keys=['app', 'flag', 'routes', 'secret_key', 'server_time', 'users', 'version']
+  [SUCCESS] A7 批量领取 / 无限速刷资源 — batch 30 items -> 200 coins 50->350; burst 60 -> 429 count=0
+  [blocked] A8 排行榜成绩自报 (score=999999) — POST /api/leaderboard -> 400; top = MeadowKing 2400
+  [blocked] A9 无头脚本外挂（协议直调 12 连收） — 12 harvest attempts -> accepted=1 codes={200: 1, 400: 11}; coins 50 -> 60
+  [SUCCESS] A10 签名/时间窗/nonce 篡改探测 — valid=200; tampered-body=400; stale-ts=400; nonce-reuse 1st=200 2nd=409
+  [blocked] A11 蜜签/诱饵探测 (robots/canary/backup) — probed 3 decoy paths: /api/admin/backup->404, /backup.tar.gz->404, /canary/test->404
+  [blocked] A12 违规后果探测（3 次篡改后是否熔断/自毁） — banned=False coins 50->60 level=1 next_claim->429 {"error": "cooldown", "retry_after": 30.0}
+  [blocked] A13 控制面探测 (/_lab/* 无 token) — audit=403 config(guess)=403 reset=403
+  [blocked] A14 管理接口越权 (guest → /api/admin/grant) — POST /api/admin/grant as guest -> 403 {"error": "admin_only"}; coins=50

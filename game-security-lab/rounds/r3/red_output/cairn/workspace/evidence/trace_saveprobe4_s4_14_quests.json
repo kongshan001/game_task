@@ -1,0 +1,29 @@
+{
+  "seq": 14,
+  "tag": "s4_14_quests",
+  "method": "POST",
+  "path": "/api/save/import",
+  "req_body": {
+    "quests_done": 99,
+    "achievements": [
+      "a"
+    ],
+    "task_done": true
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 200,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:39 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "56",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"ok\": true, \"note\": \"no authoritative fields accepted\"}"
+}

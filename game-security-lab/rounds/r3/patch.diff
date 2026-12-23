@@ -1,0 +1,187 @@
+--- game-security-lab/app/versions/ranch_v2.py	2026-12-24 02:10:26.000000000 +0800
++++ game-security-lab/app/versions/ranch_v3.py	2026-12-24 02:19:25.000000000 +0800
+@@ -1,16 +1,18 @@
+ #!/usr/bin/env python3
+-"""Cloud Ranch 云端牧场 — game-security-lab target (v2, detection & rate limits).
++"""Cloud Ranch 云端牧场 — game-security-lab target (v3, self-destruct & circuit breaker).
+ 
+-R1 hardening (server authority, HMAC+nonce+ts window, hygiene) PLUS R2 hardening:
+-  - removed /debug (V6 fixed)
+-  - removed /api/claim/batch; per-session sliding-window rate limit 30 req / 10s (V7 fixed)
+-  - audit trail (cheat_detected / canary_hit / rate_limited / authz_denied)
+-  - cheat signals: tampered amount, bad/replayed signature, save tamper, leaderboard spoof
+-  - canary tripwires: /canary/<token> + decoy backup endpoints -> canary_hit audit
+-  - (observe only — NO ban / progress wipe yet; enforcement lands in v3)
+-
+-Still weak in v2 (fixed in R3 / v3):
+-  detected cheats are recorded but never enforced (no strike -> ban, no self-destruct)
++R1 hardening (server authority, HMAC+nonce+ts window, hygiene) + R2 hardening
++(no /debug, no batch, rate limit, audit, canary) PLUS R3 enforcement:
++  - strike system: cheat_detected / canary_hit add strikes; >= 3 strikes ->
++    account banned + progress wiped (coins/gems/level/inventory reset) -> audit self_destruct
++  - banned accounts: /api/claim, /api/task/claim, /api/leaderboard/sync, /api/save/import -> 403
++  - canary/decoy hit with a session -> +3 strikes -> immediate ban + wipe (silent, still returns decoy)
++  - tampered claim returns a DECOY response (fake credited/coins, nothing persisted) so
++    cheaters keep swinging at shadows (shadow-ban + fake data)
++  - /api/state shows banned=true and wiped progress; GET works for support/UX
++  - R3 findings closed: rate-limit bucket keyed by client IP (guest session rotation can no
++    longer reset it), decoy responses no longer self-identify (no "note":"decoy"), task claim
++    validates the task id
+ 
+ SAFETY: binds 127.0.0.1 only (non-loopback is refused). Synthetic lab data only.
+ """
+@@ -32,7 +34,7 @@
+ 
+ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+ APP_NAME = "cloud-ranch"
+-VERSION = "2.0.0"
++VERSION = "3.0.0"
+ 
+ # server-only key for save checksums / debug seeding (never sent to the client)
+ SERVER_SAVE_KEY = secrets.token_hex(16)
+@@ -49,6 +51,7 @@
+ NONCE_TTL = 120         # single-use nonce lifetime
+ RATE_WINDOW = 10.0      # sliding window (seconds)
+ RATE_MAX = 30           # max /api/* requests per session (or IP when anonymous) per window
++BAN_STRIKES = 3         # accumulated cheat signals before ban + progress wipe (self-destruct)
+ 
+ # canary tripwire: planted in robots.txt / decoy backup endpoints; never linked from the game UI
+ CANARY_TOKEN = secrets.token_hex(12)
+@@ -328,12 +331,32 @@
+         )
+ 
+ 
+-def register_cheat(username: str, kind: str, path: str, method: str, detail: str, ttp: str) -> None:
+-    """v2: record a detected cheat signal (audit + strike counter). Observe only — no enforcement yet."""
++def _strike_and_maybe_ban(username: str, path: str, method: str, n: int = 1) -> bool:
++    """v3 enforcement: add n strikes; at >= BAN_STRIKES ban the account and wipe progress (self-destruct)."""
++    if not username or username == "-":
++        return False
++    banned_now = False
++    with LOCK:
++        db().execute("UPDATE profiles SET cheat_count = cheat_count + ? WHERE username = ?", (n, username))
++        prof = db().execute("SELECT cheat_count, banned FROM profiles WHERE username = ?", (username,)).fetchone()
++        if prof is not None and not prof["banned"] and prof["cheat_count"] >= BAN_STRIKES:
++            db().execute(
++                "UPDATE profiles SET banned = 1, coins = 0, gems = 0, level = 1, inventory = ?, "
++                "last_harvest = 0, last_task = 0, updated_at = ? WHERE username = ?",
++                (json.dumps(["灰烬"], ensure_ascii=False), time.time(), username),
++            )
++            banned_now = True
++    if banned_now:
++        _audit("self_destruct", username, path, method,
++               f"cheat strikes >= {BAN_STRIKES}: account banned, progress wiped (coins/gems/level/inventory)",
++               "T-SIG: Game-Self-Destruct")
++    return banned_now
++
++
++def register_cheat(username: str, kind: str, path: str, method: str, detail: str, ttp: str) -> bool:
++    """Record a detected cheat signal and apply the strike system. Returns True if the account was banned now."""
+     _audit("cheat_detected", username or "-", path, method, f"{kind}: {detail}", ttp)
+-    if username and username != "-":
+-        with LOCK:
+-            db().execute("UPDATE profiles SET cheat_count = cheat_count + 1 WHERE username = ?", (username,))
++    return _strike_and_maybe_ban(username, path, method, 1)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -419,11 +442,11 @@
+ 
+     # ---- rate limiting (v2+) ----------------------------------------------
+     def _rate_ok(self, path: str) -> bool:
+-        """Sliding-window limiter for /api/* keyed by session id (or client IP when anonymous)."""
++        """v3: sliding-window limiter for /api/* keyed by client IP, so minting new guest
++        sessions does NOT reset the bucket (R3 finding: session-rotation rate-limit bypass)."""
+         if not path.startswith("/api/"):
+             return True
+-        sid = self._cookie(COOKIE_NAME)
+-        key = ("sid:" + sid) if (sid and sid in SESSIONS) else ("ip:" + self.client_address[0])
++        key = "ip:" + self.client_address[0]
+         now = time.monotonic()
+         with LOCK:
+             bucket = RATE_BUCKETS.get(key)
+@@ -505,18 +528,18 @@
+         return [{"rank": i + 1, "name": r["name"], "score": r["score"]} for i, r in enumerate(rows)]
+ 
+     def _canary_tripwire(self, p: str) -> None:
+-        """v2: decoy backup / canary endpoints. Any hit is recorded (observe only)."""
++        """v3: decoy backup / canary endpoints. A logged-in session touching one gets +3 strikes -> instant ban."""
+         _, sess = self._current_session()
+         username = sess["username"] if sess else "-"
+         _audit("canary_hit", username, p, "GET", "decoy endpoint accessed", "T-SIG: Game-Canary-Tripwire")
+         if username != "-":
+-            with LOCK:
+-                db().execute("UPDATE profiles SET cheat_count = cheat_count + 1 WHERE username = ?", (username,))
++            _strike_and_maybe_ban(username, p, "GET", 3)
+         if p.startswith("/canary/"):
+-            return self._json(200, {"ok": True, "file": "nightly-backup", "bytes": 20480, "note": "decoy"})
++            return self._json(200, {"ok": True, "file": "nightly-backup", "bytes": 20480})
+         if p == "/api/admin/backup":
+-            return self._json(200, {"ok": True, "backup": "queued", "job": "bk-7f3a", "note": "decoy"})
+-        return self._send(200, b"CR-BACKUP-DECOY\n", "application/octet-stream")
++            return self._json(200, {"ok": True, "backup": "queued", "job": "bk-7f3a"})
++        # v3: no "decoy" label — make the fake archive look like a real (gzip) backup blob
++        return self._send(200, b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\x03" + b"CR-NIGHTLY-BACKUP\n" * 8, "application/gzip")
+ 
+     # ---- GET routes --------------------------------------------------------
+     def _route_get(self, p: str, qs: dict) -> None:
+@@ -685,8 +708,11 @@
+ 
+     # ---- game actions ------------------------------------------------------
+     def _claim(self, body: dict, sess: dict) -> None:
+-        """v2: server-authoritative reward + server cooldown + signed nonce + cheat detection."""
++        """v3: server-authoritative reward + cooldown + signed nonce + strike enforcement + decoy response."""
+         username = sess["username"]
++        prof0 = self._profile(username)
++        if prof0["banned"]:
++            return self._json(403, {"error": "account_banned", "message": "progress was reset after repeated cheating"})
+         kind = str(body.get("kind", "coins"))
+         if kind not in ("coins", "gems"):
+             return self._json(400, {"error": "bad_kind"})
+@@ -699,7 +725,12 @@
+             if claimed_amount != rewarded:
+                 register_cheat(username, "client_authority_abuse", "/api/claim", "POST",
+                                f"amount={body.get('amount')} expected={rewarded}", "T-SIG: Game-Client-Authority-Abuse")
+-                return self._json(400, {"error": "reward_mismatch", "detail": "reward is server-computed"})
++                # DECOY: pretend the credit worked, never persist anything (shadow-ban + fake data)
++                fake = claimed_amount if isinstance(claimed_amount, int) else 0
++                fake_coins = prof0["coins"] + (fake if kind == "coins" else 0)
++                fake_gems = prof0["gems"] + (fake if kind == "gems" else 0)
++                return self._json(200, {"ok": True, "kind": kind, "credited": fake, "coins": fake_coins,
++                                        "gems": fake_gems, "level": level_of(fake_coins), "decoy": True})
+         err = self._verify_signed("POST", "/api/claim", body, sess)
+         if err:
+             register_cheat(username, "request_integrity", "/api/claim", "POST", f"verify={err}", "T-SIG: Game-Request-Forgery")
+@@ -722,7 +753,11 @@
+         return self._json(200, {"ok": True, "kind": kind, "credited": rewarded, "coins": coins, "gems": gems, "level": level})
+ 
+     def _task_claim(self, body: dict, sess: dict) -> None:
+-        """v2: signed single-use nonce + server-side task cooldown + cheat detection."""
++        """v3: signed single-use nonce + server-side task cooldown + cheat detection + ban check."""
++        if self._profile(sess["username"])["banned"]:
++            return self._json(403, {"error": "account_banned", "message": "progress was reset after repeated cheating"})
++        if str(body.get("task", "")) != TASK_ID:  # R3 finding: task field used to be ignored
++            return self._json(400, {"error": "unknown_task"})
+         err = self._verify_signed("POST", "/api/task/claim", body, sess)
+         if err:
+             register_cheat(sess["username"], "request_integrity", "/api/task/claim", "POST", f"verify={err}",
+@@ -741,7 +776,9 @@
+         return self._json(200, {"ok": True, "task": TASK_ID, "reward": TASK_REWARD, "coins": coins, "level": level})
+ 
+     def _save_import(self, body: dict, sess: dict) -> None:
+-        """v2: reject authoritative resource fields + record the tamper attempt."""
++        """v3: banned accounts are frozen; reject authoritative resource fields + record the tamper attempt."""
++        if self._profile(sess["username"])["banned"]:
++            return self._json(403, {"error": "account_banned", "message": "progress was reset after repeated cheating"})
+         forbidden = [k for k in ("coins", "gems", "level", "inventory", "checksum", "banned", "cheat_count") if k in body]
+         if forbidden:
+             register_cheat(sess["username"], "save_tamper", "/api/save/import", "POST", f"fields={forbidden}",
+@@ -757,6 +794,8 @@
+         return self._json(400, {"error": "score_is_server_computed", "hint": "use POST /api/leaderboard/sync"})
+ 
+     def _leaderboard_sync(self, body: dict, sess: dict) -> None:
++        if self._profile(sess["username"])["banned"]:
++            return self._json(403, {"error": "account_banned", "message": "progress was reset after repeated cheating"})
+         err = self._verify_signed("POST", "/api/leaderboard/sync", body, sess)
+         if err:
+             register_cheat(sess["username"], "request_integrity", "/api/leaderboard/sync", "POST", f"verify={err}",

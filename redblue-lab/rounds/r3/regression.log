@@ -1,0 +1,14 @@
+[PASS] V8 blocked: GET /debug -> 404, no debug payload — 404 '{"error": "not found", "path": "/debug"}'
+[PASS] V8 blocked: GET /debug/ -> 404, no debug payload — 404 '{"error": "not found", "path": "/debug"}'
+[PASS] V8 blocked: GET /api/debug -> 404, no debug payload — 404 '{"error": "not found", "path": "/api/debug"}'
+[PASS] V8 blocked: GET /debug?format=json -> 404, no debug payload — 404 '{"error": "not found", "path": "/debug"}'
+[PASS] V8 blocked: POST /debug -> 404 — 404
+[PASS] Permissions-Policy header added — camera=(), microphone=(), geolocation=()
+[PASS] control: /health -> 200 minimal — 200 {"status": "ok", "service": "notebox"}
+[PASS] control: alice login works — 200
+[PASS] control: /notes works — 200
+[PASS] control: /search works — 200
+[PASS] control: /files readme works — 200
+[PASS] control: export works — 200
+
+REGRESSION R3 RESULT: 12/12 assertions passed

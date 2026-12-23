@@ -1,0 +1,2 @@
+<p>Results for: stored-xss</p>
+<ul><li>(no notes matched)</li></ul>

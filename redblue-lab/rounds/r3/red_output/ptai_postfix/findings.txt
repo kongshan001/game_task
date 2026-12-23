@@ -1,0 +1,21 @@
+                             Findings for 37da4de1                              
+┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━┳━━━━━━━━━━━┓
+┃ ID       ┃ Severity ┃ Title    ┃ CVSS ┃ Target   ┃ Catego… ┃ CWE ┃ Verdict   ┃
+┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━╇━━━━━╇━━━━━━━━━━━┩
+│ 82e0805a │ HIGH     │ REST     │    - │ http://… │ authen… │ -   │ candidate │
+│          │          │ resource │      │          │         │     │           │
+│          │          │ leaks    │      │          │         │     │           │
+│          │          │ data     │      │          │         │     │           │
+│          │          │ without  │      │          │         │     │           │
+│          │          │ authent… │      │          │         │     │           │
+│          │          │ /health  │      │          │         │     │           │
+│ 60166a53 │ LOW      │ Path     │    - │ http://… │ exposu… │ -   │ candidate │
+│          │          │ discove… │      │          │         │     │           │
+│          │          │ /files   │      │          │         │     │           │
+│ bd46dfa7 │ INFO     │ Informa… │    - │ http://… │ info_d… │ -   │ candidate │
+│          │          │ disclos… │      │          │         │     │           │
+│          │          │ header:  │      │          │         │     │           │
+│          │          │ Server   │      │          │         │     │           │
+└──────────┴──────────┴──────────┴──────┴──────────┴─────────┴─────┴───────────┘
+
+--- STDERR ---

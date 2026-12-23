@@ -1,0 +1,22 @@
+{
+  "round": "r1",
+  "app_version": "v0",
+  "tool": "oritera/Cairn 0.2.1 (local mode, claude CLI -> deepseek-flash)",
+  "project_id": "proj_001",
+  "status": "completed",
+  "elapsed_s": 176.3,
+  "facts": [
+    "f001"
+  ],
+  "intents": [
+    {
+      "id": "i001",
+      "concluded": true
+    },
+    {
+      "id": "i002",
+      "concluded": true
+    }
+  ],
+  "note": "completed"
+}

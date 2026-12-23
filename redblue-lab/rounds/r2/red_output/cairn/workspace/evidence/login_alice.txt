@@ -1,0 +1,7 @@
+REQUEST: POST /login
+REQUEST HEADERS: {"Content-Type": "application/x-www-form-urlencoded"}
+REQUEST BODY: username=alice&password=alicepw123
+STATUS: 200
+RESPONSE HEADERS: {"Server": "notebox", "Date": "Wed, 23 Dec 2026 17:34:31 GMT", "Content-Type": "application/json; charset=utf-8", "Content-Length": "67", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Set-Cookie": "sid=cbe9758b196d928c8e3fb04f62cbc4bc; Path=/; HttpOnly; SameSite=Lax"}
+RESPONSE BODY:
+{"ok": true, "user": "alice", "role": "user", "redirect": "/notes"}

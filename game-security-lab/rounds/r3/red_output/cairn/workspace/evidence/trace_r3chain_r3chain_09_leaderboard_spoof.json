@@ -1,0 +1,26 @@
+{
+  "seq": 13,
+  "tag": "r3chain_09_leaderboard_spoof",
+  "method": "POST",
+  "path": "/api/leaderboard",
+  "req_body": {
+    "score": 99999999,
+    "name": "Haxor"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:18:08 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "79",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"score_is_server_computed\", \"hint\": \"use POST /api/leaderboard/sync\"}"
+}

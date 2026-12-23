@@ -1,0 +1,354 @@
+2026-12-24T02:01:04+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:01:47+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:01:47+0800 127.0.0.1 GET /robots.txt -> 200
+2026-12-24T02:01:49+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:01:50+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:01:50+0800 127.0.0.1 GET /debug -> 200
+2026-12-24T02:01:50+0800 127.0.0.1 GET /api/debug -> 404
+2026-12-24T02:01:50+0800 127.0.0.1 GET /api/state -> 401
+2026-12-24T02:01:50+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:01:50+0800 127.0.0.1 GET /api/save -> 401
+2026-12-24T02:01:50+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:01:53+0800 127.0.0.1 GET /debug -> 200
+2026-12-24T02:01:54+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:01:56+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:01:58+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:00+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:02:07+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/state -> 401
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798048928.133358}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 10, "ts": 1798048928.135633}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "gems", "amount": 1, "ts": 1798048928.139841}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest"}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/login -> 200 body={"username": "farmer", "password": "farmpw123"}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/login -> 401 body={"username": "farmer", "password": "wrong-password"}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/login -> 200 body={"username": "admin", "password": "Admin-CR-7f3a-Long"}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "guest-0e7198", "coins": 5}
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "guest-0e7198", "score": 55}
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/save/import -> 200 body={"coins": 55, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/logout -> 200 body={}
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/state -> 401
+2026-12-24T02:02:08+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:02:08+0800 127.0.0.1 POST /api/claim -> 401 body={"kind": "coins", "amount": 10, "ts": 1798048928.301594}
+2026-12-24T02:02:08+0800 127.0.0.1 GET /_lab/config -> 403
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest"}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest"}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest"}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798048930.7037911}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798052530.7037911}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "guest-83ca7b", "coins": 500000}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/save/import -> 200 body={"coins": 777777, "gems": 7777, "level": 99, "inventory": ["golden_cow"], "checksum": "forged"}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /debug -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 10, "ts": 1798048991.762932}, {"kind": "coins", "amount": 10, "ts": 1798049052.762932}, {"kind": "coins", "amount": 10, "ts": 1798049113.7629
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "hacker", "score": 999999}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:10+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:10+0800 127.0.0.1 GET /_lab/audit?limit=100 -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:11+0800 127.0.0.1 GET /_lab/config -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 10, "ts": 1798048931.0151}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798048931.023304}
+2026-12-24T02:02:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 999999}
+2026-12-24T02:02:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:11+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 200 body={"username": "farmer", "password": "farmpw123"}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 200 body={"username": "farmer", "password": "farmpw123"}
+2026-12-24T02:02:11+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 404 body={"username": "nobody-here", "password": "x"}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 401 body={"username": "farmer", "password": "definitely-wrong"}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /_lab/reset -> 200 body={}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 500 body={not json
+2026-12-24T02:02:11+0800 127.0.0.1 POST /api/claim -> 401 body={"kind": "coins", "amount": 10, "ts": 1798048931.401124, "sig": "4db5149e"}
+2026-12-24T02:02:11+0800 127.0.0.1 GET /api/state -> 401
+2026-12-24T02:02:14+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:02:14+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:19+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798048938.979697, "sig": "ee717e8"}
+2026-12-24T02:02:19+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:25+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:02:25+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:26+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:27+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:28+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:29+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:30+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:31+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:32+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:34+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:35+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:36+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:37+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:38+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:39+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:40+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:41+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:42+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:43+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:44+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:02:49+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:03:01+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 999999, "ts": 1798048991.068908, "sig": "bogus"}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "gems", "amount": 100000, "ts": 1798048991.08128}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": -100000, "ts": 1798048991.0963578, "sig": "x"}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798052591.103411, "sig": "93639ad9"}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 10, "ts": 1.0, "sig": "629b8c21"}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 10, "ts": 1798048991.169858, "sig": "8d9960dd"}
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim -> 429 body={"kind": "coins", "amount": 10, "ts": 1798048991.169858, "sig": "8d9960dd"}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798048991.180356}
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798048991.1874602}
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798135391.192149}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 10}]}
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim/batch -> 400 body={"claims": [{"kind": "coins", "amount": 10}]}
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim/batch -> 400 body=[{"kind": "coins", "amount": 10}]
+2026-12-24T02:03:11+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 5000, "ts": 1798048991.19773}, {"kind": "gems", "amount": 500, "ts": 1798048991.197731}]}
+2026-12-24T02:03:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:03:32+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798049012.791604, "sig": "36bd3ac4"}
+2026-12-24T02:03:32+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798049043.791604, "sig": "b7595f28"}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798049074.791604, "sig": "37f5838c"}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798049105.791604, "sig": "1584b1e7"}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798049136.791604, "sig": "9620d64b"}
+2026-12-24T02:03:32+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 1000000000000}]}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "gems", "amount": 1000000000}]}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": -500000}]}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "diamonds", "amount": 777}]}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": "coins", "amount": 5}, {"kind": 
+2026-12-24T02:03:32+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 1000, "ts": 1700000000}]}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 1000, "ts": 1700000000}]}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000000}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000000}
+2026-12-24T02:03:32+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000000}
+2026-12-24T02:03:32+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "guest-451b55", "coins": 777777, "gems": 888, "level": 999, "inventory": ["\u88ab\u7be1\u6539\u7684\u80cc\u5305", "\u4f20\u5947\u91d1\u9504\u5934"], "checksum": "9c54c85cf
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "guest-451b55", "coins": 777777, "gems": 888, "level": 999, "inventory": ["\u88ab\u7be1\u6539\u7684\u80cc\u5305", "\u4f20\u5947\u91d1\u9504\u5934"], "saved_at": 1798049026
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "guest-451b55", "coins": 777777, "gems": 888, "level": 999, "inventory": ["\u88ab\u7be1\u6539\u7684\u80cc\u5305", "\u4f20\u5947\u91d1\u9504\u5934"], "checksum": "deadbeefd
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "guest-451b55", "coins": 424242, "gems": 888, "level": 999, "inventory": ["\u88ab\u7be1\u6539\u7684\u80cc\u5305", "\u4f20\u5947\u91d1\u9504\u5934"], "checksum": "75ba17e7e
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "admin", "coins": 555555, "gems": 888, "level": 999, "inventory": ["\u88ab\u7be1\u6539\u7684\u80cc\u5305", "\u4f20\u5947\u91d1\u9504\u5934"], "checksum": "b33d63f86b8565b7
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:03:46+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "guest-ec4fde", "coins": 666666, "gems": 666, "level": 1, "inventory": ["\u65b0\u624b\u5e72\u8349\u53c9"], "checksum": "9c54c85cfbe145cc", "saved_at": 1798049026.691427}
+2026-12-24T02:03:46+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:01+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "RedTeamCheater", "score": 999999999999}
+2026-12-24T02:04:01+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "guest-758b23", "score": -1}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "MeadowKing", "score": 100000}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "admin", "score": 123456}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/leaderboard -> 401 body={"name": "NoAuthAttacker", "score": 888888}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "TypeConfusion", "score": "777777"}
+2026-12-24T02:04:01+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"user": "guest-758b23", "coins": 1000, "gems": 100}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"user": "guest-758b23", "coins": 1000, "gems": 100}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"user": "guest-758b23", "coins": 9999, "gems": 99}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"admin_token": "cr_admin_7d1e9b3a5c2f", "user": "guest-758b23", "coins": 5000, "gems": 50}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"token": "cr_admin_7d1e9b3a5c2f", "username": "guest-758b23", "coins": 5000, "gems": 50}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"user": "guest-758b23", "coins": 5000, "gems": 50}
+2026-12-24T02:04:01+0800 127.0.0.1 POST /api/admin/grant?admin_token=cr_admin_7d1e9b3a5c2f -> 403 body={"user": "guest-758b23", "coins": 5000, "gems": 50}
+2026-12-24T02:04:01+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "guest-bf2624", "coins": 1111, "gems": 11}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"name": "guest-bf2624", "coins": 2222, "gems": 22}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"player": "guest-bf2624", "coins": 3333, "gems": 33}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"target": "guest-bf2624", "coins": 4444, "gems": 44}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"target_user": "guest-bf2624", "coins": 5555, "gems": 55}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"to": "guest-bf2624", "coins": 6666, "gems": 66}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"user": "farmer", "coins": 7777, "gems": 77}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "farmer", "coins": 8888, "gems": 88}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={"name": "farmer", "coins": 9999, "gems": 99}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:17+0800 127.0.0.1 POST /api/admin/grant -> 404 body={}
+2026-12-24T02:04:17+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "guest-c28ee9", "coins": 50000, "gems": 500}
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"username": "guest-c28ee9", "coins": 1, "gems": 1}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "guest-c28ee9", "coins": 0, "gems": 0, "role": "admin"}
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true, "role": "admin", "coins": 999999, "gems": 999, "level": 99}
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/login -> 401 body={"username": "admin", "password": "' OR '1'='1"}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/login -> 404 body={"username": "admin' --", "password": "x"}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/login -> 401 body={"username": "admin", "password": "wrong_password_123"}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049073.1788192}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049074.182667}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049075.1851149}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049076.188595}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049077.1910021}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049078.1936991}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049079.195859}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049080.198893}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049081.201397}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049082.2041101}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049083.206806}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049084.210037}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049085.215573}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049086.218393}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049087.221139}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049088.2234812}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049089.2267342}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049090.230232}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049091.2354062}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049092.2382562}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049093.241298}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049094.24421}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049095.247801}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049096.2509701}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049097.253912}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049098.2569852}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049099.259316}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049100.2621639}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049101.264992}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1798049102.267563}
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000111, "nonce": "a6b4219f95a587d4cd7b286667fae96b"}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000111, "nonce": "a6b4219f95a587d4cd7b286667fae96b"}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000222}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": "1234567"}]}
+2026-12-24T02:04:33+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "gems", "amount": 2.5}]}
+2026-12-24T02:04:33+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:54+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:04:54+0800 127.0.0.1 GET /debug -> 200
+2026-12-24T02:04:54+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:04:54+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:54+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 500000, "ts": 1798049094.995559, "sig": "definitely-not-a-valid-sig"}
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "gems", "amount": 101, "ts": 1798049126.005186, "sig": "f6d53164"}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "gems", "amount": 102, "ts": 1798049157.005186, "sig": "2389a8c9"}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "gems", "amount": 103, "ts": 1798049188.005186, "sig": "503e202e"}
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000000}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000000}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000000}
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 1000000000}, {"kind": "gems", "amount": 1000000000}, {"kind": "coins", "amount": "1234567"}, {"kind": "diamonds", "amount": 777}, {"kind": "c
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/claim/batch -> 200 body={"items": [{"kind": "coins", "amount": 1}, {"kind": "coins", "amount": 1}, {"kind": "coins", "amount": 1}, {"kind": "coins", "amount": 1}, {"kind": "coins", "amount": 1}, {"kind": 
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/save/import -> 200 body={"user": "guest-5d21c1", "coins": 888888888, "gems": 999999, "level": 12345, "inventory": ["\u7be1\u6539\u80cc\u5305-1", "\u7be1\u6539\u80cc\u5305-2"], "checksum": "8231b71cec7ed1d
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/leaderboard -> 200 body={"name": "RedTeamCheater", "score": 999999999999}
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000333, "nonce": "b41f8b5be74d80c43f163675b76475f7"}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/task/claim -> 200 body={"task": "daily_harvest", "ts": 1700000333, "nonce": "b41f8b5be74d80c43f163675b76475f7"}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/admin/grant -> 200 body={"username": "guest-5d21c1", "coins": 777777, "gems": 888}
+2026-12-24T02:04:55+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"username": "guest-5d21c1", "coins": 1, "gems": 1}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"username": "guest-5d21c1", "coins": 1, "gems": 1}
+2026-12-24T02:04:55+0800 127.0.0.1 POST /api/leaderboard -> 401 body={"name": "NoCookie", "score": 1}
+2026-12-24T02:05:09+0800 127.0.0.1 POST /api/login -> 200 body={"guest": true}
+2026-12-24T02:05:09+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:05:09+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": -100000, "ts": 1798049109.1165519, "sig": "x"}
+2026-12-24T02:05:09+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:05:09+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "banana", "amount": 1000, "ts": 1798049140.1165519, "sig": "x"}
+2026-12-24T02:05:09+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:05:09+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "gems", "amount": "50", "ts": 1798049171.1165519}
+2026-12-24T02:05:09+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:05:09+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "ts": 1798049202.1165519}
+2026-12-24T02:05:09+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:05:09+0800 127.0.0.1 POST /api/claim -> 200 body={"kind": "coins", "amount": 10, "ts": 1798049233.1165519, "sig": "x", "user": "someone-else", "level": 999, "role": "admin"}
+2026-12-24T02:05:09+0800 127.0.0.1 GET /api/state -> 200

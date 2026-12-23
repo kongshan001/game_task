@@ -1,0 +1,2 @@
+<form method="GET" action="/search"><input name="q" value=""><svg/onload=alert(1)>"> <button type="submit">Search</button></form>
+<p>Results for: "><svg/onload=alert(1)></p>

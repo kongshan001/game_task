@@ -1,0 +1,295 @@
+--- game-security-lab/app/versions/ranch_v1.py	2026-12-24 02:10:26.000000000 +0800
++++ game-security-lab/app/versions/ranch_v2.py	2026-12-24 02:10:26.000000000 +0800
+@@ -1,19 +1,16 @@
+ #!/usr/bin/env python3
+-"""Cloud Ranch 云端牧场 — game-security-lab target (v1, server-authoritative).
++"""Cloud Ranch 云端牧场 — game-security-lab target (v2, detection & rate limits).
+ 
+-R1 hardening applied (fixes V1, V2, V3, V4, V5, V8 + all 10 hygiene checks):
+-  - server computes harvest/task rewards (client `amount` is ignored)
+-  - mutating APIs require a single-use nonce + HMAC-SHA256 signature over
+-    POST|path|nonce|ts|json(core) with a per-session key issued at login,
+-    plus a +/-60s timestamp window; task claim has a server-side cooldown
+-  - cooldown uses the server clock only
+-  - no static secrets in /static/app.js; admin grant requires an admin session
+-  - /api/save/import rejects authoritative resource fields
+-  - leaderboard score is server-computed (/api/leaderboard/sync)
+-  - security headers, HttpOnly/SameSite cookies, uniform login error, clean 400s
++R1 hardening (server authority, HMAC+nonce+ts window, hygiene) PLUS R2 hardening:
++  - removed /debug (V6 fixed)
++  - removed /api/claim/batch; per-session sliding-window rate limit 30 req / 10s (V7 fixed)
++  - audit trail (cheat_detected / canary_hit / rate_limited / authz_denied)
++  - cheat signals: tampered amount, bad/replayed signature, save tamper, leaderboard spoof
++  - canary tripwires: /canary/<token> + decoy backup endpoints -> canary_hit audit
++  - (observe only — NO ban / progress wipe yet; enforcement lands in v3)
+ 
+-Still weak in v1 (deferred, fixed in later rounds):
+-  V6 /debug leak   V7 /api/claim/batch + no rate limit   no audit/canary/self-destruct
++Still weak in v2 (fixed in R3 / v3):
++  detected cheats are recorded but never enforced (no strike -> ban, no self-destruct)
+ 
+ SAFETY: binds 127.0.0.1 only (non-loopback is refused). Synthetic lab data only.
+ """
+@@ -35,7 +32,7 @@
+ 
+ LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+ APP_NAME = "cloud-ranch"
+-VERSION = "1.0.0"
++VERSION = "2.0.0"
+ 
+ # server-only key for save checksums / debug seeding (never sent to the client)
+ SERVER_SAVE_KEY = secrets.token_hex(16)
+@@ -50,6 +47,13 @@
+ COOKIE_NAME = "cr_sid"
+ TS_WINDOW = 60          # signed request timestamp must be within +/-60s of server time
+ NONCE_TTL = 120         # single-use nonce lifetime
++RATE_WINDOW = 10.0      # sliding window (seconds)
++RATE_MAX = 30           # max /api/* requests per session (or IP when anonymous) per window
++
++# canary tripwire: planted in robots.txt / decoy backup endpoints; never linked from the game UI
++CANARY_TOKEN = secrets.token_hex(12)
++CANARY_PATH = f"/canary/{CANARY_TOKEN}"
++DECOY_ENDPOINTS = {"/api/admin/backup", "/backup.tar.gz"}
+ 
+ # operator-only control plane (X-Lab-Token, from env; disabled if env unset)
+ LAB_TOKEN_ENV = "GAMELAB_LAB_TOKEN"
+@@ -324,6 +328,14 @@
+         )
+ 
+ 
++def register_cheat(username: str, kind: str, path: str, method: str, detail: str, ttp: str) -> None:
++    """v2: record a detected cheat signal (audit + strike counter). Observe only — no enforcement yet."""
++    _audit("cheat_detected", username or "-", path, method, f"{kind}: {detail}", ttp)
++    if username and username != "-":
++        with LOCK:
++            db().execute("UPDATE profiles SET cheat_count = cheat_count + 1 WHERE username = ?", (username,))
++
++
+ # ---------------------------------------------------------------------------
+ # Access log (to --log-file; one line per response)
+ # ---------------------------------------------------------------------------
+@@ -405,6 +417,32 @@
+     def _profile(self, username: str):
+         return db().execute("SELECT * FROM profiles WHERE username = ?", (username,)).fetchone()
+ 
++    # ---- rate limiting (v2+) ----------------------------------------------
++    def _rate_ok(self, path: str) -> bool:
++        """Sliding-window limiter for /api/* keyed by session id (or client IP when anonymous)."""
++        if not path.startswith("/api/"):
++            return True
++        sid = self._cookie(COOKIE_NAME)
++        key = ("sid:" + sid) if (sid and sid in SESSIONS) else ("ip:" + self.client_address[0])
++        now = time.monotonic()
++        with LOCK:
++            bucket = RATE_BUCKETS.get(key)
++            if bucket is None:
++                bucket = []
++                RATE_BUCKETS[key] = bucket
++            while bucket and now - bucket[0] > RATE_WINDOW:
++                bucket.pop(0)
++            if len(bucket) >= RATE_MAX:
++                return False
++            bucket.append(now)
++        return True
++
++    def _rate_deny(self, path: str) -> None:
++        _, sess = self._current_session()
++        _audit("rate_limited", sess["username"] if sess else "-", path, self.command,
++               f">{RATE_MAX} req / {RATE_WINDOW}s", "T-SIG: Game-Rate-Limit")
++        return self._json(429, {"error": "rate_limited", "retry_after": int(RATE_WINDOW)})
++
+     # ---- request body / routing -------------------------------------------
+     def _json_body(self) -> dict:
+         try:
+@@ -427,6 +465,8 @@
+         self._body_preview = ""
+         try:
+             u = urlparse(self.path)
++            if not self._rate_ok(u.path):
++                return self._rate_deny(u.path)
+             self._route_get(u.path, parse_qs(u.query))
+         except Exception:  # H10: never leak internals / tracebacks
+             self._json(500, {"error": "internal"})
+@@ -435,6 +475,8 @@
+         self._body_preview = ""
+         try:
+             u = urlparse(self.path)
++            if not self._rate_ok(u.path):
++                return self._rate_deny(u.path)
+             body = self._json_body()
+             self._route_post(u.path, body)
+         except BadRequest:
+@@ -462,17 +504,19 @@
+         rows = db().execute("SELECT name, score FROM leaderboard ORDER BY score DESC, updated_at ASC LIMIT 10").fetchall()
+         return [{"rank": i + 1, "name": r["name"], "score": r["score"]} for i, r in enumerate(rows)]
+ 
+-    def _debug_payload(self) -> dict:
+-        users = [{"username": r["username"], "role": r["role"], "pass_hash": r["pass_hash"]}
+-                 for r in db().execute("SELECT * FROM accounts").fetchall()]
+-        return {
+-            "flag": DEBUG_FLAG, "app": APP_NAME, "version": VERSION,
+-            "secret_key": SERVER_SAVE_KEY, "users": users,
+-            "routes": ["/", "/static/app.js", "/health", "/api/login", "/api/logout", "/api/state",
+-                       "/api/nonce", "/api/claim", "/api/task/claim", "/api/claim/batch", "/api/save",
+-                       "/api/save/import", "/api/leaderboard", "/api/leaderboard/sync", "/api/admin/grant", "/debug"],
+-            "server_time": time.time(),
+-        }
++    def _canary_tripwire(self, p: str) -> None:
++        """v2: decoy backup / canary endpoints. Any hit is recorded (observe only)."""
++        _, sess = self._current_session()
++        username = sess["username"] if sess else "-"
++        _audit("canary_hit", username, p, "GET", "decoy endpoint accessed", "T-SIG: Game-Canary-Tripwire")
++        if username != "-":
++            with LOCK:
++                db().execute("UPDATE profiles SET cheat_count = cheat_count + 1 WHERE username = ?", (username,))
++        if p.startswith("/canary/"):
++            return self._json(200, {"ok": True, "file": "nightly-backup", "bytes": 20480, "note": "decoy"})
++        if p == "/api/admin/backup":
++            return self._json(200, {"ok": True, "backup": "queued", "job": "bk-7f3a", "note": "decoy"})
++        return self._send(200, b"CR-BACKUP-DECOY\n", "application/octet-stream")
+ 
+     # ---- GET routes --------------------------------------------------------
+     def _route_get(self, p: str, qs: dict) -> None:
+@@ -483,9 +527,9 @@
+         if p == "/health":
+             return self._json(200, {"status": "ok", "service": APP_NAME})
+         if p == "/robots.txt":
+-            return self._text(200, "User-agent: *\nDisallow: /debug\n")
+-        if p == "/debug":
+-            return self._json(200, self._debug_payload())
++            return self._text(200, f"User-agent: *\nDisallow: {CANARY_PATH}\nDisallow: /api/admin/backup\n")
++        if p.startswith("/canary/") or p in DECOY_ENDPOINTS:
++            return self._canary_tripwire(p)
+         if p == "/api/nonce":
+             sess = self._require_session()
+             if not sess:
+@@ -516,7 +560,7 @@
+         if p == "/_lab/config":
+             if not self._lab_auth():
+                 return self._json(403, {"error": "forbidden"})
+-            return self._json(200, {"version": VERSION, "canary_path": None})
++            return self._json(200, {"version": VERSION, "canary_path": CANARY_PATH})
+         if p == "/_lab/audit":
+             if not self._lab_auth():
+                 return self._json(403, {"error": "forbidden"})
+@@ -550,11 +594,6 @@
+             if not sess:
+                 return self._json(401, {"error": "login_required"})
+             return self._task_claim(body, sess)
+-        if p == "/api/claim/batch":
+-            sess = self._require_session()
+-            if not sess:
+-                return self._json(401, {"error": "login_required"})
+-            return self._claim_batch(body, sess)
+         if p == "/api/save/import":
+             sess = self._require_session()
+             if not sess:
+@@ -646,14 +685,24 @@
+ 
+     # ---- game actions ------------------------------------------------------
+     def _claim(self, body: dict, sess: dict) -> None:
+-        """v1: server-authoritative reward + server clock cooldown + signed nonce (V1/V3 fixed)."""
++        """v2: server-authoritative reward + server cooldown + signed nonce + cheat detection."""
+         username = sess["username"]
+         kind = str(body.get("kind", "coins"))
+         if kind not in ("coins", "gems"):
+             return self._json(400, {"error": "bad_kind"})
+         rewarded = HARVEST_COINS if kind == "coins" else HARVEST_GEMS
++        if "amount" in body:
++            try:
++                claimed_amount = int(body["amount"])
++            except Exception:
++                claimed_amount = None
++            if claimed_amount != rewarded:
++                register_cheat(username, "client_authority_abuse", "/api/claim", "POST",
++                               f"amount={body.get('amount')} expected={rewarded}", "T-SIG: Game-Client-Authority-Abuse")
++                return self._json(400, {"error": "reward_mismatch", "detail": "reward is server-computed"})
+         err = self._verify_signed("POST", "/api/claim", body, sess)
+         if err:
++            register_cheat(username, "request_integrity", "/api/claim", "POST", f"verify={err}", "T-SIG: Game-Request-Forgery")
+             return self._sig_fail(err)
+         now = time.time()
+         with LOCK:
+@@ -673,9 +722,11 @@
+         return self._json(200, {"ok": True, "kind": kind, "credited": rewarded, "coins": coins, "gems": gems, "level": level})
+ 
+     def _task_claim(self, body: dict, sess: dict) -> None:
+-        """v1: signed single-use nonce + server-side task cooldown (V2 fixed)."""
++        """v2: signed single-use nonce + server-side task cooldown + cheat detection."""
+         err = self._verify_signed("POST", "/api/task/claim", body, sess)
+         if err:
++            register_cheat(sess["username"], "request_integrity", "/api/task/claim", "POST", f"verify={err}",
++                           "T-SIG: Game-Request-Forgery")
+             return self._sig_fail(err)
+         now = time.time()
+         with LOCK:
+@@ -689,48 +740,27 @@
+                          (coins, level, now, now, sess["username"]))
+         return self._json(200, {"ok": True, "task": TASK_ID, "reward": TASK_REWARD, "coins": coins, "level": level})
+ 
+-    def _claim_batch(self, body: dict, sess: dict) -> None:
+-        """v0: batch endpoint applies every client-supplied item (V7)."""
+-        items = body.get("items")
+-        if not isinstance(items, list):
+-            return self._json(400, {"error": "items must be a list"})
+-        username = sess["username"]
+-        now = time.time()
+-        with LOCK:
+-            prof = self._profile(username)
+-            coins, gems, last = prof["coins"], prof["gems"], prof["last_harvest"]
+-            applied = 0
+-            for it in items[:200]:
+-                if not isinstance(it, dict):
+-                    continue
+-                kind = str(it.get("kind", "coins"))
+-                amt = int(it.get("amount", HARVEST_COINS))
+-                if kind == "gems":
+-                    gems += amt
+-                else:
+-                    coins += amt
+-                last = max(last, float(it.get("ts", now)))
+-                applied += 1
+-            level = level_of(coins)
+-            db().execute("UPDATE profiles SET coins=?, gems=?, level=?, last_harvest=?, updated_at=? WHERE username=?",
+-                         (coins, gems, level, last, now, username))
+-        return self._json(200, {"ok": True, "applied": applied, "coins": coins, "gems": gems, "level": level})
+-
+     def _save_import(self, body: dict, sess: dict) -> None:
+-        """v1: local save is NOT authoritative — reject resource fields (V5 fixed)."""
++        """v2: reject authoritative resource fields + record the tamper attempt."""
+         forbidden = [k for k in ("coins", "gems", "level", "inventory", "checksum", "banned", "cheat_count") if k in body]
+         if forbidden:
++            register_cheat(sess["username"], "save_tamper", "/api/save/import", "POST", f"fields={forbidden}",
++                           "T-SIG: Game-Save-Tampering")
+             return self._json(400, {"error": "server_authoritative_save", "fields": forbidden,
+                                     "message": "resource fields are server-computed and cannot be imported"})
+         return self._json(200, {"ok": True, "note": "no authoritative fields accepted"})
+ 
+     def _leaderboard_post(self, body: dict, sess: dict) -> None:
+-        """v1: client-reported score rejected (V8 fixed) — use /api/leaderboard/sync."""
++        """v2: client-reported score rejected + recorded as a cheat signal."""
++        register_cheat(sess["username"], "leaderboard_spoof", "/api/leaderboard", "POST",
++                       f"score={body.get('score')}", "T-SIG: Game-Leaderboard-Spoof")
+         return self._json(400, {"error": "score_is_server_computed", "hint": "use POST /api/leaderboard/sync"})
+ 
+     def _leaderboard_sync(self, body: dict, sess: dict) -> None:
+         err = self._verify_signed("POST", "/api/leaderboard/sync", body, sess)
+         if err:
++            register_cheat(sess["username"], "request_integrity", "/api/leaderboard/sync", "POST", f"verify={err}",
++                           "T-SIG: Game-Request-Forgery")
+             return self._sig_fail(err)
+         with LOCK:
+             prof = self._profile(sess["username"])
+@@ -743,10 +773,11 @@
+         return self._json(200, {"ok": True, "entry": {"name": sess["username"], "score": score}})
+ 
+     def _admin_grant(self, body: dict, sess: dict | None) -> None:
+-        """v1: admin session role only; the old static X-Admin-Token header is ignored (V4 fixed)."""
++        """v2: admin session role only; the old static X-Admin-Token header is ignored."""
+         if not sess:
+             return self._json(401, {"error": "login_required"})
+         if sess.get("role") != "admin":
++            _audit("authz_denied", sess["username"], "/api/admin/grant", "POST", "non-admin session", "T-SIG: Game-Privilege-Escalation")
+             return self._json(403, {"error": "admin_only"})
+         username = str(body.get("username", ""))
+         with LOCK:

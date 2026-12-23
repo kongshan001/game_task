@@ -1,0 +1,2 @@
+<p>Results for: stored-xss</p>
+<ul><li><a href="/notes/7"><script>alert("stored-xss-title")</script></a></li></ul>

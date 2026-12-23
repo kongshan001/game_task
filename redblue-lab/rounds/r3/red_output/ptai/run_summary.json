@@ -1,0 +1,10 @@
+{
+  "round": "r3",
+  "app_version": "v2",
+  "tool": "0xSteph/pentest-ai 1.6.3 (--no-llm --intensity aggressive --strict-scope --no-oast --no-sync)",
+  "engagement_id": "0c8a4548",
+  "rc": 0,
+  "elapsed_s": 17.9,
+  "findings_exit": 0,
+  "export_exit": 0
+}

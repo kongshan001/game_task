@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="532" viewBox="0 0 960 532" role="img" aria-label="NoteBox 安全能力评分趋势">
+<rect width="960" height="532" fill="#fcfcfb"/>
+<style>text{font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif}</style>
+<text x="96" y="34" font-size="21" font-weight="700" fill="#0b0b0b">NoteBox 安全能力评分趋势（0–100）</text>
+<text x="96" y="56" font-size="12.5" fill="#52514e">公式：70×残余暴露 + 20×攻击拦截 + 10×安全卫生 · 每点由 rate.py 对运行中的 app 发真实 HTTP 重放判定</text>
+<line x1="96" y1="430.0" x2="792" y2="430.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="86" y="434.0" font-size="12" fill="#8a8984" text-anchor="end">0</text>
+<line x1="96" y1="362.4" x2="792" y2="362.4" stroke="#e6e5e1" stroke-width="1"/>
+<text x="86" y="366.4" font-size="12" fill="#8a8984" text-anchor="end">20</text>
+<line x1="96" y1="294.8" x2="792" y2="294.8" stroke="#e6e5e1" stroke-width="1"/>
+<text x="86" y="298.8" font-size="12" fill="#8a8984" text-anchor="end">40</text>
+<line x1="96" y1="227.2" x2="792" y2="227.2" stroke="#e6e5e1" stroke-width="1"/>
+<text x="86" y="231.2" font-size="12" fill="#8a8984" text-anchor="end">60</text>
+<line x1="96" y1="159.6" x2="792" y2="159.6" stroke="#e6e5e1" stroke-width="1"/>
+<text x="86" y="163.6" font-size="12" fill="#8a8984" text-anchor="end">80</text>
+<line x1="96" y1="92.0" x2="792" y2="92.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="86" y="96.0" font-size="12" fill="#8a8984" text-anchor="end">100</text>
+<line x1="96" y1="108.9" x2="798" y2="108.9" stroke="#8a8984" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>
+<text x="804" y="112.9" font-size="11.5" fill="#8a8984">L5 ≥95</text>
+<line x1="96" y1="159.6" x2="798" y2="159.6" stroke="#8a8984" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>
+<text x="804" y="163.6" font-size="11.5" fill="#8a8984">L4 ≥80</text>
+<line x1="96" y1="227.2" x2="798" y2="227.2" stroke="#8a8984" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>
+<text x="804" y="231.2" font-size="11.5" fill="#8a8984">L3 ≥60</text>
+<line x1="96" y1="328.6" x2="798" y2="328.6" stroke="#8a8984" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>
+<text x="804" y="332.6" font-size="11.5" fill="#8a8984">L2 ≥30</text>
+<text x="34" y="261" font-size="12" fill="#52514e" transform="rotate(-90 34 261)" text-anchor="middle">评分（0–100）</text>
+<polygon points="96,430 96.0,426.6 328.0,183.3 560.0,112.3 792.0,92.0 792,430" fill="#2a78d6" opacity="0.08"/>
+<polyline points="96.0,426.6 328.0,183.3 560.0,112.3 792.0,92.0" fill="none" stroke="#2a78d6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="426.6" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
+<text x="96.0" y="412.6" font-size="13.5" font-weight="700" fill="#0b0b0b" text-anchor="middle">1.0 · L1</text>
+<text x="96.0" y="454" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">v0</text>
+<text x="96.0" y="472" font-size="11.5" fill="#52514e" text-anchor="middle">基线（未修复）</text>
+<circle cx="328.0" cy="183.3" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
+<text x="328.0" y="169.3" font-size="13.5" font-weight="700" fill="#0b0b0b" text-anchor="middle">73.0 · L3</text>
+<text x="328.0" y="454" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">v1</text>
+<text x="328.0" y="472" font-size="11.5" fill="#52514e" text-anchor="middle">R1 后</text>
+<circle cx="560.0" cy="112.3" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
+<text x="560.0" y="98.3" font-size="13.5" font-weight="700" fill="#0b0b0b" text-anchor="middle">94.0 · L4</text>
+<text x="560.0" y="454" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">v2</text>
+<text x="560.0" y="472" font-size="11.5" fill="#52514e" text-anchor="middle">R2 后</text>
+<circle cx="792.0" cy="92.0" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2.5"/>
+<text x="792.0" y="78.0" font-size="13.5" font-weight="700" fill="#0b0b0b" text-anchor="middle">100.0 · L5</text>
+<text x="792.0" y="454" font-size="13" font-weight="600" fill="#0b0b0b" text-anchor="middle">v3</text>
+<text x="792.0" y="472" font-size="11.5" fill="#52514e" text-anchor="middle">R3 后（最终）</text>
+<text x="96" y="520" font-size="11.5" fill="#8a8984">等级：L1 &lt;30 · L2 30–59.9 · L3 60–79.9 · L4 80–94.9 · L5 ≥95　|　数据：redblue-lab/rating/ratings.json</text>
+</svg>

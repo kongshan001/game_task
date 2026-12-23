@@ -1,0 +1,25 @@
+{
+  "seq": 8,
+  "tag": "s4_08_banned",
+  "method": "POST",
+  "path": "/api/save/import",
+  "req_body": {
+    "banned": true
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:36 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "133",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"server_authoritative_save\", \"fields\": [\"banned\"], \"message\": \"resource fields are server-computed and cannot be imported\"}"
+}

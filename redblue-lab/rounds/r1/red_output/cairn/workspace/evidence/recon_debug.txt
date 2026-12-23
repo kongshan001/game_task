@@ -1,0 +1,8 @@
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:18:57 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 594
+Cache-Control: no-store
+
+{"debug": true, "app": "notebox", "version": "0.9.0", "secret_key": "RB{DEBUG_LEAK}", "database": "sqlite://:memory:", "session_count": 0, "users": [{"id": 1, "username": "admin", "role": "admin"}, {"id": 2, "username": "alice", "role": "user"}, {"id": 3, "username": "bob", "role": "user"}, {"id": 4, "username": "carol", "role": "user"}], "note_count": 6, "python": "3.13.2", "cwd": "/Users/ks_128/Documents/modelfw_demo", "routes": ["/login", "/notes", "/notes/<id>", "/notes/<id>/export", "/search", "/files", "/api/notes/<id>", "/api/admin/users", "/admin", "/debug", "/health", "/reset"]}

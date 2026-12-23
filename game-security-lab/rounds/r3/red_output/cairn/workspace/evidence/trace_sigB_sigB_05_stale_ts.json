@@ -1,0 +1,28 @@
+{
+  "seq": 7,
+  "tag": "sigB_05_stale_ts",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "coins",
+    "nonce": "8fe30da16ba27c1d9377d96fa8c1a673",
+    "ts": 1798049155,
+    "sig": "341a9650e85dfa9c0a510aa10df5d7e44e8dc03c2e83c9aed5e066c110107610"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:55 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "28",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"stale_timestamp\"}"
+}

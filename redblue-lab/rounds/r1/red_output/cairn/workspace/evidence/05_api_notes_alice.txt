@@ -1,0 +1,8 @@
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:19:04 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 300
+Cache-Control: no-store
+
+{"notes": [{"id": 1, "owner": "alice", "title": "Shopping list", "body": "Milk, eggs, coffee beans, oat milk.", "created": "2026-12-18"}, {"id": 2, "owner": "alice", "title": "Standup notes", "body": "Sprint 42: ship export; review file downloads; tidy the admin console.", "created": "2026-12-20"}]}

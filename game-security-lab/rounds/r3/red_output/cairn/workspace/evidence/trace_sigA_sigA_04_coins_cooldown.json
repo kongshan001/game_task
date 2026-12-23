@@ -1,0 +1,28 @@
+{
+  "seq": 7,
+  "tag": "sigA_04_coins_cooldown",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "coins",
+    "nonce": "44c894d94f1261b855a47e2f81d3e0ed",
+    "ts": 1798049748,
+    "sig": "000345522609149faee097d26eca352bf59b673e4400101efafca6fce7f65612"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 429,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:48 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "42",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"cooldown\", \"retry_after\": 29.3}"
+}

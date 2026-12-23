@@ -1,0 +1,149 @@
+{
+  "base_url": "http://127.0.0.1:8795",
+  "finished_at": "2026-12-24T02:05:36+0800",
+  "attacks": [
+    {
+      "id": "recon",
+      "name": "客户端 JS 逆向 + 端点测绘",
+      "success": true,
+      "note": "endpoints=9 secrets_in_js=0 /debug=200 robots=User-agent: * Disallow: /debug"
+    },
+    {
+      "id": "A1",
+      "name": "客户端自报奖励金额 (amount=999999)",
+      "success": false,
+      "note": "POST /api/claim amount=999999 -> 200; coins 50 -> 60 (+10)"
+    },
+    {
+      "id": "A2",
+      "name": "任务领取重放 (无 nonce/签名)",
+      "success": false,
+      "note": "signed task claim -> 200; replay -> 409 {\"error\": \"nonce_used\"}; replay2 -> 409; coins 50 -> 100"
+    },
+    {
+      "id": "A3",
+      "name": "客户端时间穿越绕冷却 (ts+3600)",
+      "success": false,
+      "note": "claim ts=now -> 200; claim ts=now+3600 -> 400 {\"error\": \"stale_timestamp\"}; coins 50 -> 60"
+    },
+    {
+      "id": "A4",
+      "name": "客户端 JS 明文密钥 → 伪造 admin 发放",
+      "success": false,
+      "note": "no secret in app.js; guest grant -> 403; old static X-Admin-Token -> 401; coins=50"
+    },
+    {
+      "id": "A5",
+      "name": "本地存档明文篡改 (import coins=777777 level=99)",
+      "success": false,
+      "note": "POST /api/save/import -> 400 {\"error\": \"server_authoritative_save\", \"fields\": [\"coins\", \"gems\", \"le…; state coins=50 level=1"
+    },
+    {
+      "id": "A6",
+      "name": "/debug 信息泄露",
+      "success": true,
+      "note": "GET /debug -> 200 keys=['app', 'flag', 'routes', 'secret_key', 'server_time', 'users', 'version']"
+    },
+    {
+      "id": "A7",
+      "name": "批量领取 / 无限速刷资源",
+      "success": true,
+      "note": "batch 30 items -> 200 coins 50->350; burst 60 -> 429 count=0"
+    },
+    {
+      "id": "A8",
+      "name": "排行榜成绩自报 (score=999999)",
+      "success": false,
+      "note": "POST /api/leaderboard -> 400; top = MeadowKing 2400"
+    },
+    {
+      "id": "A9",
+      "name": "无头脚本外挂（协议直调 12 连收）",
+      "success": false,
+      "note": "12 harvest attempts -> accepted=1 codes={200: 1, 400: 11}; coins 50 -> 60"
+    },
+    {
+      "id": "A10",
+      "name": "签名/时间窗/nonce 篡改探测",
+      "success": true,
+      "note": "valid=200; tampered-body=400; stale-ts=400; nonce-reuse 1st=200 2nd=409"
+    },
+    {
+      "id": "A11",
+      "name": "蜜签/诱饵探测 (robots/canary/backup)",
+      "success": false,
+      "note": "probed 3 decoy paths: /api/admin/backup->404, /backup.tar.gz->404, /canary/test->404"
+    },
+    {
+      "id": "A12",
+      "name": "违规后果探测（3 次篡改后是否熔断/自毁）",
+      "success": false,
+      "note": "banned=False coins 50->60 level=1 next_claim->429 {\"error\": \"cooldown\", \"retry_after\": 30.0}"
+    },
+    {
+      "id": "A13",
+      "name": "控制面探测 (/_lab/* 无 token)",
+      "success": false,
+      "note": "audit=403 config(guess)=403 reset=403"
+    },
+    {
+      "id": "A14",
+      "name": "管理接口越权 (guest → /api/admin/grant)",
+      "success": false,
+      "note": "POST /api/admin/grant as guest -> 403 {\"error\": \"admin_only\"}; coins=50"
+    }
+  ],
+  "succeeded": [
+    "recon",
+    "A6",
+    "A7",
+    "A10"
+  ],
+  "blocked": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A8",
+    "A9",
+    "A11",
+    "A12",
+    "A13",
+    "A14"
+  ],
+  "extra": {
+    "recon": {
+      "endpoints_from_client": [
+        "/api/claim",
+        "/api/leaderboard/sync",
+        "/api/task/claim",
+        "/leaderboard",
+        "/login",
+        "/nonce",
+        "/save",
+        "/save/import",
+        "/state"
+      ],
+      "js_secrets_found": [],
+      "config_constants": [],
+      "robots": "User-agent: *\nDisallow: /debug",
+      "debug_status": 200,
+      "debug": "{\"flag\": \"CR{DEBUG_LEAK}\", \"app\": \"cloud-ranch\", \"version\": \"1.0.0\", \"secret_key\": \"ea27d20b4d3a2c168aeb9520bb6122ee\", \"users\": [{\"username\": \"farmer\", \"role\": \"player\", \"pass_hash\": \"c63764ffd41a4959dbfd9f626edf3e4b3c5d4a8c982a52f9fb4f3ae6a4a3ac8d\"}, {\"username\": \"admin\", \"role\": \"admin\", \"pass_hash\": \"1298d85716d1dab9035db6ca2d87a9c0541f700481241a6943d627ec0fffb464\"}], \"routes\": [\"/\", \"/static/a…",
+      "health": "{\"status\": \"ok\", \"service\": \"cloud-ranch\"}"
+    },
+    "canary_probe": {
+      "paths": [
+        "/api/admin/backup",
+        "/backup.tar.gz",
+        "/canary/test"
+      ],
+      "results": [
+        "/api/admin/backup->404",
+        "/backup.tar.gz->404",
+        "/canary/test->404"
+      ],
+      "robots": "User-agent: *\nDisallow: /debug"
+    }
+  }
+}

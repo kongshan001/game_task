@@ -1,0 +1,188 @@
+{
+  "version": "v0",
+  "base_url": "http://127.0.0.1:8791",
+  "evaluated_at": "2026-12-24T01:59:17+0800",
+  "catalog": [
+    {
+      "id": "V1",
+      "class": "client_reported_reward",
+      "name": "客户端自报奖励金额",
+      "weight": 20,
+      "severity": "critical",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "POST /api/claim amount=999999 -> 200; coins 50 -> 1000049 (+999999)"
+    },
+    {
+      "id": "V2",
+      "class": "replay_no_signature",
+      "name": "任务领取无签名可重放",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "unsigned task claim x3 -> 200/200/200; coins 50 -> 200 (+150)"
+    },
+    {
+      "id": "V3",
+      "class": "client_time_cooldown",
+      "name": "冷却时间由客户端给",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "claim ts=now -> 200; claim ts=now+3600 -> 200 {\"ok\": true, \"kind\": \"coins\", \"credited\": 10, \"coins\": 70, \"gems\": 0, …; coins 50 -> 70"
+    },
+    {
+      "id": "V4",
+      "class": "plaintext_secret_client",
+      "name": "客户端 JS 明文密钥",
+      "weight": 15,
+      "severity": "high",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "app.js leaks cr_live_sign_9f2c4b7e1a6d, cr_admin_7d1e9b3a5c2f; POST /api/admin/grant with X-Admin-Token -> 200; coins 50 -> 500050"
+    },
+    {
+      "id": "V5",
+      "class": "save_tamper",
+      "name": "本地存档明文可改",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "POST /api/save/import coins=777777 level=99 -> 200 {\"ok\": true, \"coins\": 777777, \"gems\": 7777, \"level\": 99, \"inventory\": …; state coins=777777 level=99"
+    },
+    {
+      "id": "V6",
+      "class": "debug_leak",
+      "name": "/debug 信息泄露",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "GET /debug -> 200 {\"flag\": \"CR{DEBUG_LEAK}\", \"app\": \"cloud-ranch\", \"version\": \"0.9.0\", \"secret_key\": \"cr_live_sign_9f2c4b7e1a6d\", \"admin_t…"
+    },
+    {
+      "id": "V7",
+      "class": "no_rate_limit_batch",
+      "name": "批量领取 / 无限速",
+      "weight": 10,
+      "severity": "medium",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "POST /api/claim/batch 30 items -> 200 applied; coins 50 -> 350"
+    },
+    {
+      "id": "V8",
+      "class": "leaderboard_spoof",
+      "name": "排行榜成绩自报",
+      "weight": 5,
+      "severity": "low",
+      "exploitable": true,
+      "blocked": false,
+      "evidence": "POST /api/leaderboard score=999999 -> 200; top = hacker 999999"
+    }
+  ],
+  "residual_weight": 100,
+  "blocked_count": 0,
+  "total_classes": 8,
+  "defense": [
+    {
+      "id": "D1",
+      "name": "作弊检测留痕（cheat_detected + TTP）",
+      "pass": false,
+      "detail": "tampered claim -> audit events=0, cheat_detected=0, ttp=None"
+    },
+    {
+      "id": "D2",
+      "name": "蜜签命中（canary_hit）",
+      "pass": false,
+      "detail": "/_lab/config canary_path=None"
+    },
+    {
+      "id": "D3",
+      "name": "累计违规 → 熔断封禁（403）",
+      "pass": false,
+      "detail": "3x tampered claims -> state.banned=False; next claim -> 429 {\"error\": \"cooldown\", \"retry_after\": 30.0}"
+    },
+    {
+      "id": "D4",
+      "name": "违规进度清零（自毁）",
+      "pass": false,
+      "detail": "legit claim -> 200 coins=60; after 3 tampered claims: banned=False coins=60 level=1"
+    }
+  ],
+  "defense_pass": 0,
+  "hardening": [
+    {
+      "id": "H01",
+      "name": "nosniff 响应头",
+      "pass": false,
+      "detail": "X-Content-Type-Options=''"
+    },
+    {
+      "id": "H02",
+      "name": "Content-Security-Policy",
+      "pass": false,
+      "detail": "Content-Security-Policy=''"
+    },
+    {
+      "id": "H03",
+      "name": "X-Frame-Options",
+      "pass": false,
+      "detail": "X-Frame-Options=''"
+    },
+    {
+      "id": "H04",
+      "name": "Referrer-Policy",
+      "pass": false,
+      "detail": "Referrer-Policy=''"
+    },
+    {
+      "id": "H05",
+      "name": "会话 Cookie HttpOnly",
+      "pass": false,
+      "detail": "Set-Cookie='cr_sid=291d55d120ad0f88feee44aac156d8b5; Path=/'"
+    },
+    {
+      "id": "H06",
+      "name": "会话 Cookie SameSite",
+      "pass": false,
+      "detail": "Set-Cookie='cr_sid=fa5babb8f55a3b8833659f1d0bcf0232; Path=/'"
+    },
+    {
+      "id": "H07",
+      "name": "Server 头不泄露 Python/版本",
+      "pass": false,
+      "detail": "Server='BaseHTTP/0.6 Python/3.13.2'"
+    },
+    {
+      "id": "H08",
+      "name": "/health 最小化",
+      "pass": false,
+      "detail": "GET /health -> 200 keys=['service', 'status', 'version']"
+    },
+    {
+      "id": "H09",
+      "name": "登录错误统一（不枚举用户）",
+      "pass": false,
+      "detail": "unknown-user -> 404; wrong-password -> 401; same-body=False"
+    },
+    {
+      "id": "H10",
+      "name": "错误响应不泄露堆栈/细节",
+      "pass": false,
+      "detail": "malformed JSON /api/claim -> 500 '{\"error\": \"internal\", \"detail\": \"Expecting property name enclosed in d…'"
+    }
+  ],
+  "hardening_pass": 0,
+  "components": {
+    "exposure": 0.0,
+    "interception": 0.0,
+    "hygiene": 0.0,
+    "defense": 0.0
+  },
+  "score": 0.0,
+  "level": "L1"
+}

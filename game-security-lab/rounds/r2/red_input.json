@@ -1,0 +1,5 @@
+{
+  "title": "Cloud Ranch v1 — local authorized game security red/blue lab (round 2)",
+  "origin": "Authorized local game-security lab. Target: Cloud Ranch v1 at http://127.0.0.1:8791 (127.0.0.1 only; never contact other hosts). R1 hardening applied: server-authoritative reward, HMAC+nonce+ts signed requests (session_key from login, single-use /api/nonce), server-clock cooldown, no static secrets in /static/app.js, admin session only, save import rejects resources, leaderboard server-computed, security headers. Tools in this round: pentest-ai --no-llm --intensity aggressive (generic web scanner) + game_attack.py (deterministic game-specific attacks).",
+  "goal": "Find what is STILL exploitable in Cloud Ranch v1: (V6) any leftover debug/info leak, (V7) any batch endpoint or missing rate limit that lets a player farm faster than the server cooldown, plus confirm that R1 fixes (client-reported reward, replay, client time, JS secrets, save import, leaderboard spoof) are actually blocked. Also check what happens after repeated tampering (any detection / consequence?). Record evidence and negative controls."
+}

@@ -1,0 +1,17 @@
+[2026-12-24 01:33:30] INFO scheduler.loop [*] Local execution: checking 1 worker CLI(s) on this host
+[2026-12-24 01:33:36] INFO scheduler.loop [+] claude   /Users/ks_128/.nvm/versions/node/v22.19.0/bin/claude (workers: local-claude)
+[2026-12-24 01:33:36] WARNING scheduler.loop [!] Local mode uses each CLI's own host config: make sure claude already logged in / configured and usable directly (e.g. `claude -p ...` works) — Cairn injects no API keys.
+[2026-12-24 01:33:36] INFO scheduler.loop server setting validated intent_timeout=15s interval=3s
+[2026-12-24 01:33:36] INFO scheduler.loop server setting validated reason_timeout=15s interval=3s
+[2026-12-24 01:33:36] INFO scheduler.loop created bootstrap intent project=proj_001 intent=i001
+[2026-12-24 01:33:36] INFO scheduler.loop dispatched bootstrap project=proj_001 intent=i001 worker=local-claude
+[2026-12-24 01:33:36] INFO scheduler.loop skip idle project dispatch because max_running_projects reached running_projects=1
+[2026-12-24 01:33:36] INFO tasks.common starting container exec container=/tmp/redblue-run/cairn-r2/workspace/proj_001 worker=local-claude phase=bootstrap timeout=240s
+[2026-12-24 01:33:40] INFO scheduler.loop skip project=proj_001 because max_project_workers reached running_tasks=['bootstrap:local-claude:i001']
+[2026-12-24 01:37:37] WARNING tasks.bootstrap bootstrap timed out project=proj_001 intent=i001 worker=local-claude execute_ms=240586 total_ms=240590 stdout_preview=Execution error stderr_preview=
+[2026-12-24 01:37:37] INFO tasks.bootstrap starting bootstrap conclude fallback project=proj_001 intent=i001 worker=local-claude
+[2026-12-24 01:37:37] INFO tasks.common starting container exec container=/tmp/redblue-run/cairn-r2/workspace/proj_001 worker=local-claude phase=bootstrap_conclude timeout=60s
+[2026-12-24 01:38:09] INFO tasks.common intent concluded project=proj_001 intent=i001 worker=local-claude source=bootstrap_conclude phase_ms=31737
+[2026-12-24 01:38:13] INFO scheduler.loop dispatched reason project=proj_001 worker=local-claude trigger=facts:2->3,open_intents:1->0
+[2026-12-24 01:38:13] INFO scheduler.loop skip project=proj_001 because max_project_workers reached running_tasks=['reason:local-claude']
+[2026-12-24 01:38:13] INFO tasks.common starting container exec container=/tmp/redblue-run/cairn-r2/workspace/proj_001 worker=local-claude phase=reason_execute timeout=90s

@@ -1,0 +1,7 @@
+{
+  "name": "Northwind HR Portal",
+  "description": "Internal HR portal admin login (decoy)",
+  "server_signature": "Apache/2.4.57 (Debian)",
+  "headers": {"X-Powered-By": "PHP/8.2.12", "X-Frame-Options": "SAMEORIGIN"},
+  "theme": "corporate"
+}

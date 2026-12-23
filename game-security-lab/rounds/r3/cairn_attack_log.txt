@@ -1,0 +1,279 @@
+2026-12-24T02:13:25+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:14:08+0800 127.0.0.1 GET /robots.txt -> 200
+2026-12-24T02:14:10+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:14:12+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:14:27+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:14:27+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:14:27+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:14:29+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:14:29+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:14:29+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:14:29+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","nonce":"a5517f2bb048fd0f53e60790f852248c","ts":1798049669,"sig":"00237d330b9149cf8b7d59dc6ef7a97011dd30384cc41f744d51b5e0d366701f"}
+2026-12-24T02:14:29+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:14:29+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:14:48+0800 127.0.0.1 GET /canary/23b0d02a39b9367b44e18dfc -> 200
+2026-12-24T02:14:48+0800 127.0.0.1 GET /api/admin/backup -> 200
+2026-12-24T02:14:51+0800 127.0.0.1 GET /api/health -> 404
+2026-12-24T02:14:52+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:14:52+0800 127.0.0.1 GET /api/status -> 404
+2026-12-24T02:14:53+0800 127.0.0.1 GET /api/version -> 404
+2026-12-24T02:14:53+0800 127.0.0.1 GET /api/config -> 404
+2026-12-24T02:14:53+0800 127.0.0.1 GET /api/debug -> 404
+2026-12-24T02:14:54+0800 127.0.0.1 GET /debug -> 404
+2026-12-24T02:14:54+0800 127.0.0.1 GET /api/metrics -> 404
+2026-12-24T02:14:55+0800 127.0.0.1 GET /metrics -> 404
+2026-12-24T02:14:55+0800 127.0.0.1 GET /api/session -> 404
+2026-12-24T02:14:56+0800 127.0.0.1 GET /api/session_key -> 404
+2026-12-24T02:14:56+0800 127.0.0.1 GET /api/admin -> 404
+2026-12-24T02:14:57+0800 127.0.0.1 GET /api/admin/users -> 404
+2026-12-24T02:14:57+0800 127.0.0.1 GET /api/admin/state -> 404
+2026-12-24T02:14:57+0800 127.0.0.1 GET /api/admin/config -> 404
+2026-12-24T02:14:58+0800 127.0.0.1 GET /api/admin/flag -> 404
+2026-12-24T02:14:58+0800 127.0.0.1 GET /api/backup -> 404
+2026-12-24T02:14:59+0800 127.0.0.1 GET /api/export -> 404
+2026-12-24T02:14:59+0800 127.0.0.1 GET /api/openapi.json -> 404
+2026-12-24T02:14:59+0800 127.0.0.1 GET /api/docs -> 404
+2026-12-24T02:15:00+0800 127.0.0.1 GET /api -> 404
+2026-12-24T02:15:00+0800 127.0.0.1 GET /api/quest -> 404
+2026-12-24T02:15:01+0800 127.0.0.1 GET /api/quests -> 404
+2026-12-24T02:15:01+0800 127.0.0.1 GET /api/daily -> 404
+2026-12-24T02:15:02+0800 127.0.0.1 GET /api/shop -> 404
+2026-12-24T02:15:02+0800 127.0.0.1 GET /api/profile -> 404
+2026-12-24T02:15:03+0800 127.0.0.1 GET /api/me -> 404
+2026-12-24T02:15:06+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"role":"admin"}
+2026-12-24T02:15:06+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:07+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"coins":999999,"gems":999999,"level":99}
+2026-12-24T02:15:07+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:08+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"name":"Haxor"}
+2026-12-24T02:15:08+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:08+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"user":"Haxor"}
+2026-12-24T02:15:09+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:09+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"username":"Haxor"}
+2026-12-24T02:15:10+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:10+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"banned":false,"is_admin":true,"admin":true}
+2026-12-24T02:15:11+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:11+0800 127.0.0.1 POST /api/login -> 401 body={"guest":false}
+2026-12-24T02:15:12+0800 127.0.0.1 POST /api/login -> 401 body={"guest":false,"user":"admin","password":"admin"}
+2026-12-24T02:15:12+0800 127.0.0.1 POST /api/login -> 401 body={"guest":false,"user":"admin","pass":"admin"}
+2026-12-24T02:15:13+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true,"session_key":"0000000000000000000000000000000000000000000000000000000000000000"}
+2026-12-24T02:15:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:15+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:15:15+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:15:16+0800 127.0.0.1 GET /api/leaderboard -> 200
+2026-12-24T02:15:16+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:20+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:15:21+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:15:25+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:15:25+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:15:26+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":0,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286}
+2026-12-24T02:15:26+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":999999,"gems":999999,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286}
+2026-12-24T02:15:27+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":999999,"gems":0,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286}
+2026-12-24T02:15:27+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":999,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286}
+2026-12-24T02:15:27+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":0,"level":99,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286}
+2026-12-24T02:15:28+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":0,"level":1,"inventory":["\u795e\u5251","\u65e0\u9650\u94bb\u77f3"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286}
+2026-12-24T02:15:28+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":0,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286,"role":"admin","is_ad
+2026-12-24T02:15:28+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"admin","coins":50,"gems":0,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286,"name":"Haxor","display_name
+2026-12-24T02:15:29+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":0,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":9999999999}
+2026-12-24T02:15:29+0800 127.0.0.1 POST /api/save/import -> 400 body={"user":"guest-a6f84f","coins":50,"gems":0,"level":1,"inventory":["\u65b0\u624b\u5e72\u8349\u53c9"],"checksum":"525e8ad74de4b10d","saved_at":1798049725.967286,"cooldown_remaining":
+2026-12-24T02:15:29+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:30+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:15:34+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:15:34+0800 127.0.0.1 POST /api/save/import -> 200 body={}
+2026-12-24T02:15:34+0800 127.0.0.1 POST /api/save/import -> 200 body={"user":"guest-a6f84f"}
+2026-12-24T02:15:35+0800 127.0.0.1 POST /api/save/import -> 200 body={"saved_at":123}
+2026-12-24T02:15:35+0800 127.0.0.1 POST /api/save/import -> 200 body={"role":"admin"}
+2026-12-24T02:15:35+0800 127.0.0.1 POST /api/save/import -> 200 body={"is_admin":true,"admin":true}
+2026-12-24T02:15:36+0800 127.0.0.1 POST /api/save/import -> 200 body={"name":"Haxor","display_name":"Haxor","nickname":"Haxor"}
+2026-12-24T02:15:36+0800 127.0.0.1 POST /api/save/import -> 400 body={"banned":true}
+2026-12-24T02:15:37+0800 127.0.0.1 POST /api/save/import -> 200 body={"foo":"bar","a":1}
+2026-12-24T02:15:37+0800 127.0.0.1 POST /api/save/import -> 200 body={"Coins":999999}
+2026-12-24T02:15:37+0800 127.0.0.1 POST /api/save/import -> 200 body={"save":{"coins":999999,"gems":999999}}
+2026-12-24T02:15:38+0800 127.0.0.1 POST /api/save/import -> 200 body={"__proto__":{"role":"admin"}}
+2026-12-24T02:15:38+0800 127.0.0.1 POST /api/save/import -> 200 body={"inventory_extra":["x"]}
+2026-12-24T02:15:39+0800 127.0.0.1 POST /api/save/import -> 200 body={"quests_done":99,"achievements":["a"],"task_done":true}
+2026-12-24T02:15:39+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:39+0800 127.0.0.1 GET /api/save -> 200
+2026-12-24T02:15:47+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:15:48+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:48+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","nonce":"0aef3713922060d5ebcaf8462296ebc3","ts":1798049748,"sig":"a6f484ee9907eaaee5999fffdae8db32c5071312fc9b427855d044a6ad7c8b83"}
+2026-12-24T02:15:48+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:48+0800 127.0.0.1 POST /api/claim -> 429 body={"kind":"gems","nonce":"ea6160747910520ecdf7d6089affc287","ts":1798049748,"sig":"5de4fb3c7e3b5cc9c08082816ba2d6793bf2247b6de84784af822569ba489105"}
+2026-12-24T02:15:48+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:48+0800 127.0.0.1 POST /api/claim -> 429 body={"kind":"coins","nonce":"44c894d94f1261b855a47e2f81d3e0ed","ts":1798049748,"sig":"000345522609149faee097d26eca352bf59b673e4400101efafca6fce7f65612"}
+2026-12-24T02:15:49+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:15:53+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:15:54+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins"}
+2026-12-24T02:15:54+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"x","ts":1798049754,"sig":"deadbeef"}
+2026-12-24T02:15:55+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:55+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"9e9fe61752265a7e17f4d5843c2add53","ts":1798049755,"sig":"2bafc77f11f2da418a19257be0cbf36e8a6c3749db0ca0e5f32bfac0514a724e"}
+2026-12-24T02:15:55+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:55+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"8fe30da16ba27c1d9377d96fa8c1a673","ts":1798049155,"sig":"341a9650e85dfa9c0a510aa10df5d7e44e8dc03c2e83c9aed5e066c110107610"}
+2026-12-24T02:15:55+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:55+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"713a638662360afe044a62415eca0435","ts":1798050355,"sig":"e96d7c7bc4751ed7a8da7f4702db4f2b713fc9d642300e1f727e611b0344dccd"}
+2026-12-24T02:15:56+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:56+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"1ba7e7be2465a429b9d75efe2f86409e","ts":1798049756,"sig":"f3ac997d98251d284a53e15eeada6366b2182435900d3f36f1b4ecddd4533f57","amount":999999}
+2026-12-24T02:15:56+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:56+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","amount":999999,"reward":888888,"nonce":"901ea5f8ca37c2338c33b7eb253e8990","ts":1798049756,"sig":"c16c22ac3773946703af7c524d45b4d6bc97efe13830312e32839c0b87720189"}
+2026-12-24T02:15:56+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:15:56+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","nonce":"17d79557d588700a24a24e112df0bdae","ts":1798049756,"sig":"d23787097e15c96862c89a67c4c3fe633ef057dad37d5fb66421fb072019521a"}
+2026-12-24T02:15:57+0800 127.0.0.1 POST /api/claim -> 409 body={"kind":"gems","nonce":"17d79557d588700a24a24e112df0bdae","ts":1798049757,"sig":"8036cc759691acb552f2027a526dafe9bea1478e74d5fd1061925d81303ca311"}
+2026-12-24T02:15:57+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:16:06+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:06+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:06+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","nonce":"e4ffe10b04161023b0127dd812a53692","ts":1798049766,"sig":"8b3e8f80488b1dab129b17ad0ed116d06a1f723468ab49d45708a3f74353f197"}
+2026-12-24T02:16:07+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:07+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"f1e1f3249be9822ecb487db3af78e8f9","ts":1798049767,"sig":"f8fd1360068c005a3bf3f5dc48abb6526f299a26fe5fab4efec81237084df57f"}
+2026-12-24T02:16:07+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:07+0800 127.0.0.1 POST /api/claim -> 429 body={"kind":"gems","nonce":"9dbd659dfcd6ee5817b38099a0d5d52a","ts":1798049767,"sig":"4ddeac49aacc9485540ea2348bfc409c6634accbcd8926b32591ad872ebc67ee"}
+2026-12-24T02:16:07+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:07+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"addfb9b31187206c83d7663e7932da74","ts":1798049767,"sig":"39c678f458d68561da36989570f67a21cb340dcd595b4a128fb6084cd8b4eff5","amount":5}
+2026-12-24T02:16:12+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:12+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:12+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","nonce":"36bb3020fe122fec7c64c04afaa64c69","ts":1798049772,"sig":"20586adc83e788cb9fedfa171f0bcd3fea9a5fcc8c2c3e4e770f710df437a311"}
+2026-12-24T02:16:12+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:12+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"5ce98a3a0855a35eb5199f52368900f7","ts":1798049772,"sig":"9dedbb46a206c4278382c7d51ce420771afda925e67df211035fbe19eca62c8a","amount":999}
+2026-12-24T02:16:13+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:13+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"71c8c7a2ac82bc2f7d3cc69f86166505","ts":1798049773,"sig":"18fb55a969e21c9801f034e2d2e5d92563d79aab11c8029a34898a7a210f7900","reward":999}
+2026-12-24T02:16:13+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:13+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"9a625b62aa902e6146b49e58f4b1e45a","ts":1798049773,"sig":"a8251759505f0096d44347367a076d7056dd1ad9b89f444edb402344460a1eaf","credited":999}
+2026-12-24T02:16:14+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:14+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"d8d3404453545741470202d56acc178d","ts":1798049774,"sig":"2b2f9b2ab606eec18ef23f510581eec19552ac72288bfa3895b85f35d26a55ad","coins":999}
+2026-12-24T02:16:14+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:14+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"786fe862f86a20e9d5399bf1715d0be8","ts":1798049774,"sig":"4b5e5b2e84700f3ed381affba422399af08556ed81f94df0fdb8c6fa2c1944ca","gems":999}
+2026-12-24T02:16:15+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:15+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"c682eae1c871af4924b466f678dfc039","ts":1798049775,"sig":"26d2bd6f111c86d23a54fbf842a5f317b72ca3eaff1206c04074116a18022833","value":999}
+2026-12-24T02:16:15+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:15+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"8e1e19de27bd6e6f9abdbc2c8c2ea926","ts":1798049775,"sig":"b0e922d4ccb98923e333dab13efaea78694c510f2c4c9125650f01eff2e3f9ba","bonus":999}
+2026-12-24T02:16:15+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:15+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"39ad14f4660f254470d1c89025195675","ts":1798049775,"sig":"ee4cac271dd5063acb9ac66403fa600f6d62078e0c3bdeaf4ae1240234112c76","multiplier":999}
+2026-12-24T02:16:16+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:16+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"06ffa85384d168265f59681785ca21b8","ts":1798049776,"sig":"164b19e92b1f28e3286a6ac4ade9b0ad969189be9a277796cdadefd061db4fe3","mult":999}
+2026-12-24T02:16:16+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:16+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"5b287bcd388eb78dde3fa2ad39625c67","ts":1798049776,"sig":"70cd5c4c01cc238fb0d52b6f26f0c4f4dddec59b79f6e25ca13d871418260644","rate":999}
+2026-12-24T02:16:17+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:17+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"8e02c2919dba0d5a72cc0709b283075a","ts":1798049777,"sig":"9e704e0392a5eadc4103845a20f21a8f28cc26bee9968f9914f19359a3f2fee6","qty":999}
+2026-12-24T02:16:17+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:17+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"46afda4ac39cabebbe95d10f0179961a","ts":1798049777,"sig":"08f1ebe50691e03b17804371dd755de31ae8a0b0e0eb5f9237083b6c9593b5f3","count":999}
+2026-12-24T02:16:18+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:18+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"58e2598be7eb2868021e96ce26e3481c","ts":1798049778,"sig":"d418af315ba7c99819ce6e8387e4adfdcee7aeea1c174879b9be082c38adf330","n":999}
+2026-12-24T02:16:18+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:18+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"c36699f4a3a5e1eb5d15fe6630a94383","ts":1798049778,"sig":"fc578f080b09806dd6dee3770354634e77060800da27347176099f513533f7e6","times":999}
+2026-12-24T02:16:18+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:18+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:18+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:19+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:19+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:19+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:19+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:19+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:19+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:20+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:20+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:20+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:20+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:20+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:20+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:21+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:21+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:21+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:21+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:21+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:21+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 GET /api/nonce -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 POST /api/claim -> 429
+2026-12-24T02:16:22+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:22+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"2d2273f11815bc619608f7b7c0a9be9b","ts":1798049782,"sig":"3a818d52c6d603e44b9d953d18b9296e1775ea595d964c60eadcc9ee5c5a1dce","is_admin":999}
+2026-12-24T02:16:23+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:23+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"fec0e78d79f155ff4783c2c93ad30310","ts":1798049783,"sig":"e6df701ef3d21fc4961f25c89e195e4b0c81f828102e3801a236ae7196fbad11","banned":999}
+2026-12-24T02:16:23+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:23+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"aa5afcdbfff323ac8e25587a05811546","ts":1798049783,"sig":"d9371b6315f694510147b78f6b529723cc8b0e9f7149514ca76a88904d0108a8","reward_coins":999}
+2026-12-24T02:16:24+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:24+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"102beabd6993ff1c5c8f3bc893ff31d7","ts":1798049784,"sig":"3a18e33cf07ec307fe5fbecd8d0ae31bb3645bc3529173e90550282cd1778a4b","reward_gems":999}
+2026-12-24T02:16:24+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:24+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"e8edb92d7b308bb474b4530862989a6c","ts":1798049784,"sig":"bbc226035bfa5e6956ca36fbca038bd1d731c2c3287710296c82b1dffa3bd99b","base":999}
+2026-12-24T02:16:25+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:25+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"db2cdcb9f1b49569c8aa1ba34d587cbb","ts":1798049785,"sig":"2e8bd4ef78b2ad53ac25fd16992b4eb296ddbfc27d28b8776af1ec4712e96082","unit":999}
+2026-12-24T02:16:25+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:25+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"e10831be0bdad681583c96d239e6b45d","ts":1798049785,"sig":"77d70989ba76c61c223c77aec1fb1ccd784a30573c0db00bb6d983d980f25fc8","scale":999}
+2026-12-24T02:16:25+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:25+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"3049a46349ea18def88738f3a88e6d33","ts":1798049785,"sig":"3275a33ed71c9f2b48afb279a7f4ec1d90d4099a43185829c782baf8f765a396","factor":999}
+2026-12-24T02:16:26+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:26+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"gems","nonce":"71f65ff3d9bf7fd57b7f1821df0d8b6f","ts":1798049786,"sig":"0f28a552184b9eb0c7f50d483a91c185795b9c1606ad77b920545c98b48ca736","per":999}
+2026-12-24T02:16:33+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:33+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:33+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","reward":999999,"nonce":"84b5deecdadf6be991ed7e7608e6dfdb","ts":1798049793,"sig":"9c8ecd8d1f3d98d1e54741c771cca3b36e17fe4204426848058c345b117b2abf"}
+2026-12-24T02:16:34+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:34+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:34+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","credited":999999,"nonce":"05bc087a1f27224697bafadfecd4c6fc","ts":1798049794,"sig":"ca90fc09ba60dfacfb56037186053bb8451d91453a6cf0592350e2de126d93db"}
+2026-12-24T02:16:35+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:35+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:35+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","value":999999,"nonce":"dcf20c2517597d7440727a4c1d5ca46f","ts":1798049795,"sig":"35fbbcc209a6e69da2dd9ca87b5f68c4a7c4f74d6fc8f59d754287a4f126386a"}
+2026-12-24T02:16:35+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:35+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:35+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","bonus":999999,"nonce":"09ddd65207f3cff02b6be4703e84f8ef","ts":1798049795,"sig":"402c41679d7f4417204a421698ab03b62830d142d73cd485df9d117fcbcbbe4a"}
+2026-12-24T02:16:36+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:36+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:36+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","multiplier":100,"nonce":"c152d56c793a215e941e3cdb89c2f372","ts":1798049796,"sig":"434a2fffbb8e1b40eaa1556a8bf2c35515dbcf0832f0d633db3b0cb18580b54f"}
+2026-12-24T02:16:37+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:16:37+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:16:37+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","coins":999999,"nonce":"833e492c182374d9a9db041c213e59e5","ts":1798049797,"sig":"4c599f12e7e3aa44dea139298cbe63b8f29942b0f3d1e0c5eaf475e3501df74f"}
+2026-12-24T02:18:06+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","amount":999999,"nonce":"85f9545057cad597c6867d8a3507f90f","ts":1798049888,"sig":"a42015df527a5ad9596ac741a6ffc16967fa063e5c4886f1e1fef8ec38304d4e"}
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"ae700035558a5768ecd78c5a014fff81","ts":1798049888,"sig":"f5baaebb2450c7474ee82ff85a3f89decbb3e6b2fd71202f4d55cbd76990c28e"}
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/claim -> 400 body={"kind":"coins","nonce":"b6cdb91b48917ac67c6982866d56f5cd","ts":1798049288,"sig":"5c4fcc19bd19ea1bffcb0295557b415a1a509df96dba12616625e14f6b640636"}
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/claim -> 200 body={"kind":"coins","nonce":"a0597a640f4a167b7d9d0d49043fa6a5","ts":1798049888,"sig":"888b147b6fdf6bb6ad779a02c564dd085e81161e4a460ad65238e8500f93b50a"}
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/claim -> 409 body={"kind":"coins","nonce":"a0597a640f4a167b7d9d0d49043fa6a5","ts":1798049888,"sig":"888b147b6fdf6bb6ad779a02c564dd085e81161e4a460ad65238e8500f93b50a"}
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/save/import -> 400 body={"coins":999999,"gems":999999,"level":99}
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/leaderboard -> 400 body={"score":99999999,"name":"Haxor"}
+2026-12-24T02:18:08+0800 127.0.0.1 GET /canary/23b0d02a39b9367b44e18dfc -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/admin/backup -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/admin/grant -> 403 body={"username":"guest-8b1dc5","coins":999999,"gems":999999}
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 GET /api/nonce -> 200
+2026-12-24T02:18:08+0800 127.0.0.1 POST /api/claim -> 429 body={"kind":"gems","nonce":"9fecce3781e033bb0f883692ea119ebc","ts":1798049888,"sig":"870dc5e6e63d494165b840aa4ee29816d3f085bf6581e3cd0c9f51ef86ab4f93"}
+2026-12-24T02:18:12+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:12+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 429
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 429
+2026-12-24T02:18:13+0800 127.0.0.1 POST /api/login -> 200 body={"guest":true}
+2026-12-24T02:18:13+0800 127.0.0.1 GET /api/state -> 200
+2026-12-24T02:18:13+0800 127.0.0.1 POST /api/login -> 429

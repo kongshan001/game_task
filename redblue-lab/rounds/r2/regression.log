@@ -1,0 +1,21 @@
+[PASS] G1 blocked: reflected payload not raw on /search ('<script>rbxss2</script>') — status=200 raw=False
+[PASS] G1 blocked: reflected payload not raw on /search ('"><img src=x onerror=ale') — status=200 raw=False
+[PASS] control: /search?q=coffee still works — 200
+[PASS] control: alice login works — 200
+[PASS] stored-xss probe note created — 200 {"ok": true, "id": 7, "url": "/notes/7"}
+[PASS] G2 blocked: /notes/<id> renders escaped (no raw script/img) — status=200 raw=False
+[PASS] control: note text still visible — len=1446
+[PASS] G2 blocked: /notes list renders escaped title — 200
+[PASS] G2 blocked: /search result title escaped — 200
+[PASS] G4 blocked: POST /reset without token -> 403 — 403 {"error": "reset disabled or token required"}
+[PASS] G4 blocked: POST /reset wrong token -> 403 — 403
+[PASS] control: POST /reset with valid token -> 200 — 200 {"reset": true}
+[PASS] G5 blocked: /api/notes/99999999999999999999 -> clean 4xx — 400 {"error": "bad note id"}
+[PASS] G5 blocked: /notes/9223372036854775808 -> clean 4xx — 400 {"error": "bad note id"}
+[PASS] G5 blocked: /notes/9223372036854775808/export?fmt=txt -> clean 4xx — 400 {"error": "bad note id"}
+[PASS] G5 blocked: POST /notes/<huge>/delete -> clean 400 — 400 {"error": "bad note id"}
+[PASS] CSP header present (default-src, script-src 'none') — default-src 'self'; style-src 'unsafe-inline'; script-src 'none'; object-src 'none'; base-
+[PASS] Referrer-Policy header present — no-referrer
+[INFO] deferred V8 /debug status=200 still_exploitable=True
+
+REGRESSION R2 RESULT: 18/18 assertions passed

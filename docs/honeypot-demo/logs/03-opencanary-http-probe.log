@@ -1,0 +1,50 @@
+=== [1] GET / (browser-ish UA) ===
+HTTP/1.1 302 Found
+Server: Apache/2.2.22 (Ubuntu)
+Date: Wed, 23 Dec 2026 17:28:00 GMT
+Content-Type: text/html; charset=utf-8
+Location: /index.html
+Content-Length: 625
+
+<html>
+    <head>
+        <title>Redirect</title>
+        <style>
+            body {
+
+=== [2] GET /index.html ===
+<!DOCTYPE html>
+<html class="  ext-strict synohdpack" id="ext-gen18"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta http-equiv="X-UA-Compatible" content="IE=11">
+<meta name="msapplication-TileImage" content="img/icon_tile.png">
+<meta name="application-name" content="Synology RackStation - DemoSite">
+<meta name="msapplication-TileColor" content="#246BB3">
+<meta nam
+
+=== [3] POST login attempt to /index.html ===
+HTTP/1.1 200 OK
+Server: Apache/2.2.22 (Ubuntu)
+Date: Wed, 23 Dec 2026 17:28:00 GMT
+Content-Length: 10263
+Content-Type: text/html
+
+<!DOCTYPE html>
+<html class="  ext-strict synohdpack" id="ext-gen18"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta http-equiv="X-UA-Compatible" content="IE=11">
+<meta name="msapplication-TileImage" content="img/icon_tile.png">
+<meta name="application-name" content="Synology RackStation - DemoSite">
+
+=== [4] PUT unimplemented method ===
+HTTP/1.1 404 Not Found
+Server: Apache/2.2.22 (Ubuntu)
+Date: Wed, 23 Dec 2026 17:28:00 GMT
+Content-Length: 262
+Content-Type: text/html
+
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+
+=== [5] POST /index.html 第二名 weak creds ===
+http=200 time=0.005447s

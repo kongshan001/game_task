@@ -1,0 +1,28 @@
+{
+  "seq": 7,
+  "tag": "sigC_04_validsig_during_cooldown",
+  "method": "POST",
+  "path": "/api/claim",
+  "req_body": {
+    "kind": "gems",
+    "nonce": "9dbd659dfcd6ee5817b38099a0d5d52a",
+    "ts": 1798049767,
+    "sig": "4ddeac49aacc9485540ea2348bfc409c6634accbcd8926b32591ad872ebc67ee"
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 429,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:16:07 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "42",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"cooldown\", \"retry_after\": 29.5}"
+}

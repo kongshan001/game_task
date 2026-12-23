@@ -1,0 +1,27 @@
+{
+  "seq": 16,
+  "tag": "r3chain_12_admin_grant",
+  "method": "POST",
+  "path": "/api/admin/grant",
+  "req_body": {
+    "username": "guest-8b1dc5",
+    "coins": 999999,
+    "gems": 999999
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 403,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:18:08 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "23",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"admin_only\"}"
+}

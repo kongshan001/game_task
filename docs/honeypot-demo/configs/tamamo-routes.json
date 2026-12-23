@@ -1,0 +1,14 @@
+{
+  "routes": [
+    {"path": "/", "method": "GET", "status_code": 302, "headers": {"Location": "/login"}, "body": ""},
+    {"path": "/login", "method": "GET", "status_code": 200, "headers": {"Content-Type": "text/html; charset=utf-8"}, "body_file": "pages/login.html"},
+    {"path": "/login", "method": "POST", "status_code": 200, "headers": {"Content-Type": "application/json"},
+     "body": "{\"ok\":true,\"redirect\":\"/dashboard\"}",
+     "auth": {"min_failures": 2, "success_probability": 1.0, "failure_status_code": 401,
+              "failure_body": "{\"error\":\"invalid credentials\"}",
+              "failure_headers": {"Content-Type": "application/json"},
+              "credential_fields": ["username", "password"]}},
+    {"path": "/dashboard", "method": "GET", "status_code": 200, "headers": {"Content-Type": "text/html; charset=utf-8"}, "body_file": "pages/dashboard.html"},
+    {"path": "/robots.txt", "method": "GET", "status_code": 200, "headers": {"Content-Type": "text/plain"}, "body": "User-agent: *\nDisallow: /admin\nDisallow: /backup\nDisallow: /phpmyadmin\n"}
+  ]
+}

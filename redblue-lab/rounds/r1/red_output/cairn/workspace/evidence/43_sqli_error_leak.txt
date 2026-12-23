@@ -1,0 +1,8 @@
+HTTP/1.0 400 Bad Request
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:20:01 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 137
+Cache-Control: no-store
+
+{"ok": false, "error": "sql error", "detail": "unrecognized token: \"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\""}

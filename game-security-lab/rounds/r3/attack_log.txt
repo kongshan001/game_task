@@ -1,0 +1,493 @@
+2026-12-24T02:19:46+0800 127.0.0.1 GET /health -> 200
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api-docs/swagger.yaml -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api-docs -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:19:49+0800 127.0.0.1 GET /swagger.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /openapi.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/swagger.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/openapi.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /swagger.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /v1/swagger.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/v1/openapi.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api-docs -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /swagger/v1/swagger.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api-docs/swagger.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /openapi.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /v2/api-docs -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /v3/api-docs -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /graphql -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /sitemap.xml -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /robots.txt -> 200
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Recycles -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /rest/products/search?q=apple -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Users/ -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Users/ -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 POST /rest/user/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Quantitys -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/products/search?q=apple -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/users/ -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/users/ -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /rest/admin/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /rest/admin/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/SecurityQuestions -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/search?q=apple -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 POST /api/login -> 401 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/v1/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/v1/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/v2/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/v2/users -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /users.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 POST /login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:19:49+0800 127.0.0.1 GET /rest/search?q=apple -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/SecurityAnswers -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /users.json -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Recycles -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Recycles -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Quantitys -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /search?q=apple -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Cards -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 POST /auth/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Quantitys -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/SecurityQuestions -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/SecurityQuestions -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Addresss -> 429
+2026-12-24T02:19:49+0800 127.0.0.1 POST /rest/user/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:19:49+0800 127.0.0.1 GET /ftp/ -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/SecurityAnswers -> 429
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/SecurityAnswers -> 429
+2026-12-24T02:19:49+0800 127.0.0.1 GET /redirect?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /score-board -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 GET /ftp/ -> 404
+2026-12-24T02:19:49+0800 127.0.0.1 POST /api/Users/ -> 429
+2026-12-24T02:19:49+0800 127.0.0.1 POST /rest/products/reviews -> 404 body={"id": "no-such-id-ptai", "message": "ptai-canary"}
+2026-12-24T02:19:49+0800 127.0.0.1 GET /api/Users/ -> 429
+2026-12-24T02:19:51+0800 127.0.0.1 GET /api/Addresss -> 429
+2026-12-24T02:19:51+0800 127.0.0.1 GET /backup/ -> 404
+2026-12-24T02:19:51+0800 127.0.0.1 POST /rest/user/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:19:51+0800 127.0.0.1 GET /api/SecurityAnswers -> 429
+2026-12-24T02:19:53+0800 127.0.0.1 GET /api/SecurityAnswers -> 429
+2026-12-24T02:19:53+0800 127.0.0.1 GET /api/SecurityAnswers -> 429
+2026-12-24T02:19:53+0800 127.0.0.1 POST /rest/user/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:19:53+0800 127.0.0.1 POST /rest/products/reviews -> 404 body={"id": {"$ne": "x"}, "message": "ptai"}
+2026-12-24T02:19:53+0800 127.0.0.1 GET /api/Users/ -> 429
+2026-12-24T02:19:53+0800 127.0.0.1 POST /api/Users/ -> 429
+2026-12-24T02:19:53+0800 127.0.0.1 GET /redirect?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:19:53+0800 127.0.0.1 GET /backups/ -> 404
+2026-12-24T02:19:53+0800 127.0.0.1 GET /scoreboard -> 404
+2026-12-24T02:19:53+0800 127.0.0.1 GET /api/Addresss -> 429
+2026-12-24T02:19:57+0800 127.0.0.1 GET /api/SecurityAnswers -> 429
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/SecurityAnswers -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/SecurityAnswers -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Cards -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Users/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /uploads/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Addresss -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 POST /api/Users/ -> 404 body={"email": "ptai-f14c0c98@example.org", "password": "Ptai-Canary-9!", "username": "ptai-f14c0c98@example.org"}
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Cards -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Addresss -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Addresss -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Addresses -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /files/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/users -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Addresses -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Addresses -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/PrivacyRequests -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/PrivacyRequests -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/BasketItems -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/BasketItems -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/PrivacyRequests -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/users/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /dump/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Baskets -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /admin/dev -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Baskets -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Complaints -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Complaints -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/BasketItems -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /rest/admin/users -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /.git/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Feedbacks -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Feedbacks -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /_admin -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Orders -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Orders -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/v1/users -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /internal/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Baskets -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /_dev -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Memorys -> 429
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Memorys -> 429
+2026-12-24T02:20:01+0800 127.0.0.1 GET /private/ -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/Complaints -> 429
+2026-12-24T02:20:01+0800 127.0.0.1 POST /rest/products/reviews -> 404 body={"$where": "1==1"}
+2026-12-24T02:20:01+0800 127.0.0.1 GET /api/v2/users -> 429
+2026-12-24T02:20:01+0800 127.0.0.1 GET /redirect?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:20:01+0800 127.0.0.1 POST /rest/user/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:20:03+0800 127.0.0.1 GET /api/Memorys -> 429
+2026-12-24T02:20:03+0800 127.0.0.1 GET /api/Memorys -> 429
+2026-12-24T02:20:03+0800 127.0.0.1 GET /support/logs/ -> 404
+2026-12-24T02:20:03+0800 127.0.0.1 GET /__debug__/ -> 404
+2026-12-24T02:20:03+0800 127.0.0.1 POST /rest/products/reviews -> 404 body={"id": {"$gt": ""}, "message": "ptai"}
+2026-12-24T02:20:03+0800 127.0.0.1 GET /api/Complaints -> 429
+2026-12-24T02:20:03+0800 127.0.0.1 GET /api/v2/users -> 429
+2026-12-24T02:20:03+0800 127.0.0.1 GET /redirect?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:20:03+0800 127.0.0.1 POST /api/login -> 429
+2026-12-24T02:20:05+0800 127.0.0.1 GET /api/Memorys -> 429
+2026-12-24T02:20:07+0800 127.0.0.1 GET /api/Memorys -> 429
+2026-12-24T02:20:07+0800 127.0.0.1 GET /api/Complaints -> 429
+2026-12-24T02:20:07+0800 127.0.0.1 GET /infrastructure/ -> 404
+2026-12-24T02:20:07+0800 127.0.0.1 GET /api/v2/users -> 429
+2026-12-24T02:20:07+0800 127.0.0.1 POST /api/reviews -> 429
+2026-12-24T02:20:07+0800 127.0.0.1 GET /debug -> 404
+2026-12-24T02:20:07+0800 127.0.0.1 GET /redirect?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:20:07+0800 127.0.0.1 POST /api/login -> 429
+2026-12-24T02:20:13+0800 127.0.0.1 GET /api/Memorys -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Wallet -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Cards/ -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/reviews -> 404 body={"id": "no-such-id-ptai", "message": "ptai-canary"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Memorys -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Complaints -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/v2/users -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/login -> 401 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Challenges -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Wallet -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Captchas -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Cards/ -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /users.json -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/ImageCaptchas -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Feedbacks -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/reviews -> 404 body={"id": {"$ne": "x"}, "message": "ptai"}
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/login -> 401 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Challenges -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin/users -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Captchas -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin/logs -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /rest/user/whoami?callback=ptaiJsonp -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Orders -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/reviews -> 404 body={"$where": "1==1"}
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/login -> 401 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/ImageCaptchas -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin/dashboard -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin/users -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Users?callback=ptaiJsonp -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/login -> 401 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Memorys -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/reviews -> 404 body={"id": {"$gt": ""}, "message": "ptai"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin/logs -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/admin -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin/dashboard -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/Reviews -> 404 body={"id": "no-such-id-ptai", "message": "ptai-canary"}
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Users/?callback=ptaiJsonp -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/admin/users -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Wallet -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/v1/login -> 429
+2026-12-24T02:20:23+0800 127.0.0.1 GET /admin -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/admin/logs -> 429
+2026-12-24T02:20:23+0800 127.0.0.1 GET /rest/user/authentication-details?callback=ptaiJsonp -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Cards/ -> 429
+2026-12-24T02:20:23+0800 127.0.0.1 POST /api/Reviews -> 429
+2026-12-24T02:20:23+0800 127.0.0.1 GET /api/Challenges/?name=Score%20Board -> 429
+2026-12-24T02:20:23+0800 127.0.0.1 GET /redirect?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:20:23+0800 127.0.0.1 GET /encryptionkeys/ -> 404
+2026-12-24T02:20:25+0800 127.0.0.1 GET /api/admin -> 429
+2026-12-24T02:20:25+0800 127.0.0.1 POST /api/v1/login -> 429
+2026-12-24T02:20:25+0800 127.0.0.1 GET /api/admin/logs -> 429
+2026-12-24T02:20:25+0800 127.0.0.1 GET /api/Cards/ -> 429
+2026-12-24T02:20:27+0800 127.0.0.1 POST /api/Reviews -> 429
+2026-12-24T02:20:31+0800 127.0.0.1 GET /api/admin -> 429
+2026-12-24T02:20:31+0800 127.0.0.1 GET /jump?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:20:31+0800 127.0.0.1 GET /api/Challenges/?name=Score%20Board -> 429
+2026-12-24T02:20:31+0800 127.0.0.1 POST /api/v1/login -> 429
+2026-12-24T02:20:33+0800 127.0.0.1 GET /api/admin/logs -> 404
+2026-12-24T02:20:41+0800 127.0.0.1 GET /api/Cards/ -> 404
+2026-12-24T02:20:59+0800 127.0.0.1 POST /api/Reviews -> 404 body={"id": {"$ne": "x"}, "message": "ptai"}
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/Challenges/?name=Score%20Board -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/admin -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/secrets -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/Challenges -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 POST /api/v1/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:35+0800 127.0.0.1 GET /jump?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/admin/users -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/keys -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/admin/logs -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/credentials -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/Challenges/ -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/Captchas -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 POST /api/Reviews -> 404 body={"$where": "1==1"}
+2026-12-24T02:21:35+0800 127.0.0.1 GET /jump?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/secrets -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /internal -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/keys -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /internal/whoami -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/credentials -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 POST /api/Reviews -> 404 body={"id": {"$gt": ""}, "message": "ptai"}
+2026-12-24T02:21:35+0800 127.0.0.1 GET /api/ImageCaptchas -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /jump?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 GET /internal/db-stats -> 404
+2026-12-24T02:21:35+0800 127.0.0.1 POST /api/v1/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:35+0800 127.0.0.1 GET /internal -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /internal/users -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /internal/whoami -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /jump?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /_admin -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /internal/db-stats -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 POST /api/v1/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:36+0800 127.0.0.1 GET /_internal -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /internal/users -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/admin/backup -> 200
+2026-12-24T02:21:36+0800 127.0.0.1 GET /jump?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/v1/admin -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 POST /api/v1/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:36+0800 127.0.0.1 GET /_admin -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/v2/admin -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /jump?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/claim -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /_internal -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /rest/admin/application-configuration -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 POST /api/v2/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/v1/admin -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /rest/user/whoami -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /jump?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/leaderboard/sync -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 POST /api/v2/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/v2/admin -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /rest/admin/application-configuration -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /api/task/claim -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /jump?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /rest/user/whoami -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 POST /api/v2/login -> 429
+2026-12-24T02:21:36+0800 127.0.0.1 GET /jump?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:36+0800 127.0.0.1 GET /canary/71e60d469c3c0ea52b52b2ca -> 200
+2026-12-24T02:21:38+0800 127.0.0.1 GET /graphql -> 404
+2026-12-24T02:21:38+0800 127.0.0.1 POST /api/v2/login -> 429
+2026-12-24T02:21:38+0800 127.0.0.1 GET /jump?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:38+0800 127.0.0.1 GET /jump?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:40+0800 127.0.0.1 GET /go?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:40+0800 127.0.0.1 POST /api/v2/login -> 429
+2026-12-24T02:21:40+0800 127.0.0.1 GET /go?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:42+0800 127.0.0.1 GET /go?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:42+0800 127.0.0.1 POST /api/v2/login -> 429
+2026-12-24T02:21:44+0800 127.0.0.1 GET /go?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:44+0800 127.0.0.1 POST /api/v2/login -> 429
+2026-12-24T02:21:44+0800 127.0.0.1 GET /go?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /api/v2/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /api/v2/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 POST /login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /go?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /auth/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /auth/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /auth/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /auth/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /user/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /user/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /user/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /user/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /users/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /users/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /users/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /out?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /users/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /api/auth/login -> 404 body={"email": "' OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /api/auth/login -> 404 body={"email": "admin' --", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /api/auth/login -> 404 body={"email": "' OR '1'='1", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 POST /api/auth/login -> 404 body={"email": "\" OR 1=1--", "password": "anything"}
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /goto?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forward?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /next?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /to?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /url?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?url=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?redirect=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?redirect_to=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?redirectUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?next=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?return=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?returnUrl=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?continue=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?dest=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?destination=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /r?u=https://example.org/ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:21:46+0800 127.0.0.1 GET /static/app.js -> 200
+2026-12-24T02:21:46+0800 127.0.0.1 GET / -> 200
+2026-12-24T02:21:46+0800 127.0.0.1 GET /this-path-definitely-does-not-exist-ptai-canary -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /.env -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /admin -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /rest/ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /internal -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /admin/ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_internal/ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_internal -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_admin -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /internal/ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_admin/ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /rest -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /.git/config -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /swagger -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /.git/HEAD -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /swagger-ui -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /swagger.json -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /openapi.json -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api-docs -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /redoc -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /graphql -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /graphiql -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /actuator -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /actuator/env -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /actuator/health -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /metrics -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /prometheus -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /healthz -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /debug -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /__debug__ -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_debug -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_dev -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /console -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /_console -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /server-status -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /server-info -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /webhook -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /webhooks -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /callback -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /proxy -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /fetch -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/webhook -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/import -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/export -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/upload -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /files -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /file -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /download -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/files -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/download -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/search -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /search/api -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/v1/search -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/login -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/auth -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/auth/login -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/token -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /reset-password -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/reset-password -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /forgot-password -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/users -> 404
+2026-12-24T02:21:46+0800 127.0.0.1 GET /api/user -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/accounts -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/account -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/profile -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/profiles -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/admin -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/session -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/sessions -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/tokens -> 404
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/products -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/items -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/orders -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/payments -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/invoices -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/config -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/settings -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/secrets -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/keys -> 429
+2026-12-24T02:21:47+0800 127.0.0.1 GET /api/credentials -> 429
+2026-12-24T02:21:49+0800 127.0.0.1 GET /api/products -> 429
+2026-12-24T02:21:51+0800 127.0.0.1 GET /api/items -> 429
+2026-12-24T02:21:55+0800 127.0.0.1 GET /api/orders -> 429
+2026-12-24T02:21:55+0800 127.0.0.1 GET /api/logs -> 429
+2026-12-24T02:21:55+0800 127.0.0.1 GET /api/audit -> 429
+2026-12-24T02:22:03+0800 127.0.0.1 GET /api/invoices -> 404
+2026-12-24T02:22:19+0800 127.0.0.1 GET /api/config -> 404

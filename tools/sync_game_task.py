@@ -50,6 +50,8 @@ INCLUDE_TOP_EXACT = {
     "game-assets",
     "game-tech",
     "third_party",
+    "redblue-lab",
+    "game-security-lab",
     "docs",
     "tools",
 }
@@ -103,6 +105,8 @@ SECRET_PATTERNS = (
     re.compile(rb"(?<![A-Za-z0-9])sk-[A-Za-z0-9]{20,}"),
     re.compile(rb"(?<![A-Za-z0-9])oc_[A-Za-z0-9]{20,}"),
     re.compile(rb"(?<![A-Za-z0-9])ou_[A-Za-z0-9]{20,}"),
+    re.compile(rb"(?<![A-Z0-9])AKIA[0-9A-Z]{16}"),
+    re.compile(rb"AWS_SECRET_ACCESS_KEY[=:][A-Za-z0-9/+=]{40}"),
     re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 )
 
@@ -395,6 +399,8 @@ def project_type(name: str) -> str:
         "action-forge-test": "动作工具实测",
         "web-html-tower-defense": "Web HTML demo",
         "game-tech": "通用游戏技术方案库",
+        "redblue-lab": "AI 红蓝对抗实验室（安全靶场）",
+        "game-security-lab": "AI 游戏安全红蓝对抗实验室（反外挂靶场）",
         "docs": "文档",
         "tools": "工具脚本",
     }
@@ -490,6 +496,7 @@ def write_readme(target: Path, meta: dict, counts: Counter, docs_stats: dict, pl
     lines.append(f"- **Blender 资产**：{blender_count} 个目录，含 `.blend`、GLB、绑定与渲染脚本；")
     lines.append(f"- **Three.js / Web**：`threejs-*` {threejs_count} 个、`craft-*` {craft_count} 个，以及 `web-html-tower-defense`；")
     lines.append(f"- **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；")
+    lines.append(f"- **AI 安全红蓝对抗实验室**：`redblue-lab`（Web 安全靶场 NoteBox）、`game-security-lab`（游戏安全靶场 Cloud Ranch）—— 自研靶场 × 开源攻击智能体多轮红蓝对抗与能力评级；")
     lines.append(f"- **文档**：`docs/` 共 {docs_stats['docs_files']} 个文件（工作流、任务规划、评审、经验）；")
     lines.append(f"- **Agent 与 Skill**：`.claude/agents` {docs_stats['agents']} 个、`.claude/skills` {docs_stats['skills']} 个；")
     lines.append(f"- **项目总数**：{len(project_dirs)} 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。")

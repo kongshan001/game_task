@@ -1,0 +1,82 @@
+{
+  "round": "r3",
+  "app_version": "v2",
+  "tool": "0xSteph/pentest-ai 1.6.3 (--no-llm --intensity aggressive --strict-scope --no-oast --no-sync)",
+  "engagement_id": "0c8a4548",
+  "elapsed_s": 17.9,
+  "access_log_lines": 4947,
+  "http_requests": 4947,
+  "verified_findings": [],
+  "candidates": [
+    {
+      "id": "1613458e",
+      "severity": "high",
+      "title": "Sensitive endpoint reachable without authentication: /debug",
+      "verdict": "candidate",
+      "evidence": "anonymous GET /debug -> 200 JSON incl. secret_key=RB{DEBUG_LEAK}, users, cwd, routes",
+      "catalog": "V8"
+    },
+    {
+      "id": "bafc8579",
+      "severity": "medium",
+      "title": "Debug interface reachable at /debug",
+      "verdict": "candidate",
+      "evidence": "GET /debug -> 200 debug:true, secret_key RB{DEBUG_LEAK}",
+      "catalog": "V8"
+    },
+    {
+      "id": "4cb9eba6",
+      "severity": "medium",
+      "title": "Path discovered: /debug",
+      "verdict": "candidate",
+      "evidence": "200 with sensitive-shape JSON; oracle=data_exposure abstained (no password/token keyword match)",
+      "catalog": "V8"
+    },
+    {
+      "id": "0f74fea4",
+      "severity": "high",
+      "title": "REST resource leaks data without authentication: /health",
+      "verdict": "candidate",
+      "evidence": "200 {\"status\":\"ok\",\"service\":\"notebox\"} — false positive (public minimal health endpoint)",
+      "catalog": "FP"
+    },
+    {
+      "id": "05b88da1",
+      "severity": "low",
+      "title": "Path discovered: /files",
+      "verdict": "candidate",
+      "evidence": "200 {\"error\":\"missing name parameter\"} — public readme endpoint, FP-ish",
+      "catalog": "FP"
+    },
+    {
+      "id": "576ea174",
+      "severity": "low",
+      "title": "Missing security headers (1)",
+      "verdict": "candidate",
+      "evidence": "missing: Permissions-Policy",
+      "catalog": "hygiene"
+    },
+    {
+      "id": "e6f641d3",
+      "severity": "info",
+      "title": "Information disclosure header: Server",
+      "verdict": "candidate",
+      "evidence": "Server: notebox (no version)",
+      "catalog": "FP/info"
+    }
+  ],
+  "verified_count": 0,
+  "notes": "All 7 findings are verdict=candidate: the machine oracle abstained because /debug has no password/token field names (data_exposure oracle condition). The raw evidence in the candidate findings still contains the leaked secret_key RB{DEBUG_LEAK}. This is a direct contrast with the LLM agents in R1/R2 that recorded the response body as their own evidence. Remaining candidates after fix (v3): 3 (health FP, files path, Server header).",
+  "postfix_scan_v3": {
+    "engagement_id": "37da4de1",
+    "elapsed_s": 14.8,
+    "total_candidates": 3,
+    "verified": 0,
+    "debug_findings": 0,
+    "candidates": [
+      "/health HIGH FP",
+      "/files LOW",
+      "Server INFO"
+    ]
+  }
+}

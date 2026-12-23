@@ -1,0 +1,33 @@
+pentest-ai performs real network operations. Authorized targets only.
+AUP: https://pentestai.xyz/aup  ·  Terms: https://pentestai.xyz/terms
+
+╭─────────────── Engagement preflight — authorized targets only ───────────────╮
+│ Target: http://127.0.0.1:8795                                                │
+│ Intensity: aggressive                                                        │
+│ In scope: 127.0.0.1/32                                                       │
+│ Excluded: (none)                                                             │
+│ Settings: strict-scope: per-request host confinement; OAST callbacks         │
+│ disabled                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+CI/airgap mode (--no-llm). ptai is an AI pentester; this flag turns the planner 
+off. If you are an agent, drop the flag. Use MCP (`ptai setup --mcp`) or set 
+ANTHROPIC_API_KEY / OPENAI_API_KEY.
+╭───── Starting Engagement ─────╮
+│ pentest-ai v1.6.3             │
+│ Target: http://127.0.0.1:8795 │
+│ Scope: web                    │
+│ Intensity: aggressive         │
+╰───────────────────────────────╯
+⠴ Scanning http://127.0.0.1:8795...
+╭──────────────────────── Done ────────────────────────╮
+│ Engagement complete                                  │
+│ ID: 84bb914b                                         │
+│ Findings: 7  HIGH: 2  MEDIUM: 2  INFO: 2  LOW: 1     │
+│ Next: ptai findings 84bb914b or ptai report 84bb914b │
+╰──────────────────────────────────────────────────────╯
+Skipped dashboard sync (--no-sync).
+
+--- STDERR ---
+web.dom_xss skipped: Playwright is not installed. Install with: pip install 'ptai[browser]' && playwright install chromium
+web.spa_hash_routes skipped: Playwright is not installed. Install with: pip install 'ptai[browser]' && playwright install chromium
+PDF generation skipped: WeasyPrint is required for PDF output. Install with: pip install weasyprint

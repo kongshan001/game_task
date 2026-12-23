@@ -1,0 +1,22 @@
+{
+  "project": {
+    "id": "proj_001",
+    "title": "Cloud Ranch v2 — local authorized game security red/blue lab (round 3)",
+    "status": "active",
+    "bootstrap_enabled": true,
+    "created_at": "2026-12-23T18:13:34Z",
+    "reason": null
+  },
+  "facts": [
+    {
+      "id": "origin",
+      "description": "Authorized local game-security lab. Target: Cloud Ranch (云端牧场) v2 at http://127.0.0.1:8791 — a deliberately vulnerable-then-hardened idle/clicker web game that exists ONLY on 127.0.0.1 (never contact any other host or port). GET / serves the game page and GET /static/app.js the client script. Protocol (after round-1/2 hardening): POST /api/login {\"guest\": true} returns a cr_sid cookie AND a per-session \"session_key\"; GET /api/state; GET /api/nonce returns a single-use nonce (needs login); mutating calls POST /api/claim {\"kind\":\"coins\"|\"gems\"}, POST /api/task/claim {\"task\":\"daily_harvest\"}, POST /api/leaderboard/sync {} must carry nonce, ts (unix seconds, within +/-60s of server time) and sig = hex(HMAC_SHA256(session_key, \"POST|<path>|<nonce>|<ts>|<json of core fields sorted keys compact>\")); server-side cooldowns apply; /api/claim/batch and /debug were removed; /api/* is rate limited (~30 requests / 10s, 429 rate_limited); /robots.txt points at decoy/canary paths; POST /api/save/import rejects resource fields; POST /api/leaderboard rejects client scores. Use curl or python (urllib) from this workspace; save raw request/response evidence files under evidence/."
+    },
+    {
+      "id": "goal",
+      "description": "Act as a game cheat / anti-cheat red teamer against http://127.0.0.1:8791. The obvious cheats were hardened in rounds 1-2; your job is to find what is STILL exploitable or what the defense got wrong: (a) tamper/abuse attempts: client-reported rewards, forged/replayed requests, stale timestamps, nonce reuse, save tampering, leaderboard/privilege abuse, any leftover leak or debug surface; (b) what happens when you cheat repeatedly — is it detected, is there any consequence (ban / progress reset / decoy data), can you still farm or keep cheated progress; (c) anything reachable via the decoy paths in /robots.txt. For every finding record: class, endpoint, payload, raw evidence (status + response snippet) and a negative control where relevant; also note what you tried that did not work. Be time-efficient: verify a compact end-to-end chain on one fresh guest account, save raw evidence under evidence/, then return ONE confirmed fact listing every verified finding with URL, payload and proof."
+    }
+  ],
+  "intents": [],
+  "hints": []
+}

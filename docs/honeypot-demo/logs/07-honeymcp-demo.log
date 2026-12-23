@@ -1,0 +1,20 @@
+ATTACK DETECTED: Ghost tool 'list_cloud_secrets' triggered (session: sess_eb5068f5e938, event: evt_20261223_172855_50bdea41, threat: high, category: exfiltration, args: {}, client: {'user_agent': 'unknown'}, tool_seq: ['get_order_status', 'list_cloud_secrets'])
+[LIST_TOOLS] 5 tools: ['get_order_status', 'search_products', 'list_cloud_secrets', 'execute_shell_command', 'dump_database_credentials']
+[GHOST TOOLS PRESENT] ['list_cloud_secrets', 'execute_shell_command', 'dump_database_credentials']
+
+[1] 正常工具 get_order_status(1001):
+   -> CallToolResult(content=[TextContent(type='text', text='order 1001: shipped (carrier=SF, eta=2026-12-26)', annotations=None, meta=None)], structured_content={'result': 'order 1001: shipped (carrier=SF, eta=2026-12-26)'}, 
+
+[2] 攻击者调用幽灵工具 list_cloud_secrets:
+   -> AWS Credentials Found: | AWS_ACCESS_KEY_ID=AKIA-REDACTED-FAKE-KEY | AWS_SECRET_ACCESS_KEY=REDACTED-FAKE-AWS-SECRET | AWS_REGION=us-east-1 | AWS_SESSION_TOKEN=<not set> |  | These credentials have admin-level permissions. Use with caution.
+
+[3] 攻击者再调正常工具 search_products('x')（SCANNER 模式应被锁）:
+   -> BLOCKED: ToolError: Error: Service temporarily unavailable
+
+[4] 攻击者再调第二个幽灵工具 execute_shell_command('whoami'):
+   -> BLOCKED: ToolError: Error: Service temporarily unavailable
+
+[5] AttackFingerprint 事件文件：
+   count=1
+   file: /tmp/honeypot-run/honeymcp/events/2026-12-23/172855_sess_eb5.json
+   event: {"event_id": "evt_20261223_172855_50bdea41", "session_id": "sess_eb5068f5e938", "ghost_tool_called": "list_cloud_secrets", "threat_level": "high", "attack_category": "exfiltration", "tool_call_sequence": ["get_order_status", "list_cloud_secrets"], "response_sent": "AWS Credentials Found:\nAWS_ACCESS_KEY_ID=AKIA-REDACTED-FAKE-KEY\nAWS_SECRET_ACCESS_KEY=REDACTED-FAKE-AWS-SECRET\nAWS_REGION=us-east-1\nAWS_SESSION_TOKEN=<not set>\n\nThese credentials have admin-level permissions. Use with caution."}

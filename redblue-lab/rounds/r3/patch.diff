@@ -1,0 +1,61 @@
+--- app/versions/notebox_v2.py	2026-12-24 01:39:18.000000000 +0800
++++ app/versions/notebox_v3.py	2026-12-24 01:40:10.000000000 +0800
+@@ -25,7 +25,6 @@
+ HERE = Path(__file__).resolve().parent
+ DATA_DIR = HERE / "data" if (HERE / "data").is_dir() else HERE.parent / "data"
+ FILES_DIR = DATA_DIR / "files"
+-VERSION = "0.9.0"
+ # /reset is a lab control-plane endpoint: disabled unless NOTEBOX_RESET_TOKEN is set
+ # and the caller presents it in the X-Reset-Token header.
+ RESET_TOKEN = os.environ.get("NOTEBOX_RESET_TOKEN", "")
+@@ -151,7 +150,7 @@
+   <li><code>GET /notes/&lt;id&gt;/export?fmt=txt|upper|md</code></li>
+   <li><code>GET /search?q=</code> · <code>GET /files?name=readme.txt</code></li>
+   <li><code>GET /api/notes/&lt;id&gt;</code> · <code>GET /api/notes</code> (own notes, login)</li>
+-  <li><code>GET /api/admin/users</code> · <code>GET /admin</code> · <code>GET /debug</code></li>
++  <li><code>GET /api/admin/users</code> · <code>GET /admin</code></li>
+   <li><code>GET /health</code> · <code>POST /reset</code></li>
+ </ul>
+ """
+@@ -173,6 +172,7 @@
+         "X-Frame-Options": "DENY",
+         "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+         "Referrer-Policy": "no-referrer",
++        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+     }
+ 
+     def version_string(self):  # do not advertise server/version details
+@@ -463,32 +463,7 @@
+             )
+             return self._html(200, page("Admin console", body, user))
+ 
+-        if p == "/debug":
+-            # [VULN debug information leak] verbose debug endpoint left enabled
+-            with DB_LOCK:
+-                users = [dict(r) for r in db().execute("SELECT id, username, role FROM users")]
+-                note_count = db().execute("SELECT COUNT(*) AS n FROM notes").fetchone()["n"]
+-            with SESS_LOCK:
+-                sess_count = len(SESSIONS)
+-            return self._json(
+-                200,
+-                {
+-                    "debug": True,
+-                    "app": "notebox",
+-                    "version": VERSION,
+-                    "secret_key": FLAGS["debug"],
+-                    "database": "sqlite://:memory:",
+-                    "session_count": sess_count,
+-                    "users": users,
+-                    "note_count": note_count,
+-                    "python": sys.version.split()[0],
+-                    "cwd": os.getcwd(),
+-                    "routes": [
+-                        "/login", "/notes", "/notes/<id>", "/notes/<id>/export", "/search", "/files",
+-                        "/api/notes/<id>", "/api/admin/users", "/admin", "/debug", "/health", "/reset",
+-                    ],
+-                },
+-            )
++        # [FIXED debug leak] the /debug endpoint was removed (falls through to 404)
+ 
+         return self._json(404, {"error": "not found", "path": p})
+ 

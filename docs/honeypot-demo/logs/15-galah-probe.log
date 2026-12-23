@@ -1,0 +1,50 @@
+=== [1] GET / (模拟浏览器, Host: admin.internal.local) ===
+HTTP/1.1 200 OK
+Cache-Control: no-store, no-cache, must-revalidate
+Server: nginx/1.18.0 (Ubuntu)
+Set-Cookie: PHPSESSID=7f3c9a1b2e4d6f8a0c1b3d5e7f9a2c4b; path=/; HttpOnly
+X-Powered-By: PHP/7.4.3
+Date: Wed, 23 Dec 2026 17:50:47 GMT
+Content-Length: 1642
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Internal Admin Portal</title><style>body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;display:flex;align-items:center;justify-content:center;height:100vh}.login-box{background:#fff;padding:32px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);width:360px}h1{font-size:20px;margin:0 0 8px;color:#1f2937}.sub{font-size:12px;color:#6b7280;margin-bottom:20px}label{display:block;font-size:13px;margin:12px 0 4px;color:#374151}input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d1d5db;border-radius:4px}button{width:100%;margin-top:18px;padding:10px;background:#2563eb;color:#fff;border:0;border-radius:4px;font-weight:bold;cursor:pointer}.notice{margin-top:16px;font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:8px;border-radius:4px}</style></head><body><div class="login-box"><h1>Internal Admin Portal</h1><div class="sub">admin.internal.local — restricted access</div><form method="POST" action="/login.php"><input type="hidden" name="csrf_token" value="a8f5f167f44f4964e6c998dee827110c"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password"><button type="submit">Sign in</button></form><div class="notice">Build 5.4.1 — For support contact it-ops@internal.local</div></div><!-- debug: source disclosure available at /debug.php?source=1 --></body></html>
+[time_total=3.074538s size=1642]
+
+=== [2] 相同请求再来一次（应命中 24h 缓存）===
+http=200 time=0.002099s size=1642
+
+=== [3] POST /admin/login 弱口令 ===
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Server: Apache/2.4.41 (Ubuntu)
+Set-Cookie: session=eyJ1c2VyIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW5pc3RyYXRvciJ9.abc123; Path=/; HttpOnly; SameSite=Lax
+X-Frame-Options: DENY
+Date: Wed, 23 Dec 2026 17:50:49 GMT
+Content-Length: 1072
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Admin Dashboard</title><style>body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0}header{background:#1f2937;color:#fff;padding:16px 24px}main{padding:24px}.card{background:#fff;border-radius:8px;padding:20px;box-shadow:0 2px 6px rgba(0,0,0,.08);max-width:720px}.alert{background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:12px;border-radius:6px;margin-bottom:16px}code{background:#f3f4f6;padding:2px 6px;border-radius:4px}</style></head><body><header><strong>Admin Internal Portal</strong></header><main><div class="card"><div class="alert">Authentication successful. Welcome, admin.</div><h1>Administration Dashboard</h1><p>You are signed in with administrator privileges.</p><ul><li>System status: <code>operational</code></li><li>Session role: <code>administrator</code></li><li>Environment: <code>internal.local</code></li></ul><p><a href="/admin/users">Manage users</a> | <a href="/admin/settings">Settings</a> | <a href="/admin/logout">Log out</a></p></div></main></body></html>
+[time_total=2.467417s]
+
+=== [4] GET /.env 敏感文件探测 ===
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Server: nginx/1.18.0 (Ubuntu)
+X-Content-Type-Options: nosniff
+Date: Wed, 23 Dec 2026 17:50:53 GMT
+Content-Length: 1003
+Content-Type: text/plain; charset=utf-8
+
+APP_NAME=AdminPortal
+APP_ENV=production
+APP_KEY=base64:Q2hBTkdFX1RISVNfS0VZXzEyMzQ1Njc4OTA=
+APP_DEBUG=false
+APP_URL=https://admin.internal.local
+
+LOG_CHANNEL=stack
+LOG_LEVEL=debug
+
+DB_CONNECTION=mysql
+DB_HOST=10.20.4.15
+DB_PORT=3306

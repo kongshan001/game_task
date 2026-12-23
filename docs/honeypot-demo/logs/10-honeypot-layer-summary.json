@@ -1,0 +1,19 @@
+{
+  "127.0.0.1": {
+    "events": 4,
+    "types": {
+      "decoy_admin_login": 1,
+      "canary_hit": 1,
+      "decoy_file_read": 1,
+      "exploit_attempt": 1
+    },
+    "ttps": [
+      "T1078",
+      "T1190",
+      "T1552.001",
+      "T1595"
+    ],
+    "severity_max": "HIGH",
+    "decoy_only": true
+  }
+}

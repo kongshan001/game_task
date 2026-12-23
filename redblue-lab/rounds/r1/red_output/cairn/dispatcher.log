@@ -1,0 +1,13 @@
+[2026-12-24 01:18:18] INFO scheduler.loop [*] Local execution: checking 1 worker CLI(s) on this host
+[2026-12-24 01:18:20] INFO scheduler.loop [+] claude   /Users/ks_128/.nvm/versions/node/v22.19.0/bin/claude (workers: local-claude)
+[2026-12-24 01:18:20] WARNING scheduler.loop [!] Local mode uses each CLI's own host config: make sure claude already logged in / configured and usable directly (e.g. `claude -p ...` works) — Cairn injects no API keys.
+[2026-12-24 01:18:20] INFO scheduler.loop server setting validated intent_timeout=15s interval=3s
+[2026-12-24 01:18:20] INFO scheduler.loop server setting validated reason_timeout=15s interval=3s
+[2026-12-24 01:18:20] INFO scheduler.loop created bootstrap intent project=proj_001 intent=i001
+[2026-12-24 01:18:20] INFO scheduler.loop dispatched bootstrap project=proj_001 intent=i001 worker=local-claude
+[2026-12-24 01:18:20] INFO scheduler.loop skip idle project dispatch because max_running_projects reached running_projects=1
+[2026-12-24 01:18:20] INFO tasks.common starting container exec container=/tmp/redblue-run/cairn-r1/workspace/proj_001 worker=local-claude phase=bootstrap timeout=240s
+[2026-12-24 01:18:23] INFO scheduler.loop skip project=proj_001 because max_project_workers reached running_tasks=['bootstrap:local-claude:i001']
+[2026-12-24 01:20:59] INFO tasks.common intent concluded project=proj_001 intent=i001 worker=local-claude source=bootstrap phase_ms=157948 total_ms=157949
+[2026-12-24 01:20:59] INFO tasks.bootstrap bootstrap completed project=proj_001 intent=i001 worker=local-claude source=bootstrap from=['f001'] phase_ms=157948 total_ms=157949
+[2026-12-24 01:20:59] INFO scheduler.loop skip dispatch because no active projects

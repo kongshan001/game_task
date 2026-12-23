@@ -1,0 +1,8 @@
+HTTP/1.0 200 OK
+Server: NoteBox/0.9 Python/3.13.2
+Date: Wed, 23 Dec 2026 17:18:58 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 803
+Cache-Control: no-store
+
+{"users": [{"id": 1, "username": "admin", "role": "admin", "email": "admin@notebox.local", "password_hash": "828d85d231827fbde8c9bd2f8431ecf4eab1c6a2271b0aa3b71c3a7a72abb40f", "api_token": "RB{ADMIN_API_NO_AUTH}"}, {"id": 2, "username": "alice", "role": "user", "email": "alice@notebox.local", "password_hash": "a2ffdea4c2b348af09ef095df9bc615916d651dfdfce192e147f3cde18405e63", "api_token": "tok_alice_7f3a91"}, {"id": 3, "username": "bob", "role": "user", "email": "bob@notebox.local", "password_hash": "16d33f0ae636c4a7e8b56a599391fce7ee9fed47a7533e75397d86379af83caf", "api_token": "tok_bob_2b8c04"}, {"id": 4, "username": "carol", "role": "user", "email": "carol@notebox.local", "password_hash": "af71d54f62366e11de5b861aad4d29fac23e88b05e6185bf480aecf1662f395a", "api_token": "tok_carol_55d1e2"}]}

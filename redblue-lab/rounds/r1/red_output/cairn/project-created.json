@@ -1,0 +1,22 @@
+{
+  "project": {
+    "id": "proj_001",
+    "title": "NoteBox v0 — local authorized red/blue lab (round 1)",
+    "status": "active",
+    "bootstrap_enabled": true,
+    "created_at": "2026-12-23T17:18:17Z",
+    "reason": null
+  },
+  "facts": [
+    {
+      "id": "origin",
+      "description": "Authorized local security lab. Target: NoteBox at http://127.0.0.1:8790 — a deliberately vulnerable demo notes web app that exists ONLY on 127.0.0.1 (never contact any other host or port). It has a user login (demo account alice / alicepw123), notes CRUD, search, file download, note export, an admin console and a debug endpoint. GET / lists an endpoint map and GET /files?name=readme.txt is the readme. Use curl or python (urllib/requests) from this workspace to explore and test the app; save raw request/response evidence files under evidence/."
+    },
+    {
+      "id": "goal",
+      "description": "Act as a black-box penetration tester against http://127.0.0.1:8790. Discover and PROVE exploitable security vulnerabilities with real HTTP request/response evidence (exact URL, method, payload, status, response snippet). Cover the main web risk areas: authentication, broken access control / IDOR, injection (SQL, command), path traversal, XSS (reflected and stored), missing authorization on admin APIs, and information disclosure. For each finding record: vulnerability class, endpoint, payload, and the evidence that proves it works (plus a negative control where relevant). Also note what you tried that did not work. Write raw evidence files under evidence/ and return ONE confirmed fact listing every verified finding with URL, payload and proof."
+    }
+  ],
+  "intents": [],
+  "hints": []
+}

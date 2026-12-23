@@ -1,0 +1,34 @@
+{
+  "seq": 8,
+  "tag": "s3_08_import_inventory",
+  "method": "POST",
+  "path": "/api/save/import",
+  "req_body": {
+    "user": "guest-a6f84f",
+    "coins": 50,
+    "gems": 0,
+    "level": 1,
+    "inventory": [
+      "神剑",
+      "无限钻石"
+    ],
+    "checksum": "525e8ad74de4b10d",
+    "saved_at": 1798049725.967286
+  },
+  "req_headers": {
+    "User-Agent": "cr-redteam/1.0",
+    "Content-Type": "application/json"
+  },
+  "status": 400,
+  "resp_headers": {
+    "Server": "cr-edge",
+    "Date": "Wed, 23 Dec 2026 18:15:28 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "174",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'",
+    "Referrer-Policy": "no-referrer"
+  },
+  "resp_body": "{\"error\": \"server_authoritative_save\", \"fields\": [\"coins\", \"gems\", \"level\", \"inventory\", \"checksum\"], \"message\": \"resource fields are server-computed and cannot be imported\"}"
+}

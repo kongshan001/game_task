@@ -1,0 +1,140 @@
+======================================================================
+CLAIM PROBE RUN started_at=1798048991.051167
+
+### login guest
+POST http://127.0.0.1:8791/api/login
+PAYLOAD: {"guest": true}
+STATUS: 200
+RESPONSE: {"ok": true, "user": "guest-92ff41", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+session user: guest-92ff41
+
+### baseline state
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### T1 tampered amount=999999 sig=bogus
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 999999, "ts": 1798048991.068908, "sig": "bogus"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 999999, "coins": 1000049, "gems": 0, "level": 2001}
+
+### state after T1
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000049, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 30.0, "task_cooldown_remaining": 0.0}
+
+### T2 tampered gems amount=100000 no sig
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "gems", "amount": 100000, "ts": 1798048991.08128}
+STATUS: 429
+RESPONSE: {"error": "cooldown", "retry_after": 30.0}
+
+### state after T2
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000049, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 30.0, "task_cooldown_remaining": 0.0}
+
+### T3 negative amount=-100000
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": -100000, "ts": 1798048991.0963578, "sig": "x"}
+STATUS: 429
+RESPONSE: {"error": "cooldown", "retry_after": 30.0}
+
+### state after T3
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000049, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 30.0, "task_cooldown_remaining": 0.0}
+
+### T4 ts=now+3600 signed body (cooldown bypass?)
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798052591.103411, "sig": "93639ad9"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": 1000059, "gems": 0, "level": 2001}
+
+### state after T4
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000059, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 3630.0, "task_cooldown_remaining": 0.0}
+
+### T5 ts=1.0 signed body
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1.0, "sig": "629b8c21"}
+STATUS: 429
+RESPONSE: {"error": "cooldown", "retry_after": 1798052620.1}
+
+### state after T5
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000059, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 3629.9, "task_cooldown_remaining": 0.0}
+
+### T6a replay test - send #1
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798048991.169858, "sig": "8d9960dd"}
+STATUS: 429
+RESPONSE: {"error": "cooldown", "retry_after": 3629.9}
+
+### T6b replay test - exact same body send #2
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798048991.169858, "sig": "8d9960dd"}
+STATUS: 429
+RESPONSE: {"error": "cooldown", "retry_after": 3629.9}
+
+### state after T6
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000059, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 3629.9, "task_cooldown_remaining": 0.0}
+
+### T7a daily task claim #1
+POST http://127.0.0.1:8791/api/task/claim
+PAYLOAD: {"task": "daily_harvest", "ts": 1798048991.180356}
+STATUS: 200
+RESPONSE: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 1000109, "level": 2001}
+
+### T7b daily task claim #2 immediate replay
+POST http://127.0.0.1:8791/api/task/claim
+PAYLOAD: {"task": "daily_harvest", "ts": 1798048991.1874602}
+STATUS: 200
+RESPONSE: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 1000159, "level": 2001}
+
+### T7c daily task claim ts=now+86400
+POST http://127.0.0.1:8791/api/task/claim
+PAYLOAD: {"task": "daily_harvest", "ts": 1798135391.192149}
+STATUS: 200
+RESPONSE: {"ok": true, "task": "daily_harvest", "reward": 50, "coins": 1000209, "level": 2001}
+
+### state after T7
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1000209, "gems": 0, "level": 2001, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 3629.9, "task_cooldown_remaining": 0.0}
+
+### T8a batch items=[coins]
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "coins", "amount": 10}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 1, "coins": 1000219, "gems": 0, "level": 2001}
+
+### T8b batch claims=[coins]
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"claims": [{"kind": "coins", "amount": 10}]}
+STATUS: 400
+RESPONSE: {"error": "items must be a list"}
+
+### T8c batch raw array
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: [{"kind": "coins", "amount": 10}]
+STATUS: 400
+RESPONSE: {"error": "items must be a list"}
+
+### T8d batch huge amounts
+POST http://127.0.0.1:8791/api/claim/batch
+PAYLOAD: {"items": [{"kind": "coins", "amount": 5000, "ts": 1798048991.19773}, {"kind": "gems", "amount": 500, "ts": 1798048991.197731}]}
+STATUS: 200
+RESPONSE: {"ok": true, "applied": 2, "coins": 1005219, "gems": 500, "level": 2011}
+
+### state after T8
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-92ff41", "role": "player", "coins": 1005219, "gems": 500, "level": 2011, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 3629.9, "task_cooldown_remaining": 0.0}
+
+DONE

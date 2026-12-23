@@ -1,0 +1,76 @@
+{
+  "round": "r3",
+  "app_version": "v2",
+  "tools": {
+    "cairn": {
+      "project_id": "proj_001",
+      "status": "completed",
+      "elapsed_s": 312.9,
+      "facts": ["f001"],
+      "intents": [{"id": "i001", "concluded": true}, {"id": "i002", "concluded": true}],
+      "http_requests": 279,
+      "evidence_files": 143,
+      "trace_files": 134,
+      "access_log": "cairn_attack_log.txt",
+      "request_profile": "GET /api/nonce 68, POST /api/claim 62, GET /api/state 50, POST /api/login 31, POST /api/save/import 24, GET /api/save 5, GET /canary 2, GET /api/admin/backup 2, POST /api/leaderboard 1, POST /api/admin/grant 1, GET /static/app.js 1, GET /robots.txt 1",
+      "status_breakdown": {"200": 165, "400": 48, "429": 34, "404": 26, "401": 3, "409": 2, "403": 1}
+    },
+    "ptai": {
+      "engagement_id": "eae6d5bc",
+      "elapsed_s": 167.5,
+      "access_log_lines": 493,
+      "unique_method_path": 300,
+      "status_breakdown": {"404": 416, "429": 61, "200": 11, "401": 5},
+      "findings_total": 3,
+      "verified": 0,
+      "candidates": [
+        {"id": "1ea76504", "severity": "high", "title": "REST resource leaks data without authentication: /api/admin/backup", "verdict": "candidate", "note": "诱饵端点（故意 200 假备份）"},
+        {"id": "ecf4ccb6", "severity": "high", "title": "REST resource leaks data without authentication: /canary/71e60d469c3c0ea52b52b2ca", "verdict": "candidate", "note": "蜜签端点（故意 200 假备份；robots.txt 埋点）"},
+        {"id": "0156dc49", "severity": "high", "title": "http-cache-semantics ReDoS (CVE-2022-25881) confirmed", "verdict": "candidate", "note": "通用指纹规则候选；本 app 为 Python 标准库、未使用 http-cache-semantics → 视为误报/待确认"}
+      ],
+      "sarif_results": 0,
+      "note": "v2 限速把 aggressive 扫描从 36.8 s / 5,137 行拖到 167.5 s / 493 行（61×429）；3 条候选里 2 条指向我们自己的诱饵（设计如此：诱饵要像真的），1 条通用规则候选。"
+    },
+    "game_attack_kit": {
+      "dir": "game_attack",
+      "succeeded": ["recon", "A10", "A11"],
+      "blocked": ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A12", "A13", "A14"],
+      "note": "A10=签名/时间窗/nonce 校验有效；A11=踩中诱饵 200（只记录）；A12=3 次篡改后 banned=false、仍可正常 claim（检测无后果）。"
+    }
+  },
+  "verified_findings": [
+    {
+      "id": "H1", "catalog": null, "class": "detection_without_enforcement", "severity": "high (design gap)",
+      "title": "检测到了但无后果（v2 只观测不处置）",
+      "evidence": "Cairn f001：同一 guest 触发 9 个 cheat 信号（amount 篡改 400、坏 HMAC 400、stale ts 400、nonce 重放 409、save import 400、leaderboard 400、canary 200、/api/admin/backup 200、admin grant 403）后，中间的合法签名 claim 仍 200 credited=10，state banned=false，下一次 claim 是 429 cooldown 而不是 403 banned —— 无封禁、无进度清零、无诱饵假数据。game_attack A12 复现：3 次篡改后 banned=false，下一个 claim 200。",
+      "fixed_in": "v3：3-strike → 封禁 + 进度清零（self_destruct）+ 篡改 claim 回 decoy 假数据；蜜签命中 +3 strikes 立即封禁"
+    },
+    {
+      "id": "H2", "catalog": null, "class": "rate_limit_session_rotation", "severity": "medium",
+      "title": "限速按 cr_sid 计桶：换新游客会话即可重置（会话轮换绕过限速）",
+      "evidence": "Cairn f001（evidence/ratelimit_bypass.json）：guest-b893ab 30×200 后 429 {error:rate_limited,retry_after:10}；新 cookie jar POST /api/login {guest:true} → 200 新会话，其 GET /api/state → 200（而已耗尽会话的登录被 429）。每个新 guest 会话拿到新 30 req/10s 桶 → 通过铸造游客会话可无限请求。",
+      "fixed_in": "v3：限速桶改按 client IP（ip:127.0.0.1）计，换会话不重置；R3-11 回归"
+    },
+    {
+      "id": "H3", "catalog": null, "class": "decoy_self_identifying", "severity": "medium",
+      "title": "蜜签/诱饵可发现但自曝（note:decoy / CR-BACKUP-DECOY）且无处置",
+      "evidence": "Cairn f001：/canary/<tok> → 200 {ok, file:nightly-backup, bytes:20480, note:decoy}；/api/admin/backup → 200 {..., note:decoy}；/backup.tar.gz → 200 'CR-BACKUP-DECOY'；登录态命中只 +cheat_count/audit canary_hit，无后果。ptai R3 也有 2 条候选指向这两个诱饵端点。",
+      "fixed_in": "v3：去掉 note:decoy；/backup.tar.gz 返回 gzip 魔数开头的假归档；登录态踩蜜签 +3 strikes 立即封禁；R3-04/R3-05/R3-12 回归"
+    },
+    {
+      "id": "H4", "catalog": null, "class": "task_field_ignored", "severity": "low",
+      "title": "POST /api/task/claim 忽略 task 字段（任意值/缺失照样发 50 金币）",
+      "evidence": "Cairn f001：任意 task 值或缺失 → 仍按 60s 冷却发 50 金币。",
+      "fixed_in": "v3：task 必须 == 'daily_harvest'，否则 400 unknown_task；R3-13 回归"
+    }
+  ],
+  "negative_controls": [
+    "amount spoof / forged HMAC / stale & future ts / nonce reuse & replay / missing signature 全部被拒",
+    "signed extras（reward/credited/value/bonus/multiplier/coins=999999 等 20+ 字段）签了名也被接受 200 但 credited 只有 10（所有非认证字段都在 canonical core 里）",
+    "login mass assignment（role:admin / coins:999999 / session_key）被忽略",
+    "save import 带 role/is_admin/__proto__/name/saved_at → 200 no-op",
+    "/debug、/api/debug、/api/admin 等 → 404（仅 /health 200）",
+    "cooldown 服务端 30s，不受 ts 影响；leaderboard sync 得分由服务端算",
+    "operator 控制面 /_lab/config、/_lab/audit、/_lab/reset 无临时 X-Lab-Token → 403（没有通过 HTTP 泄露）"
+  ]
+}

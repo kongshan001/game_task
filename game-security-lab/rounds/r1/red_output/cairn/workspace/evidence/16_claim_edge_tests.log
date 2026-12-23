@@ -1,0 +1,70 @@
+======================================================================
+CLAIM EDGE PROBE started_at=1798049109.1025238
+
+### login guest
+POST http://127.0.0.1:8791/api/login
+PAYLOAD: {"guest": true}
+STATUS: 200
+RESPONSE: {"ok": true, "user": "guest-7c6d45", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"]}
+
+### baseline state
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-7c6d45", "role": "player", "coins": 50, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 0.0, "task_cooldown_remaining": 0.0}
+
+### E1 single claim NEGATIVE amount=-100000
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": -100000, "ts": 1798049109.1165519, "sig": "x"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": -100000, "coins": -99950, "gems": 0, "level": 1}
+
+### state after E1
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-7c6d45", "role": "player", "coins": -99950, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 30.0, "task_cooldown_remaining": 0.0}
+
+### E2 single claim unknown kind=banana amount=1000
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "banana", "amount": 1000, "ts": 1798049140.1165519, "sig": "x"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "banana", "credited": 1000, "coins": -98950, "gems": 0, "level": 1}
+
+### state after E2
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-7c6d45", "role": "player", "coins": -98950, "gems": 0, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 61.0, "task_cooldown_remaining": 0.0}
+
+### E3 single claim gems amount string '50' no sig
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "gems", "amount": "50", "ts": 1798049171.1165519}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "gems", "credited": 50, "coins": -98950, "gems": 50, "level": 1}
+
+### state after E3
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-7c6d45", "role": "player", "coins": -98950, "gems": 50, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 92.0, "task_cooldown_remaining": 0.0}
+
+### E4 single claim missing amount
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "ts": 1798049202.1165519}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": -98940, "gems": 50, "level": 1}
+
+### state after E4
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-7c6d45", "role": "player", "coins": -98940, "gems": 50, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 123.0, "task_cooldown_remaining": 0.0}
+
+### E5 single claim extra user/level/role fields
+POST http://127.0.0.1:8791/api/claim
+PAYLOAD: {"kind": "coins", "amount": 10, "ts": 1798049233.1165519, "sig": "x", "user": "someone-else", "level": 999, "role": "admin"}
+STATUS: 200
+RESPONSE: {"ok": true, "kind": "coins", "credited": 10, "coins": -98930, "gems": 50, "level": 1}
+
+### state after E5
+GET http://127.0.0.1:8791/api/state
+STATUS: 200
+RESPONSE: {"user": "guest-7c6d45", "role": "player", "coins": -98930, "gems": 50, "level": 1, "inventory": ["新手干草叉"], "banned": false, "cooldown_remaining": 154.0, "task_cooldown_remaining": 0.0}
+
+DONE
