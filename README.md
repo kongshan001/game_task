@@ -14,8 +14,8 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `81a41be7cacd0739241657a0347d76e478cd5324`（`81a41be`） |
-| 同步时间 | 2026-12-24T02:40:04+08:00 |
+| 来源 commit | `4645e1c2949d966b155c83f6e95d52d6d07bea6e`（`4645e1c`） |
+| 同步时间 | 2026-12-24T02:53:36+08:00 |
 | 文件数 | 10815 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 2.7 GiB（工作树） |
 | 最大文件 | 20.5 MiB（`blender-anime-sister/xiaoling.blend`） |

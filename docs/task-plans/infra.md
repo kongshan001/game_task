@@ -2,6 +2,32 @@
 
 ## 进行中
 
+## T-20261224-007 · 游戏安全 lab + AI 安全攻防工作流 上传 GitHub：game_task sync（T-20261224-006 依赖）
+- 来源: 飞书消息（2026-12-24，“把相关的工作流整理出来放到 GitHub 上面，方便其他项目参考”）；依赖: T-20261224-006
+- 类型: infra（归档同步 / 发布）
+- 目标: T-20261224-006 本地 commit 后 → `sync_game_task.py --check` → 磁盘预检/清理可再生缓存 → `--target ../game_task --commit --push` → 核验远端 main 含 `game-security-lab/README.md` 与 `docs/workflows/ai-security-offense-defense.md`
+- 交付: game_task 新 sync commit + 树包含证据 + plan
+- 约束: 不 force push；只读 HEAD 已跟踪文件；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-007/result.md
+- 结果: T-20261224-006 已本地 commit `94d0445`（git.json `local_committed`）；`--check` 落后 1；磁盘空闲 13 GiB ≥ 8GB（无需清理）。并行任务 T-20261224-003 正在做同一 repo 的 sync（首跑被 GitHub push protection 拦在 honeypot 合成 AWS key → 脱敏 `7852d50` + sync 脚本补 AKIA 规则；其 `81a41be` 顺带把 `game-security-lab` 纳入 `INCLUDE_TOP_EXACT`/project_type/README）→ 本 worker 不并发重复 sync（避免 `git rm -r .` 互踩），等其完成：`81a41be` → game_task `73c798b`（10,815 文件 / 2.9 GB，02:30:27→02:40:50 ≈ 10m23s，push 一次成功）。复核 `73c798b` 已含 `game-security-lab/` 279 文件 + `docs/workflows/ai-security-offense-defense.md` + `docs/experience/2026-12-24-game-security-lab.md` + `redblue-lab/` 253 + `docs/honeypot-demo` 48；随后本 worker 提交本 plan 并补跑 freshness sync 把 plan 完成记录一并归档。
+- 验证: `git -C ../game_task ls-remote origin main` = 本地 HEAD；`ls-files | grep -E '^(game-security-lab/|docs/workflows/ai-security-offense-defense\.md|redblue-lab/|docs/honeypot)'` → `game-security-lab/README.md` + 279 文件（app 7 / index.html / rating 10 / rounds 240 / shots 10 / tools 10）、`docs/workflows/ai-security-offense-defense.md`、redblue-lab 253、docs/honeypot-demo 48 + docs/honeypot-survey 16；`git -C ../game_task status --short` 0 行；`sync_game_task.py --check` → synced true。
+- 备注: `game-security-lab` 白名单由 T-20261224-003 的 `81a41be` 加入（T-20261224-006 未改 sync 脚本）；本任务未 force push、未删数据、未改 T-006 产物。
+
+## T-20261224-003 · redblue-lab 上传 GitHub：game_task 手动 sync（T-20261224-002 依赖）
+- 来源: 飞书消息（2026-12-24，“把上面这些信息都完整的记录下来，然后上传到 GitHub 上面吧”）；依赖: T-20261224-002
+- 类型: infra（归档同步 / 发布）
+- 目标: `redblue-lab` 等本地 commit 后，`sync_game_task.py --check` → 磁盘预检（需 ≥8GB；不足则清理可再生缓存）→ `--target ../game_task --commit --push` 同步进唯一 GitHub 仓库 `game_task` → 核验远端 main 含 `redblue-lab/README.md` 等
+- 交付: game_task 新 sync commit（ls-remote 核对）+ 树包含证据；更新 plan
+- 约束: 不 force push；只读 HEAD 已跟踪文件；不改数据；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-003/result.md
+- 结果: 最终 game_task `73c798b`（源 `81a41be`）已 push，远端 main = 本地 HEAD，含 redblue-lab 253 文件 + game-security-lab 279 + docs/attack-agents-demo 40 + docs/honeypot-demo 48（共 10,815 文件 / 2.9 GB）。过程：① 确认 T-20261224-002 已本地 commit `b61a291`（git.json local_committed / pending_sync），`--check` 落后 10 commits；② 磁盘 3.93 GiB < 8 → `uv cache clean`（8.6 GiB / 26.8 万文件）+ `npm cache clean --force`（_cacache 4.4 GiB）→ 空闲 13.0 GiB；③ 首跑 sync 成功推送 `232dcc0`（源 `b61a291`、10,232 文件、12m44s），但核验发现 **`redblue-lab/` 不在 sync 白名单**（被静默过滤，0 文件进归档）→ `tools/sync_game_task.py` 的 `INCLUDE_TOP_EXACT` 加 `redblue-lab` + `game-security-lab`（并行完成的 T-20261224-006，commit `94d0445`），补 `project_type` / README 归类；④ 二跑 sync 被 **GitHub push protection（GH013）** 拦截：`docs/honeypot-demo/logs/07b-honeymcp-cognitive.log:11` 的 HoneyMCP 合成假 AWS key（T-20261224-005 产出）→ 7 个 honeypot 文件的合成 AWS 凭据脱敏为 `AKIA-REDACTED-FAKE-KEY` / `REDACTED-FAKE-AWS-SECRET`（字节级替换保留行尾，README 合规行注明），`sync_game_task.py` SECRET_PATTERNS 补 `AKIA[0-9A-Z]{16}` 与 `AWS_SECRET_ACCESS_KEY[=:]<40>` 规则；丢弃未推送的本地 commit（`git -C ../game_task reset --hard 232dcc0`，不 force）；⑤ 三跑 sync 成功：`81a41be` → `73c798b`（10,815 文件 / 2.9 GB，push 一次成功，02:30:27→02:40:50 约 10m23s）。
+- 验证: `git -C ../game_task ls-remote origin main` = `73c798b26217c452840fc125345ebeff41149921` = 本地 HEAD；`git -C ../game_task status --short` 0 行；树含 `redblue-lab/README.md`、`redblue-lab/index.html`、`redblue-lab/rating/rating.md`、`redblue-lab/shots/demo.gif`（+ verification.json + 6 图）、`game-security-lab/README.md`、`docs/attack-agents-demo/README.md`、`docs/honeypot-demo/README.md`、`docs/experience/2026-12-24-redblue-lab.md`；`git grep -E 'AKIA[0-9A-Z]{16}|gh[pousr]_|sk-'` 0 命中；`--check` → synced=true / behind 0。
+- 备注: 本次 infra.md 改动未进 HEAD（工作区未提交），将在下次 sync（git_publisher 本地 commit 后）进入 game_task；`docs/honeypot-demo` 7 文件脱敏的是 T-20261224-005 的合成假凭据，无真实凭据。
+
 ## T-20261223-003 · 落地 GTL v2.0「质变模型」（按 2026-12-20 红队复盘 §6 草案）
 - 来源: 飞书消息（2026-12-23，“来试验下游戏开发效果”）；依据: `docs/game-team/retro/2026-12-20-user-critique.md` §6（v2.0 条款草案）
 - 类型: infra（GTL v2.0 实现 / 质变门 / 双轨版本）

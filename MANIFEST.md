@@ -1,7 +1,7 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-12-24T02:40:04+08:00
-- 来源：`kongshan001/modelfw_demo` @ `81a41be7cacd0739241657a0347d76e478cd5324`（`feat/ai-slice`，短 SHA `81a41be`）
+- 生成时间：2026-12-24T02:53:36+08:00
+- 来源：`kongshan001/modelfw_demo` @ `4645e1c2949d966b155c83f6e95d52d6d07bea6e`（`feat/ai-slice`，短 SHA `4645e1c`）
 - 文件数：10815；工作树体积：2.7 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
@@ -174,7 +174,7 @@
 | [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 192 | T-20261218-004、T-20261218-005、T-20261220-012 |
 | [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 15 | T-20261220-009、T-20261220-011、T-20261223-006 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 1 | T-20261215-015 |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 23 | T-20261223-002、T-20261223-003、T-20261223-004 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 25 | T-20261223-004、T-20261224-003、T-20261224-007 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 46 | T-20261224-005、T-20261224-006、T-20261224-008 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。
