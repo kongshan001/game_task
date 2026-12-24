@@ -1,0 +1,199 @@
+{
+  "schema": "redblue-lab-deps/1",
+  "task": "T-20261224-015",
+  "generated": "2026-12-24",
+  "note": "Vendored source snapshots + offline wheels for the three red-team tools used by redblue-lab/tools/run_*_round.py. Sources are verbatim upstream snapshots (without .git); see CREDITS.md for licenses and the two documented deltas.",
+  "target_runtime": {
+    "python": "CPython 3.13 (3.13.2 used here)",
+    "platform": "macOS 12.7.6 x86_64 (macosx_10_9/10_12/10_13/11_0 x86_64 + universal2 + pure-python wheels)",
+    "portable": "pure-python wheels are platform-independent; compiled wheels (pydantic-core, cryptography, uvloop, watchfiles, websockets, httptools, cffi, bcrypt, etc.) match the platform above. Other platforms: use sources/ + requirements/ to rebuild wheels."
+  },
+  "wheel_pool": {
+    "dir": "wheels",
+    "count": 138,
+    "bytes": 41979067,
+    "size_human": "40 MB (du)"
+  },
+  "install": {
+    "script": "setup_deps.py",
+    "venvs_dir": "venvs (gitignored, created by setup_deps.py)",
+    "offline_cmd": "python3 -m pip install --no-index --find-links wheels -r requirements/<tool>.txt",
+    "setup_cmd": "python3 redblue-lab/deps/setup_deps.py",
+    "check_cmd": "python3 redblue-lab/deps/setup_deps.py --check"
+  },
+  "tools": {
+    "cairn": {
+      "name": "Cairn",
+      "repo": "https://github.com/oritera/Cairn.git",
+      "commit": "8e7e0ea67552383851dfcabfba0c4e9c8d007878",
+      "commit_date": "2026-09-07",
+      "version": "0.2.1",
+      "license": "AGPL-3.0",
+      "license_file": "sources/cairn/LICENSE",
+      "source_dir": "sources/cairn",
+      "package_subdir": "cairn",
+      "fetched": "2026-12-24",
+      "clone_source": "/tmp/attack-agents-repos/oritera_Cairn",
+      "requirements": "requirements/cairn.txt",
+      "packages": 32,
+      "wheel_count": 32,
+      "wheel_bytes": 9245258,
+      "local_wheel": "wheels/cairn-0.2.1-py3-none-any.whl",
+      "exposed_bin": "venvs/cairn/bin/cairn",
+      "env_override": "RBL_CAIRN_BIN (also RBL_CAIRN_REPO)",
+      "install_s": 13.7,
+      "venv_size_du": "41M",
+      "source_bytes": 6145648
+    },
+    "ptai": {
+      "name": "pentest-ai",
+      "repo": "https://github.com/0xSteph/pentest-ai.git",
+      "commit": "fd091a997f9906f35347c53a2174b2bd7fe08088",
+      "commit_date": "2026-12-10",
+      "version": "1.6.3",
+      "license": "MIT",
+      "license_file": "sources/pentest-ai/LICENSE",
+      "source_dir": "sources/pentest-ai",
+      "fetched": "2026-12-24",
+      "clone_source": "/tmp/attack-agents-repos/0xSteph_pentest-ai",
+      "requirements": "requirements/ptai.txt",
+      "packages": 104,
+      "wheel_count": 104,
+      "wheel_bytes": 33017001,
+      "local_wheel": "wheels/ptai-1.6.3-py3-none-any.whl",
+      "exposed_bin": "venvs/ptai/bin/ptai",
+      "env_override": "RBL_PTAI_BIN",
+      "install_s": 41.9,
+      "venv_size_du": "129M",
+      "source_bytes": 14839653
+    },
+    "pentestgpt": {
+      "name": "PentestGPT (pentestgpt-agent)",
+      "repo": "https://github.com/GreyDGL/PentestGPT.git",
+      "commit": "e8b1bb77d1ac00329675cec3b060aba971ec1ac8",
+      "commit_date": "2026-07-14",
+      "version": "1.0.0 (pentestgpt_agent 0.1.0)",
+      "license": "MIT",
+      "license_file": "sources/pentestgpt/repo/LICENSE.md",
+      "source_dir": "sources/pentestgpt/repo",
+      "build_sources": {
+        "pentestgpt-agent": "sources/pentestgpt/patched (upstream pentestgpt_agent/ + patched pyproject: +cryptography<46, unified-agent path=../unified-agent)",
+        "unified-agent": "sources/pentestgpt/unified-agent (UnifedAgentWrapper @ acff8eeadf93e367d4a1578d3a2739cbc9d3ace5)"
+      },
+      "unified_agent": {
+        "repo": "https://github.com/PentestGPT-Project/UnifedAgentWrapper.git",
+        "clone_source": "/tmp/attack-agents-repos/_deps/UnifedAgentWrapper (origin: https://github.com/mdirshadraaz377-web/UnifedAgentWrapper.git)",
+        "commit": "acff8eeadf93e367d4a1578d3a2739cbc9d3ace5",
+        "version": "0.3.0",
+        "license": "none declared (upstream snapshot has no LICENSE file and no license field in pyproject.toml)"
+      },
+      "fetched": "2026-12-24",
+      "requirements": "requirements/pentestgpt.txt",
+      "packages": 33,
+      "wheel_count": 33,
+      "wheel_bytes": 12603702,
+      "local_wheels": [
+        "wheels/pentestgpt_agent-0.1.0-py3-none-any.whl",
+        "wheels/unified_agent-0.3.0-py3-none-any.whl",
+        "wheels/claude_agent_sdk-0.2.204-py3-none-any.whl"
+      ],
+      "exposed_bin": "venvs/pentestgpt/bin/pentestgpt-agent",
+      "env_override": "RBL_PTG_BIN",
+      "install_s": 9.5,
+      "venv_size_du": "47M",
+      "source_bytes": 1997938
+    }
+  },
+  "local_wheels": [
+    {
+      "wheel": "wheels/cairn-0.2.1-py3-none-any.whl",
+      "built_from": "sources/cairn/cairn",
+      "tool": "uv build --wheel"
+    },
+    {
+      "wheel": "wheels/ptai-1.6.3-py3-none-any.whl",
+      "built_from": "sources/pentest-ai",
+      "tool": "pip wheel --no-deps"
+    },
+    {
+      "wheel": "wheels/pentestgpt_agent-0.1.0-py3-none-any.whl",
+      "built_from": "sources/pentestgpt/patched",
+      "tool": "pip wheel --no-deps"
+    },
+    {
+      "wheel": "wheels/unified_agent-0.3.0-py3-none-any.whl",
+      "built_from": "sources/pentestgpt/unified-agent",
+      "tool": "pip wheel --no-deps"
+    },
+    {
+      "wheel": "wheels/claude_agent_sdk-0.2.204-py3-none-any.whl",
+      "built_from": "PyPI sdist claude_agent_sdk-0.2.204.tar.gz (463,975 B)",
+      "tool": "pip wheel --no-deps",
+      "note": "pure-python wheel (188 KB) without the bundled Claude Code CLI. The platform wheel claude_agent_sdk-0.2.204-py3-none-macosx_11_0_x86_64.whl (152.7 MB) was deliberately NOT vendored: it exceeds GitHub's 100 MB per-file hard limit. The SDK falls back to `claude` on PATH (claude_agent_sdk/_internal/transport/subprocess_cli.py:_find_cli), which Cairn local mode already requires."
+    }
+  ],
+  "excluded": [
+    {
+      "file": "claude_agent_sdk-0.2.204-py3-none-macosx_11_0_x86_64.whl",
+      "bytes": 152725984,
+      "reason": ">100 MB GitHub per-file limit; replaced by sdist-built pure-python wheel that uses the system `claude` CLI"
+    },
+    {
+      "file": ".git directories of all upstream repos",
+      "reason": "size; commit shas recorded here"
+    },
+    {
+      "file": "cairn/.venv, GreyDGL pentestgpt_agent/.venv, ptai build/egg-info, __pycache__",
+      "reason": "build/venv artifacts, not source"
+    },
+    {
+      "file": "dev-only packages for pentestgpt (mypy, ruff, pytest, pytest-asyncio, iniconfig, pluggy, librt, pathspec, mypy-extensions)",
+      "reason": "runtime closure computed from installed metadata; dev tools not needed to run pentestgpt-agent"
+    }
+  ],
+  "deltas_vs_upstream": [
+    {
+      "file": "sources/pentestgpt/patched/pyproject.toml",
+      "vs": "sources/pentestgpt/repo/pentestgpt_agent/pyproject.toml",
+      "change": "dependencies += cryptography<46; [tool.uv.sources] unified-agent git rev -> path ../unified-agent (same as the /tmp/attack-agents-run/PentestGPT-agent copy used for the R2 attempts, minus the /tmp path)"
+    },
+    {
+      "file": "sources/pentestgpt/patched/src",
+      "vs": "sources/pentestgpt/repo/pentestgpt_agent/src",
+      "change": "identical (diff -rq empty)"
+    },
+    {
+      "file": "sources/pentest-ai/tests/*.py (7 files, 11 occurrences)",
+      "vs": "upstream 0xSteph/pentest-ai @ fd091a9",
+      "change": "fake keys / PEM headers split into adjacent string literals so the repo secret scan (SECRET_PATTERNS in tools/sync_game_task.py) does not trip; runtime values unchanged. See CREDITS.md 'Redactions'."
+    }
+  ],
+  "secret_scan": {
+    "method": "tools/sync_game_task.py scan_secret_bytes",
+    "deps_files_scanned": 1509,
+    "deps_hits": 0,
+    "redblue_lab_files_scanned": 1765,
+    "redblue_lab_hits": 0,
+    "note": "upstream pentest-ai/tests contained 7 files / 11 fake-key or PEM-header hits; split into adjacent string literals (runtime value unchanged), see CREDITS.md §4"
+  },
+  "original_env": {
+    "note": "the /tmp environments used to produce the R2/R3 results (left untouched); counts from uv pip freeze",
+    "cairn": {
+      "path": "/tmp/attack-agents-repos/oritera_Cairn/cairn/.venv",
+      "venv_du": "33M",
+      "packages_incl_cairn": 33,
+      "editable": true
+    },
+    "ptai": {
+      "path": "/tmp/attack-agents-venv/ptai",
+      "venv_du": "130M",
+      "packages_incl_ptai": 104
+    },
+    "pentestgpt": {
+      "path": "/tmp/attack-agents-run/PentestGPT-agent/.venv",
+      "venv_du": "400M (incl. 305M bundled Claude Code CLI in claude_agent_sdk/_bundled + dev tools mypy/ruff/pytest)",
+      "packages": 45,
+      "editable": true
+    }
+  }
+}

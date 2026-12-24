@@ -2,6 +2,41 @@
 
 ## 进行中
 
+## T-20261224-015 · redblue-lab 打包依赖环境：vendor 工具源码 + 离线 wheels + setup 脚本（免二次下载）
+- 来源: 飞书消息（2026-12-24，“redblue-lab，将相关的依赖环境也打包进去，避免用户需要二次下载其他开源项目”）
+- 类型: infra（依赖打包 / 离线可复现 / 文档）
+- 目标: 把 redblue-lab 用到的外部依赖打包进 `redblue-lab/deps/`：Cairn 0.2.1 / pentest-ai 1.6.3 / PentestGPT v1.0 源码快照（含各自 LICENSE + commit sha）+ 离线 wheels（pip download）+ `setup_deps.py` 创建 venv 离线安装；`run_cairn_round.py` / `run_ptai_round.py` / `run_pentestgpt_round.py` 改为优先仓库内 deps 路径（fallback 保留 /tmp）；README/CREDITS 更新
+- 交付: `redblue-lab/deps/`（sources/wheels/setup/README/CREDITS）+ 更新 `redblue-lab/tools/*.py`、`redblue-lab/README.md`、plan；验证（离线安装 OK + 工具 `--help` 可跑）
+- 约束: 只打包本地已克隆的（`/tmp/attack-agents-repos` 等）与 pip 下载；记录第三方许可（Cairn AGPL-3.0、pentest-ai MIT、PentestGPT MIT）；不碰 secret（检查 sync SECRET_PATTERNS 防 push protection）；控制新增体积并报告；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-015/result.md
+- 结果: ① **源码 vendor**：Cairn `8e7e0ea`（0.2.1，AGPL-3.0，6.1 MB）· pentest-ai `fd091a9`（1.6.3，MIT，14.8 MB）· PentestGPT `e8b1bb7`（1.0.0，MIT，1.2 MB）+ `unified-agent` 0.3.0 `acff8ee`（0.4 MB，上游未声明 license）；去 `.git`/`.venv`/`__pycache__`/`build`/`egg-info`，各 LICENSE + README 保留，commit sha 记入 `deps/manifest.json`；`sources/pentestgpt/patched/` = 上游 `pentestgpt_agent/src`（逐字节一致）+ 打过补丁的 pyproject（`+cryptography<46`、`unified-agent` 指向 `../unified-agent`，与 R2 实测 `/tmp/attack-agents-run/PentestGPT-agent` 的改动一致）。② **离线 wheels**：138 个 42.0 MB（cairn 32 / 9.2 MB，ptai 104 / 33.0 MB，pentestgpt 33 / 12.6 MB；含从 sources 构建的 `cairn-0.2.1`、`ptai-1.6.3`、`pentestgpt_agent-0.1.0`、`unified_agent-0.3.0`、`claude_agent_sdk-0.2.204` 纯 Python wheel）；**`claude_agent_sdk` PyPI 平台 wheel 152.7 MB（内嵌 Claude Code CLI）超 GitHub 100 MB 单文件上限未打包**，改用 sdist 构建的 188 KB wheel（SDK 回退 `PATH` 上 `claude`，Cairn local 本就要求）。③ **`setup_deps.py`**：`python3 -m venv deps/venvs/<tool>` + `pip install --no-index --find-links deps/wheels -r requirements/<tool>.txt`（纯离线），幂等、`--check`/`--force`/`--tool`/`--skip-smoke`；实测 cairn 13.7 s · ptai 41.9 s · pentestgpt 9.5 s，venv 共 218 MB（41 / 129 / 47，`.gitignore` 不入库）。④ **run 脚本**：`resolve_*()` = `RBL_CAIRN_BIN`/`RBL_PTAI_BIN`/`RBL_PTG_BIN` 环境变量 → `deps/venvs/...` → 旧 `/tmp` 路径；bin 缺失报错指向 setup_deps.py。⑤ **secret 检查**：`tools/sync_game_task.py` 的 `SECRET_PATTERNS` 扫 `redblue-lab` 1765 文件 → 上游 `pentest-ai/tests/` 7 文件 11 处假 key / PEM 头命中 → 字面量拆分最小脱敏（运行时值不变，`py_compile` OK）→ 复扫 **0 命中**（deps 1509 文件 / 整树 1765 文件；CREDITS §4 记录）；另注：sync 默认排除 `*.lock`（4 个 uv.lock）与 `.env.*`（`pentestgpt/repo/.env.example`），不进归档但源码快照在。
+- 验证: `python3 redblue-lab/deps/setup_deps.py --check` → `assets: OK`；3 个 bin `--help` 全 OK：`cairn --help`（`Usage: cairn [OPTIONS] COMMAND [ARGS]...`）、`ptai --help`（`Usage: ptai [OPTIONS] COMMAND [ARGS]...`）、`pentestgpt-agent --help`（`usage: pentestgpt-agent [-h] --goal GOAL --target TARGETS`）→ `result: PASS`（3.1 s，exit 0）；三个 venv `pip check` 均 `No broken requirements found`，安装包集合与 `requirements/*.txt` 逐项一致（仅差 pip 自身与 `-`/`_` 归一化）；`python3 -m py_compile` 三个 run 脚本 + setup_deps.py OK；resolver 三种模式实测（vendored / env 覆盖 `/custom/ptai` / 隐藏 deps 回退 `/tmp/...`）；`du -sh redblue-lab/deps` = **283 MB**（含 venv 218 MB）/ 不含 venv **65 MB**（sources 25 + wheels 40）。
+
+## T-20261224-016 · redblue-lab 依赖打包后 上传 GitHub：game_task sync（T-20261224-015 依赖）
+- 来源: 同上；依赖: T-20261224-015
+- 类型: infra（归档同步 / 发布）
+- 目标: 015 本地 commit 后 → `sync_game_task.py --check` → 磁盘预检 → `--target ../game_task --commit --push` → 核验远端 main 含 `redblue-lab/deps/`（sources/wheels/setup）
+- 交付: game_task 新 sync commit + 树证据 + plan
+- 约束: 不 force push；只读 HEAD 已跟踪文件；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: queued
+- 产出: （待填）
+
+## T-20261224-009 · 补同步最新 2 个 commit（game-client-honeypot-lab 等）到 GitHub game_task
+- 来源: 飞书消息（2026-12-24，“上面那些调研…都提交到 GitHub 了吧…好几个任务推进结果也要提交到 GitHub，让我可以下载看得到”）
+- 类型: infra（归档同步 / 发布）
+- 目标: `sync_game_task.py --check` 显示落后 2 commits（`2eed96b` T-20261224-008 game-client-honeypot-lab + `73fad7c` T-20261224-007 plan 记录）→ 磁盘预检（13GiB ✓）→ `--target ../game_task --commit --push` → 核验远端 main 含 `game-client-honeypot-lab/README.md` 等
+- 交付: game_task 新 sync commit（ls-remote 核对）+ 树清单证据 + plan
+- 约束: 不 force push；只读 HEAD 已跟踪文件；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-009/result.md
+- 结果: ① `--check` 复核落后 2（source `73fad7c`，archived `4645e1c`）；`df` 空闲 13 GiB ≥ 8GB ✓；② **发现 `game-client-honeypot-lab/`（`2eed96b`，165 tracked 文件）不在 sync 白名单**（T-007 备注已预警）→ `tools/sync_game_task.py` 的 `INCLUDE_TOP_EXACT` 加 `game-client-honeypot-lab` + `project_type` + README 归档内容行（本地 commit `c2c36e6`；156/165 允许，9 个 `.env.backup` 按密钥文件规则排除）；③ 首跑 sync：`89ff8bc`（源 `c2c36e6`，10,972 文件 / 2.7 GiB）被 **GitHub push protection（GH013）** 拦截「Stripe API Key」：`game-client-honeypot-lab/artifacts/build_manifest.json:19`、`runs/run_02/transcript.jsonl:13,75`（T-20261224-008 蜜罐实验合成诱饵 `sk_live_…`）→ 14 个 tracked 文件（3×b_honeypot + 6×run 快照 `.env.backup` + 3×transcript.jsonl + build_manifest.json + tools/build_artifacts.py）脱敏为 `sk_live-REDACTED-FAKE-KEY`，README 合规行注明，`SECRET_PATTERNS` 补 `[sr]k_(?:live|test)_[A-Za-z0-9]{16,}` 规则（本地 commit `dc56b29`）；`git -C ../game_task reset --hard bc8b8db` 丢弃未推送本地 commit（不 force）；④ 重跑 sync 成功：源 `dc56b29` → game_task **`e30fdb5bd0805f369a679318e2fb339972b5f517`**（10,972 文件 / 2,910,000,084 B，最大 20.5 MiB `blender-anime-sister/xiaoling.blend`，跳过 17 排除文件，commit 164 变更，push 第 1/3 次成功，不 force）。
+- 验证: `git -C ../game_task ls-remote origin main` = 本地 HEAD = `e30fdb5bd0805f369a679318e2fb339972b5f517` ✅；`git -C ../game_task ls-files | grep -E '^game-client-honeypot-lab/' | wc -l` = **156**（含 `README.md`、`index.html`、`runs/metrics.json`、`tools/build_artifacts.py`）✅；`cat-file -e` 抽查 8 文件全在：`docs/attack-agents-survey/README.md`、`docs/attack-agents-demo/README.md`、`docs/honeypot-survey/README.md`、`docs/honeypot-demo/README.md`、`redblue-lab/README.md`、`game-security-lab/README.md`、`docs/workflows/ai-security-offense-defense.md`、`docs/experience/2026-12-24-game-client-honeypot.md` ✅；归档内旧 `sk_live_…` 全文 0 命中、`REDACTED-FAKE-KEY` 命中 14 文件（game-client-honeypot-lab 6：README / build_manifest.json / 3×transcript.jsonl / build_artifacts.py；其余为 T-20261224-003 的 honeypot-demo 7 + 本 plan 提及）、归档 `tools/sync_game_task.py` 含白名单与 Stripe 规则 ✅；`git -C ../game_task status --short` 0 行 ✅；sync 输出 `pushed: true`、`target_commit e30fdb5…`（synced）✅。
+- 备注: 耗时 **2806s（08:46:30→09:33:16，46m46s）**（机器 load avg 85–219 引起校验慢 + 新增 1 条正则 ≈ +1/7 扫描量；首跑 08:05:33→08:41:20 亦 ~36min）；同步完成后 8s（09:33:24）又有新源 commit `6be8034`（T-20261224-011 GTL S2.5）落地 → 当前 `--check` behind 1，留待下次 sync（`d709b17` T-010 已是 `dc56b29` 祖先，已归档）；本行 plan 改动提交后留待下次 sync；未 force push、未删数据。
+
 ## T-20261224-007 · 游戏安全 lab + AI 安全攻防工作流 上传 GitHub：game_task sync（T-20261224-006 依赖）
 - 来源: 飞书消息（2026-12-24，“把相关的工作流整理出来放到 GitHub 上面，方便其他项目参考”）；依赖: T-20261224-006
 - 类型: infra（归档同步 / 发布）

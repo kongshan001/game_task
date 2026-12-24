@@ -164,6 +164,46 @@
 - 状态: done
 - 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-010/result.md
 
+## T-20261224-011 · [GTL v1.0.0 · S2.5] 红队前置挑战：攻击 idea（伪质变？kill 条件）
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S2.5_red_team_challenge · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G2.5_challenge）
+- 目标: 红队前置挑战：攻击 idea（伪质变？kill 条件）
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-red-team
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-011/result.md
+
+## T-20261224-012 · [GTL v1.0.0 · S3a] 美术 brief
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S3a_art_brief · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G3_art_brief）
+- 目标: 美术 brief
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-art-director
+- 状态: failed
+- 产出: /Users/ks_128/.cc-connect/tasks/failed/T-20261224-012/result.md
+
+## T-20261224-013 · [GTL v1.0.0 · S3a] 美术 brief
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S3a_art_brief · attempt 2）
+- 类型: game-demo（GTL stage，meta.gate=G3_art_brief）
+- 目标: 美术 brief
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-art-director
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-013/result.md
+
+## T-20261224-014 · [GTL v1.0.0 · S3b] 美术实现
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S3b_art · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G4_art_impl）
+- 目标: 美术实现
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-artist
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-014/result.md
+
 ## 队列
 
 ## 已完成

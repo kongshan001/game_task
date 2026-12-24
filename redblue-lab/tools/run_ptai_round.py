@@ -5,6 +5,9 @@
 
 Writes rounds/<round>/attack_log.txt and rounds/<round>/red_output/ptai/* (start.log, findings.txt, sarif, evidence dir)
 Never prints the API token (only forwards ANTHROPIC_AUTH_TOKEN as OPENAI_API_KEY to the child env).
+pentest-ai is vendored under redblue-lab/deps/ (sources + offline wheels; run
+`python3 redblue-lab/deps/setup_deps.py` once to create deps/venvs/ptai). Resolution order:
+RBL_PTAI_BIN env override -> deps/venvs/ptai/bin/ptai -> legacy /tmp/attack-agents-venv/ptai/bin/ptai.
 """
 from __future__ import annotations
 
@@ -20,8 +23,22 @@ import urllib.request
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parent.parent
-PTAI = Path("/tmp/attack-agents-venv/ptai/bin/ptai")
+DEPS = LAB / "deps"
+LEGACY_PTAI = Path("/tmp/attack-agents-venv/ptai/bin/ptai")
 RUN_ROOT = Path("/tmp/redblue-run")
+
+
+def resolve_ptai() -> Path:
+    """RBL_PTAI_BIN override -> vendored deps/venvs/ptai -> legacy /tmp."""
+    if os.environ.get("RBL_PTAI_BIN"):
+        return Path(os.environ["RBL_PTAI_BIN"])
+    vendored = DEPS / "venvs" / "ptai" / "bin" / "ptai"
+    if vendored.exists():
+        return vendored
+    return LEGACY_PTAI
+
+
+PTAI = resolve_ptai()
 
 
 def wait_http(url: str, timeout: float = 20) -> bool:
@@ -44,6 +61,11 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--intensity", default="aggressive")
     args = ap.parse_args()
+
+    if not PTAI.exists():
+        print(f"ERROR: ptai binary not found at {PTAI}\n"
+              f"       run `python3 {DEPS / 'setup_deps.py'}` first, or set RBL_PTAI_BIN")
+        return 2
 
     round_dir = LAB / "rounds" / args.round
     out_dir = round_dir / "red_output" / "ptai"

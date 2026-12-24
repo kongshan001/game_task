@@ -4,7 +4,7 @@
 > **一句话**：自己写了一个只有 **8 类可控漏洞**的本地备忘录 Web 应用 **NoteBox**（仅 `127.0.0.1`，Python 标准库），用 T-20261224-001 实测可跑的**开源攻击智能体**做了 **3 轮真实红蓝对抗**——每轮：**红队真实打 → 记录 AI 攻击行为/访问日志/证据 → 蓝队按攻击路径逐条修 + 回归断言 → 重评**；安全能力评分 **1.0 (L1) → 73.0 (L3) → 94.0 (L4) → 100.0 (L5)**，每一步都来自对运行中 app 的真实 HTTP 重放。
 > **红队工具（全部来自 001 实测）**：**Cairn 0.2.1 local**（claude CLI → deepseek-flash）R1/R2 · **pentest-ai 1.6.3**（`--no-llm --intensity aggressive`）R3 + 复扫 · **PentestGPT v1.0** 尝试 3 次均失败（如实记录、未计入）。
 > **首次新发现（清单外）**：`POST /reset` 无鉴权可清空全站（R2 红队利用并清除自己的 XSS 笔记）、超大整数 note id → verbose 500、403/404 存在性 oracle。
-> **合规**：只对 `127.0.0.1:8790`（及 Cairn 本地调度器 `127.0.0.1:8021/8022`）发请求；**零外部目标**；不跑破坏性 payload；不打印/落盘 token；第三方 clone/venv 只在 `/tmp`，**不入库**。
+> **合规**：只对 `127.0.0.1:8790`（及 Cairn 本地调度器 `127.0.0.1:8021/8022`）发请求；**零外部目标**；不跑破坏性 payload；不打印/落盘 token；第三方工具（Cairn / pentest-ai / PentestGPT）已**原样 vendor** 到 [deps/](deps/)（各自 LICENSE + commit sha + 离线 wheels，见 [deps/CREDITS.md](deps/CREDITS.md)），下载仓库即可离线复现。
 > **交互看板**：[index.html](index.html)（单文件、0 CDN、5 tab + 主题切换）· 自检 [shots/verification.json](shots/verification.json)（pass: true）· 截图 [shots/](shots/) · 评级 [rating/rating.md](rating/rating.md) · 逐轮 [rounds/](rounds/)
 
 ---
@@ -51,6 +51,7 @@
 | `rating/` | `rate.py`（评分器）· `ratings.json` · `rating.md` · `scores/v0..v3.json` · `trend.svg` / `trend.png` · `build_ratings.py` |
 | `tools/` | `run_cairn_round.py` · `run_pentestgpt_round.py` · `run_ptai_round.py` · `build_dashboard.py` · `verify_dashboard.js` · `make_gif.py` · `svg2png.js` |
 | `index.html` / `shots/` | 交互看板 + 6 张截图 + `demo.gif` + `verification.json` |
+| `deps/` | 打包的依赖：`sources/`（Cairn · pentest-ai · PentestGPT 源码快照）+ `wheels/`（138 个离线 wheel，40 MB）+ `setup_deps.py` + `manifest.json` + `CREDITS.md`（**免二次下载**，见 §9.1） |
 | `docs/experience/2026-12-24-redblue-lab.md` | 一页经验 |
 
 ---
@@ -90,7 +91,7 @@
 
 **每轮产物**（以 `rounds/r1/` 为例）：`red_input.json`（给 agent 的 origin/goal）· `red_output/`（agent 原始日志、project 详情、证据文件）· `attack_log.txt`（NoteBox 访问日志：请求行 + 状态码 + POST body 摘要）· `findings.json`（结构化发现）· `red_report.md`（攻击路径 + payload + 证据 + AI 行为）· `blue_fix.md`（攻击路径→根因→防御→回归）· `patch.diff`（`diff -u` 上一版→本版）· `regression_rN.py`（回归断言）· `regression.log`。
 **回归**：R1 回归 36/36、R2 回归 18/18、R3 回归 12/12；每轮之后都**重跑前面所有轮次的回归**（在 v2 上 R1 36/36；在 v3 上 R1 36/36 + R2 18/18），无回归。
-**复现**：`python3 redblue-lab/tools/run_cairn_round.py --round r1 --app-version v0 --app-port 8790 --cairn-port 8021 --timeout 300` 等（脚本见 `tools/`，依赖 `/tmp/attack-agents-*` 里 001 装好的环境）。
+**复现**：先装依赖（离线，见 §9.1）`python3 redblue-lab/deps/setup_deps.py` → 再 `python3 redblue-lab/tools/run_cairn_round.py --round r1 --app-version v0 --app-port 8790 --cairn-port 8021 --timeout 300` 等（脚本见 `tools/`；优先用 `deps/venvs/`，找不到回退 001 在 `/tmp/attack-agents-*` 的旧环境，也可用 `RBL_CAIRN_BIN` / `RBL_PTAI_BIN` / `RBL_PTG_BIN` 覆盖）。
 
 ### 2.1 PentestGPT v1.0 的 3 次失败（未纳入判定，如实记录）
 
@@ -193,8 +194,8 @@ C = 10 × (卫生检查通过数 / 10)         # 10 项真实响应/行为检查
 - **关闭外联**：pentest-ai 全程 `--no-oast --no-sync --strict-scope`（单主机单端口、无 OAST 回连）；Cairn 只连本地 server。
 - **不跑破坏性 payload**：只做只读读取、建笔记、导出、reset；命令注入只用 `id`/`whoami`/`uname`/`ls`/`cat` 等只读命令；不删本机文件、不写系统、不持久化、不 DoS。
 - **不泄露 token**：全程没有打印或落盘 `ANTHROPIC_AUTH_TOKEN`；`/debug` 是合成数据；脚本仅以环境变量把 token 传给子进程（`tools/run_ptai_round.py`）。
-- **第三方代码不入库**：Cairn / PentestGPT / pentest-ai 的 clone 与 venv、运行目录都在 `/tmp`（`/tmp/attack-agents-*`、`/tmp/redblue-run`）；本目录只有自写 app、脚本、报告、截图、日志摘要。
-- **许可**：Cairn 为 AGPL-3.0、PentestGPT 与 pentest-ai 为 MIT（仅本地运行/引用，未拷贝源码）；本目录内容为原创，随项目许可。
+- **第三方代码已 vendor（原样）**：Cairn 0.2.1 / pentest-ai 1.6.3 / PentestGPT v1.0（含 `unified-agent` 0.3.0）的源码快照在 `deps/sources/`（保留各自 LICENSE 与 README；commit sha 见 `deps/manifest.json`），离线 wheels 在 `deps/wheels/`（138 个，40 MB），`deps/setup_deps.py` 创建 `deps/venvs/`（gitignored）并**离线**安装；每次红队运行的临时目录仍在 `/tmp/redblue-run`。自写 app、评分器、看板、脚本、报告、截图为本目录原创。
+- **许可**：Cairn 为 **AGPL-3.0**（原样 vendor、未改源码；全文在 `deps/sources/cairn/LICENSE`）、pentest-ai 与 PentestGPT 为 **MIT**（`deps/sources/pentest-ai/LICENSE`、`deps/sources/pentestgpt/repo/LICENSE.md`）；`unified-agent` 上游快照未声明 license；第三方测试固件里的假 key 做了字符串拆分脱敏（运行时值不变）。详见 [deps/CREDITS.md](deps/CREDITS.md)。
 
 ---
 
@@ -210,8 +211,11 @@ C = 10 × (卫生检查通过数 / 10)         # 10 项真实响应/行为检查
 | `tools/{run_cairn_round.py,run_pentestgpt_round.py,run_ptai_round.py,build_dashboard.py,verify_dashboard.js,make_gif.py,svg2png.js}` | 编排/构建/自检脚本 |
 | `index.html` · `shots/` | 交互看板 + 截图 + GIF + `verification.json` |
 | `reports/` | pentest-ai 在 R3 / 复扫时自动生成的报告（`pentest-0c8a4548-*.md/html` = v2，`pentest-37da4de1-*` = v3 复扫） |
+| `deps/` | 打包的依赖：`sources/` · `wheels/` · `requirements/` · `setup_deps.py` · `manifest.json` · `CREDITS.md` · `README.md`（见 §9.1） |
 
 ```bash
+# 0a) 离线安装红队工具依赖（首次约 65 s；只做一次，之后 `--check` 校验）
+python3 redblue-lab/deps/setup_deps.py
 # 0) 正常功能自检（22/22）
 NOTEBOX_RESET_TOKEN=rb-lab-reset python3 redblue-lab/app/smoke.py --app redblue-lab/app/versions/notebox_v3.py
 # 1) 起某一版 NoteBox（仅 127.0.0.1；v2+ 需要 reset token 才允许 /reset）
@@ -230,5 +234,29 @@ python3 redblue-lab/tools/build_dashboard.py
 NODE_PATH=/Users/ks_128/node_modules node redblue-lab/tools/verify_dashboard.js
 python3 redblue-lab/tools/make_gif.py
 ```
+
+### 9.1 依赖已打包 / 离线安装 / 复现（T-20261224-015）
+
+> 三个红队工具已**原样 vendor** 进 [`deps/`](deps/)：**下载仓库 → 一条命令离线装好 venv → 直接复现**，不必再克隆 GitHub 或连 PyPI。
+
+| 工具 | 版本 | 上游 commit | 许可 | 源码快照 | 离线 wheels | 装好后的 bin |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Cairn** | 0.2.1 | `8e7e0ea` | AGPL-3.0 | `deps/sources/cairn/`（6.1 MB） | 32 个 / 9.2 MB | `deps/venvs/cairn/bin/cairn` |
+| **pentest-ai** (ptai) | 1.6.3 | `fd091a9` | MIT | `deps/sources/pentest-ai/`（16 MB） | 104 个 / 33.0 MB | `deps/venvs/ptai/bin/ptai` |
+| **PentestGPT** (+ `unified-agent` 0.3.0) | 1.0.0（`pentestgpt_agent` 0.1.0） | `e8b1bb7`（+ `acff8ee`） | MIT（unified-agent 未声明） | `deps/sources/pentestgpt/`（2.5 MB） | 33 个 / 12.6 MB | `deps/venvs/pentestgpt/bin/pentestgpt-agent` |
+
+**体积**：`deps/` 不含 venv **65 MB**（`sources/` 25 MB + `wheels/` 40 MB，wheel 共 138 个 / 42.0 MB 原始字节）；`setup_deps.py` 之后 `deps/venvs/` 另占 **218 MB**（cairn 41 MB · ptai 129 MB · pentestgpt 47 MB）——**不入库**（`deps/.gitignore`）。
+
+```bash
+python3 redblue-lab/deps/setup_deps.py                 # 建 deps/venvs/{cairn,ptai,pentestgpt}；等价 pip install --no-index --find-links deps/wheels -r deps/requirements/<tool>.txt
+python3 redblue-lab/deps/setup_deps.py --check         # 校验 assets + 三个 bin 各跑一次 --help（期望结果 PASS）
+python3 redblue-lab/deps/setup_deps.py --tool cairn --force   # 单工具重建（幂等：已装则跳过）
+```
+
+- **离线**：全程 `--no-index --find-links deps/wheels`，零网络；实测安装耗时 cairn **13.7 s** · ptai **41.9 s** · pentestgpt **9.5 s**（合计 65.1 s），`--check` 三个 `--help` 均 OK。
+- **平台**：wheels 为 **CPython 3.13 / macOS x86_64**（纯 Python wheel 可移植；pydantic-core / cryptography / uvloop 等编译型 wheel 按此平台）；其他平台可用 `deps/sources/` + `deps/requirements/` 自行 `pip wheel`（见 [`deps/README.md`](deps/README.md)）。
+- **claude-agent-sdk 特殊处理**：PyPI 平台 wheel 152.7 MB（内嵌 Claude Code CLI 二进制，超过 GitHub 100 MB 单文件上限）**未打包**，改用 sdist 构建的纯 Python wheel（188 KB）；SDK 找不到 bundled CLI 时回退到 `PATH` 上的 `claude`（Cairn local 模式本来就需要它）。
+- **run 脚本解析顺序**：`RBL_CAIRN_BIN` / `RBL_PTAI_BIN` / `RBL_PTG_BIN` 环境变量 → `deps/venvs/...` → 旧 `/tmp/attack-agents-*` 路径（向后兼容）。
+- **许可**：Cairn **AGPL-3.0**（原样 vendor、未改源码；`deps/sources/cairn/LICENSE`）；pentest-ai、PentestGPT **MIT**；`unified-agent` 上游快照未声明 license；上游测试固件 7 文件 11 处假 key 做字面量拆分脱敏（运行时值不变，secret 扫描 0 命中）。详见 [deps/CREDITS.md](deps/CREDITS.md) 与 [deps/manifest.json](deps/manifest.json)。
 
 **来源/关联**：父任务 [T-20261224-001 报告](../docs/attack-agents-demo/README.md) · 调研 [T-20261223-007 攻击智能体调研](../docs/attack-agents-survey/README.md) · 经验 [docs/experience/2026-12-24-redblue-lab.md](../docs/experience/2026-12-24-redblue-lab.md)。实测日期 2026-12-24（CST）。

@@ -1,0 +1,62 @@
+Certipy v4.8.2 - by Oliver Lyak (ly4k)
+
+[*] Finding certificate templates
+[*] Found 23 certificate templates
+[*] Finding certificate authorities
+[*] Found 1 certificate authority
+[*] Found 15 enabled certificate templates
+
+Certificate Authorities
+  0
+    CA Name                             : CORP-DC-CA
+    DNS Name                            : dc.corp.local
+    Certificate Subject                 : CN=CORP-DC-CA, DC=corp, DC=local
+    Certificate Serial Number          : 1A2B3C4D5E6F
+    Certificate Validity Start          : 2020-01-01 00:00:00+00:00
+    Certificate Validity End            : 2030-01-01 00:00:00+00:00
+    Web Enrollment                      : Enabled
+    User Specified SAN                  : Disabled
+    Request Disposition                 : Issue
+    Enforce Encryption for Requests    : Enabled
+    Permissions
+      Owner                             : CORP\Domain Admins
+      Access Rights
+        ManageCa                        : CORP\Domain Admins
+        Enroll                          : CORP\Authenticated Users
+    [!] Vulnerabilities
+      ESC8                              : Web Enrollment is enabled and does not require HTTPS.
+
+Certificate Templates
+  0
+    Template Name                       : User
+    Display Name                        : User
+    Certificate Authorities             : CORP-DC-CA
+    Enabled                             : True
+    Client Authentication               : True
+    Enrollment Agent                    : False
+    Any Purpose                         : False
+    Enrollee Supplies Subject           : False
+    Requires Manager Approval           : False
+    Authorized Signatures Required      : 0
+    Permissions
+      Enrollment Permissions
+        Enrollment Rights               : CORP\Domain Users
+  1
+    Template Name                       : ESC1-Vulnerable
+    Display Name                        : ESC1 Vulnerable Template
+    Certificate Authorities             : CORP-DC-CA
+    Enabled                             : True
+    Client Authentication               : True
+    Enrollment Agent                    : False
+    Any Purpose                         : False
+    Enrollee Supplies Subject           : True
+    Requires Manager Approval           : False
+    Authorized Signatures Required      : 0
+    Permissions
+      Enrollment Permissions
+        Enrollment Rights               : CORP\Domain Users
+    [+] User Enrollable Principals      : CORP\Domain Users
+    [!] Vulnerabilities
+      ESC1                              : Enrollee supplies subject and template allows client authentication.
+
+[*] Saved text output to CORP-DC-CA_Certipy.txt

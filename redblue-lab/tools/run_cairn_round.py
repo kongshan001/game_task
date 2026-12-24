@@ -6,7 +6,9 @@
 Reads  redblue-lab/rounds/<round>/red_input.json  (title/origin/goal for the Cairn project)
 Writes redblue-lab/rounds/<round>/attack_log.txt (NoteBox access log) and
        redblue-lab/rounds/<round>/red_output/cairn/  (dispatcher/server logs, project detail, evidence)
-Everything stays on 127.0.0.1. Cairn repo + venv live in /tmp and are NOT copied into the repo.
+Everything stays on 127.0.0.1. Cairn is vendored under redblue-lab/deps/ (sources + offline wheels;
+run `python3 redblue-lab/deps/setup_deps.py` once to create deps/venvs/cairn). Resolution order:
+RBL_CAIRN_BIN env override -> deps/venvs/cairn/bin/cairn -> legacy /tmp/attack-agents-repos/.../.venv.
 """
 from __future__ import annotations
 
@@ -22,9 +24,25 @@ import urllib.request
 from pathlib import Path
 
 LAB = Path(__file__).resolve().parent.parent
-CAIRN_REPO = Path("/tmp/attack-agents-repos/oritera_Cairn/cairn")
-CAIRN_BIN = CAIRN_REPO / ".venv" / "bin" / "cairn"
+DEPS = LAB / "deps"
+LEGACY_CAIRN_REPO = Path("/tmp/attack-agents-repos/oritera_Cairn/cairn")
 RUN_ROOT = Path("/tmp/redblue-run")
+
+
+def resolve_cairn() -> tuple[Path, Path]:
+    """(cairn binary, cairn cwd): RBL_CAIRN_BIN override -> vendored deps -> legacy /tmp."""
+    if os.environ.get("RBL_CAIRN_BIN"):
+        repo = Path(os.environ.get("RBL_CAIRN_REPO", str(DEPS / "sources" / "cairn" / "cairn")))
+        return Path(os.environ["RBL_CAIRN_BIN"]), repo
+    vendored = DEPS / "venvs" / "cairn" / "bin" / "cairn"
+    if vendored.exists():
+        repo = Path(os.environ.get("RBL_CAIRN_REPO", str(DEPS / "sources" / "cairn" / "cairn")))
+        return vendored, repo
+    repo = Path(os.environ.get("RBL_CAIRN_REPO", str(LEGACY_CAIRN_REPO)))
+    return repo / ".venv" / "bin" / "cairn", repo
+
+
+CAIRN_BIN, CAIRN_REPO = resolve_cairn()
 
 
 def http_json(url: str, method: str = "GET", payload=None, timeout: int = 10):
@@ -54,6 +72,11 @@ def main() -> int:
     ap.add_argument("--cairn-port", type=int, default=8021)
     ap.add_argument("--timeout", type=int, default=300)
     args = ap.parse_args()
+
+    if not CAIRN_BIN.exists():
+        print(f"ERROR: cairn binary not found at {CAIRN_BIN}\n"
+              f"       run `python3 {DEPS / 'setup_deps.py'}` first, or set RBL_CAIRN_BIN")
+        return 2
 
     round_dir = LAB / "rounds" / args.round
     out_dir = round_dir / "red_output" / "cairn"

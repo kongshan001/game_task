@@ -1,0 +1,26 @@
+{
+  "date": "2026-08-25",
+  "path": 1,
+  "llm": "Grok (Cursor MCP)",
+  "target": "http://127.0.0.1:3000",
+  "engagement_id": "fd9b9ef2",
+  "intensity": "normal",
+  "in_scope_http": 64,
+  "will_not_chase": 20,
+  "verified_proofs": 30,
+  "candidates": 77,
+  "refuted": 0,
+  "precision": 1.0,
+  "scoreboard": "in-scope HTTP / verified proofs / precision",
+  "not": "30/116",
+  "does_not_replace_readme_17": true,
+  "verified_titles": {
+    "jwt_alg_none": 16,
+    "idor_sequential": 4,
+    "type_confusion_cart_add": 6,
+    "race_basket_checkout": 2,
+    "bola_cross_user": 1,
+    "unauth_rest_memories": 1
+  },
+  "notes": "Counts include slam+MCP duplicates (e.g. 16 JWT = two writers of the same 8 endpoints). SQLi login bypass fired as candidate (spa probe has no verification_recipe). intensity=normal because live MCP still applied stealth jitter to race bursts; working-tree fix suppress_request_jitter needs an MCP restart. Container used NODE_OPTIONS=--max-old-space-size=3072 and --restart unless-stopped (4 restarts, HTTP 200 at end)."
+}

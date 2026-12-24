@@ -1,0 +1,35 @@
+[🦊 cloudfox v1.9.0 🦊 ] AWS Caller Identity: arn:aws:iam::111122223333:user/terraform-user
+[🦊 cloudfox 🦊 ] Getting a lay of the land, aka "What regions is this account using?"
+[inventory][cflab] Enumerating selected services in all regions for account 111122223333.
+[inventory][cflab] 69 resources found in the services we looked at. This is NOT the total number of resources in the account.
+[🦊 cloudfox 🦊 ] Looking for secrets hidden between the seat cushions.
+[env-vars][cflab] Enumerating environment variables in all regions for account 111122223333.
+[env-vars][cflab] Supported Services: App Runner, Elastic Container Service, Lambda, Lightsail Containers, Sagemaker
+[env-vars] Output written to [cloudfox-output/aws/cflab/table/env-vars.txt]
+[env-vars][cflab] 3 environment variables found.
+╭──────────┬──────────────┬─────────────────────────┬──────────────────────────────────────────╮
+│ Service  │ Resource     │ Key                     │ Value                                    │
+├──────────┼──────────────┼─────────────────────────┼──────────────────────────────────────────┤
+│ Lambda   │ billing-api  │ DB_PASSWORD             │ PTAI_CLOUDFX_SENTINEL_SECRET_VALUE       │
+│ Lambda   │ billing-api  │ AWS_ACCESS_KEY_ID      │ PTAI_CLOUDFX_SENTINEL_ACCESS_KEY          │
+│ ECS      │ worker       │ LOG_LEVEL              │ INFO                                     │
+╰──────────┴──────────────┴─────────────────────────┴──────────────────────────────────────────╯
+[secrets][cflab] Enumerating secrets for account 111122223333.
+[secrets][cflab] Supported Services: SecretsManager, SSM Parameters
+[secrets] Output written to [cloudfox-output/aws/cflab/table/secrets.txt]
+[secrets][cflab] Loot written to [cloudfox-output/aws/cflab/loot/pull-secrets-commands.txt]
+[secrets][cflab] 7 secrets found.
+[access-keys][cflab] Mapping user access keys for account: 111122223333.
+[access-keys][cflab] Only active access keys are shown.
+[access-keys][cflab] 5 access keys found.
+[permissions][cflab] Enumerating IAM permissions for account 111122223333.
+╭─────────┬────────────────┬─────────────────┬─────────────┬──────────────────────┬────────┬────────┬──────────╮
+│ Service │ Principal Type │ Name            │ Policy Type │ Policy Name           │ Effect │ Action │ Resource │
+├─────────┼────────────────┼─────────────────┼─────────────┼──────────────────────┼────────┼────────┼──────────┤
+│ IAM     │ Role           │ intern-sso      │ Managed     │ the_interns           │ Allow  │ ec2:*  │ *        │
+│ IAM     │ Role           │ OrganizationAccountAccessRole │ Managed     │ AdministratorAccess   │ Allow  │ *      │ *        │
+│ IAM     │ User           │ terraform-user  │ Managed     │ AdministratorAccess   │ Allow  │ *      │ *        │
+╰─────────┴────────────────┴─────────────────┴─────────────┴──────────────────────┴────────┴────────┴──────────╯
+[pmapper][cflab] Parsing pmapper data for account 111122223333.
+[pmapper][cflab] 11 principals who are admin or have a path to admin identified.
+[🦊 cloudfox 🦊 ] That's it! Check your output files for situational awareness and check your loot files for next steps.

@@ -1,8 +1,8 @@
 # MANIFEST — 归档目录与任务规划索引
 
-- 生成时间：2026-12-24T09:32:27+08:00
-- 来源：`kongshan001/modelfw_demo` @ `dc56b2971085fddae8bd5423bdefed1bc5a30603`（`feat/ai-slice`，短 SHA `dc56b29`）
-- 文件数：10972；工作树体积：2.7 GiB
+- 生成时间：2026-12-24T13:41:03+08:00
+- 来源：`kongshan001/modelfw_demo` @ `b57f21bf80313cddcbde46db3073030462e21396`（`feat/ai-slice`，短 SHA `b57f21b`）
+- 文件数：12188；工作树体积：2.8 GiB
 - 范围：modelfw_demo HEAD 已跟踪文件的白名单子集；排除清单见 README
 
 ## 1. 顶层项目
@@ -106,7 +106,7 @@
 | `godot-wfc` | Godot 4.6 demo | 45 | 坍缩花园 · Wave Function Collapse |
 | `godot-wukong-ultimate` | Godot 4.6 demo | 58 | 齐天大圣 · 极意 — 极意试炼场 |
 | `portable-core` | 跨引擎核心层 | 11 | Portable Core — 跨引擎核心层 |
-| `redblue-lab` | AI 红蓝对抗实验室（安全靶场） | 253 | AI 红蓝对抗实验室 · redblue-lab（T-20261224-002） |
+| `redblue-lab` | AI 红蓝对抗实验室（安全靶场） | 1469 | AI 红蓝对抗实验室 · redblue-lab（T-20261224-002） |
 | `third_party` | 其他 | 280 | — |
 | `threejs-cinderwatch-sandbox` | Three.js 场景 | 33 | 微光沙盘 · Glimmer Diorama |
 | `threejs-face-illusions` | Three.js 场景 | 30 | 谁在看着你？· 空心脸 × 蒙娜丽莎效应 |
@@ -173,9 +173,9 @@
 | --- | ---: | --- |
 | [`docs/task-plans/3d-assets.md`](docs/task-plans/3d-assets.md) | 17 | T-20261213-001、T-20261215-002、T-20261216-002 |
 | [`docs/task-plans/game-demos.md`](docs/task-plans/game-demos.md) | 192 | T-20261218-004、T-20261218-005、T-20261220-012 |
-| [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 16 | T-20261220-011、T-20261223-006、T-20261224-010 |
+| [`docs/task-plans/game-team.md`](docs/task-plans/game-team.md) | 20 | T-20261224-012、T-20261224-013、T-20261224-014 |
 | [`docs/task-plans/inbox.md`](docs/task-plans/inbox.md) | 1 | T-20261215-015 |
-| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 25 | T-20261223-004、T-20261224-003、T-20261224-007 |
+| [`docs/task-plans/infra.md`](docs/task-plans/infra.md) | 28 | T-20261224-009、T-20261224-015、T-20261224-016 |
 | [`docs/task-plans/research-docs.md`](docs/task-plans/research-docs.md) | 46 | T-20261224-005、T-20261224-006、T-20261224-008 |
 
 > 任务规划由 modelfw_demo 的调度器维护；本仓库只归档规划文件本身，不包含任务 JSON、worker 日志或运行时队列。

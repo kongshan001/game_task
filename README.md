@@ -14,10 +14,10 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `dc56b2971085fddae8bd5423bdefed1bc5a30603`（`dc56b29`） |
-| 同步时间 | 2026-12-24T09:32:27+08:00 |
-| 文件数 | 10972 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
-| 归档体积 | 2.7 GiB（工作树） |
+| 来源 commit | `b57f21bf80313cddcbde46db3073030462e21396`（`b57f21b`） |
+| 同步时间 | 2026-12-24T13:41:03+08:00 |
+| 文件数 | 12188 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 归档体积 | 2.8 GiB（工作树） |
 | 最大文件 | 20.5 MiB（`blender-anime-sister/xiaoling.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
 | 同步脚本 | `tools/sync_game_task.py` |

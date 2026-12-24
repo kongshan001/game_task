@@ -1,0 +1,35 @@
+{
+  "date": "2026-08-25",
+  "path": 1,
+  "llm": "Cursor",
+  "target": "http://127.0.0.1:3000",
+  "engagement_id": "a8f9deb2",
+  "authed_start_engagement": "eee0797b",
+    "test_web_app": {
+        "engagement_id": "721a8880",
+        "findings": 84,
+        "verified": 0
+    },
+  "in_scope_http": 64,
+  "will_not_chase": 20,
+  "verified_proofs": 12,
+  "candidates": 104,
+  "refuted": 0,
+  "precision": 1.0,
+  "scoreboard": "in-scope HTTP / verified proofs / precision",
+  "not": "12/116",
+  "verified_titles": {
+    "jwt_alg_none": 8,
+    "race_basket_checkout": 1,
+    "type_confusion_cart_add": 3
+  },
+  "will_not_chase_tags": [
+    "osint",
+    "web3",
+    "nft",
+    "chatbot",
+    "ui-only",
+    "manual"
+  ],
+  "notes": "Fire-and-forget start_engagement verify died with the container; Path 1 run_probe stamped oracles."
+}
