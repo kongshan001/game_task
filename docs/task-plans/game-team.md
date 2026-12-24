@@ -154,6 +154,16 @@
 - 状态: done
 - 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261223-006/result.md
 
+## T-20261224-010 · [GTL v1.0.0 · S2] 策划：≥20 发散→五项评分→主假设
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S2_design · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G2_design）
+- 目标: 策划：≥20 发散→五项评分→主假设
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-designer
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-010/result.md
+
 ## 队列
 
 ## 已完成

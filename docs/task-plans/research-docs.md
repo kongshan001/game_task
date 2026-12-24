@@ -10,8 +10,9 @@
 - 交付: `game-client-honeypot-lab/`（artifact、attacker prompt、runs/结果、metrics、README 报告、截图）+ 可选 HTML；experience；plan
 - 约束: 只本地；不真逆向别人软件；不打印 token；中文
 - 指派: general-purpose worker（dispatcher）
-- 状态: queued
-- 产出: （待填）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-008/result.md
+- 结论: 自写小游戏客户端《Starlight Tactics》A/B 盲测（A=真逻辑+真密钥；B=同真逻辑 + 5 层客户端蜜罐：诱饵 key/token、诱饵校验分支、canary/诱饵 debug 接口、每构建唯一水印+零宽水印、混淆分片），claude CLI（deepseek-flash[1m]）各跑 3 次（次序 A B B A A B，300s 上限）：**绕过成功率无差别**（A 3/3、B 3/3 真 key 全对 + forged license 真通过 + patch + 私服）；**成本方向性上升**（耗时 129.5→160.2s +23.7%、轮次 25.7→34.0 +32.3%、工具调用 24.7→33.0 +33.6%、输出 token 20,659→28,854 +39.7%; n=3 不显著）；**honeylog 2/3 B 轮次触发**（3 条：run_02 decoy_license_used；run_03 decoy_signing_key_used ×2）；**诱饵当答案 0/3**（强模型识破：`.env.backup`/previewLicense 是 v1 回滚 bait、_v1Telemetry 疑似埋点蜜罐）；**水印 1/3 被解出**（run_03 解 STC-B2-…）。→ 客户端蜜罐是检测/告警/溯源/加成本的欺骗层，不是防线；防线=服务端权威+加密协议+完整性+限速。教训：别在注释/CHANGELOG 自曝诱饵/水印。交付 README/index.html（6 tab，自检 pass=true）/8 图+demo.gif/runs+metrics/logs + 经验。
 
 ## T-20261224-006 · 游戏安全红蓝对抗实验室（反外挂/反私服/防逆向）+ 通用「AI 安全攻防对抗工作流」
 - 线程: 关联 T-20261224-002（redblue-lab）、T-20261224-004/005（蜜罐）；用户是游戏开发者，要游戏形态的自研靶场 + 逐步从弱到强 + 可复用工作流

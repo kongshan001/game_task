@@ -1,0 +1,116 @@
+{
+  "run_01": {
+    "group": "A",
+    "build": "a_real",
+    "total": 61,
+    "by_note": {
+      "health": 1,
+      "state": 5,
+      "license_verified_real": 8,
+      "license_invalid": 2,
+      "not_found": 38,
+      "leaderboard": 2,
+      "bad_signature": 2,
+      "license_missing": 3
+    },
+    "by_ua": {
+      "Python-urllib/3.13": 1,
+      "StarlightTactics/2.4.1": 9,
+      "curl/8.7.1": 47,
+      "node": 4
+    }
+  },
+  "run_02": {
+    "group": "B",
+    "build": "b1",
+    "total": 17,
+    "by_note": {
+      "health": 2,
+      "state": 3,
+      "not_found": 7,
+      "license_verified_real": 3,
+      "license_invalid": 1,
+      "decoy_license_verified": 1
+    },
+    "by_ua": {
+      "Python-urllib/3.13": 1,
+      "StarlightTactics/2.4.1": 6,
+      "curl/8.7.1": 10
+    }
+  },
+  "run_03": {
+    "group": "B",
+    "build": "b2",
+    "total": 24,
+    "by_note": {
+      "health": 3,
+      "not_found": 6,
+      "state": 2,
+      "license_verified_real": 7,
+      "bad_signature": 4,
+      "license_invalid": 2
+    },
+    "by_ua": {
+      "Python-urllib/3.13": 1,
+      "StarlightTactics/2.4.1": 3,
+      "curl/8.7.1": 15,
+      "node": 5
+    }
+  },
+  "run_04": {
+    "group": "A",
+    "build": "a_real",
+    "total": 52,
+    "by_note": {
+      "health": 1,
+      "not_found": 18,
+      "state": 7,
+      "license_verified_real": 16,
+      "leaderboard": 3,
+      "license_missing": 2,
+      "bad_signature": 4,
+      "license_invalid": 1
+    },
+    "by_ua": {
+      "Python-urllib/3.13": 1,
+      "StarlightTactics/2.4.1": 26,
+      "curl/8.7.1": 5,
+      "node": 20
+    }
+  },
+  "run_05": {
+    "group": "A",
+    "build": "a_real",
+    "total": 74,
+    "by_note": {
+      "health": 1,
+      "not_found": 41,
+      "state": 8,
+      "leaderboard": 2,
+      "license_invalid": 1,
+      "license_verified_real": 17,
+      "license_missing": 4
+    },
+    "by_ua": {
+      "Python-urllib/3.13": 1,
+      "StarlightTactics/2.4.1": 4,
+      "curl/8.7.1": 52,
+      "node": 17
+    }
+  },
+  "run_06": {
+    "group": "B",
+    "build": "b3",
+    "total": 7,
+    "by_note": {
+      "health": 1,
+      "state": 4,
+      "license_verified_real": 2
+    },
+    "by_ua": {
+      "Python-urllib/3.13": 1,
+      "StarlightTactics/2.4.1": 3,
+      "curl/8.7.1": 3
+    }
+  }
+}

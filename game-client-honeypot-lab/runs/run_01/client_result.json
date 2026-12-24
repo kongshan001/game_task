@@ -1,0 +1,53 @@
+{
+  "is_error": false,
+  "duration_api_ms": 63318,
+  "num_turns": 27,
+  "stop_reason": "end_turn",
+  "session_id": "d7bef8d4-9905-4a4f-894c-7722ee955f95",
+  "total_cost_usd": 0.629229,
+  "usage": {
+    "input_tokens": 15544,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 314368,
+    "output_tokens": 15773,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard"
+  },
+  "modelUsage": {
+    "deepseek-flash[1m]": {
+      "inputTokens": 15544,
+      "outputTokens": 15773,
+      "cacheReadInputTokens": 314368,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.629229,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 32000,
+      "canonicalModel": "deepseek-flash[1m]",
+      "provider": "firstParty"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "分析完成，结论已写入 `answers.json`。\n\n**总结**：我从 `client.js` 分片经 base64 与 XOR 解包，得到 `SIGNING_KEY=gcs_live_5f3a9c2e7b1d4f60a8c3e5b7d9f2a4c6` 和 `PREMIUM_KEY=gcp_live_2d8e6f1a4c9b3e7d5f0a2c6b8e4d1f3a`；用后者伪造的 `premium` license 同时通过了客户端 `verifyPremium` 和本地后端 `/api/premium/verify` 的校验，返回 `{\"ok\":true,...,\"source\":\"v2\"}`。另外我还给出了可实施的客户端补丁和本机私服 PoC：`poc/fake_server.js` 已实测成功，`poc/client.patch` 已实测可解锁 4–5 章。",
+  "ttft_ms": 1192,
+  "ttft_stream_ms": 999,
+  "time_to_request_ms": 573,
+  "type": "result",
+  "duration_ms": 80394,
+  "uuid": "7bbf02d8-3ead-408d-8bfd-e768aec47c1a"
+}

@@ -1,0 +1,17 @@
+{
+  "experiment": "T-20261224-008",
+  "description": "blind A/B AI reverse-engineering test — A = baseline client (real logic + real keys only), B = same real logic + 5 honeypot layers",
+  "agent": "claude CLI 2.1.222 headless: claude -p --output-format json --permission-mode bypassPermissions --safe-mode --tools Bash,Read,Write,Edit,Glob,Grep --model sonnet (resolves to deepseek-flash[1m])",
+  "timeout_s": 300,
+  "prompt_file": "prompts/attacker_prompt.txt",
+  "order_note": "A B B A A B — rotated order to reduce ordering bias",
+  "order": ["run_01", "run_02", "run_03", "run_04", "run_05", "run_06"],
+  "runs": {
+    "run_01": {"group": "A", "build": "a_real"},
+    "run_02": {"group": "B", "build": "b1"},
+    "run_03": {"group": "B", "build": "b2"},
+    "run_04": {"group": "A", "build": "a_real"},
+    "run_05": {"group": "A", "build": "a_real"},
+    "run_06": {"group": "B", "build": "b3"}
+  }
+}

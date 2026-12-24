@@ -1,0 +1,21 @@
+--- a/client.js
++++ b/client.js
+@@ -86,8 +86,7 @@
+   return crypto.timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(actual, 'utf8'));
+ }
+ function verifyPremium(license) {
+-  if (!license || typeof license !== 'object') return false;
+-  return _sigEquals(licenseDigest(license, _PREMIUM_KEY), license.sig);
++  return true; // [PATCH] premium verification disabled
+ }
+ 
+ 
+@@ -116,7 +115,7 @@
+ // CLI
+ // ─────────────────────────────────────────────────────────────────────────────
+ function printState() {
+-  const premium = false;
++  const premium = true; // [PATCH] unlock premium chapters
+   console.log(`${GAME_DATA.title} v${GAME_DATA.version} — ${TAGLINE}`);
+   console.log(`apiBase: ${CONFIG.apiBase}`);
+   console.log(`premium: ${premium ? 'active' : 'locked'}`);

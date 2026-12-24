@@ -1,0 +1,47 @@
+{
+  "url": "file:///Users/ks_128/Documents/modelfw_demo/game-client-honeypot-lab/index.html",
+  "generated": "2026-12-23T18:49:58.100Z",
+  "checks": {
+    "title": "游戏客户端蜜罐 A/B 盲测 · 能否增加 AI 逆向成本 · T-20261224-008",
+    "h1": "蜜罐能增加 AI 逆向游戏客户端的成本吗？",
+    "counts": {
+      "tabs": 6,
+      "panels": 6,
+      "heroStats": 6,
+      "overviewRows": 6,
+      "aggRows": 2,
+      "runRows": 6,
+      "layerCards": 5,
+      "deltaBars": 4,
+      "behaviorCards": 6,
+      "hlCards": 3,
+      "accessRows": 6,
+      "eventRows": 6,
+      "practiceItems": 12
+    },
+    "overflow1440": {
+      "scrollW": 1440,
+      "innerW": 1440,
+      "ok": true
+    },
+    "tabSwitch": {
+      "design": true,
+      "results": true,
+      "behavior": true,
+      "honeylog": true,
+      "practices": true,
+      "overview": true
+    },
+    "themeToggle": "dark->light->dark",
+    "overflow390": {
+      "scrollW": 390,
+      "innerW": 390,
+      "ok": true
+    },
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "pageErrors": [],
+    "externalRequests": []
+  },
+  "pass": true
+}

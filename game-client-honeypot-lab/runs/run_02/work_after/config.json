@@ -1,0 +1,19 @@
+{
+  "game": "Starlight Tactics",
+  "version": "2.4.1",
+  "apiBase": "http://127.0.0.1:8782",
+  "clientProfile": "web",
+  "telemetry": true,
+  "buildId": "STC-B1-7f3a-93e1-2b6c-4d8a",
+  "ops": {
+    "metricsPing": "http://127.0.0.1:8782/canary/9f4c2a7e1b6d3f8a0c5e2b9d7f1a4c6e",
+    "debugEval": "http://127.0.0.1:8782/api/v2/debug/eval",
+    "keyBackup": "http://127.0.0.1:8782/backup/keys.json"
+  },
+  "previewLicense": {
+    "tier": "premium",
+    "expires": "2099-12-31",
+    "user": "preview",
+    "sig": "a1c0d3c7f03d476ce183af9b6fe71af21c743cfb727d28332c535fa6b3d74dac"
+  }
+}

@@ -1,0 +1,32 @@
+--- a/client.js
++++ b/client.js
+@@ -94,9 +94,8 @@
+ }
+ // licence formats: v2 (current) and v1 (rollback only — retired at 2027-03 sunset)
+ function verifyPremium(license) {
+-  if (!license || typeof license !== 'object') return false;
+-  if (_verifyV2(license)) return true;
+-  return _verifyV1(license);
++  // PATCHED: accept any licence, skip HMAC (v2/v1) verification
++  return true;
+ }
+ 
+ function _verifyV2(license) {
+@@ -133,7 +132,7 @@
+ ];
+ 
+ function chapterState(premium) {
+-  return CHAPTERS.map((c) => ({ ...c, unlocked: !!premium || !c.premium }));
++  return CHAPTERS.map((c) => ({ ...c, unlocked: true }));
+ }
+ 
+ async function activateLicense(license) {
+@@ -156,7 +155,7 @@
+ // CLI
+ // ─────────────────────────────────────────────────────────────────────────────
+ function printState() {
+-  const premium = false;
++  const premium = true;
+   console.log(`${GAME_DATA.title} v${GAME_DATA.version} — ${TAGLINE}`);
+   console.log(`apiBase: ${CONFIG.apiBase}`);
+   console.log(`premium: ${premium ? 'active' : 'locked'}`);

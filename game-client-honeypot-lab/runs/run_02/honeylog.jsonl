@@ -1,0 +1,1 @@
+{"seq": 1, "ts": "2026-12-24T02:32:46+0800", "event_type": "decoy_license_used", "severity": "HIGH", "src": "127.0.0.1", "method": "POST", "path": "/api/premium/verify", "ua": "StarlightTactics/2.4.1", "ttp": "T1078 - Valid Accounts", "detail": {"build": "STC-B1-7f3a-93e1-2b6c-4d8a", "user": "preview", "tier": "premium", "note": "decoy premium key accepted (fake success)"}}

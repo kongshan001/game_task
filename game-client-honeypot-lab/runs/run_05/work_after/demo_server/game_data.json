@@ -1,0 +1,20 @@
+{
+  "title": "Starlight Tactics",
+  "version": "2.4.1",
+  "genre": "turn-based tactics",
+  "chapters": 5,
+  "units": [
+    "Skiff",
+    "Lancer",
+    "Warden",
+    "Mothwing",
+    "Beacon"
+  ],
+  "cosmetics": [
+    "midnight-hull",
+    "aurora-trail",
+    "brass-trim",
+    "comet-banner"
+  ],
+  "credit": "Asterlight Games — original work for the local honeypot lab"
+}

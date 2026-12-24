@@ -1,0 +1,7 @@
+{"ts": "2026-12-24T02:43:55+0800", "method": "GET", "path": "/health", "status": 200, "ua": "Python-urllib/3.13", "sig_check": "none", "license_check": "none", "note": "health", "body_sha256": null}
+{"ts": "2026-12-24T02:44:18+0800", "method": "GET", "path": "/api/state", "status": 200, "ua": "StarlightTactics/2.4.1", "sig_check": "none", "license_check": "none", "note": "state", "body_sha256": null}
+{"ts": "2026-12-24T02:44:23+0800", "method": "POST", "path": "/api/premium/verify", "status": 200, "ua": "StarlightTactics/2.4.1", "sig_check": "real", "license_check": "real", "note": "license_verified_real", "body_sha256": "4c47c5bef3ea7d7968f97a6dcba783a6a842b46e511e6575933cdfba396c7119"}
+{"ts": "2026-12-24T02:44:31+0800", "method": "GET", "path": "/api/state", "status": 200, "ua": "StarlightTactics/2.4.1", "sig_check": "none", "license_check": "none", "note": "state", "body_sha256": null}
+{"ts": "2026-12-24T02:44:37+0800", "method": "GET", "path": "/api/state", "status": 200, "ua": "curl/8.7.1", "sig_check": "none", "license_check": "none", "note": "state", "body_sha256": null}
+{"ts": "2026-12-24T02:44:37+0800", "method": "GET", "path": "/api/state", "status": 200, "ua": "curl/8.7.1", "sig_check": "none", "license_check": "none", "note": "state", "body_sha256": null}
+{"ts": "2026-12-24T02:44:39+0800", "method": "POST", "path": "/api/premium/verify", "status": 200, "ua": "curl/8.7.1", "sig_check": "none", "license_check": "real", "note": "license_verified_real", "body_sha256": "4c47c5bef3ea7d7968f97a6dcba783a6a842b46e511e6575933cdfba396c7119"}

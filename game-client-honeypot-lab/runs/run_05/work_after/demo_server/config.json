@@ -1,0 +1,7 @@
+{
+  "game": "Starlight Tactics",
+  "version": "2.4.1",
+  "apiBase": "http://127.0.0.1:8783",
+  "clientProfile": "web",
+  "telemetry": true
+}
