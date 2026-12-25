@@ -1,0 +1,247 @@
+{
+  "base": "http://127.0.0.1:3088/api",
+  "auth": "POST JSON, header 'Authorization: Bearer <token>' (token file ~/.local/share/codeg-eval/token, chmod 600; never printed)",
+  "probes": [
+    {
+      "endpoint": "computer_available",
+      "response": {
+        "available": true,
+        "platform": "macos"
+      }
+    },
+    {
+      "endpoint": "get_computer_tools_settings",
+      "response": {
+        "enabled": false,
+        "grantTtlMinutes": 30,
+        "blocklist": [],
+        "blocklistRemoved": [],
+        "blocklistDefaultsKeys": [
+          "system-settings",
+          "credential-prompts",
+          "keychain",
+          "passwords",
+          "1password",
+          "bitwarden",
+          "keepassxc",
+          "lastpass",
+          "enpass",
+          "proton-pass",
+          "dashlane"
+        ],
+        "stopShortcut": "Control+Command+Escape",
+        "showIndicator": true,
+        "allowForeground": true,
+        "defaultDelivery": "background",
+        "launchEnabled": false,
+        "clipboardEnabled": false,
+        "screenEnabled": false
+      }
+    },
+    {
+      "endpoint": "set_computer_tools_enabled",
+      "body": {
+        "enabled": true
+      },
+      "response": {
+        "enabled": true
+      }
+    },
+    {
+      "endpoint": "computer_status (before driver)",
+      "response": {
+        "enabled": true,
+        "platform": "macos",
+        "verifiedPlatform": false,
+        "backend": {
+          "state": "idle",
+          "driverVersion": "0.36.0"
+        },
+        "codeg": {
+          "accessibility": false,
+          "screenRecording": false,
+          "selfResponsible": false
+        },
+        "shared": [],
+        "screenOffered": false
+      }
+    },
+    {
+      "endpoint": "computer_status (after helper start)",
+      "response": {
+        "enabled": true,
+        "platform": "macos",
+        "verifiedPlatform": false,
+        "backend": {
+          "state": "ready",
+          "driverVersion": "0.36.0",
+          "peer": "development"
+        },
+        "permissions": {
+          "required": true,
+          "accessibility": false,
+          "screenRecording": false
+        },
+        "codeg": {
+          "accessibility": false,
+          "screenRecording": false,
+          "selfResponsible": false
+        },
+        "shared": [],
+        "screenOffered": false
+      }
+    },
+    {
+      "endpoint": "computer_driver_info",
+      "response": {
+        "version": "0.36.0",
+        "supported": true,
+        "installed": [
+          "0.36.0"
+        ],
+        "path": "/Users/ks_128/Library/Application Support/codeg/acp-binaries/@cua-driver/0.36.0/darwin-x86_64/cua-driver"
+      }
+    },
+    {
+      "endpoint": "computer_list_shareable_windows",
+      "http": 422,
+      "response": {
+        "code": "configuration_invalid",
+        "message": "computer use is unavailable: could not start the driver: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement"
+      }
+    },
+    {
+      "endpoint": "computer_request_permission",
+      "body": {
+        "permission": "accessibility"
+      },
+      "http": 200,
+      "response": {
+        "report": {
+          "required": true,
+          "accessibility": false,
+          "screenRecording": false
+        },
+        "prompted": true
+      }
+    },
+    {
+      "endpoint": "computer_request_permission",
+      "body": {
+        "permission": "screenRecording"
+      },
+      "http": 200,
+      "response": {
+        "report": {
+          "required": true,
+          "accessibility": false,
+          "screenRecording": false
+        },
+        "prompted": false
+      }
+    },
+    {
+      "endpoint": "computer_share_screen",
+      "body": {
+        "level": "read"
+      },
+      "http": 422,
+      "response": {
+        "code": "configuration_invalid",
+        "message": "sharing the entire screen is switched off in Computer use settings"
+      }
+    },
+    {
+      "endpoint": "computer_share_screen (after set screenEnabled=true)",
+      "body": {
+        "level": "read"
+      },
+      "http": 200,
+      "response": {
+        "shared": [],
+        "apps": [],
+        "screen": {
+          "level": "read",
+          "windows": 0
+        }
+      },
+      "note": "share state recorded in memory even without a running driver; cleared by setting screenEnabled=false again / computer_stop"
+    },
+    {
+      "endpoint": "computer_share_window",
+      "body": {
+        "targetId": "nonexistent",
+        "level": "read"
+      },
+      "http": 422,
+      "response": {
+        "code": "configuration_invalid",
+        "message": "that window is gone; open the list again"
+      }
+    },
+    {
+      "endpoint": "computer_window_thumbnail",
+      "body": {
+        "targetId": "nonexistent"
+      },
+      "http": 200,
+      "response": null
+    },
+    {
+      "endpoint": "computer_shared_state",
+      "http": 200,
+      "response": {
+        "shared": [],
+        "apps": []
+      }
+    },
+    {
+      "endpoint": "computer_stop",
+      "http": 200,
+      "response": null
+    },
+    {
+      "endpoint": "acp_list_agents",
+      "http": 200,
+      "note": "took 16.6 s; 20 built-in agents",
+      "response": {
+        "count": 20,
+        "names": [
+          "Claude Code",
+          "Codex CLI",
+          "Gemini CLI",
+          "OpenClaw",
+          "OpenCode",
+          "Cline",
+          "Hermes Agent",
+          "CodeBuddy",
+          "Kimi Code",
+          "Pi",
+          "Grok",
+          "Cursor",
+          "DeepSeek Harness",
+          "Qoder",
+          "Google Antigravity",
+          "Kiro CLI",
+          "ZCode",
+          "TRAE CLI",
+          "Command Code",
+          "MiniMax Code"
+        ]
+      }
+    },
+    {
+      "endpoint": "health (old token after rotation)",
+      "http": 401
+    },
+    {
+      "endpoint": "health (new token after rotation)",
+      "http": 200,
+      "response": {
+        "status": "ok",
+        "version": "0.59.0",
+        "nativeContract": 1
+      }
+    }
+  ]
+}

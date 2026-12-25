@@ -204,6 +204,76 @@
 - 状态: done
 - 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-014/result.md
 
+## T-20261224-017 · [GTL v1.0.0 · S4] 程序实现
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S4_engineer · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G5_engineer）
+- 目标: 程序实现
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-engineer
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-017/result.md
+
+## T-20261224-018 · [GTL v1.0.0 · S5] QA 独立验收
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S5_qa · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G6_qa）
+- 目标: QA 独立验收
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-qa-lead
+- 状态: failed
+- 产出: /Users/ks_128/.cc-connect/tasks/failed/T-20261224-018/result.md
+
+## T-20261224-019 · [GTL v1.0.0 · S5] QA 独立验收
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S5_qa · attempt 2）
+- 类型: game-demo（GTL stage，meta.gate=G6_qa）
+- 目标: QA 独立验收
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-qa-lead
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-019/result.md
+
+## T-20261224-020 · [GTL v1.0.0 · S4] 程序实现
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S4_engineer · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G5_engineer）
+- 目标: 程序实现
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-engineer
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-020/result.md
+
+## T-20261224-021 · [GTL v1.0.0 · S5] QA 独立验收
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S5_qa · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G6_qa）
+- 目标: QA 独立验收
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-qa-lead
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-021/result.md
+
+## T-20261224-022 · [GTL v1.0.0 · S6] 独立美术复评
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S6_art_review · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G7_art_review）
+- 目标: 独立美术复评
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-art-director
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-022/result.md
+
+## T-20261224-023 · [GTL v1.0.0 · S7] 玩家体验复盘
+- 来源: GTL tick（GTL-20261220-151429 · v1.0.0 · S7_player_review · attempt 1）
+- 类型: game-demo（GTL stage，meta.gate=G8_player_review）
+- 目标: 玩家体验复盘
+- 交付: web-papercraft-town/docs/team/v1.0.0/（md + gate json + shots）
+- 约束: 一任务一角色；读 docs/workflows/game-team-loop.md；不改 state/versions；产物写固定路径
+- 指派: game-market-researcher
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-023/result.md
+
 ## 队列
 
 ## 已完成

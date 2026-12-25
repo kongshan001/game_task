@@ -1,0 +1,187 @@
+{
+  "tag": "v0.59.0",
+  "published_at": "2026-12-23T21:47:38Z",
+  "asset_count": 36,
+  "assets": [
+    {
+      "name": "codeg-0.59.0-1.aarch64.rpm",
+      "size_bytes": 135821364,
+      "size_mb": 129.5
+    },
+    {
+      "name": "codeg-0.59.0-1.aarch64.rpm.sig",
+      "size_bytes": 436,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-0.59.0-1.x86_64.rpm",
+      "size_bytes": 134912037,
+      "size_mb": 128.7
+    },
+    {
+      "name": "codeg-0.59.0-1.x86_64.rpm.sig",
+      "size_bytes": 436,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-darwin-arm64.tar.gz",
+      "size_bytes": 92988247,
+      "size_mb": 88.7
+    },
+    {
+      "name": "codeg-server-darwin-arm64.tar.gz.sha256",
+      "size_bytes": 99,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-darwin-arm64.tar.gz.sig",
+      "size_bytes": 444,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-darwin-x64.tar.gz",
+      "size_bytes": 99317214,
+      "size_mb": 94.7
+    },
+    {
+      "name": "codeg-server-darwin-x64.tar.gz.sha256",
+      "size_bytes": 97,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-darwin-x64.tar.gz.sig",
+      "size_bytes": 440,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-linux-arm64.tar.gz",
+      "size_bytes": 100851156,
+      "size_mb": 96.2
+    },
+    {
+      "name": "codeg-server-linux-arm64.tar.gz.sha256",
+      "size_bytes": 98,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-linux-arm64.tar.gz.sig",
+      "size_bytes": 444,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-linux-x64.tar.gz",
+      "size_bytes": 101299064,
+      "size_mb": 96.6
+    },
+    {
+      "name": "codeg-server-linux-x64.tar.gz.sha256",
+      "size_bytes": 96,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-linux-x64.tar.gz.sig",
+      "size_bytes": 440,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-windows-x64.zip",
+      "size_bytes": 103238510,
+      "size_mb": 98.5
+    },
+    {
+      "name": "codeg-server-windows-x64.zip.sha256",
+      "size_bytes": 95,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg-server-windows-x64.zip.sig",
+      "size_bytes": 440,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_0.59.0_aarch64.dmg",
+      "size_bytes": 122007753,
+      "size_mb": 116.4
+    },
+    {
+      "name": "codeg_0.59.0_amd64.AppImage",
+      "size_bytes": 202320376,
+      "size_mb": 192.9
+    },
+    {
+      "name": "codeg_0.59.0_amd64.AppImage.sig",
+      "size_bytes": 436,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_0.59.0_amd64.deb",
+      "size_bytes": 134900882,
+      "size_mb": 128.7
+    },
+    {
+      "name": "codeg_0.59.0_amd64.deb.sig",
+      "size_bytes": 432,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_0.59.0_arm64-setup.exe",
+      "size_bytes": 84197960,
+      "size_mb": 80.3
+    },
+    {
+      "name": "codeg_0.59.0_arm64-setup.exe.sig",
+      "size_bytes": 440,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_0.59.0_arm64.deb",
+      "size_bytes": 135805650,
+      "size_mb": 129.5
+    },
+    {
+      "name": "codeg_0.59.0_arm64.deb.sig",
+      "size_bytes": 432,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_0.59.0_x64-setup.exe",
+      "size_bytes": 91894328,
+      "size_mb": 87.6
+    },
+    {
+      "name": "codeg_0.59.0_x64-setup.exe.sig",
+      "size_bytes": 436,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_0.59.0_x64.dmg",
+      "size_bytes": 129153305,
+      "size_mb": 123.2
+    },
+    {
+      "name": "codeg_aarch64.app.tar.gz",
+      "size_bytes": 124965428,
+      "size_mb": 119.2
+    },
+    {
+      "name": "codeg_aarch64.app.tar.gz.sig",
+      "size_bytes": 424,
+      "size_mb": 0.0
+    },
+    {
+      "name": "codeg_x64.app.tar.gz",
+      "size_bytes": 131242629,
+      "size_mb": 125.2
+    },
+    {
+      "name": "codeg_x64.app.tar.gz.sig",
+      "size_bytes": 424,
+      "size_mb": 0.0
+    },
+    {
+      "name": "latest.json",
+      "size_bytes": 12061,
+      "size_mb": 0.0
+    }
+  ]
+}

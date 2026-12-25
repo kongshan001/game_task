@@ -1,7 +1,7 @@
 # game-engineer · 经验条目（EXPERIENCE）
 
 > 模板见 [`../TEMPLATE.md`](../TEMPLATE.md)；状态 `active` / `superseded`；每任务新增 ≤3 条，必须有来源 + 证据。
-> 当前：13 条（active 13 / superseded 0）· 最近更新 2026-12-23
+> 当前：19 条（active 19 / superseded 0）· 最近更新 2026-12-24
 
 ## E-20261128-001 · 压测口径：固定逻辑步长 + 重场景最后跑 + fresh 进程 + loadavg
 
@@ -118,4 +118,58 @@
 - 效果/证据：契约见 `docs/workflows/playtest-protocol.md` §1.2；样例状态字段取自 `web-papercraft-town/src/main.js` `getState()`（folded/bridgeOpen/smokeOn/moodK/hero）与 `godot-extraction-raid/tools/autoplay_extraction.gd` 既有 `_check(...)`（mode/chests/inventory/kills/credits）。
 - 来源：T-20261223-002；`docs/workflows/playtest-protocol.md`；https://github.com/WhiteTowerAI/ohmygame（访问日期 2026-12-23，Apache-2.0）
 - 适用范围/限制：hook 只读（`expect` 不能经 hook 改状态）；测试钩子不进发布包；headless 可跑状态断言，截图/性能仍真实 GPU；Godot 端需 wrapper 才能得到同 schema 报告。
+- 状态：active
+
+## E-20261224-001 · three.js Raycaster 不看 `visible`：谜题模式隐藏带 hotspot 的旧物要 `scene.remove`（或清 hotspot）
+
+- 场景/问题：v1.0.0 谜题模式把旧拱桥 / POLE 纸风车 / 2 灯 / 2 灌木 / 1 栅栏退役，只做 `outer.visible=false` → `hot.crease_p1` 的屏幕点射线「首命中」仍是 `bridge`（旧桥卡 `userData.hotspot='bridge'`、旧桥 proxy 也是）→ S3a V2 失败。
+- 做法：退役旧物用 `outer.parent.remove(outer)`（`retireLegacy()`），并 `scene.remove(bridgeProxy)`；不要只靠 `visible=false`（three r180 Raycaster/Raycast 不检查 visible，只有 `projectObject`/shadow pass 跳过 → 0 draw call 但射线仍中）。若必须保留在场景，至少逐级清 `userData.hotspot`。
+- 效果/证据：T-20261224-017（web-papercraft-town v1.0.0）：probe raycast `{cp1:'bridge'→'crease_p1'}`（改前/后）；`s3a_accept.cjs` V2 ×3 视口 `p1==='crease_p1' && dr==='door'` 全过；`verify.cjs` P03、P28。
+- 来源：T-20261224-017
+- 适用范围/限制：three.js r180 实测；升级 three 需回归（v0.1 桥 proxy 同依赖）；Godot 换成 PhysicsBody 隐藏时需关碰撞层。
+- 状态：active
+
+## E-20261224-002 · 可折页动态可行走面：原址半开 / 落点全含 + 折起落点优先于别页原址洞（BFS 连通性）
+
+- 场景/问题：两块可折页（180° 镜像）叠在同一平面上：P1 落点 [3.2,7.6]×[-1.4,1.4] 与 P2 原址 (6.6,7.6)×[-3.6,-0.8] 重叠；按「原址先判」时 P2 折起后那块是洞 → P1 桥与 P2 落点在 x=7.6 的共享边上被洞隔断 → BFS（0.1 格，4 邻接）`P1+P2 → 小门` = false。且若原址含 creaseX，折痕线那 1 列格点属原址 → 落点再也没了出口。
+- 做法：① 区间约定——`inPanelOrig` 半开（不含 creaseX）、`inPanelLand` 全含（含 creaseX）；② `canStand` 优先级：**折起落点（p1/p2 任一 folded）→ 原址（展开可走/折起洞）→ 纸缝 → 世界规则**（落点先判，桥页盖在洞上 = 物理上也对）；③ 另设「纸缝」矩形 `GAP`（落点未盖住时不可走）把门围住，门到纸缝四边 ≥0.75 > 判定半径 0.6，防「未折 P2 隔空触门」。
+- 效果/证据：T-20261224-017：`/tmp/layout_check.mjs` node 直跑 layout.js —— 改前 `both→door false`；改后 initial false / 只 P1 false / 只 P2 false / P1+P2 true（`s3a_accept` V28 同口径 PASS）；`verify.cjs` P15–P19。
+- 来源：T-20261224-017
+- 适用范围/限制：网格型可行走判定（4 邻接 BFS、0.1 格）与连续 hero 步进（轴分离 canStand 检查）都要能穿过同一共享边；改 creaseX/w 必须同步 `puzzle.geom` 与视觉层（同一份）。
+- 状态：active
+
+## E-20261224-003 · 性能测量要用与 verify/perf_run 相同的 ANGLE 后端：`--use-angle=metal` 在共享 GPU 重负载下 rAF 被压到 ~1.5 fps
+
+- 场景/问题：同一台机、同一页面，`--use-angle=metal` 的 headful Chromium 在本机 loadavg 6–7 时 rAF 只有 **1.2–2.0 fps**（连 measureFps(60) 都 40 s 不返回），换回 verify/perf_run 用的 `--use-angle=gl` 同一负载下 **46.7 fps** → 若用 metal 采样会把「环境/后端」误判成实现退化。
+- 做法：性能采样与 verify/perf_run 保持同一 flags（`--use-angle=gl --disable-background-timer-throttling --disable-renderer-backgrounding`）；A/B 归因先用 `requestAnimationFrame` 实测空白页 rAF 作为参照，再比场景；`--use-angle=metal` 只用于艺术验收的稳定截图（S3a/S3b 脚本），不用于 FPS 结论。
+- 效果/证据：T-20261224-017：`/tmp/rafcheck.cjs` metal 1.1/1.6/1.7 fps（load 6.2）vs gl 46.7/45.4/42.2 fps（load 6.8）；`docs/perf.json` 低负载样本用 gl：avg 52.1 / P95 33.2 ms @ loadavg 3.43、blankRaf 60.0。
+- 来源：T-20261224-017
+- 适用范围/限制：macOS + Intel HD 6000 + Chromium 1228 实测；其他 GPU/后端未测；受扰窗口如实写 notes，不混用两种后端的数字。
+- 状态：active
+
+## E-20261224-004 · three.js 静止帧省掉阴影贴图重渲染：`shadowMap.autoUpdate=false` + 「需要」判据表 + 2 s 环境刷新
+
+- 场景/问题：v1.0.0 谜题待机帧 P95 34.1 ms > 33.33；实测 2048² PCFSoft 阴影贴图每帧重渲染 ≈ 8.9 ms/帧（`noShadow` 11.55 ms vs base 20.47 ms；`shadowFrozen` 10.84 ms），而场景只有 hero / 折页 / 门 / 铰链 / 风车在动。
+- 做法：`renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true`；每帧 `updateShadow(dt)` 只在「需要」时置 needsUpdate：forceT（reset 0.4 s / solved 0.6 s）、hero `moving>0.02` / hop / 位置变化（`S.x,S.z` 比较）、折页 `|p−target|>1e-3` 或 `|spring.v|>1e-4`、solved 翻转、hinge 动画、静止帧环境刷新 2.0 s；`shadowStats()` 计数（`renderNow()` 里 `if (needsUpdate) updates++`，needsUpdate 是消费型标志）；阴影参数不动（2048 / PCFSoft / bias）。
+- 效果/证据：T-20261224-020：P95 34.1 → 18.7 ms、avg 46.9 → 59.9（`docs/perf.json` @ load 2.48、blankRaf 60.0）；同窗口 A/B v0.1 47.0/34.0 vs 60.0/18.5；`game-tech/SOLUTIONS/rendering/R18-threejs-shadow-ondemand-frame-state.md`。
+- 来源：T-20261224-020
+- 适用范围/限制：静止帧为主的 three.js 场景；新增会动且投影的物体必须补判据；`S.manual=true`（`P.step` 后）rAF 不跑 `updateScene` → 采样窗口里 `updateShadow` 不会被调用（别误判尖峰来源）。
+- 状态：active
+
+## E-20261224-005 · `getState()` 不是廉价 getter：每帧状态读取收敛到 1 次（或专设只读 frameState）
+
+- 场景/问题：视觉层每帧调 `getState()` 4.95 次（`puzzle_visual.frame()` 3–5 + `fold_hint.tick()` 2）≈ 3.9 ms/帧；每次含 `scene.updateMatrixWorld(true)` 0.18 ms + 6 个 `hotspotScreen` 投影/clone/`getBoundingClientRect()` + 大量 `toFixed` 对象。隐式放大链：`drawCueAll → panelsFolded → currentPuzzle → getState()`。
+- 做法：main 增只读 `frameState()`（`{simTime, cam.view, puzzle}`，跳过热点与整场矩阵更新；`getState()` 公开契约/字段不动）；`puzzle_visual.frame()` 每帧只读 1 次（优先 `frameState()` 回退 `getState()`），同一份 `st/pz` 传进 `sample/drawCueAll`；`fold_hint` 看到 `st.puzzle` 即 `S.puzzle=true` 一次性让位（谜题模式 0 次/帧）。
+- 效果/证据：T-20261224-020：`getState` 调用 4.95 → **0** 次/帧；getState 耗时 3.93 → 0.79 ms（1 次）→ 经 `frameState()` ≈ 0.1 ms；与 E-004 同轮把 P95 压到 18.7 ms；`verify 76/76` + `qa_probe 58/58` 证明语义没变。
+- 来源：T-20261224-020
+- 适用范围/限制：任何「表现层每帧轮询全量状态」的项目；若测试依赖 `getState()` 即时性，保留它，只给视觉层换 `frameState()`；`frameState()` 不做矩阵更新（依赖上次 `render()` 后的矩阵）。
+- 状态：active
+
+## E-20261224-006 · P95 是 vsync 二元门：每帧工作要压到 16.67 ms 以下并留 ≥3 ms 余量；周期子任务尖峰控 <5% 帧
+
+- 场景/问题：p50 16.9 / P95 34.1 —— 每帧总工作（rAF 回调 + 合成）只要略超 16.67 ms，>5% 帧就落到 2×vsync（33.3）→ P95 立刻从 ~18 跳到 ~34；0.8 ms 的差就决定整门。且 1m loadavg<4 也不保证同速（同代码 load 4.05 时 52.1/33.8，load 3.44 时 59.6/19.0）。
+- 做法：① 先 `performance.now()` 拆账：getState 次数/耗时、`noShadow` / `shadowFrozen` / `noPost` 对照、尾部 rAF 回调测「本帧回调总时长」（`performance.now() − rAF now` 在最后注册的 rAF 里读）；② 目标每帧工作 ≤ 13 ms（留 3 ms 给合成/噪声）；③ 周期性重活（环境阴影刷新）间隔 ≥2 s，使 160 帧样本内尖峰 ≤1–2 帧（<5%，不动 P95）；④ 相对上一版用同窗口 A/B 基线（`git archive` 旧提交跑同一 `qa_perf.cjs`），不拿历史记录跨环境比。
+- 效果/证据：T-20261224-020：修前 46.9/34.1（同窗口 v0.1 47.5/34.1）→ 修后 59.9/18.7（同窗口 v0.1 47.0/34.0）；对照实验：`NOPOST` 60 fps / P95 18.7 vs 正常 56.5 / 30.8（贴线）；受扰样本全表在 `docs/team/v1.0.0/s4fix_perf_summary.json`。
+- 来源：T-20261224-020；S5 `T-20261224-019`
+- 适用范围/限制：60 Hz vsync + Chromium rAF；P95 量化值 = vsync 整数倍（~17 / ~33），不是连续值；受扰窗口如实记录并低负载复测。
 - 状态：active

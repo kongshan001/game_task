@@ -1,0 +1,12 @@
+Extracting...
+Installing web assets to /Users/ks_128/.local/share/codeg/web...
+codeg-server installed to /Users/ks_128/.local/bin/codeg-server
+codeg-mcp    installed to /Users/ks_128/.local/bin/codeg-mcp
+codeg-cli    installed to /Users/ks_128/.local/bin/codeg-cli
+Version: 0.59.0
+Tip: if you ran codeg-server earlier in this shell, run 'hash -r' (bash/zsh) to clear the path cache.
+Quick start:
+  CODEG_STATIC_DIR=/Users/ks_128/.local/share/codeg/web codeg-server
+Or with custom settings:
+  CODEG_PORT=3080 CODEG_TOKEN=your-secret CODEG_STATIC_DIR=/Users/ks_128/.local/share/codeg/web codeg-server
+The auth token is printed to stderr on startup if not set via CODEG_TOKEN.

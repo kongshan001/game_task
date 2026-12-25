@@ -1,0 +1,40 @@
+<ts>  INFO codeg_lib::cli_run::listener: [cli] command-line access on 127.0.0.1:50928, published at /Users/ks_128/Library/Application Support/codeg/cli/endpoint-24468.json
+<ts>  INFO codeg_server: [SERVER] Port bridge for dev servers: off (CODEG_BRIDGE_PORTS / CODEG_BRIDGE_HOST_PATTERN)
+<ts>  INFO codeg_server: [SERVER] Listening on:
+<ts>  INFO codeg_server:   http://127.0.0.1:3088
+<ts>  INFO codeg_server: [SERVER] codeg-server v0.59.0
+<ts>  INFO codeg_server: [SERVER] Data directory: /Users/ks_128/Library/Application Support/codeg
+<ts>  INFO codeg_server: [SERVER] Static directory: /Users/ks_128/.local/share/codeg/web
+[SERVER] Computer use is offered (CODEG_COMPUTER_USE): this server's web clients may share this machine's windows with agents.
+<ts>  INFO codeg_lib::cli_run::listener: [cli] command-line access on 127.0.0.1:51030, published at /Users/ks_128/Library/Application Support/codeg/cli/endpoint-24945.json
+<ts>  INFO codeg_server: [SERVER] Port bridge for dev servers: off (CODEG_BRIDGE_PORTS / CODEG_BRIDGE_HOST_PATTERN)
+<ts>  INFO codeg_server: [SERVER] Listening on:
+<ts>  INFO codeg_server:   http://127.0.0.1:3088
+<ts>  INFO computer_helper: <ts>  WARN development build: serving without checking the peer's signature
+<ts>  WARN http{method=POST path=/computer_status request_id=a28eac6c-e4b2-4be1-b7eb-dc6164583379}: codeg_lib::computer::local: [computer] development build: not checking the helper's signature
+<ts>  INFO computer_helper: <ts>  WARN could not check permissions in a fresh process: could not start the permission check: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement
+<ts> ERROR codeg_lib::db::service::import_service: Error listing Hermes Agent conversations: Database error: Query Error: error returned from database: (code: 1) no such column: s.cwd
+<ts>  INFO codeg_server: [SERVER] codeg-server v0.59.0
+<ts>  INFO codeg_server: [SERVER] Data directory: /Users/ks_128/Library/Application Support/codeg
+<ts>  INFO codeg_server: [SERVER] Static directory: /Users/ks_128/.local/share/codeg/web
+[SERVER] Computer use is offered (CODEG_COMPUTER_USE): this server's web clients may share this machine's windows with agents.
+<ts>  INFO codeg_lib::cli_run::listener: [cli] command-line access on 127.0.0.1:51287, published at /Users/ks_128/Library/Application Support/codeg/cli/endpoint-25622.json
+<ts>  INFO codeg_server: [SERVER] Port bridge for dev servers: off (CODEG_BRIDGE_PORTS / CODEG_BRIDGE_HOST_PATTERN)
+<ts>  INFO codeg_server: [SERVER] Listening on:
+<ts>  INFO codeg_server:   http://127.0.0.1:3088
+<ts>  INFO computer_helper: <ts>  WARN development build: serving without checking the peer's signature
+<ts>  WARN http{method=POST path=/computer_status request_id=3442aca3-bc16-4f56-ac49-50983dee8af4}: codeg_lib::computer::local: [computer] development build: not checking the helper's signature
+<ts>  INFO computer_helper: <ts>  WARN could not check permissions in a fresh process: could not start the permission check: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement
+<ts> ERROR codeg_lib::db::service::import_service: Error listing Hermes Agent conversations: Database error: Query Error: error returned from database: (code: 1) no such column: s.cwd
+<ts>  INFO codeg_server: [SERVER] codeg-server v0.59.0
+<ts>  INFO codeg_server: [SERVER] Data directory: /Users/ks_128/Library/Application Support/codeg
+<ts>  INFO codeg_server: [SERVER] Static directory: /Users/ks_128/.local/share/codeg/web
+[SERVER] Computer use is offered (CODEG_COMPUTER_USE): this server's web clients may share this machine's windows with agents.
+<ts>  INFO codeg_lib::cli_run::listener: [cli] command-line access on 127.0.0.1:51472, published at /Users/ks_128/Library/Application Support/codeg/cli/endpoint-26098.json
+<ts>  INFO codeg_server: [SERVER] Port bridge for dev servers: off (CODEG_BRIDGE_PORTS / CODEG_BRIDGE_HOST_PATTERN)
+<ts>  INFO codeg_server: [SERVER] Listening on:
+<ts>  INFO codeg_server:   http://127.0.0.1:3088
+<ts>  INFO computer_helper: <ts>  WARN development build: serving without checking the peer's signature
+<ts>  WARN http{method=POST path=/computer_status request_id=9753eafb-67ed-4325-80d0-d2cc1a0984c1}: codeg_lib::computer::local: [computer] development build: not checking the helper's signature
+<ts>  INFO computer_helper: <ts>  WARN could not check permissions in a fresh process: could not start the permission check: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement
+<ts> ERROR codeg_lib::db::service::import_service: Error listing Hermes Agent conversations: Database error: Query Error: error returned from database: (code: 1) no such column: s.cwd

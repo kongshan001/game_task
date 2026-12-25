@@ -1,0 +1,58 @@
+# T-20261224-024 codeg-eval verification snapshot
+date: 2026-12-24 23:45:38 CST
+
+## host
+ProductName:	macOS
+ProductVersion:	12.7.6
+BuildVersion:	21H1320
+x86_64
+hw.model: MacBookAir7,2
+/dev/disk1s7s1  372Gi   14Gi   11Gi    57%  502388 113842280    0%   /
+
+## installed binaries (~/.local/bin)
+13204784 /Users/ks_128/.local/bin/codeg-cli
+4402440 /Users/ks_128/.local/bin/codeg-computer-helper
+4375520 /Users/ks_128/.local/bin/codeg-mcp
+196189552 /Users/ks_128/.local/bin/codeg-server
+version: 0.59.0
+
+## web assets
+files: 2819  size:  85M
+
+## disk usage
+ 85M	/Users/ks_128/.local/share/codeg
+ 48K	/Users/ks_128/.local/share/codeg-eval
+ 77M	/Users/ks_128/Library/Application Support/codeg
+
+## listeners (loopback only)
+codeg-ser 26098 127.0.0.1:3088
+codeg-ser 26098 127.0.0.1:51472
+
+## processes
+26098     1 /Users/ks_128/.local/bin/codeg-server
+26150 26098 /Users/ks_128/.local/bin/codeg-computer-helper
+
+## api: POST /api/health (Bearer)
+{"status":"ok","version":"0.59.0","nativeContract":1}
+
+## api: computer_available
+{"available":true,"platform":"macos"}
+
+## api: computer_status
+{"enabled":true,"platform":"macos","verifiedPlatform":false,"backend":{"state":"ready","driverVersion":"0.36.0","peer":"development"},"permissions":{"required":true,"accessibility":false,"screenRecording":false},"codeg":{"accessibility":false,"screenRecording":false,"selfResponsible":false},"shared":[],"screenOffered":false}
+
+## api: computer_driver_info
+{"version":"0.36.0","supported":true,"installed":["0.36.0"],"path":"/Users/ks_128/Library/Application Support/codeg/acp-binaries/@cua-driver/0.36.0/darwin-x86_64/cua-driver"}
+
+## api: computer_list_shareable_windows (expected 422 on macOS 12.7.6)
+{"code":"configuration_invalid","message":"computer use is unavailable: could not start the driver: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement"} [http=422]
+
+## api: unauth health (expected 401)
+http=401
+
+## playwright
+playwright 1.61.1
+
+## token safety
+token file perms: -rw------- 33 bytes
+token occurrences in docs/codeg-eval: 0

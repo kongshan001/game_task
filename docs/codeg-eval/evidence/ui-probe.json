@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:3088",
+  "pageerrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "shots": {
+    "01-login.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/01-login.png",
+    "02-home.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/02-home.png",
+    "05-settings-computer-use-enabled.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/05-settings-computer-use-enabled.png",
+    "06-workspace-enabled.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/06-workspace-enabled.png",
+    "07-computer-popover.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/07-computer-popover.png",
+    "08-window-picker.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/08-window-picker.png",
+    "09-settings-agents.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/09-settings-agents.png",
+    "10-settings-collaboration.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/10-settings-collaboration.png",
+    "11-import-sessions.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/11-import-sessions.png",
+    "12-settings-remote-access.png": "/Users/ks_128/Documents/modelfw_demo/docs/codeg-eval/shots/12-settings-remote-access.png"
+  },
+  "checks": {
+    "loginPage": true,
+    "afterLoginUrl": "http://127.0.0.1:3088/workspace",
+    "computerUseSettings": true,
+    "driverInstalled": true,
+    "permissionRows": true,
+    "computerStatusButton": true,
+    "popoverText": "新建会话\n⌘T\n自动化\n待办任务\n仓库面板\n无限画布\n驾驭工程\n技能 · MCP\n助手\n初始化主助手\n文件夹\n没有打开的文件夹\n聊天\n没有聊天\n最近\n暂无最近会话\n新建会话\n聊天模式\n新建会话\n准备做些什么呢？\n\n\n\n\nClaude Code\n聊天模式\n\n「待办任务」能把一条待办从头跑到尾：智能体在独立工作树里干活，你 review 完差异再合并。\n\n额度\n1\n电脑操作\n预览\n\n就绪 · cua-driver 0.36.0 · 开发版\n\n辅助功能\n去授权\n屏幕录制\n去授权\n\n请在系统设置中打开 codeg-computer-helper 的开关（不是 codeg）。「屏幕录制」用于查看窗口画面，「辅助功能」用于读取和操作窗口。 每次重新编译 helper，旧授权都会失效：请先从列表中删掉旧的 codeg-computer-helper，再重新授权。\n\n如果列表里没有 codeg-computer-helper，可以从访达把它拖进去： 在访达中显示\n\n未共享窗口\n\n智能体能列出你的窗口，但在你共享之前读不到任何一个。\n\n共享窗口…\n打开详细设置",
+    "pickerText": "新建会话\n⌘T\n自动化\n待办任务\n仓库面板\n无限画布\n驾驭工程\n技能 · MCP\n助手\n初始化主助手\n文件夹\n没有打开的文件夹\n聊天\n没有聊天\n最近\n暂无最近会话\n新建会话\n聊天模式\n新建会话\n准备做些什么呢？\n\n\n\n\nClaude Code\n聊天模式\n\n「待办任务」能把一条待办从头跑到尾：智能体在独立工作树里干活，你 review 完差异再合并。\n\n额度\n1\n把窗口共享给智能体\n\n所有对话中的智能体都能读取你共享的窗口，并在你允许操作的窗口里点击和输入。你停止共享、窗口关闭，或闲置超过设置中的时长后，共享即结束。\n\n0 个窗口\n\n全部共享\n\ncodeg-computer-helper 还没有「屏幕录制」权限：看不到窗口标题和画面，智能体也读不了窗口。\n\n去授权\ncomputer use is unavailable: could not start the driver: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement\n没有找到窗口。如果应该有，请检查「电脑操作」面板中的权限。\nClose",
+    "agentsPage": "设置\n偏好设置\n外观\n常规\n协作\n智能体\n模型供应商\n快捷消息\n浏览器操作\n电脑操作\n快捷键\n版本控制\n消息渠道\n远程访问\n运行日志\n系统\nAgent SDK管理\n\n管理各 Agent 的 SDK 连接、启用状态、环境变量、配置与版本预检。\n\n添加自定义智能体\nAgent 列表\nClaude Code\nFAIL\nCodex CLI\nFAIL\nGemini CLI\nFAIL\nOpenClaw\nFAIL\nOpenCode\nFAIL\nCline\nFAIL\nHermes Agent\nChecking\nCodeBuddy\nFAIL\nKimi Code\nFAIL\nPi\nFAIL\nGrok\nFAIL\nCursor\nFAIL\nDeepSeek Harness\nFAIL\nQoder\nFAIL\nGoogle Antigravity\nFAIL\nKiro CLI\nFAIL\nZCode\nFAIL\nTRAE CLI\n",
+    "importSessions": "导入本地会话\n正在扫描本地智能体会话…\n\n正在遍历各智能体的本地会话存储，历史较多时可能需要一些时间。已导入的会话会顺带刷新。\n\nClaude Code\nCodex\nOpenCode\nGemini CLI\nOpenClaw\nCline\nHermes Agent\nCodeBuddy\nKimi Code\nMiniMax Code\nPi\nGrok\nCursor\nDeepSeek Harness\nQoder\nGoogle Antigravity\nKiro CLI\nZCode\nTRAE CLI\nCommand Code",
+    "tokenVisibleOnRemoteAccessPage": false
+  }
+}

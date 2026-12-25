@@ -1,0 +1,19 @@
+{
+  "full_name": "spacering-net/codeg",
+  "description": "Collaborative multi-agent AI coding workspace: aggregate sessions from Claude Code, Codex, OpenCode, Pi, Grok, Antigravity, etc. Desktop app, self-hosted server, or Docker.",
+  "stargazers_count": 5066,
+  "forks_count": 631,
+  "language": "Rust",
+  "created_at": "2026-02-09T09:22:50Z",
+  "pushed_at": "2026-12-24T13:00:31Z",
+  "homepage": "https://docs.codeg.app",
+  "archived": false,
+  "license": "Apache-2.0",
+  "latest_release": {
+    "tag_name": "v0.59.0",
+    "name": "codeg v0.59.0",
+    "published_at": "2026-12-23T21:47:38Z",
+    "html_url": "https://github.com/spacering-net/codeg/releases/tag/v0.59.0"
+  },
+  "fetched_at": "2026-12-24T15:44:37Z"
+}

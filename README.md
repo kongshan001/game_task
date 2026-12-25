@@ -14,9 +14,9 @@
 | --- | --- |
 | 来源仓库 | `kongshan001/modelfw_demo` |
 | 来源分支 | `feat/ai-slice` |
-| 来源 commit | `b57f21bf80313cddcbde46db3073030462e21396`（`b57f21b`） |
-| 同步时间 | 2026-12-24T13:41:03+08:00 |
-| 文件数 | 12188 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
+| 来源 commit | `c4e9249868801bff3469a8ad5f76ab05ca008b44`（`c4e9249`） |
+| 同步时间 | 2026-12-25T09:28:38+08:00 |
+| 文件数 | 12214 个源文件 + 3 个生成文件（README / MANIFEST / .gitignore） |
 | 归档体积 | 2.8 GiB（工作树） |
 | 最大文件 | 20.5 MiB（`blender-anime-sister/xiaoling.blend`） |
 | 导出方式 | `git archive HEAD -- <白名单路径>` |
@@ -39,7 +39,7 @@
 - **Three.js / Web**：`threejs-*` 6 个、`craft-*` 2 个，以及 `web-html-tower-defense`；
 - **工具 / 探针**：`agent-probes`、`animation-retarget-kit`、`portable-core`、`foliage-forge`、`action-forge-test`、`tools`；
 - **AI 安全红蓝对抗实验室**：`redblue-lab`（Web 安全靶场 NoteBox）、`game-security-lab`（游戏安全靶场 Cloud Ranch）、`game-client-honeypot-lab`（游戏客户端蜜罐/蜜签实验）—— 自研靶场 × 开源攻击智能体多轮红蓝对抗与能力评级；
-- **文档**：`docs/` 共 839 个文件（工作流、任务规划、评审、经验）；
+- **文档**：`docs/` 共 863 个文件（工作流、任务规划、评审、经验）；
 - **Agent 与 Skill**：`.claude/agents` 7 个、`.claude/skills` 29 个；
 - **项目总数**：106 个顶层项目目录（完整清单见 [MANIFEST.md](MANIFEST.md)）。
 

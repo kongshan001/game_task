@@ -2,6 +2,18 @@
 
 ## 进行中
 
+## T-20261224-024 · 本地安装部署 Codeg（spacering-net/codeg）并试用 Computer Use
+- 来源: 飞书消息（2026-12-24，“帮我本地安装一下那个 Codeg，CODEG，然后部署一下，看一下它能否跑起来，而且用那个 Computer Use 那些功能”）
+- 类型: infra（开源工具本地部署 / Computer Use 实测）
+- 目标: 安装/启动 `spacering-net/codeg`（Rust，Apache-2.0，~5.1k★，多 Agent 编程工作台；v0.33+ Computer Use：共享窗口/应用/屏幕、截图/点击/输入；`CODEG_COMPUTER_USE=1 codeg-server` 服务端也支持）；验证本机 macOS 12 Intel / 无 Docker 能否装起来跑（server 127.0.0.1:3080 + UI 截图），试用 Computer Use 工具并记录权限边界
+- 交付: `docs/codeg-eval/`（README 报告 + 安装/运行日志 + 截图 + verification）+ 可选 HTML；媒体
+- 约束: localhost only；不暴露公网；不打印 token；不绕过 macOS TCC 权限；无 Docker；中文
+- 指派: general-purpose worker（dispatcher）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-024/result.md
+- 结果: ① **核实** `spacering-net/codeg`（★5,066 / fork 631 / Rust / Apache-2.0；latest v0.59.0，36 资产，含 `codeg-server-darwin-x64.tar.gz` 94.7 MB）；镜像 `xintaofei/codeg` 301→同一 repo；通读 README / `install.sh` / docs（computer-use、deployment）。② **安装**：官方 `install.sh --version v0.59.0`（先读后跑，装用户目录免 sudo）→ `~/.local/bin/{codeg-server(196MB), codeg-cli, codeg-mcp, codeg-computer-helper}` + `~/.local/share/codeg/web`（85MB）；直连 GitHub 42KB/s 太慢，走本机 Clash 代理 9.4MB/s。③ **部署**：默认 3080 被本机 dsh web 占用 → `CODEG_HOST=127.0.0.1 CODEG_PORT=3088 CODEG_BRIDGE_PORTS=off CODEG_COMPUTER_USE=1 CODEG_TOKEN=<600 文件> codeg-server`；只监听回环（3088 + CLI 端点），`/api/health` OK；Playwright Chromium 登录 → 工作台/电脑操作/智能体(20)/协作/导入会话/远程访问，**0 pageerror**，截图 11 张；**发现 `CODEG_TOKEN` 设了也打 stderr → 已轮换（旧 401/新 200）**。④ **Computer Use 实测**：`CODEG_COMPUTER_USE=1` 生效（`computer_available=true`），开关可开，cua-driver 0.36.0 自动下载（79MB），helper 启动（`peer=development`；tarball 版不验签），`computer_status` ready；**硬阻塞：macOS 12.7.6 < 14.4** —— `computer_list_shareable_windows` → 422 `configuration_invalid`「could not start the driver: computer use needs macOS 14.4 or later…」；选窗器 UI 显示同一红字（0 窗口）；权限 `accessibility=false / screenRecording=false`，官方 `computer_request_permission`（accessibility → prompted=true）后仍 false（探测也要起 driver）；源码 `launch_req.rs` 需 AMFI launch requirement（macOS 14.4+）。本机 MacBookAir7,2 最高 macOS 12 → 该机不可用；报告给出 macOS 14.4+ 上手动步骤（权限给 `codeg-computer-helper`）。⑤ **加项**：`/import-sessions` 扫到 385 个本地会话/61 文件夹（`modelfw_demo` 231 可导入，来自 `~/.claude/projects`）；Claude Code 需 npx ACP 适配器（未装）；`acp_list_agents` 20 个。⑥ 风险/未验证：未真调 `computer_*` 工具（工具表来自官方文档+源码）；未接 agent 会话；一次 SIGTERM 未退需 SIGKILL；未用 Docker/未装 dmg。
+- 验证: `evidence/verify.txt`（`POST /api/health` → `{"status":"ok","version":"0.59.0","nativeContract":1}`；lsof 仅 `127.0.0.1:3088` 等）；`evidence/ui-probe.json`（pageerrors 0）；`evidence/api-probes.json`；`capture-ui.mjs` 复跑通过（38.6 s）；docs 内 token 出现 0 次
+
 ## T-20261224-015 · redblue-lab 打包依赖环境：vendor 工具源码 + 离线 wheels + setup 脚本（免二次下载）
 - 来源: 飞书消息（2026-12-24，“redblue-lab，将相关的依赖环境也打包进去，避免用户需要二次下载其他开源项目”）
 - 类型: infra（依赖打包 / 离线可复现 / 文档）
@@ -21,8 +33,11 @@
 - 交付: game_task 新 sync commit + 树证据 + plan
 - 约束: 不 force push；只读 HEAD 已跟踪文件；中文
 - 指派: general-purpose worker（dispatcher）
-- 状态: queued
-- 产出: （待填）
+- 状态: done
+- 产出: /Users/ks_128/.cc-connect/tasks/done/T-20261224-016/result.md
+- 结果: ① 015 已本地 commit（`b57f21b`，`redblue-lab/deps` 1232 tracked 文件）；`--check` 复核 behind 5（source `b57f21b`，archived `dc56b29`）；`df -h /` 空闲 13.6 GiB ≥ 8 GiB ✓；② 一次跑通 `python3 tools/sync_game_task.py --target ../game_task --commit --push`（13:30:04→13:42:09，**12m05s**；load avg ~2–5 远低于 T-009 时的 85–219）：tar 2.8 GiB / 白名单 12,188 文件 → 校验通过（密钥扫描 0 命中，跳过 33 排除文件，最大 20.5 MiB `blender-anime-sister/xiaoling.blend`）→ **无 GitHub push protection 拦截**（015 的脱敏 + 新 Stripe 规则已生效）→ commit **`80fc1d5ea3f38117670e040766633cd0af18fd08`**（1,224 个变更，含 `redblue-lab/deps` 1,216 个新文件）→ push 第 1/3 次成功（不 force）。
+- 验证: `git -C ../game_task ls-remote origin main` = 本地 HEAD = `80fc1d5ea3f38117670e040766633cd0af18fd08` ✅；`git -C ../game_task ls-files | grep -c '^redblue-lab/deps/'` = **1,216**（wheels 138 · sources 1,070 · requirements 3 · setup_deps.py / manifest.json / README.md / CREDITS.md / .gitignore），含 `redblue-lab/deps/setup_deps.py`、`redblue-lab/deps/manifest.json`、`redblue-lab/deps/requirements/{cairn,ptai,pentestgpt}.txt` ✅；`redblue-lab/` 合计 1,469 tracked 文件；`du -sh ../game_task/redblue-lab/deps` = 61M，最大单文件 `cryptography-45.0.7-cp311-abi3-macosx_10_9_universal2.whl` 7.0 MB；`git -C ../game_task status --short` 0 行 ✅；`--check` → `synced: true, behind_commits: 0` ✅；`pushed: true`。
+- 备注: 源 1,232 → 归档 1,216 差 **16 个**均为既有排除规则（非本任务删改）：`*.lock` 4 个 `uv.lock` + `.env.*` 1 个 `pentestgpt/repo/.env.example` + `.github/` 11 个（cairn 1、pentest-ai 9、pentestgpt 1）；015 的 `deps/venvs/`（218 MB，gitignored）未入库；本行 plan 改动为 sync 后新本地修改，留待下次 sync；未 force push、未改 015 产物、未删数据。
 
 ## T-20261224-009 · 补同步最新 2 个 commit（game-client-honeypot-lab 等）到 GitHub game_task
 - 来源: 飞书消息（2026-12-24，“上面那些调研…都提交到 GitHub 了吧…好几个任务推进结果也要提交到 GitHub，让我可以下载看得到”）

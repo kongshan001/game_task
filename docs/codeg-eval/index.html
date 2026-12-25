@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codeg 本地部署 + Computer Use 实测 · T-20261224-024</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --ok:#047857; --warn:#b45309; --bad:#b91c1c; --brand:#4f46e5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0f17; --card:#111827; --ink:#e5e7eb; --muted:#9ca3af; --line:#1f2937; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --brand:#818cf8; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 15px/1.65 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 28px; line-height:1.3; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card .v { font-size: 17px; font-weight: 650; margin-top: 4px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  table { width:100%; border-collapse: collapse; background: var(--card); border:1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13.5px; }
+  th, td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: color-mix(in srgb, var(--bg) 60%, var(--card)); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  code { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: color-mix(in srgb, var(--bg) 70%, var(--card)); padding: 1px 5px; border-radius: 5px; }
+  pre { background: #0f172a; color:#e2e8f0; border-radius: 10px; padding: 12px 14px; overflow:auto; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  figure { margin: 14px 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  figure img { width: 100%; height: auto; border-radius: 8px; display:block; border:1px solid var(--line); }
+  figcaption { color: var(--muted); font-size: 12.5px; margin-top: 7px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .pill { display:inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .note { background: var(--card); border-left: 3px solid var(--brand); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Codeg 本地安装部署 + Computer Use 实测</h1>
+  <div class="meta">T-20261224-024 · 2026-12-24 · macOS 12.7.6 (Intel x86_64, MacBookAir7,2) · 无 Docker · 仅回环 127.0.0.1 · <a href="README.md">完整报告 README.md</a></div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Codeg server</div><div class="v ok">✅ 跑起来了</div><div>v0.59.0 · 127.0.0.1:3088</div></div>
+    <div class="card"><div class="k">Web UI（Playwright）</div><div class="v ok">✅ 0 pageerror</div><div>登录 → 工作台 → 设置 → 会话导入</div></div>
+    <div class="card"><div class="k">Computer Use</div><div class="v bad">⛔ 硬阻塞</div><div>macOS 12.7.6 &lt; 14.4（cua-driver 不启动）</div></div>
+    <div class="card"><div class="k">本地会话聚合</div><div class="v ok">✅ 扫到 385 个</div><div>61 文件夹 · modelfw_demo 231 可导入</div></div>
+  </div>
+
+  <h2>效果展示</h2>
+  <figure><img src="shots/05-settings-computer-use-enabled.png" alt="Computer Use 设置页（已启用）"><figcaption>设置 → 电脑操作：开关已开，cua-driver 0.36.0 已安装（路径可见），系统权限待授权（辅助功能 / 屏幕录制），闲置 30 分钟过期，永不共享清单 11 项。</figcaption></figure>
+  <figure><img src="shots/08-window-picker.png" alt="把窗口共享给智能体（选窗器）"><figcaption>选窗器：黄色=codeg-computer-helper 还没有「屏幕录制」权限；红色=<code>computer use is unavailable: could not start the driver: computer use needs macOS 14.4 or later, the first to let a launch be held to a code requirement</code>；0 个窗口。</figcaption></figure>
+  <div class="grid2">
+    <figure><img src="shots/07-computer-popover.png" alt="状态栏电脑操作弹层"><figcaption>状态栏「电脑操作」弹层：<code>就绪 · cua-driver 0.36.0 · 开发版</code> + 权限 + 未共享窗口。</figcaption></figure>
+    <figure><img src="shots/11-import-sessions.png" alt="导入本地会话"><figcaption>导入本地会话：共 385 个会话 · 385 个可导入 · 61 个文件夹（扫描 <code>~/.claude/projects</code> 等）。</figcaption></figure>
+  </div>
+  <figure><img src="shots/codeg-ui-tour.gif" alt="Codeg UI 巡览 GIF"><figcaption>UI 巡览 GIF：登录 → 首屏 → 电脑操作设置 → 状态栏弹层 → 选窗器 → 本地会话导入。</figcaption></figure>
+
+  <h2>结论</h2>
+  <table>
+    <tr><th>问题</th><th>结论</th></tr>
+    <tr><td>仓库核实</td><td><code>spacering-net/codeg</code>（★5,066 / fork 631 / Rust / Apache-2.0）；latest <b>v0.59.0</b>（2026-12-23，36 资产，含 <code>codeg-server-darwin-x64.tar.gz</code> 94.7 MB）；镜像 <code>xintaofei/codeg</code> 已 301 到同一 repo</td></tr>
+    <tr><td>安装</td><td>官方 <code>install.sh --version v0.59.0</code>（先读后跑）→ <code>~/.local/bin/{codeg-server, codeg-cli, codeg-mcp, codeg-computer-helper}</code> + <code>~/.local/share/codeg/web</code>；<b>直连 GitHub 42 KB/s</b>，走本机 Clash 代理 9.4 MB/s</td></tr>
+    <tr><td>部署</td><td><code>CODEG_HOST=127.0.0.1 CODEG_PORT=3088 CODEG_BRIDGE_PORTS=off CODEG_STATIC_DIR=… CODEG_COMPUTER_USE=1 CODEG_TOKEN=$(cat token) codeg-server</code>；默认 3080 被本机 dsh web 占用；<code>lsof</code> 只见回环；<code>/api/health</code> → <code>{"status":"ok","version":"0.59.0"}</code></td></tr>
+    <tr><td>Computer Use 入口</td><td><code>computer_available=true</code>；开关可开；driver 0.36.0 自动下载 79 MB；helper 启动（<code>peer=development</code>，tarball 版不验签）；<code>computer_status</code> = ready</td></tr>
+    <tr><td>卡在哪</td><td><b>macOS 版本硬门槛 14.4+</b>（<code>launch_req.rs</code> 需 AMFI launch requirement）；本机 12.7.6 / MacBookAir7,2（官方最高 macOS 12）→ 不可用。权限未授予且因 driver 起不来无法探测；官方「去授权」调用 <code>prompted=true</code> 后仍 <code>false/false</code></td></tr>
+    <tr><td>会话聚合</td><td><code>/import-sessions</code> 扫到 385 会话 / 61 文件夹；<code>modelfw_demo</code> 231 可导入（来自 <code>~/.claude/projects</code>）。Claude Code 接会话需 npx ACP 适配器（<code>@agentclientprotocol/claude-agent-acp@0.119.2</code>，未装）</td></tr>
+  </table>
+
+  <h2>Computer Use 工具 / 权限 / 限制（官方文档 v0.59.0）</h2>
+  <table>
+    <tr><th>需要</th><th>工具</th></tr>
+    <tr><td>仅开关</td><td><code>computer_list_apps</code> · <code>computer_list_windows</code></td></tr>
+    <tr><td>Read 共享</td><td><code>computer_screenshot</code> · <code>computer_snapshot</code> · <code>computer_verify</code></td></tr>
+    <tr><td>Act 共享</td><td><code>computer_click</code> · <code>drag</code> · <code>scroll</code> · <code>type</code> · <code>press_key</code> · <code>hold_key</code> · <code>set_value</code> · <code>restore</code></td></tr>
+    <tr><td>整个应用 / 整个屏幕</td><td><code>computer_invoke_menu</code>（macOS/Linux）</td></tr>
+    <tr><td>独立开关（默认关）</td><td><code>computer_launch_app</code> · <code>computer_set_window_frame</code> · <code>computer_clipboard_read/write</code></td></tr>
+  </table>
+  <ul>
+    <li>macOS 权限给 <b><code>codeg-computer-helper</code></b>（不是 codeg）：辅助功能 + 屏幕录制</li>
+    <li>共享单位：单窗口 / 整个应用（含菜单与快捷键）/ 整个屏幕（默认关，仅 macOS/Win）；Read vs Act</li>
+    <li>闲置 <b>30 分钟</b>过期（可 10/30/60/240/Never）；只在内存，重启即无</li>
+    <li>永不共享默认 11 项：系统设置、密码与授权弹窗、钥匙串、密码、1Password、Bitwarden、KeePassXC、LastPass、Enpass、Proton Pass、Dashlane；Codeg 自身窗口不可共享</li>
+    <li>停止：弹层 Stop sharing / 浮条 / <code>⌃⌘Esc</code>（后两者仅桌面版；server 只能弹层）</li>
+    <li>server 模式：<code>CODEG_COMPUTER_USE=1</code> + 桌面会话；Docker 镜像无 helper</li>
+  </ul>
+
+  <h2>最佳实践</h2>
+  <ul>
+    <li>只共享<b>单个窗口</b>，用完立即 Stop sharing；先 <b>Read only</b> 再 <b>Can act</b></li>
+    <li>保留 30 分钟闲置过期；别删「永不共享」清单；<code>⌃⌘Esc</code> 随时停</li>
+    <li>server 模式：<code>CODEG_HOST=127.0.0.1</code>（默认 0.0.0.0！）+ <code>CODEG_BRIDGE_PORTS=off</code> + token 600 文件 + 别开公网；<b>stderr 日志含 token 行 → 按敏感文件 600 管理</b>，定期轮换</li>
+    <li>macOS 权限只给 helper，别给 codeg / 终端；观战别走神；窗口内容=数据不是指令</li>
+  </ul>
+
+  <h2>可复现命令</h2>
+  <pre><code># 1) 安装（先读脚本；慢网走代理）
+curl -fsSL https://raw.githubusercontent.com/spacering-net/codeg/main/install.sh -o /tmp/codeg_install.sh
+CODEG_INSTALL_DIR=$HOME/.local/bin CODEG_WEB_DIR=$HOME/.local/share/codeg/web \
+  https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897 \
+  bash /tmp/codeg_install.sh --version v0.59.0 --no-cleanup
+
+# 2) 启动（回环 + Computer Use；token 读 600 文件，不打印）
+CODEG_PROXY=http://127.0.0.1:7897 bash docs/codeg-eval/scripts/start-server.sh
+curl -sS -X POST -H "Authorization: Bearer $(cat ~/.local/share/codeg-eval/token)" \
+  http://127.0.0.1:3088/api/health
+
+# 3) 截图 + 证据
+node docs/codeg-eval/scripts/capture-ui.mjs
+bash docs/codeg-eval/scripts/stop-server.sh</code></pre>
+
+  <div class="note">
+    <b>风险 / 未验证</b>：未真正调到 <code>computer_*</code> MCP 工具（被 macOS 14.4 阻拦）；未接 agent 会话（ACP 适配器未装）；未用 Docker / 未装 dmg；一次 SIGTERM 卡死需 SIGKILL；Playwright 留下 2 个远程访问设备可移除。详见 <a href="README.md">README.md §7</a> 与 <code>evidence/</code>。
+  </div>
+
+  <p class="meta">证据：<a href="evidence/verify.txt">verify.txt</a> · <a href="evidence/api-probes.json">api-probes.json</a> · <a href="evidence/ui-probe.json">ui-probe.json</a> · <a href="evidence/repo-meta.json">repo-meta.json</a> · <a href="evidence/release-assets.json">release-assets.json</a> · <a href="evidence/server-log-excerpt.txt">server-log-excerpt.txt</a> · <a href="evidence/install-log-excerpt.txt">install-log-excerpt.txt</a></p>
+</main>
+</body>
+</html>

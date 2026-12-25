@@ -1,6 +1,6 @@
 # game-tech · 方案索引
 
-> 21 条方案：**rendering 14 / gameplay 3 / systems 3 / tools 1**。R14 为 2026-12-01 新增。状态口径见 [`README.md`](README.md) §4；每条的统一结构见 [`templates/tech-extraction.md`](templates/tech-extraction.md)。
+> 26 条方案：**rendering 18 / gameplay 4 / systems 3 / tools 1**。R14 为 2026-12-01 新增，R15/R16 为 2026-12-04 新增，R17 为 2026-12-05 新增，G04 与 R18 为 2026-12-24 新增。状态口径见 [`README.md`](README.md) §4；每条的统一结构见 [`templates/tech-extraction.md`](templates/tech-extraction.md)。
 >
 > 检索方式：先看 §1 总表，再按 §2 领域、§3 引擎、§4 来源任务/线程过滤。代码位置只给**主入口**，完整文件列表在条目内。
 
@@ -22,9 +22,14 @@
 | [GT-R12](SOLUTIONS/rendering/R12-3d-trail-3to2.md) | rendering | 3D 拖尾 / 3渲2 角色 R1–R5 落层 | 引擎无关（Godot 映射） | T-20261127-013 / 014 / 015 | [`docs/2d-map-3d-trail-3to2-pipeline.md`](../docs/2d-map-3d-trail-3to2-pipeline.md) | 研究/决策；无生产实现 | PoC：跨相机 Δ145px → 10.5px；GIF 96 帧 |
 | [GT-R13](SOLUTIONS/rendering/R13-forest-stream-full-render.md) | rendering | 溪流完整渲染对照（Mobile/Vulkan） | Godot 4.6 · Forward Mobile | T-20261130-001 / 004 / 002 | [`main.gd`](../godot-forest-stream-render/scripts/main.gd) | 已实现；外放 REJECT | 54.7 / 32.3 FPS；79 dc；5.6/10 |
 | [GT-R14](SOLUTIONS/rendering/R14-glass-smoke-raymarch.md) | rendering | 玻璃烟雾实时 raymarch + 黑镜地板 + 半分辨率泛光 | three.js r180 · WebGL2 | T-20261201-003 | [`shaders.js`](../threejs-top20-lab/demo/src/shaders.js) | 已验证 | 19/19 检查；1280p 59.5–60 FPS；5 dc；0 console |
+| [GT-R15](SOLUTIONS/rendering/R15-realtime-pixel-spring-chain.md) | rendering | 实时像素软体：阻尼弹簧链 + 伪 3D 尾巴 + 迟滞切层 | Canvas 2D · 浏览器 | T-20261204-006 | [`character.js`](../web-pixel-breath/src/character.js) | 已验证 | 45/45；59.6 / 60.0 FPS；P95 18.5 ms；2082/2195 ops |
+| [GT-R16](SOLUTIONS/rendering/R16-ten-layer-lighting-post-stack.md) | rendering | 十层光照分层 + 自写 HDR 后处理（AO/Bloom/ACES/调色） | three.js r180 · WebGL2 | T-20261204-004 | [`post.js`](../threejs-lighting-layers/src/post.js) | 已验证 | 23 张；60.0 FPS / P95 18.5 ms；低 59.7/18.7（7 pass）；52 dc / 34k tris |
+| [GT-R17](SOLUTIONS/rendering/R17-godot-gl-ten-layer-lighting-fallbacks.md) | rendering | Godot GL 十层光照 + 无直射光 fallback（自算光照/投影条带/顶点 AO） | Godot 4.6 · GL Compatibility | T-20261205-001 | [`world.gd`](../../godot-lighting-layers/scripts/world.gd) | 已验证 | 189 smoke；108.4 FPS / P95 13.70ms；10/10 层可测；24 张 |
+| [GT-R18](SOLUTIONS/rendering/R18-threejs-shadow-ondemand-frame-state.md) | rendering | three.js 渲染循环降载三件套：阴影按需更新 + 每帧状态单次读取 + 去冗余清屏 | three.js r180 · WebGL2 | T-20261224-020；T-20261224-019；T-20261224-017 | [`main.js`](../web-papercraft-town/src/main.js)、[`puzzle_visual.js`](../web-papercraft-town/src/puzzle_visual.js)、[`fold_hint.js`](../web-papercraft-town/src/fold_hint.js)、[`post.js`](../web-papercraft-town/src/post.js) | 已验证 | P95 34.1 → 18.7 ms；avg 46.9 → 59.9；同窗口 A/B v0.1 47.0/34.0 vs 60.0/18.5；verify 76/76 |
 | [GT-G01](SOLUTIONS/gameplay/G01-swarm-3000-units.md) | gameplay | Swarmforge 3000 单位实例化 / 压测 | Godot 4.6 · GL Compatibility | T-20261126-017 / 025 / 026 / 033 | [`swarm_battle_view.gd`](../godot-swarm-autobattler/scripts/swarm_battle_view.gd) | 2D 已验证；3D WIP | 2932 单位 1080p 94.0 FPS / 125 dc；123 checks |
 | [GT-G02](SOLUTIONS/gameplay/G02-legionfall-rts-td-rogue.md) | gameplay | Legionfall：RTS + TD + 肉鸽 | Godot 4.6 · GL Compatibility | T-20261127-017 → 023 | [`legion_game.gd`](../godot-legion-td/scripts/legion_game.gd) | 已实现；外放 REJECT | 36.8/727 → 41.1/292；峰值 22.4/642；6.4/10 |
 | [GT-G03](SOLUTIONS/gameplay/G03-cultivation-battle-hub.md) | gameplay | 修仙 auto-battler + 宗门 Hub | Godot 4.6 · GL Compatibility | T-20261128-001 → 005；T-20261129-007 → 011 | [`battle_sim.gd`](../godot-cultivation-autobattler/scripts/battle_sim.gd) | 已实现；QA/AD REJECT；Hub 美术 pass | 111/122 checks；720p 113.5 FPS；Hub 1080 95.3 FPS |
+| [GT-G04](SOLUTIONS/gameplay/G04-fold-panel-mirror-walkability.md) | gameplay | 折页即路：180° 镜像落点 + 动态可行走面 + 站位拒折 + 2 折必要 BFS | three.js r180 · WebGL2 | T-20261224-017；T-20261224-014；T-20261224-010 | [`fold_panel.js`](../web-papercraft-town/src/fold_panel.js)、[`layout.js`](../web-papercraft-town/src/layout.js) | 已验证 | s3a 45/45；verify 76/76；52.1 FPS / P95 33.2 ms / 146 dc |
 | [GT-S01](SOLUTIONS/systems/S01-tripo-blender-asset-pipeline.md) | systems | Tripo → Blender → GLB 资产管线 | Tripo CLI 0.11.2 / Blender 3.4.1 | T-20261121-045；T-20261129-005 | [`tripo-high-quality-workflow.md`](../docs/tripo-high-quality-workflow.md) | 已验证；资产库 13 项 | 185 credits；13 assets / 39.0 MiB；sha256 全通过 |
 | [GT-S02](SOLUTIONS/systems/S02-animation-retarget-mocap.md) | systems | Action Forge + MediaPipe 动捕 / 重定向 | Action Forge Beta；MediaPipe 0.10.9；Blender 3.4.1 | T-20261126-009 / 013 / 023；T-20261127-004 / 012 | [`glb_yaw_fix.py`](../action-forge-test/scripts/glb_yaw_fix.py) | 已验证；原型级质量 | 85/89 clips；148/148 帧；关键帧 -91.19% |
 | [GT-S03](SOLUTIONS/systems/S03-foliage-procedural.md) | systems | Foliage Forge 程序化植被 / LOD / GLB | three.js r180；Blender 4.2 | T-20261129-001 | [`generator.js`](../foliage-forge/src/generator.js) | 已验证 | 45/45 检查；58–60 / 116 FPS；LOD 6432→2308 tris |
@@ -38,12 +43,14 @@
 | --- | --- | --- |
 | 2D 水体 | R01, R04, R06, R07, R13 | 单 shader 多水体、雨/积水、像素海、法线受光、溪流 |
 | 3D 水体 / 焦散 | R02, R03, R05, R13 | Voronoi 焦散、Gerstner 海洋、3D 像素水景、溪流 |
-| 光照 / 影子 | R08, R09 | 2D 日照/影长；日月接力/并集影/高度图遮挡 |
+| 光照 / 影子 | R08, R09, R18 | 2D 日照/影长；日月接力/并集影/高度图遮挡；three.js 阴影按需更新（静止帧不重渲染） |
 | 遮挡 / 拖尾 | R10, R12 | 4 种角色遮挡（未实现）；3渲2 拖尾 R1–R5 |
 | VFX / 扫描 | R02, R11 | 池底光斑；雷达扫描/余辉；连锁闪电可复用角度扫描（未实现） |
 | 体积玻璃 / 烟雾 | R14 | 2D FBM 三投影烟 + SDF 玻璃 + 镜面地板 + 半分辨率泛光 |
+| 2D 像素软体 / 动画 | R15 | 阻尼弹簧链、伪 3D 尾巴、迟滞前后层、摆姿/攻击惯性、静态对照缓存 |
+| 光照分层 / 后处理 | R16, R17 | 十层光照 + 自写 HDR 后处理（three.js）；Godot GL 自算光照/投影条带/顶点 AO 的十层 fallback、逐层对照 |
 | 大规模实体 | G01, G02 | MultiMesh/扁平数组；RTS+TD 的 Node/dc 结构问题 |
-| 玩法/场景 | G02, G03 | RTS+TD+rogue；auto-battler + 宗门 Hub |
+| 玩法/场景 | G02, G03, G04 | RTS+TD+rogue；auto-battler + 宗门 Hub；折页解谜（可行走面拓扑） |
 | 资产/动画 | S01, S02, S03 | Tripo/Blender；Action Forge/MediaPipe；程序化植被 |
 | 流程/交付 | T01 | 技能路由、任务调度、共享资产、README 媒体、QA 门禁 |
 
@@ -51,9 +58,11 @@
 
 | 引擎/工具 | 条目 | 版本提醒 |
 | --- | --- | --- |
-| Godot 4.6 · GL Compatibility | R01–R12, G01–G03 | `Trail3D` 4.8+ 才有；GL SubViewport 下 `hint_depth_texture` 可能恒 0；`:=` 对 Variant 容器会 Parse Error |
+| Godot 4.6 · GL Compatibility | R01–R12, R17, G01–G03 | `Trail3D` 4.8+ 才有；GL SubViewport 下 `hint_depth_texture` 可能恒 0；`:=` 对 Variant 容器会 Parse Error |
+| three.js r180 · WebGL2（浏览器） | R14, R15, R16, R18, G04 | r180；`Raycaster` 不检查 `visible`；`--use-angle=metal` 与 `--use-angle=gl` 性能不可混测；`shadowMap.autoUpdate=false` 时 `needsUpdate` 是消费型标志；`S.manual` 冻结后 `updateScene` 不跑 |
 | Godot 4.6 · Forward Mobile (Vulkan) | R13 | 本机 GL 直射光/阴影异常，Mobile 才拿到真实方向光；换环境需复测 |
-| three.js r180（本地 vendor） | S03, R14 | 上游基线 r187；`DRACO_GLTF_CONFIG` r185+，r180 不可用；R14 用 WebGL2 GLSL，不是 WebGPU |
+| three.js r180（本地 vendor） | S03, R14, R16 | 上游基线 r187；`DRACO_GLTF_CONFIG` r185+，r180 不可用；R14/R16 用 WebGL2 GLSL，不是 WebGPU |
+| Canvas 2D（浏览器） | R15 | 无第三方运行时；640×360 内部 + 最近邻 ×2；性能需 fresh 进程 + 反后台节流 |
 | Blender 3.4.1 / 4.2 | S01, S02, S03 | 3.4.1 用于 Intel Mac 渲染/导出；4.2 EEVEE Next 在 Intel HD 6000 会崩 |
 | Tripo CLI / H3.1 / P2 | S01 | 生成结果需重拓扑/UV/绑骨才能进游戏；key 只走 env |
 | Action Forge Beta / MediaPipe | S02 | Action Forge 闭源 Beta；MediaPipe Apache-2.0；Mixamo 样例不可再分发 |
@@ -87,6 +96,10 @@
 | T-20261130-001/004/002 溪流渲染 | R13 | T-001 failed → T-004 续跑；AD 5.6/10 REJECT |
 | T-20261130-003 雷达 | R11 | done |
 | T-20261201-003 Top20 玻璃烟雾 | R14 | done；19/19；Intel HD 6000 59.5–60 FPS |
+| T-20261204-006 像素呼吸实验室 | R15 | done；45/45；59.6 / 60.0 FPS；P95 18.5 ms |
+| T-20261204-004 十层光影 | R16 | done；ALL PASS；60.0 FPS / P95 18.5 ms；低 59.7/18.7（7 pass）；52 dc / 34k tris |
+| T-20261205-001 十层光影 Godot 版 | R17 | done；189 smoke；108.4 FPS / P95 13.70ms；10/10 层可测；24 张 |
+| T-20261224-010→014→017→019→020 折痕即路（GTL v1.0.0） | G04, R18 | S5 REJECT（P0-1 P95）→ S4 修复轮 1（R18）P95 18.7 / avg 59.9；S6/S7 下一棒 |
 
 ## 5. 未实现 / 排除项（不要把方案当已验收）
 
